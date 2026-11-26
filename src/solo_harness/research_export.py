@@ -16,6 +16,7 @@ from solo_harness.db.models import (
     AssessmentInstance,
     AssessmentResponse,
     Attempt,
+    ConversationJudgeDecision,
     IdempotencyRecord,
     Judgment,
     LearnerHistorySnapshot,
@@ -27,10 +28,13 @@ from solo_harness.db.models import (
     RubricEvaluation,
     Session,
     StudyVersion,
+    SubsectionProgress,
 )
 from solo_harness.research_time import RESEARCH_TIMEZONE_NAME, in_research_timezone
 
-EXPORT_SCHEMA_VERSION = "1.3"
+# 1.5: additive only - adds subsection_progress and conversation_judge_decisions (numbering matches the C3 branch, where 1.4 is
+# the demographics revision that this branch does not carry). No existing key changed.
+EXPORT_SCHEMA_VERSION = "1.5"
 
 
 def _derived_transition_outcomes(events) -> dict[str, str]:
@@ -136,7 +140,9 @@ def _artifact_index(root: Path | None, session_id: uuid.UUID, capture_run_id: uu
 def build_session_export(database_url: str, session_id: uuid.UUID, research_data_root: Path | None = None) -> dict[str, Any]:
     """Build a transactionally consistent export without mutating experiment state."""
     engine = make_engine(database_url)
-    with engine.connect().execution_options(isolation_level="REPEATABLE READ") as connection:
+    # PostgreSQL keeps REPEATABLE READ. Other dialects (SQLite test databases) do not support it.
+    isolation = "REPEATABLE READ" if engine.dialect.name == "postgresql" else "SERIALIZABLE"
+    with engine.connect().execution_options(isolation_level=isolation) as connection:
         with connection.begin():
             with DbSession(bind=connection, expire_on_commit=False) as db:
                 session = db.get(Session, session_id)
@@ -169,6 +175,10 @@ def build_session_export(database_url: str, session_id: uuid.UUID, research_data
                     "rubric_evaluations": [_row(item) for item in _ordered(db, RubricEvaluation, RubricEvaluation.judgment_id.in_(judgment_ids), RubricEvaluation.created_at, RubricEvaluation.id)] if judgment_ids else [],
                     "participant_ui_events": [_row(item) for item in _ordered(db, ParticipantUIEvent, ParticipantUIEvent.session_id == session_id, ParticipantUIEvent.server_received_at, ParticipantUIEvent.id)],
                     "protocol_events": [_row(item) for item in protocol_events],
+                    "subsection_progress": [_row(item) for item in _ordered(db, SubsectionProgress,
+                        SubsectionProgress.session_id == session_id, SubsectionProgress.attempt_id, SubsectionProgress.order_in_attempt)],
+                    "conversation_judge_decisions": [_row(item) for item in _ordered(db, ConversationJudgeDecision,
+                        ConversationJudgeDecision.session_id == session_id, ConversationJudgeDecision.created_at, ConversationJudgeDecision.id)],
                     "derived_transition_scientific_outcomes": _derived_transition_outcomes(protocol_events),
                     "idempotency_records": [_row(item, omit={"request_hash"}) for item in _ordered(db, IdempotencyRecord, IdempotencyRecord.session_id == session_id, IdempotencyRecord.created_at, IdempotencyRecord.id)],
                     "research_artifacts": _artifact_index(research_data_root, session_id, session.capture_run_id),

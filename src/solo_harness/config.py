@@ -44,6 +44,10 @@ class Settings(BaseSettings):
     # C1-only cross-move conversation context. Read ONLY when a session is created, to stamp the session's
     # runtime_config_snapshot; a running session never re-reads it. Default off.
     enable_c1_conversation_context: bool = False
+    # C1-only Tutor MOVE length enforcement. Default off and ships NO limits: it is active only when enabled AND caps are
+    # supplied (JSON map of move id -> max words, "*" = default). Read only at session creation, like the flag above.
+    enable_c1_tutor_word_caps: bool = False
+    c1_tutor_word_caps: dict[str, int] = Field(default_factory=dict)
     v051_internal_testing_token: SecretStr | None = None
     # The implementation retains its v051 module names, but there is one
     # executable experimental study candidate: v0.5.
@@ -56,6 +60,21 @@ class Settings(BaseSettings):
     participant_intro_text: str = "You will complete four guided learning sections. Each section contains a teaching conversation, a brief mental-effort rating, and an independent assessment."
     participant_privacy_text: str = "Privacy, consent, withdrawal, and data-use information will be provided here before participant deployment."
     participant_support_text: str = "Researcher contact and support instructions will be provided here."
+
+    @field_validator("c1_tutor_word_caps", mode="before")
+    @classmethod
+    def positive_integer_word_caps(cls, value):
+        """Fail at settings initialisation, never at participant join. Keys: a move id or "*"; values: positive ints."""
+        if value in (None, ""):
+            return {}
+        if not isinstance(value, dict):
+            raise ValueError("C1_TUTOR_WORD_CAPS must be a JSON object mapping a move id (or '*') to a positive integer")
+        for key, cap in value.items():
+            if not isinstance(key, str) or not key.strip():
+                raise ValueError("C1_TUTOR_WORD_CAPS keys must be non-empty strings (a move id or '*')")
+            if isinstance(cap, bool) or not isinstance(cap, int) or cap < 1:
+                raise ValueError(f"C1_TUTOR_WORD_CAPS[{key!r}] must be a positive integer, got {cap!r}")
+        return value
 
     @field_validator("database_url")
     @classmethod

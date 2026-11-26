@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from typing import Any, Literal, Protocol
 import httpx
 from pydantic import BaseModel, ConfigDict
-from sqlalchemy import and_, or_, select
+from sqlalchemy import and_, func, or_, select
 from solo_harness.config import Settings
 from solo_harness.db.models import AssessmentInstance, AssessmentResponse, Attempt, ConversationJudgeDecision, LLMCall, Message, Session, StudyVersion, SubsectionProgress, V04Evaluation
 from solo_harness.runtime.engine import ConversationJudgeRejected, SessionRuntime
@@ -25,6 +25,16 @@ class PreparedLLMRequest: request:LLMRequest; body:dict; body_text:str; redacted
 @dataclass(frozen=True)
 class RawLLMResponse:
     provider_request_id:str|None; status_code:int; raw_response_text:str; response_payload:dict|None; structured_candidate:object|str|None; finish_reason:str|None; refusal:bool; usage:dict; latency_ms:int
+class TutorDeliveryRejected(RuntimeError):
+    """A Tutor reply the backend refuses to publish. Carries the durable status/error_class to record and any rewrite audit."""
+    status="INVALID_OUTPUT"; error_class="TUTOR_DELIVERY_REJECTED"
+    def __init__(self, message, rewrite_audit=None):
+        super().__init__(message); self.rewrite_audit=rewrite_audit or []
+class WordLimitExceeded(TutorDeliveryRejected):
+    status="TECHNICAL_HOLD"; error_class="WORD_LIMIT_EXHAUSTED"
+class WordRewriteInconsistent(TutorDeliveryRejected):
+    # A length-only rewrite must not change the Tutor's own completion decision.
+    status="INVALID_OUTPUT"; error_class="WORD_REWRITE_READY_FLAG_INCONSISTENT"
 class ProviderError(RuntimeError):
     def __init__(self, error_class,message,retryable): super().__init__(message); self.error_class,self.retryable=error_class,retryable
 class LLMClient(Protocol):
@@ -105,7 +115,41 @@ class AIExecutionRuntime:
     def _science(self):
         from solo_harness.studies.scientific_v04 import load_scientific_v04
         return load_scientific_v04(self.settings.study_dir)
-    def reserve_tutor(self,db,session_id,learner_text=None,commit=True,auto_reviews_since_learner=0):
+    async def _enforce_tutor_word_cap(self, request, prepared, raw, audit):
+        """Optional C1 length cap. Returns (raw, []) untouched unless the session stamped a cap for this MOVE reply."""
+        cap = audit.get("c1_tutor_word_cap")
+        if request.logical_role != "TUTOR" or not cap or audit.get("pilot_response_mode") != "MOVE":
+            return raw, []
+        from solo_harness.runtime import tutor_word_cap as _cap
+        from solo_harness.runtime.v051_conversation import V051TutorOutput
+        rewrites, original_ready = [], None
+        for retry in range(_cap.MAX_REWRITES + 1):
+            try:
+                output = V051TutorOutput.model_validate(_decode(raw.structured_candidate or raw.raw_response_text))
+            except Exception:
+                # Not this check's job to classify malformed output. Hand the raw reply back untouched so the normal
+                # validation path in _finalize_received records INVALID_OUTPUT / VALIDATION_FAILURE exactly as with the cap off;
+                # nothing here ever publishes it.
+                if retry > 0: rewrites.append({"attempt": retry, "unparseable": True, "cap": cap, "accepted": False})
+                return raw, rewrites
+            if retry == 0: original_ready = output.ready_for_judge
+            count = _cap.word_count(output.learner_message)
+            consistent = output.ready_for_judge == original_ready
+            rewrites.append({"attempt": retry, "word_count": count, "cap": cap, "ready_for_judge": output.ready_for_judge,
+                             "expected_ready_for_judge": original_ready, "accepted": count <= cap and consistent})
+            if not consistent:
+                raise WordRewriteInconsistent("word-limit rewrite changed ready_for_judge; retry the Tutor turn", rewrites)
+            if count <= cap: return raw, rewrites
+            if retry == _cap.MAX_REWRITES:
+                raise WordLimitExceeded(f"Tutor reply exceeded the {cap}-word cap after {_cap.MAX_REWRITES} rewrite requests", rewrites)
+            instruction = _cap.rewrite_instruction(count, cap, output.model_dump(mode="json"))
+            request = LLMRequest(request.logical_role, uuid.uuid4(), request.retry_group_id, retry + 1, request.provider, request.model,
+                                 request.messages + (CanonicalMessage(role="system", content=instruction),),
+                                 request.response_schema_name, request.response_schema_version, request.response_json_schema,
+                                 request.generation_parameters, request.timeout_seconds, request.audit_context)
+            raw = await self.client.send(self.client.prepare(request))
+        raise AssertionError("unreachable")
+    def reserve_tutor(self,db,session_id,learner_text=None,commit=True,auto_reviews_since_learner=0,retry_learner_reply=False):
         from solo_harness.runtime.v04_native import TutorProse,tutor_messages
         from solo_harness.studies.v04_instructional import resolve_instructional_instance
         # The session lock is the stage lease: distinct HTTP idempotency keys may
@@ -164,7 +208,12 @@ class AIExecutionRuntime:
                 controlled = dict(_controlled.state(progress))
                 status = controlled.get("status", "TEACHING")
                 response_mode, pending_doubt = "MOVE", None
-                if learner_text is not None:
+                # A manual retry of a Tutor call that failed on a learner's reply re-uses that already-saved reply (it is the
+                # last message and no Tutor message follows it). Without this a retry raised "waiting for the learner".
+                reply_text = learner_text
+                if reply_text is None and retry_learner_reply and dialogue and dialogue[-1]["role"] == "LEARNER":
+                    reply_text = dialogue[-1]["content"]
+                if reply_text is not None:
                     learner = next((item for item in reversed(dialogue) if item["role"] == "LEARNER"), None)
                     if status == "APPROVED_AWAITING_NEXT":
                         if learner is None:
@@ -193,7 +242,7 @@ class AIExecutionRuntime:
                 elif status != "TEACHING":
                     raise ValueError("controlled C1.1 is waiting for the learner or continuation")
                 from solo_harness.studies.controlled_c1 import unambiguous_reply_feedback
-                verified_reply = _controlled.unambiguous_reply_feedback(move, learner_text, instructional)
+                verified_reply = _controlled.unambiguous_reply_feedback(move, reply_text, instructional)
                 # CHANGED: preserve mature C1 V3.2 prompt verbatim; C2--C4 get
                 # the equivalent move-scoped, schema-identical prompt adapter.
                 # Per-session opt-in recorded at creation: resuming never changes it, and sessions that predate it stay off.
@@ -236,6 +285,11 @@ class AIExecutionRuntime:
                               "pending_doubt_message_id": pending_doubt.get("learner_message_id") if pending_doubt else None})
                 if context_revision:   # auditable per call in llm_calls.request_payload["audit"]; absent means no context was sent
                     audit["c1_conversation_context_revision"] = context_revision
+                if _controlled.section_of(progress) == "C1" and response_mode == "MOVE":
+                    from solo_harness.runtime import tutor_word_cap as _cap
+                    word_cap = _cap.cap_for_move(session.runtime_config_snapshot, move["id"])
+                    if word_cap:   # absent unless the session opted in AND a cap exists: flag-off audit payloads are unchanged
+                        audit["c1_tutor_word_cap"] = word_cap
             else:
                 prompt = v051_tutor_prompt(compiled,progress,context,dialogue,guidance,instructional)
             messages=(CanonicalMessage(role="system",content=prompt),)
@@ -623,7 +677,7 @@ class AIExecutionRuntime:
         # provider I/O and retry sleeps.  A second worker observes SENDING.
         request_payload=dict(call.request_payload); request_body=call.request_body_text; purpose=call.purpose; model=call.model
         call.status="SENDING"; db.commit()
-        transient=[]
+        transient=[]; word_limit_rewrites=[]
         try:
             schema=type("Schema",(),{"__name__":request_payload["schema_name"],"model_json_schema":staticmethod(lambda:request_payload["schema"])})
             request=self._request(purpose,tuple(CanonicalMessage.model_validate(x) for x in request_payload["messages"]),model,schema,request_payload.get("audit") or {})
@@ -635,9 +689,11 @@ class AIExecutionRuntime:
                     transient.append({"attempt":automatic_attempt+1,"error_class":exc.error_class,"message":str(exc)[:500]})
                     if not exc.retryable or automatic_attempt==2: raise
                     await asyncio.sleep(2**automatic_attempt)
+            raw, word_limit_rewrites = await self._enforce_tutor_word_cap(request, prepared, raw, request_payload.get("audit") or {})
             call=db.scalar(select(LLMCall).where(LLMCall.id==call_id).with_for_update())
             if not call or call.status!="SENDING": return
-            call.request_payload={**call.request_payload,"automatic_transport_retries":transient}
+            call.request_payload={**call.request_payload,"automatic_transport_retries":transient,
+                                  **({"tutor_word_limit_rewrites":word_limit_rewrites} if word_limit_rewrites else {})}
             call.provider_request_id=raw.provider_request_id; call.raw_response_text=raw.raw_response_text; call.response_payload=raw.response_payload; call.latency_ms=raw.latency_ms; call.status="RECEIVED"; db.commit()
             next_call = await self._finalize_received(db,call_id)
             if isinstance(next_call, uuid.UUID): await self.execute(db,next_call)
@@ -645,8 +701,14 @@ class AIExecutionRuntime:
             db.rollback()
             call=db.scalar(select(LLMCall).where(LLMCall.id==call_id).with_for_update())
             if call and call.status=="SENDING":
-                call.request_payload={**call.request_payload,"automatic_transport_retries":transient}
-                call.status="FAILED"; call.error_class="TECHNICAL_FAILURE"; call.error_message=str(exc)[:4000]; call.completed_at=datetime.now(timezone.utc); db.commit()
+                rejected = isinstance(exc, TutorDeliveryRejected)
+                rewrites = exc.rewrite_audit if rejected else []
+                call.request_payload={**call.request_payload,"automatic_transport_retries":transient,
+                                      **({"tutor_word_limit_rewrites":rewrites} if rewrites else {})}
+                # Existing behaviour is unchanged for every other exception: FAILED / TECHNICAL_FAILURE.
+                call.status=exc.status if rejected else "FAILED"
+                call.error_class=exc.error_class if rejected else "TECHNICAL_FAILURE"
+                call.error_message=str(exc)[:4000]; call.completed_at=datetime.now(timezone.utc); db.commit()
     def reserve_manual_retry(self,db,session_id,commit=True,authorized_requeue=False):
         """Retry only the server-side operation that is currently on hold.
 
@@ -664,7 +726,7 @@ class AIExecutionRuntime:
                 LLMCall.session_id==session.id, LLMCall.attempt_id==attempt.id,
                 or_(LLMCall.status.in_(("STARTED","SENDING")), and_(LLMCall.status=="RECEIVED", LLMCall.error_class.is_distinct_from("APPLICATION_FAILURE"))),
             ))
-            previous=db.scalar(select(LLMCall).where(LLMCall.session_id==session.id,LLMCall.attempt_id==attempt.id).order_by(LLMCall.started_at.desc()))
+            previous=db.scalar(select(LLMCall).where(LLMCall.session_id==session.id,LLMCall.attempt_id==attempt.id).order_by(func.coalesce(LLMCall.completed_at,LLMCall.started_at).desc(),LLMCall.started_at.desc()))  # most recent outcome, not most recent start
         if active: raise ValueError("an operation is already active")
         if previous and previous.status=="RECEIVED" and previous.error_class=="APPLICATION_FAILURE":
             return previous.id
@@ -690,7 +752,9 @@ class AIExecutionRuntime:
                 call=self.reserve_conversation_judge(db,session_id,commit=False,
                     auto_reviews_since_learner=int(audit.get("auto_reviews_since_learner", 0)))
         elif session.phase=="INTERVENTION_ACTIVE":
-            call=self.reserve_tutor(db,session_id,commit=False)
+            retry_audit=(previous.request_payload or {}).get("audit") or {}
+            call=self.reserve_tutor(db,session_id,commit=False,
+                retry_learner_reply=bool(previous.purpose=="TUTOR" and retry_audit.get("pilot_move_id")))
         elif session.phase=="ASSESSMENT_GENERATING":
             call=self.reserve_assessment(db,session_id,item.id,commit=False)
         elif session.phase=="ASSESSMENT_AWAITING_EVALUATION":

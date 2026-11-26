@@ -38,6 +38,7 @@ from solo_harness.teaching_render import render_tutor_markdown
 from solo_harness.runtime.paas import instrument_snapshot
 from solo_harness.runtime import controlled_executor as _controlled  # CHANGED
 from solo_harness.runtime.controlled_c1_prompt_context import conversation_context_snapshot_entry
+from solo_harness.runtime import tutor_word_cap
 from solo_harness.runtime.assessment_persistence import is_deliverable_f1, is_f1_frozen, is_f1_study, public_projection, submit_f1_response
 from solo_harness.research_time import in_research_timezone
 from solo_harness.telemetry import append_keyboard_batch, append_rrweb_batch, ensure_browser_manifest, record_ui_events
@@ -186,6 +187,10 @@ class ParticipantApplication:
                         # Opt-in is decided once, here, and stamped on the session (default off).
                         **conversation_context_snapshot_entry(
                             unified and getattr(self.settings, "enable_c1_conversation_context", False)),
+                        # Same opt-in rule for the (default-off, limit-free) C1 Tutor word-cap mechanism.
+                        **tutor_word_cap.snapshot_entry(
+                            unified and getattr(self.settings, "enable_c1_tutor_word_caps", False),
+                            getattr(self.settings, "c1_tutor_word_caps", None)),
                         "capture_required_at_join": requires_capture,
                         "capture_required_streams": self.settings.required_capture_streams if requires_capture else "none",
                         "capture_heartbeat_max_age_seconds": self.settings.active_capture_max_age_seconds if requires_capture else None,
@@ -247,7 +252,7 @@ class ParticipantApplication:
                 for progress in db.scalars(select(SubsectionProgress).where(SubsectionProgress.attempt_id.in_(attempt_ids))).all():
                     progress_by_attempt[progress.attempt_id].append(progress)
             messages = db.scalars(
-                select(Message).where(Message.attempt_id.in_(attempt_ids)).order_by(Message.created_at, Message.sequence_no)
+                select(Message).where(Message.attempt_id.in_(attempt_ids)).order_by(Message.attempt_id, Message.sequence_no)  # durable sequence_no, never clock timestamps, orders a transcript
             ).all() if attempt_ids else []
             messages_by_attempt: dict[uuid.UUID, list[Message]] = defaultdict(list)
             for message in messages:
@@ -370,7 +375,12 @@ class ParticipantApplication:
             retryable = bool(operation and (operation.status in ("FAILED", "INVALID_OUTPUT") or operation.error_class in ("REVIEW_HOLD", "APPLICATION_FAILURE") or stale))
             technical_hold = bool(operation and operation.status == "TECHNICAL_HOLD")
             now = session.ended_at or datetime.now(timezone.utc)
-            elapsed_seconds = max(0, int((now - session.started_at).total_seconds())) if session.started_at else 0
+            if now.tzinfo is None:
+                now = now.replace(tzinfo=timezone.utc)
+            started_at = session.started_at
+            if started_at is not None and started_at.tzinfo is None:
+                started_at = started_at.replace(tzinfo=timezone.utc)  # naive DB values are stored as UTC
+            elapsed_seconds = max(0, int((now - started_at).total_seconds())) if started_at else 0
 
             return {
                 "id": session.id,
@@ -578,6 +588,8 @@ def participant_router(application: ParticipantApplication) -> APIRouter:
                 initial_pedagogy_id=x_ekagra_internal_pedagogy,
                 unified_controlled_study=unified,  # CHANGED
                 c1_conversation_context=bool(full_c1 and getattr(application.settings, "enable_c1_conversation_context", False)),
+                c1_tutor_word_caps=(getattr(application.settings, "c1_tutor_word_caps", None)
+                                    if full_c1 and getattr(application.settings, "enable_c1_tutor_word_caps", False) else None),
             )
             # The browser handoff is a one-use capability.  A session UUID alone
             # is never enough to attach to a staff-created pilot session.
