@@ -166,16 +166,35 @@ solo-harness inspect-study
 pytest
 ```
 
-The browser suite requires a disposable PostgreSQL database and never targets the
-collection database. Set `TEST_DATABASE_URL` to that isolated database, then run:
+### C1 browser smoke test
 
-```powershell
-$env:TEST_DATABASE_URL = "postgresql+psycopg://solo_test:solo_test@127.0.0.1:55432/solo_test"
-python -m pytest tests/e2e/test_participant_browser.py -q
+`tests/e2e/test_c1_browser_smoke.py` is the maintained C1 browser smoke test. It starts the real application against a
+**disposable PostgreSQL database that it creates and drops itself**, points the app at an in-process **stub AI provider** (no
+external provider is ever contacted), and drives a real browser with Playwright. It is opt-in: without
+`EKAGRA_E2E_PG_ADMIN_URL` it is skipped and the normal `pytest` run is unaffected.
+
+Provide a throwaway local PostgreSQL server. The admin URL must name an explicit loopback host (the test checks the *effective*
+connection parameters, so `?host=`/`?hostaddr=` overrides to a remote server are refused, as are `PGHOSTADDR`/`PGSERVICE` in the
+environment) and the test only creates and drops its own `ekagra_e2e_<random>` database on it, for example:
+
+```bash
+initdb -D /tmp/ekagra-e2e-pg -U ekagra_test --auth=trust
+pg_ctl -D /tmp/ekagra-e2e-pg -o "-p 54329 -c listen_addresses=127.0.0.1" -l /tmp/ekagra-e2e-pg.log start
+
+EKAGRA_E2E_PG_ADMIN_URL="postgresql+psycopg://ekagra_test@127.0.0.1:54329/postgres" \
+  python -m pytest tests/e2e/test_c1_browser_smoke.py -q
 ```
 
+It uses installed Chrome when available, otherwise `python -m playwright install chromium`. Set `EKAGRA_E2E_HEADED=1` to watch
+it. On failure it saves screenshots, page text and the app log tail under pytest's temp directory and prints the path.
+
+It covers session creation, backend-controlled C1.1 progression and the C1.1 visual, incorrect and correct answers, transcript
+continuity, doubts, provider-failure retry, malformed-output retry, the technical hold, the Judge repair-limit pause for move reviews, and the absence of that pause for doubts. It does
+**not** cover the fixed-assessment screens, Paas, or real model output. `tests/e2e/test_f1_v04_full_walkthrough.py` is a separate,
+older F1 v0.4 script and is unrelated.
+
 The deterministic browser tests use scripted model responses and make no external
-LLM calls. Chromium runs headless in the normal suite. The recorded validation
+LLM calls. The recorded validation
 driver in `scripts/recorded_reconstruction_e2e.py` launches a visible Chromium
 window and requires the real Windows capture preflight to pass.
 

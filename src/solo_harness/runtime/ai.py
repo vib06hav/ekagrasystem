@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from typing import Any, Literal, Protocol
 import httpx
 from pydantic import BaseModel, ConfigDict
-from sqlalchemy import and_, func, or_, select
+from sqlalchemy import and_, or_, select
 from solo_harness.config import Settings
 from solo_harness.db.models import AssessmentInstance, AssessmentResponse, Attempt, ConversationJudgeDecision, LLMCall, Message, Session, StudyVersion, SubsectionProgress, V04Evaluation
 from solo_harness.runtime.engine import ConversationJudgeRejected, SessionRuntime
@@ -67,6 +67,17 @@ def _decode(value):
 _MAX_AUTONOMOUS_REVIEWS = 6
 
 
+def _c1_repair_limit_reached(action, pilot_review, reviewed, audit) -> bool:
+    """True only for a controlled C1 MOVE review whose Judge CONTINUE is the _MAX_AUTONOMOUS_REVIEWS-th consecutive one.
+
+    Doubt reviews never match: the move is already approved and credited, so the existing bounded doubt behaviour (the learner
+    can keep talking) is kept. C2-C4 (same shared branch) and non-controlled v0.5 flows never match either."""
+    audit = audit or {}
+    return bool(action == "CONTINUE" and pilot_review and reviewed >= _MAX_AUTONOMOUS_REVIEWS
+                and audit.get("pilot_review_mode") == "MOVE_REVIEW"
+                and str(audit.get("subsection_id") or "").startswith("C1."))
+
+
 def move_answer_reply_exists(rows, move_id, before_sequence) -> bool:
     """True when a learner message lies inside this move's own window.
 
@@ -115,6 +126,25 @@ class AIExecutionRuntime:
     def _science(self):
         from solo_harness.studies.scientific_v04 import load_scientific_v04
         return load_scientific_v04(self.settings.study_dir)
+    def _pause_after_repair_limit(self, db, session, audit, call, out, reviewed):
+        """Record one JUDGE_REPAIR_LIMIT_EXHAUSTED delivery exception for the active C1 subsection (idempotent).
+
+        Runs inside the Judge-application transaction (nothing is committed here). Learner answers, Tutor/Judge rows and the
+        transcript are untouched; the subsection is not completed and no progression happens. If the subsection is no longer
+        ACTIVE (already paused, or advanced) nothing is recorded, so reprocessing can never create a second exception.
+        """
+        attempt = db.get(Attempt, session.current_attempt_id)
+        active = db.scalar(select(SubsectionProgress).where(
+            SubsectionProgress.attempt_id == attempt.id, SubsectionProgress.subsection_id == audit["subsection_id"],
+            SubsectionProgress.status == "ACTIVE"))
+        if active is None:
+            return False
+        self.runtime.record_v051_delivery_exception(db, session.id, audit["subsection_id"], {
+            "reason": "JUDGE_REPAIR_LIMIT_EXHAUSTED", "move_id": audit.get("pilot_move_id"),
+            "review_mode": audit.get("pilot_review_mode"), "conversation_judge_call_id": str(call.id),
+            "judge_guidance": out.guidance, "consecutive_continue_decisions": reviewed,
+            "limit": _MAX_AUTONOMOUS_REVIEWS}, commit=False)
+        return True
     async def _enforce_tutor_word_cap(self, request, prepared, raw, audit):
         """Optional C1 length cap. Returns (raw, []) untouched unless the session stamped a cap for this MOVE reply."""
         cap = audit.get("c1_tutor_word_cap")
@@ -550,8 +580,15 @@ class AIExecutionRuntime:
                     # compiled into the next Tutor request, rather than merely
                     # being displayed or left for an external caller to use.
                     reviewed = int(audit.get("auto_reviews_since_learner", 0))
-                    next_call = self.reserve_tutor(db, session.id, commit=False,
-                        auto_reviews_since_learner=(reviewed if pilot_review else (0 if decision.action == "ADVANCE" else reviewed)))
+                    if _c1_repair_limit_reached(decision.action, pilot_review, reviewed, audit):
+                        # C1 move reviews only (doubt reviews and C2-C4, which share this branch, keep their behaviour): the Judge has asked for a repair
+                        # _MAX_AUTONOMOUS_REVIEWS times in a row. Stop generating Tutor turns and record an explicit,
+                        # auditable staff-review state through the existing delivery-exception lifecycle, rather than
+                        # publishing one more unreviewed Tutor message and silently returning to TEACHING.
+                        self._pause_after_repair_limit(db, session, audit, call, out, reviewed)
+                    else:
+                        next_call = self.reserve_tutor(db, session.id, commit=False,
+                            auto_reviews_since_learner=(reviewed if pilot_review else (0 if decision.action == "ADVANCE" else reviewed)))
                 db.commit(); return next_call or decision
             if call.purpose in ("ASSESSMENT_WRITER","SEMANTIC_REVIEW"):
                 # A received assessment role is applied as its own durable result.
@@ -726,7 +763,11 @@ class AIExecutionRuntime:
                 LLMCall.session_id==session.id, LLMCall.attempt_id==attempt.id,
                 or_(LLMCall.status.in_(("STARTED","SENDING")), and_(LLMCall.status=="RECEIVED", LLMCall.error_class.is_distinct_from("APPLICATION_FAILURE"))),
             ))
-            previous=db.scalar(select(LLMCall).where(LLMCall.session_id==session.id,LLMCall.attempt_id==attempt.id).order_by(func.coalesce(LLMCall.completed_at,LLMCall.started_at).desc(),LLMCall.started_at.desc()))  # most recent outcome, not most recent start
+            # Most recently STARTED operation: the same key the participant view uses to decide what to show, so Retry always acts on the
+            # operation the learner is looking at. (Ordering by completion time is wrong: a Judge reserved in the same transaction that
+            # completes its Tutor has started_at = transaction start < the Tutor's completed_at, so a received-but-unapplied Judge
+            # response would lose to its own Tutor and become unrecoverable.) Completion only breaks exact start ties, uncompleted first.
+            previous=db.scalar(select(LLMCall).where(LLMCall.session_id==session.id,LLMCall.attempt_id==attempt.id).order_by(LLMCall.started_at.desc(),LLMCall.completed_at.desc().nulls_first()))
         if active: raise ValueError("an operation is already active")
         if previous and previous.status=="RECEIVED" and previous.error_class=="APPLICATION_FAILURE":
             return previous.id

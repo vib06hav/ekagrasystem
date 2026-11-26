@@ -94,7 +94,9 @@
     {% elif view.retryable %}
       {% if view.phase == 'INTERVENTION_ACTIVE' %}{{ timeline(view) }}{% endif %}<div class="action-card" data-generation-error><h2>That step could not be completed</h2><p>Your work is saved. Try the same step again when you are ready.</p><form hx-post="/session/actions/retry" hx-target="#session-main" hx-swap="outerHTML" method="post"><input type="hidden" name="idempotency_key" value="{{ new_key }}"><button class="retry-button">Retry</button></form></div>
     {% elif view.technical_hold %}
-      <div class="action-card" data-technical-hold><h2>Technical hold</h2><p>Your work and assessment remain saved. Study staff must resolve this technical issue before this step can continue.</p></div>
+      {# Terminal state: no retry control. During teaching the conversation stays visible; the saved-work wording is stage-specific so it never claims an assessment exists before one does. #}
+      {% if view.phase == 'INTERVENTION_ACTIVE' %}{{ timeline(view) }}{% endif %}
+      <div class="action-card" data-technical-hold data-hold-stage="{{ 'teaching' if view.phase == 'INTERVENTION_ACTIVE' else 'assessment' }}"><h2>Technical hold</h2><p>{% if view.phase == 'INTERVENTION_ACTIVE' %}Your conversation and your responses so far are saved.{% elif view.phase == 'ASSESSMENT_GENERATING' %}Your progress is saved.{% else %}Your assessment responses remain saved.{% endif %} Study staff must resolve this technical issue before {% if view.phase == 'ASSESSMENT_GENERATING' %}your assessment can be prepared{% else %}this step can continue{% endif %}.</p></div>
     {% elif view.phase == 'SECTION_COMPLETE' and view.transition_summary %}
       {% include "partials/transition_summary.html" %}
     {% elif view.phase == 'SECTION_COMPLETE' %}

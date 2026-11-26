@@ -9,6 +9,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import json
+import os
 import sys
 import uuid
 from datetime import datetime, timedelta, timezone
@@ -115,29 +116,92 @@ def test_manual_retry_of_a_failed_opening_tutor_call_is_unchanged():
         base._close_db(db)
 
 
-def test_manual_retry_picks_the_most_recent_outcome_not_the_most_recent_start():
+def _judge_that_fails_to_apply_once(room, llm):
+    """Tutor ready -> Judge reserved in the Tutor's own finalize transaction -> its saved response fails to apply locally."""
+    real, state = room.runtime.apply_v051_conversation_judge, {"n": 0}
+
+    def flaky(*args, **kwargs):
+        state["n"] += 1
+        if state["n"] == 1:
+            raise RuntimeError("simulated local application failure")
+        return real(*args, **kwargs)
+    room.runtime.apply_v051_conversation_judge = flaky
+    llm.who = room.who
+    room.script(cont.filler("C1.1-P1-M01"))
+    asyncio.run(room.ai.execute(room.db, room.ai.reserve_tutor(room.db, room.sid, commit=True)))
+
+
+def test_retry_targets_the_operation_the_participant_sees_including_a_received_unapplied_judge_response():
+    """Regression for an ordering defect: a Judge is reserved in the same transaction that completes its Tutor, so its started_at
+    (transaction start) can precede that Tutor's completed_at. Ordering retry by completion made the Tutor win, so the saved
+    Judge response became unrecoverable ("no recoverable operation") while the participant was shown a Retry card."""
     db = base._db()
     try:
         room, llm = make_room(db, "P1")
-        llm.fail_next_tutor = True
-        llm.who = room.who
-        failed_id = room.ai.reserve_tutor(db, room.sid)
-        asyncio.run(room.ai.execute(db, failed_id))
-        failed = db.get(LLMCall, failed_id)
-        # A sibling row that STARTED later but FINISHED earlier and is not retryable. By start time it would win.
-        sibling = LLMCall(session_id=failed.session_id, attempt_id=failed.attempt_id, purpose="TUTOR", status="SUCCEEDED",
-                          retry_group_id=uuid.uuid4(), retry_number=0, provider=failed.provider, model=failed.model,
-                          request_payload=failed.request_payload, request_body_text=failed.request_body_text,
-                          generation_parameters=failed.generation_parameters,
-                          started_at=failed.started_at + timedelta(seconds=1),
-                          completed_at=failed.started_at + timedelta(seconds=2))
-        failed.completed_at = failed.started_at + timedelta(seconds=30)
-        db.add(sibling); db.commit()
-        room.script(cont.filler("C1.1-P1-M01"))
-        retry_id = room.ai.reserve_manual_retry(db, room.sid, commit=True)
-        assert db.get(LLMCall, retry_id).request_payload["retry_of"] == str(failed_id)
+        _judge_that_fails_to_apply_once(room, llm)
+        db.expire_all()
+        tutor = db.scalars(select(LLMCall).where(LLMCall.purpose == "TUTOR")).one()
+        judge = db.scalars(select(LLMCall).where(LLMCall.purpose == "CONVERSATION_JUDGE")).one()
+        assert (judge.status, judge.error_class, judge.completed_at) == ("RECEIVED", "APPLICATION_FAILURE", None)
+        # Reproduce the PostgreSQL timestamps (SQLite only has 1-second resolution): Judge starts BEFORE the Tutor completes.
+        t0 = datetime(2026, 1, 1, 12, 0, 0, tzinfo=timezone.utc)
+        tutor.started_at, tutor.completed_at = t0, t0 + timedelta(milliseconds=48)
+        judge.started_at = t0 + timedelta(milliseconds=33)
+        db.commit()
+        view = _app(db, room).view(room.sid)
+        assert view["retryable"] is True and view["pending"] is False         # the participant is offered Retry for the Judge call
+        calls_before = len(db.scalars(select(LLMCall)).all())
+        assert room.ai.reserve_manual_retry(db, room.sid, commit=True) == judge.id      # ... and Retry acts on that same call
+        assert len(db.scalars(select(LLMCall)).all()) == calls_before         # re-applies the saved response: no new provider call
+        asyncio.run(room.ai._finalize_received(db, judge.id))
+        db.expire_all()
+        assert db.get(LLMCall, judge.id).status == "SUCCEEDED" and room.status() == "APPROVED_AWAITING_NEXT"
     finally:
         base._close_db(db)
+
+
+def test_retry_ordering_breaks_exact_start_ties_towards_the_unfinished_call():
+    db = base._db()
+    try:
+        room, llm = make_room(db, "P1")
+        _judge_that_fails_to_apply_once(room, llm)
+        db.expire_all()
+        t0 = datetime(2026, 1, 1, 12, 0, 0, tzinfo=timezone.utc)
+        for call in db.scalars(select(LLMCall)).all():                          # identical start instants
+            call.started_at = t0
+        db.scalars(select(LLMCall).where(LLMCall.purpose == "TUTOR")).one().completed_at = t0 + timedelta(milliseconds=50)
+        db.commit()
+        judge = db.scalars(select(LLMCall).where(LLMCall.purpose == "CONVERSATION_JUDGE")).one()
+        assert room.ai.reserve_manual_retry(db, room.sid, commit=True) == judge.id
+    finally:
+        base._close_db(db)
+
+
+@pytest.mark.skipif(not os.environ.get("EKAGRA_STAGE3_DATABASE_URL"),
+                    reason="set EKAGRA_STAGE3_DATABASE_URL (disposable, migrated PostgreSQL) for the PostgreSQL run")
+def test_retry_of_an_unapplied_judge_response_on_postgresql_real_timestamps():
+    import test_controlled_c11_pilot_contract as pilot
+    from solo_harness.db.engine import make_session_factory
+    from solo_harness.runtime.ai import AIExecutionRuntime
+    with make_session_factory(os.environ["EKAGRA_STAGE3_DATABASE_URL"])() as db:
+        runtime, sid = pilot._controlled_runtime(db, "P1")
+        ai = AIExecutionRuntime(runtime, pilot._ControlledPilotClient(), pilot._pilot_settings())
+        real, state = runtime.apply_v051_conversation_judge, {"n": 0}
+
+        def flaky(*args, **kwargs):
+            state["n"] += 1
+            if state["n"] == 1:
+                raise RuntimeError("simulated local application failure")
+            return real(*args, **kwargs)
+        runtime.apply_v051_conversation_judge = flaky
+        asyncio.run(ai.execute(db, ai.reserve_tutor(db, sid, commit=True)))
+        db.expire_all()
+        judge = db.scalars(select(LLMCall).where(LLMCall.session_id == sid, LLMCall.purpose == "CONVERSATION_JUDGE")).one()
+        assert (judge.status, judge.error_class) == ("RECEIVED", "APPLICATION_FAILURE")
+        # The participant is shown a Retry card for this call, and Retry acts on that very call (it used to be refused).
+        view = _app(db, SimpleNamespace(ai=ai)).view(sid)
+        assert view["retryable"] is True and view["pending"] is False
+        assert ai.reserve_manual_retry(db, sid, commit=True) == judge.id
 
 
 # ------------------------------------------------------------------------------------------------ participant view
@@ -573,10 +637,9 @@ def test_invalid_cap_in_the_environment_fails_when_settings_are_built_not_at_joi
 
 # ------------------------------------------------------------------------------------------------ UI states
 def _render(view):
-    from jinja2 import Environment, FileSystemLoader, select_autoescape
-    root = Path(__file__).parent.parent / "src/solo_harness/templates"
-    environment = Environment(loader=FileSystemLoader(str(root)), autoescape=select_autoescape(["html"]))
-    return environment.get_template("partials/session_main.html").render(view=view, new_key="test", settings=None)
+    """Render exactly as the app does (its own Jinja environment, filters and autoescape)."""
+    from solo_harness.web import templates
+    return templates.env.get_template("partials/session_main.html").render(view=view, new_key="test", settings=None)
 
 
 def test_invalid_output_renders_the_retry_state_and_technical_hold_renders_the_staff_review_state():
@@ -607,5 +670,25 @@ def test_invalid_output_renders_the_retry_state_and_technical_hold_renders_the_s
         html = _render(view)
         assert "data-technical-hold" in html and "Study staff must resolve" in html
         assert "data-generation-error" not in html and "/session/actions/retry" not in html
+        # Teaching-stage hold: the conversation stays visible and the copy never claims an assessment exists.
+        assert 'data-hold-stage="teaching"' in html and "data-conversation" in html
+        assert "Your conversation and your responses so far are saved." in html
+        assert "assessment" not in html.split("data-technical-hold", 1)[1].lower()
+        for internal in ("WORD_LIMIT_EXHAUSTED", "TECHNICAL_HOLD", "Traceback", "provider", "llm_call"):
+            assert internal not in html, internal
     finally:
         base._close_db(db)
+
+
+@pytest.mark.parametrize("phase,expected,forbidden", [
+    ("ASSESSMENT_GENERATING", "Your progress is saved.", "assessment responses"),
+    ("ASSESSMENT_AWAITING_EVALUATION", "Your assessment responses remain saved.", "conversation"),
+])
+def test_assessment_stage_technical_hold_wording_and_no_retry_control(phase, expected, forbidden):
+    """Assessment-stage holds: the saved-work claim matches what exists, the transcript is not shown, and there is no retry."""
+    from test_v051_frontend import _view
+    html = _render(_view(phase=phase, technical_hold=True, attempt_status=phase))
+    card = html.split("data-technical-hold", 1)[1].split("</div>", 1)[0]
+    assert 'data-hold-stage="assessment"' in html and expected in card and forbidden not in card
+    assert "Study staff must resolve this technical issue" in card
+    assert "/session/actions/retry" not in html and "data-generation-error" not in html and "data-conversation" not in html
