@@ -108,9 +108,10 @@ def test_c2_c3_frontend_shows_grid_notation_and_preserves_subjective_newlines():
         package = construct_fixed_assessment(compiled, compiled.assessment_families[section]['forms'][0])
         view = _view(phase='ASSESSMENT_ACTIVE', f1_public_assessment=package['public'])
         html = tpl.render(view=view, new_key='test', settings=None)
-        assert html.count('class="assessment-bit-grid"') == (1 if section == 'C2' else 3)
+        # MCQ grids plus, since C2 Phase 1, the subjective prompt's own grid (one for C2, one for C3), rendered as a <pre> block
+        assert html.count('class="assessment-bit-grid"') == (2 if section == 'C2' else 4)
         assert '1 1 1 0' in html or '1 1 0 0' in html  # one of the displayed grids
-        assert 'class="assessment-subjective-prompt"' in html
+        assert 'class="assessment-subjective-prompt is-structured"' in html  # multi-line prompt: grid + cases rendered as blocks
         assert 'name="mcq1_answer"' in html and 'name="mcq3_answer"' in html
         assert 'correct_option_id' not in html and 'score_anchor' not in html
         if section == 'C3':
