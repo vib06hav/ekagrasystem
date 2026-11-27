@@ -615,7 +615,7 @@ class AIExecutionRuntime:
                             visual=None
                             if not prior_current:
                                 visual=_controlled.visual_descriptor(move, pilot_progress.instructional_state["verified_instructional_instance"], "prompt" if move["learner_response_policy"] == "guided" else "complete")  # CHANGED
-                            elif (out.ready_for_judge and move["visual"]
+                            elif (out.ready_for_judge and _controlled.has_visual(move)
                                   and move["learner_response_policy"] == "guided"
                                   and audit.get("pilot_response_mode", "MOVE") == "MOVE"):  # CHANGED: a doubt reply is not the move's answer
                                 all_rows=db.scalars(select(Message).where(Message.attempt_id==attempt.id).order_by(Message.sequence_no)).all()

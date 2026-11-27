@@ -104,8 +104,12 @@
 </figure>
 {% endif %}
 
+{# C2 Phase 2: the shared 2-D parity component renders any descriptor that carries a server-built c2_grid model. #}
+{% from "partials/session/parity_grid.html" import pg_figure %}
+{% if visual and visual.c2_grid is defined %}{{ pg_figure(visual) }}{% endif %}
+
 {# CHANGED: one passive science-card renderer for C2--C4; never Tutor HTML. #}
-{% if visual and visual.subsection_id is defined and visual.subsection_id[:2] in ('C2', 'C3', 'C4') %}
+{% if visual and visual.c2_grid is not defined and visual.subsection_id is defined and visual.subsection_id[:2] in ('C2', 'C3', 'C4') %}
 {% set facts = visual.fixed_cases %}
 {% set concealed = visual.stage == 'prompt' %}
 <figure class="controlled-c11-visual unified-check-visual" data-unified-visual="{{ visual.component }}" data-visual-mode="{{ visual.mode }}" data-visual-stage="{{ visual.stage }}">

@@ -125,9 +125,30 @@ def instance(subsection_id, pedagogy_id):
                                           sort_keys=True, ensure_ascii=False).encode()).hexdigest()}
 
 
+def has_visual(move):
+    """Does this move show a passive visual?  C2 moves always do (Phase 2 grid component); other sections follow their contract."""
+    if move["id"].startswith("C2."):
+        from solo_harness.runtime import controlled_c2_visuals
+        return controlled_c2_visuals.has_visual(move["id"])
+    return bool(move.get("visual"))
+
+
 def visual_descriptor(move, instructional_instance, stage="complete"):
     if move["id"].startswith("C1."):
         return controlled_c1.visual_descriptor(move, instructional_instance, stage)
+    if move["id"].startswith("C2."):
+        # Phase 2: a data-driven 2-D grid model, computed from the parity arithmetic and checked against the contract.  It is a
+        # separate model from the Tutor/Judge facts (_selected_facts), so no live prompt changes; fixed_cases is deliberately
+        # empty so no answer-bearing fact is persisted with a prompt-stage visual.
+        if stage not in ("prompt", "complete"):
+            raise ValueError("invalid controlled visual stage")
+        from solo_harness.runtime import controlled_c2_visuals as c2v
+        subsection = move["id"].split("-")[0]
+        authored = move.get("visual") or {}
+        return {"component": authored.get("component") or c2v.COMPONENT[subsection],
+                "mode": authored.get("mode") or "c2_phase2_" + move["id"].split("-", 1)[1].lower(),
+                "stage": stage, "subsection_id": subsection, "fixed_cases": {},
+                "c2_grid": c2v.build(move["id"], stage)}
     if not move.get("visual"):
         return None
     if stage not in ("prompt", "complete"):

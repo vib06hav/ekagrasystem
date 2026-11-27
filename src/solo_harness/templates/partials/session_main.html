@@ -29,6 +29,8 @@
 <div class="conversation" data-conversation>
 {% if not view.timeline %}<div class="empty">This section is ready to begin.</div>{% endif %}
 {% set study = namespace(section='') %}
+{% set pg_page = namespace(on=false) %}{% for it in view.timeline %}{% if it.kind == 'message' and it.visual and it.visual.c2_grid is defined %}{% set pg_page.on = true %}{% endif %}{% endfor %}
+{% if pg_page.on %}{% include "partials/session/parity_grid_styles.html" %}{% endif %}
 {% for item in view.timeline %}
   {% if item.kind == 'message' %}
     <article class="message {{ item.role|lower }}"{% if item.role == 'TUTOR' %} data-tutor-message-sequence="{{ item.sequence_no }}"{% if study.section %} data-study-section="{{ study.section }}"{% endif %}{% endif %}><div class="message-meta"><span>{% if item.role == 'TUTOR' %}Study assistant{% else %}You{% endif %}</span><time>{{ item.timestamp.strftime('%H:%M:%S') }}</time></div>{% if item.role == 'TUTOR' %}<div class="tutor-content" data-teaching-render="markdown-v1">{{ item.content | tutor_markdown }}</div>{% if item.visual %}{% include "partials/session/controlled_c11_visual.html" %}{% endif %}{% else %}{{ item.content }}{% endif %}</article>

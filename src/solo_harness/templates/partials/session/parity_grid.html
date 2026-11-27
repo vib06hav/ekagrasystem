@@ -1,0 +1,85 @@
+{# C2 Phase 2: shared two-dimensional parity visual.  Renders ONLY the server-built view-model (runtime/controlled_c2_visuals.py);
+   never model-generated markup.  Every state is shown with a symbol and text as well as colour; screen-reader text describes
+   what is visible and never more (a hidden answer is absent from the model, so it cannot appear here). #}
+{% set pg_role_text = {'data': 'data bit', 'row_parity': 'row-parity bit', 'col_parity': 'column-parity bit', 'corner': 'corner parity bit', 'slot': 'corner, not added yet'} %}
+{% set pg_flag_text = {'changed': 'changed bit', 'located': 'located cell', 'corrected': 'corrected bit', 'selected': 'given in the question', 'pending': 'value hidden until you answer'} %}
+{% set pg_flag_badge = {'changed': 'Δ', 'located': '◎', 'corrected': '✓', 'selected': '▣'} %}
+
+{% macro pg_badges(flags) %}{% for f in flags %}{% if f in pg_flag_badge %}<span class="pg-badge" aria-hidden="true">{{ pg_flag_badge[f] }}</span>{% endif %}{% endfor %}{% endmacro %}
+{% macro pg_sr(role, flags) %}<span class="pg-sr">{{ pg_role_text[role] }}{% for f in flags %}{% if f in pg_flag_text %}, {{ pg_flag_text[f] }}{% endif %}{% endfor %}</span>{% endmacro %}
+
+{% macro pg_chip(chip, what) %}{% if chip %}
+  <span class="pg-chip is-{{ chip.state }}"><span class="pg-chip-icon" aria-hidden="true">{{ '✓' if chip.state == 'pass' else ('✗' if chip.state == 'fail' else '?') }}</span>{% if chip.ones is not none %}<span class="pg-chip-n" aria-hidden="true">{{ chip.ones }}</span>{% endif %}<span class="pg-sr">{{ what }}: {% if chip.state == 'pending' %}result shown after your answer{% else %}{{ chip.ones }} {{ 'one' if chip.ones == 1 else 'ones' }}, {{ 'even' if chip.ones % 2 == 0 else 'odd' }}, {{ 'PASS' if chip.state == 'pass' else 'FAIL' }}{% endif %}</span></span>
+{% endif %}{% endmacro %}
+
+{% macro pg_grid(p) %}
+  <div class="pg-scroll" role="region" tabindex="0" aria-label="{{ p.title or 'Parity grid' }}">
+  <table class="pg-table" data-pg-grid>
+    <caption class="pg-sr">{{ p.title or 'Parity grid' }}: {{ p.dims }}</caption>
+    <thead><tr><td class="pg-blank" aria-hidden="true"></td>
+      {% for h in p.col_headers %}<th scope="col" class="pg-head{{ ' is-parity' if h.kind == 'parity' }}">{{ h.text }}</th>{% endfor %}
+      {% if p.row_checks %}<th scope="col" class="pg-head is-check">Row check</th>{% endif %}</tr></thead>
+    <tbody>
+    {% for row in p.rows %}{% set r = loop.index0 %}
+      <tr{% if r in p.failed_rows %} class="is-fail-line"{% endif %}>
+        <th scope="row" class="pg-head is-row{{ ' is-parity' if p.row_headers[r].kind == 'parity' }}">{{ p.row_headers[r].text }}</th>
+        {% for c in row %}
+          <td class="pg-cell pg-{{ c.role }}{% for f in c.flags %} is-{{ f }}{% endfor %}{% if loop.index0 in p.failed_cols %} in-fail-col{% endif %}" data-role="{{ c.role }}">
+            {% if c.role != 'slot' %}<span class="pg-val">{{ c.v }}</span>{% endif %}{{ pg_badges(c.flags) }}{{ pg_sr(c.role, c.flags) }}
+          </td>
+        {% endfor %}
+        {% if p.row_checks %}<td class="pg-check">{{ pg_chip(p.row_checks[r], 'Row ' ~ (r + 1) ~ ' check') }}</td>{% endif %}
+      </tr>
+    {% endfor %}
+    </tbody>
+    {% if p.col_checks %}<tfoot><tr><th scope="row" class="pg-head is-row is-check">Column check</th>
+      {% for chip in p.col_checks %}<td class="pg-check">{{ pg_chip(chip, 'Column ' ~ loop.index ~ ' check') }}</td>{% endfor %}
+      {% if p.row_checks %}<td></td>{% endif %}</tr></tfoot>{% endif %}
+  </table>
+  </div>
+{% endmacro %}
+
+{% macro pg_frame(p) %}
+  <ol class="pg-frame" aria-label="{{ p.title or 'Bit frame' }}" data-pg-frame>
+  {% for c in p.cells %}
+    <li class="pg-cell pg-{{ c.role }}{% for f in c.flags %} is-{{ f }}{% endfor %}" data-role="{{ c.role }}">
+      <span class="pg-pos" aria-hidden="true">{{ 'parity' if c.role == 'row_parity' else c.pos }}</span><span class="pg-val">{{ c.v }}</span>{{ pg_badges(c.flags) }}
+      <span class="pg-sr">{{ c.label }}, {{ 'parity bit' if c.role == 'row_parity' else 'data bit' }}{% for f in c.flags %}{% if f in pg_flag_text %}, {{ pg_flag_text[f] }}{% endif %}{% endfor %}</span>
+    </li>
+  {% endfor %}
+  </ol>
+  {% if p.result %}<div class="pg-result is-{{ p.result.state }}">
+    {% if p.result.state == 'pending' %}Check result shown after your answer{% else %}<span aria-hidden="true">{{ '✓' if p.result.state == 'pass' else '✗' }}</span>
+    {{ 'PASS' if p.result.state == 'pass' else 'FAIL' }} · {{ p.result.ones }} {{ 'one' if p.result.ones == 1 else 'ones' }} ({{ p.result.parity }}) — the even-parity rule is {{ 'satisfied' if p.result.state == 'pass' else 'broken' }}{% endif %}
+  </div>{% endif %}
+{% endmacro %}
+
+{% macro pg_table(p) %}
+  <div class="pg-scroll" role="region" tabindex="0" aria-label="{{ p.title or 'Comparison' }}">
+  <table class="pg-compare" role="table"><caption class="pg-sr">{{ p.title }}</caption>
+    <thead role="rowgroup"><tr role="row">{% for h in p.headers %}<th scope="col" role="columnheader">{{ h }}</th>{% endfor %}</tr></thead>
+    <tbody role="rowgroup">{% for row in p.rows %}<tr role="row">{% for cell in row %}<td role="cell" data-label="{{ p.headers[loop.index0] }}">{% if cell.get('chip') %}<span class="pg-tag is-{{ cell.get('chip') }}"><span aria-hidden="true">{{ '✓' if cell.get('chip') == 'pass' else '⚠' }}</span> {{ cell.text }}</span>{% else %}{{ cell.text }}{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody>
+  </table></div>
+{% endmacro %}
+
+{% macro pg_card(p) %}
+  <ul class="pg-card">{% for item in p['items'] %}<li><span class="pg-icon" aria-hidden="true">{{ item.icon }}</span><span>{{ item.text }}</span></li>{% endfor %}</ul>
+{% endmacro %}
+
+{% macro pg_figure(visual) %}
+{% set g = visual.c2_grid %}
+<figure class="controlled-c11-visual unified-check-visual pg-figure" data-unified-visual="{{ visual.component }}" data-visual-mode="{{ visual.mode }}" data-visual-stage="{{ visual.stage }}" data-pg-version="{{ g.version }}" data-pg-layout="{{ g.layout }}">
+  <figcaption>{{ {'C2.1': 'Single parity', 'C2.2': 'Two-dimensional parity', 'C2.3': 'Locating and correcting one flipped cell', 'C2.4': 'Two flipped cells'}[visual.subsection_id] }}</figcaption>
+  <div class="pg-panels pg-{{ g.layout }}">
+  {% for p in g.panels %}
+    <section class="pg-panel">
+      {% if p.get('title') %}<h4 class="pg-title">{{ p.get('title') }}</h4>{% endif %}
+      {% if p.kind == 'grid' %}{{ pg_grid(p) }}{% elif p.kind == 'frame' %}{{ pg_frame(p) }}{% elif p.kind == 'table' %}{{ pg_table(p) }}{% elif p.kind == 'card' %}{{ pg_card(p) }}{% endif %}
+      {% if p.get('caption') %}<p class="pg-caption">{{ p.get('caption') }}</p>{% endif %}
+    </section>
+  {% endfor %}
+  </div>
+  {% if g.notes %}<ul class="pg-notes">{% for n in g.notes %}<li>{{ n }}</li>{% endfor %}</ul>{% endif %}
+  {% if g.legend %}<p class="pg-legend" aria-hidden="true">{{ g.legend|join(' · ') }}</p>{% endif %}
+</figure>
+{% endmacro %}

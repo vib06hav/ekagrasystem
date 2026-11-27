@@ -69,12 +69,11 @@ def test_c4_group_a_introduction_does_not_preview_group_b():
 
 
 # CHANGED: no section's approved visual may be a caption-only science card.
-def test_c2_conditional_correction_and_c3_receiver_inference_are_visible():
+def test_c3_receiver_inference_is_visible():
     template = Environment(loader=FileSystemLoader('src/solo_harness/templates'),
         undefined=StrictUndefined).get_template('partials/session/controlled_c11_visual.html')
     for subsection, pedagogy, move_index, marker, expected in (
-        ('C2.3', 'P1', 3, 'data-correction-example', 'Proposed corrected grid:'),
-        ('C2.3', 'P2', 3, 'data-correction-example', 'Proposed corrected grid:'),
+        # C2.3 conditional correction is rendered by the shared 2-D grid component since C2 Phase 2: see tests/test_c2_visual_*.py
         ('C3.2', 'P3', 4, 'data-receiver-inference-summary', 'Passing all checks does not prove'),
         ('C3.2', 'P2', 4, 'data-receiver-inference-summary', 'Passing all checks does not prove'),
     ):
