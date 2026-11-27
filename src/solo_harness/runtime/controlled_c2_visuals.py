@@ -22,43 +22,91 @@ question), pending (value hidden), slot (not part of the figure yet).
 """
 from __future__ import annotations
 
+from contextvars import ContextVar
 from functools import lru_cache
 
 from solo_harness.runtime import parity_grid as pg
 
-VERSION = "c2.parity_visual.v1"
+VERSION = "c2.parity_visual.v2"      # v2 (Phase 3): adds the "steps" panel and the "differs" flag; v1 records still render
 CONVENTION = "even"
 
 # one stable component name per subsection: the projection that upgrades prompt -> complete keys on (move, component)
 COMPONENT = {"C2.1": "parity", "C2.2": "parity_grid", "C2.3": "parity_grid", "C2.4": "parity_grid"}
 LEGEND = {"changed": "Δ changed bit", "located": "◎ located cell", "corrected": "✓ corrected bit",
-          "selected": "▣ given in the question", "pending": "? hidden until you answer"}
+          "selected": "▣ given in the question", "pending": "? hidden until you answer",
+          "differs": "≠ (not equal to): the checking bit that differs between the two cases"}
 
 
 # --------------------------------------------------------------------------------------------------------- contract data
-@lru_cache(maxsize=1)
-def _facts() -> dict:
-    from solo_harness.runtime.controlled_executor import contract
-    fixed = contract("C2")["fixed_cases"]
+_CONTRACT_ID: ContextVar = ContextVar("c2_visual_contract_id", default=None)
+
+
+def _facts(contract_id=None) -> dict:
+    """Verified facts of the contract version being rendered: the explicit id, else the one ``build`` is working for, else the active one."""
+    from solo_harness.runtime import controlled_executor as executor
+    return _facts_for(contract_id or _CONTRACT_ID.get() or executor.ACTIVE_CONTRACT_ID["C2"])
+
+
+@lru_cache(maxsize=4)
+def _facts_for(contract_id: str) -> dict:
+    from solo_harness.runtime import controlled_executor as executor
+    fixed = executor.contract("C2", contract_id)["fixed_cases"]
     data = pg.parse_grid(fixed["C2.2"]["data_grid"])
     full = pg.encode(data, CONVENTION)
     # the visual layer must agree with the audited contract; fail loudly (at first use) if it ever stops doing so
     assert pg.format_grid(full) == fixed["C2.2"]["complete_transmitted_grid"], "C2.2 grid differs from the contract"
     assert pg.format_grid(pg.parse_grid(fixed["C2.3"]["initial_grid"])) == pg.format_grid(full)
     assert pg.format_grid(pg.parse_grid(fixed["C2.4"]["initial_grid"])) == pg.format_grid(full)
-    corruption = fixed["C2.3"]["receiver_corruption"]
-    cell = _cell_of(corruption["changed_position"])
-    assert pg.format_grid(pg.flip(full, [cell])) == corruption["received_grid"]
-    assert pg.locate_single(pg.flip(full, [cell]), CONVENTION) == cell
-    assert fixed["C2.3"]["localized_position"] == corruption["changed_position"]
+    cells = {}
+    for subsection in ("C2.2", "C2.3"):                       # each subsection owns its corruption example; they may differ
+        corruption = fixed[subsection]["receiver_corruption"]
+        cells[subsection] = _cell_of(corruption["changed_position"])
+        assert pg.format_grid(pg.flip(full, [cells[subsection]])) == corruption["received_grid"], subsection
+        assert pg.locate_single(pg.flip(full, [cells[subsection]]), CONVENTION) == cells[subsection], subsection
+        check = pg.check(pg.flip(full, [cells[subsection]]), CONVENTION)
+        assert [f"R{i + 1}" for i in check["failed_rows"]] + [f"C{j + 1}" for j in check["failed_cols"]] == corruption["failed_groups"], subsection
+    assert fixed["C2.3"]["localized_position"] == fixed["C2.3"]["receiver_corruption"]["changed_position"]
+    arrangements = []
+    for case in fixed["C2.4"]["two_bit_cases"]:
+        pair = tuple(_cell_of(p) for p in case["flipped_positions"])
+        r_f, c_f = pg.syndrome(pg.flip(full, pair), CONVENTION)
+        assert [f"R{i + 1}" for i in r_f] == case["failed_rows"] and [f"C{j + 1}" for j in c_f] == case["failed_columns"], case["name"]
+        assert pg.relation(*pair) == case["name"], case["name"]
+        arrangements.append((case["name"], _ARRANGEMENT_NAME[case["name"]], pair))
+    assert [a[0] for a in arrangements] == ["same_row", "same_column", "different_rows_and_columns"]
     frame = [int(b) for b in fixed["C2.1"]["initial_valid_complete_transmitted_frame"]]
     assert pg.group_valid(frame, CONVENTION)
-    return {"fixed": fixed, "data": data, "full": full, "cell": cell, "frame": frame,
+    return {"fixed": fixed, "data": data, "full": full, "cell22": cells["C2.2"], "cell23": cells["C2.3"], "arrangements": tuple(arrangements), "frame": frame,
             "payload": fixed["C2.1"]["payload"], "parity_bit": fixed["C2.1"]["appended_parity_bit"]}
+
+
+_facts.cache_clear = _facts_for.cache_clear                       # tests that swap the contract clear this
 
 
 def _ones(n: int) -> str:
     return f"{n} one" if n == 1 else f"{n} ones"
+
+
+_ARRANGEMENT_NAME = {"same_row": "Same row", "same_column": "Same column", "different_rows_and_columns": "Different rows and columns"}
+
+
+def _group_list(rows, cols, n_rows) -> str:
+    """'row 1 and column 2' / 'row 2, the bottom row and columns 1, 3 and 4' (generated from the computed checks)."""
+    items = [("the bottom row" if i == n_rows - 1 else f"row {i + 1}") for i in rows]
+    if len(cols) == 1:
+        items.append(f"column {cols[0] + 1}")
+    elif cols:
+        items.append("columns " + ", ".join(str(c + 1) for c in cols[:-1]) + f" and {cols[-1] + 1}")
+    return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
+
+
+def _word(n: int) -> str:
+    words = ("no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine")
+    return words[n] if 0 <= n < len(words) else str(n)
+
+
+def _cap(text: str) -> str:
+    return text[:1].upper() + text[1:]
 
 
 def _cell_of(text: str) -> pg.Cell:
@@ -185,6 +233,11 @@ def card_panel(items, *, title=None) -> dict:
     return {"kind": "card", "title": title, "items": items}
 
 
+def steps_panel(steps, *, title=None) -> dict:
+    """An ordered explanation, one idea per step (used to restructure dense consolidation moves, not to add content)."""
+    return {"kind": "steps", "title": title, "items": [{"n": i, "text": text} for i, text in enumerate(steps, start=1)]}
+
+
 def _model(layout, panels, notes=(), *, stage) -> dict:
     return {"version": VERSION, "layout": layout, "stage": stage, "panels": panels, "notes": [n for n in notes if n]}
 
@@ -233,10 +286,15 @@ def _c21(ped, idx, stage):
     # idx == 5
     panels = [frame_panel(one, title="Position 3 flipped" if not prompt else "Received frame A", changed=() if prompt else (3,)),
               frame_panel(alt, title="Position 1 flipped" if not prompt else "Received frame B", changed=() if prompt else (1,))]
-    return _model("side", panels, [] if prompt else [
-        "Both frames fail the same check, yet different positions changed, so one overall result cannot say which. "
-        "Detection notices a violation, localization names a position, correction restores the original. "
-        "Single parity also misses every even-flip pattern. (These are instructor-built alternatives; a receiver sees only one frame.)"], stage=stage)
+    if prompt:
+        return _model("side", panels, (), stage=stage)
+    case_a, case_b = _frame_case("one_flip_position_3"), _frame_case("alternative_one_flip_position_1")
+    steps = [f"Both frames fail the same check, yet different positions changed (position {case_a['flipped_positions'][0]} and position "
+             f"{case_b['flipped_positions'][0]}), so one overall result cannot say which.",
+             "Detection notices that the rule is violated; localization names which position changed; correction restores the original value.",
+             "Single parity therefore has two limitations: it cannot locate a changed bit, and it misses every even number of flips."]
+    return _model("stack", [panels[0], panels[1], steps_panel(steps, title="Putting it together")], [
+        "These are instructor-built alternatives; a receiver sees only one frame."], stage=stage)
 
 
 # ----------------------------------------------------------------------------------------------------------------- C2.2
@@ -246,7 +304,7 @@ def _c22(ped, idx, stage):
     prompt = stage == "prompt"
     rp, cp = pg.row_parities(data), pg.column_parities(data)
     corner = full[2][3]
-    cell = f["cell"]
+    cell = f["cell22"]
     received = pg.flip(full, [cell])
     if idx == 1:
         if ped == "P3":
@@ -267,7 +325,8 @@ def _c22(ped, idx, stage):
         if ped == "P3":
             good = [r[:3] + [rp[i]] for i, r in enumerate(data)]
             bad = [r[:3] + [1 - rp[i]] for i, r in enumerate(data)]
-            mk = lambda rows, t: grid_panel([r + [0] * 0 for r in rows] + [[0, 0, 0, 0]], title=t, parts=("rowpar",), checks="rows")
+            mk = lambda rows, t: grid_panel([r + [0] * 0 for r in rows] + [[0, 0, 0, 0]], title=t, parts=("rowpar",), checks="rows",
+                                            flags=_flag((0, 3), (1, 3), flag="differs"))
             return _model("side", [mk(good, "Correct row-parity bits"), mk(bad, "Incorrect row-parity bits")],
                           [f"Row {''.join(map(str, data[0]))}: appending {rp[0]} gives {pg.count_ones(data[0]) + rp[0]} ones (PASS); appending {1 - rp[0]} gives "
                            f"{pg.count_ones(data[0]) + 1 - rp[0]} (FAIL). Row {''.join(map(str, data[1]))}: appending {rp[1]} gives {pg.count_ones(data[1]) + rp[1]} (PASS); "
@@ -279,8 +338,8 @@ def _c22(ped, idx, stage):
     if idx == 3:
         if ped == "P3":
             col = [r[0] for r in data]
-            good = custom_grid(col + [cp[0]], row_roles=["data", "data", "col_parity"], title="Correct bit")
-            bad = custom_grid(col + [1 - cp[0]], row_roles=["data", "data", "col_parity"], title="Incorrect bit")
+            good = custom_grid(col + [cp[0]], row_roles=["data", "data", "col_parity"], title="Correct bit", flags=_flag((2, 0), flag="differs"))
+            bad = custom_grid(col + [1 - cp[0]], row_roles=["data", "data", "col_parity"], title="Incorrect bit", flags=_flag((2, 0), flag="differs"))
             return _model("side", [good, bad], [f"Column C1 holds {''.join(map(str, col))}. Appending {cp[0]} gives {pg.count_ones(col) + cp[0]} ones (PASS); appending "
                                                f"{1 - cp[0]} gives {pg.count_ones(col) + 1 - cp[0]} (FAIL). All three correct column-parity bits are {', '.join(map(str, cp))}."], stage=stage)
         panel = grid_panel(full, title="Column-parity bits", parts=("rowpar", "colpar"), pending_parts=("colpar",) if prompt else (), checks="both")
@@ -290,31 +349,43 @@ def _c22(ped, idx, stage):
     if idx == 4:
         if ped == "P3":
             right = pg.flip(full, [(2, 3)])
-            return _model("side", [grid_panel(full, title=f"Corner = {corner}"), grid_panel(right, title=f"Corner = {1 - corner}")],
+            return _model("side", [grid_panel(full, title=f"Corner = {corner}", flags=_flag((2, 3), flag="differs")),
+                                   grid_panel(right, title=f"Corner = {1 - corner}", flags=_flag((2, 3), flag="differs"))],
                           [f"Corner {corner}: bottom row {''.join(map(str, full[2]))} ({_ones(pg.count_ones(full[2]))}) and rightmost column "
                            f"{''.join(str(r[3]) for r in full)} ({_ones(pg.count_ones([r[3] for r in full]))}) both pass. Corner {1 - corner}: bottom row "
                            f"{''.join(map(str, right[2]))} ({_ones(pg.count_ones(right[2]))}) and rightmost column {''.join(str(r[3]) for r in right)} "
                            f"({_ones(pg.count_ones([r[3] for r in right]))}) both fail."], stage=stage)
         panel = grid_panel(full, title="Complete grid", pending_parts=("corner",) if prompt else (), hide_checks=("row3", "col4") if prompt else ())
-        return _model("single", [panel], [] if prompt else [
-            f"The corner is the parity of the row-parity bits ({', '.join(map(str, rp))}) and also of the column-parity bits ({', '.join(map(str, cp))}): "
-            f"both give {corner}. It completes the bottom row ({''.join(map(str, full[2]))}) and the rightmost column "
-            f"({''.join(str(r[3]) for r in full)}). All seven groups pass."], stage=stage)
+        if prompt:
+            return _model("single", [panel], (), stage=stage)
+        right_col = [r[3] for r in full]
+        steps = [f"Rightmost column: the row-parity bits are {', '.join(map(str, rp))} ({_ones(pg.count_ones(rp))}), so the corner must be {corner} "
+                 "for this column to hold an even number of 1s.",
+                 f"Bottom row: the column-parity bits are {', '.join(map(str, cp))} ({_ones(pg.count_ones(cp))}), so the corner must be {corner} "
+                 "for this row to hold an even number of 1s.",
+                 f"Both derivations give {corner}: one corner bit completes the bottom row ({''.join(map(str, full[2]))}, {_ones(pg.count_ones(full[2]))}) and the "
+                 f"rightmost column ({''.join(map(str, right_col))}, {_ones(pg.count_ones(right_col))}). All seven groups pass."]
+        return _model("stack", [panel, steps_panel(steps, title="Why the corner is " + str(corner))], (), stage=stage)
     # idx == 5
     fl = _flag(cell, flag="changed")
+    check = pg.check(received, CONVENTION)
+    n_rows, n_cols = len(received), len(received[0])
+    failed = _group_list(check["failed_rows"], check["failed_cols"], n_rows)
+    passing = _group_list([i for i in range(n_rows) if i not in check["failed_rows"]], [j for j in range(n_cols) if j not in check["failed_cols"]], n_rows)
     if ped == "P3":
+        before, after = full[cell[0]][cell[1]], received[cell[0]][cell[1]]
         return _model("side", [grid_panel(full, title="Valid grid"), grid_panel(received, title="Received grid", flags=fl)],
-                      ["Valid: all seven groups pass. After R1C2 flips 0→1, row 1 and column 2 fail; the other five groups still pass."], stage=stage)
+                      [f"Valid: all seven groups pass. After {pg.label(cell)} flips {before}→{after}, {failed} fail; the other "
+                       f"{_word(n_rows + n_cols - len(check['failed_rows']) - len(check['failed_cols']))} groups still pass."], stage=stage)
     panel = grid_panel(received, title="Received grid", flags=fl, pending_checks=prompt)
     return _model("single", [panel], [] if prompt else [
-        "Row 1 and column 2 fail; row 2, the bottom row and columns 1, 3 and 4 pass. The receiver checks all seven complete groups, "
-        "including those that contain checking cells."], stage=stage)
+        f"{_cap(failed)} fail; {passing} pass. The receiver checks all seven complete groups, including those that contain checking cells."], stage=stage)
 
 
 # ----------------------------------------------------------------------------------------------------------------- C2.3
 def _c23(ped, idx, stage):
     f = _facts()
-    full, cell = f["full"], f["cell"]
+    full, cell = f["full"], f["cell23"]
     received = pg.flip(full, [cell])
     check = pg.check(received, CONVENTION)
     prompt = stage == "prompt"
@@ -363,12 +434,18 @@ def _c23(ped, idx, stage):
 
 
 # ----------------------------------------------------------------------------------------------------------------- C2.4
-ARRANGEMENTS = (("same_row", "Same row", ((0, 0), (0, 1))), ("same_column", "Same column", ((0, 0), (1, 0))),
-                ("different_rows_and_columns", "Different rows and columns", ((0, 0), (1, 1))))
-_ARRANGEMENT_NOTE = {
-    "same_row": "Row 1 contains both flips, so it still has an even number of 1s (PASS). Columns 1 and 2 each contain one flip (FAIL). The corruption is detected.",
-    "same_column": "Rows 1 and 2 each contain one flip (FAIL); column 1 contains both flips (PASS). The corruption is detected.",
-    "different_rows_and_columns": "Rows 1 and 2 and columns 1 and 2 each contain exactly one flip, so four groups fail. The corruption is detected."}
+def _arrangements():
+    return _facts()["arrangements"]
+
+
+def _arrangement_note(key, cells) -> str:
+    (r1, c1), (r2, c2) = cells
+    if key == "same_row":
+        return (f"Row {r1 + 1} contains both flips, so it still has an even number of 1s (PASS). Columns {c1 + 1} and {c2 + 1} each contain one flip (FAIL). "
+                "The corruption is detected.")
+    if key == "same_column":
+        return (f"Rows {r1 + 1} and {r2 + 1} each contain one flip (FAIL); column {c1 + 1} contains both flips (PASS). The corruption is detected.")
+    return (f"Rows {r1 + 1} and {r2 + 1} and columns {c1 + 1} and {c2 + 1} each contain exactly one flip, so four groups fail. The corruption is detected.")
 
 
 def _flip_panel(full, cells, title, *, pending=False):
@@ -389,12 +466,12 @@ def _c24(ped, idx, stage):
                       [] if prompt else ["Two distinct transmitted cells will flip. They can be any two of the 12 cells: two data cells, two checking cells, or one of each."],
                       stage=stage)
     if idx in (2, 3, 4):
-        key, name, cells = ARRANGEMENTS[idx - 2]
+        key, name, cells = _arrangements()[idx - 2]
         if ped == "P3" and idx == 2:
-            panels = [_flip_panel(full, ARRANGEMENTS[0][2], "Same row"), _flip_panel(full, ARRANGEMENTS[1][2], "Same column")]
+            panels = [_flip_panel(full, _arrangements()[0][2], "Same row"), _flip_panel(full, _arrangements()[1][2], "Same column")]
             return _model("side", panels, ["Same row: the row passes and the two columns fail. Same column: the column passes and the two rows fail. Both are detected, in different ways."], stage=stage)
         if ped == "P3" and idx == 3:
-            panels = [_flip_panel(full, c, n) for _, n, c in ARRANGEMENTS]
+            panels = [_flip_panel(full, c, n) for _, n, c in _arrangements()]
             return _model("side", panels, ["Every arrangement fails at least one group, so all three are detected. Different rows and columns fail two rows and two columns."], stage=stage)
         if ped == "P3" and idx == 4:
             return _model("single", [_arrangement_table(full, with_pairs=False)], [
@@ -403,7 +480,7 @@ def _c24(ped, idx, stage):
         original = grid_panel(full, title="Original (valid) grid", flags=_flag(*cells, flag="selected"), checks="none")
         if prompt:
             return _model("single", [original], (), stage=stage)
-        return _model("side", [original, _flip_panel(full, cells, f"Received: {name.lower()}")], [_ARRANGEMENT_NOTE[key]], stage=stage)
+        return _model("side", [original, _flip_panel(full, cells, f"Received: {name.lower()}")], [_arrangement_note(key, cells)], stage=stage)
     # idx == 5
     table = _arrangement_table(full, with_pairs=not prompt, with_verdict=not prompt, single_row=True)
     notes = [] if prompt else [
@@ -415,7 +492,7 @@ def _c24(ped, idx, stage):
 def _arrangement_table(full, *, with_pairs=True, with_verdict=True, single_row=False) -> dict:
     headers = ["Arrangement", "Flipped cells", "Failed groups"] + (["Detected"] if with_verdict else []) + (["Explanations that fit this pattern"] if with_pairs else [])
     rows = []
-    for key, name, cells in ARRANGEMENTS:
+    for key, name, cells in _arrangements():
         r_f, c_f = pg.syndrome(pg.flip(full, cells), CONVENTION)
         failed = ", ".join([f"R{i + 1}" for i in r_f] + [f"C{j + 1}" for j in c_f])
         row = [{"text": name}, {"text": ", ".join(pg.label(c) for c in cells)}, {"text": failed}]
@@ -425,7 +502,7 @@ def _arrangement_table(full, *, with_pairs=True, with_verdict=True, single_row=F
             row.append({"text": f"{pg.pairs_sharing_pattern(full, cells)} different two-cell pairs", "chip": "warn"})
         rows.append(row)
     if single_row:
-        cell = _facts()["cell"]
+        cell = _facts()["cell23"]
         r_f, c_f = pg.syndrome(pg.flip(full, [cell]), CONVENTION)
         failed = ", ".join([f"R{i + 1}" for i in r_f] + [f"C{j + 1}" for j in c_f])
         same = sum(1 for x in pg.all_cells(full) if pg.syndrome(pg.flip(full, [x]), CONVENTION) == (r_f, c_f))
@@ -457,14 +534,19 @@ def has_visual(move_id: str) -> bool:
     return True
 
 
-def build(move_id: str, stage: str) -> dict:
-    """The view-model for ``move_id`` at ``stage`` ('prompt' only differs for guided P2 moves)."""
+def build(move_id: str, stage: str, contract_id: str | None = None) -> dict:
+    """The view-model for ``move_id`` at ``stage`` ('prompt' only differs for guided P2 moves), for the given contract version
+    (default: the active one).  A session passes the version it is bound to, so a V2 session keeps seeing its own example."""
     if stage not in ("prompt", "complete"):
         raise ValueError("invalid visual stage")
     subsection, ped, idx = parse_move_id(move_id)
     if not 1 <= idx <= 5:
         raise ValueError("invalid move number")
-    model = _BUILDERS[subsection](ped, idx, stage if ped == "P2" else "complete")
+    token = _CONTRACT_ID.set(contract_id)
+    try:
+        model = _BUILDERS[subsection](ped, idx, stage if ped == "P2" else "complete")
+    finally:
+        _CONTRACT_ID.reset(token)
     model["legend"] = legend(model)
     return model
 
@@ -475,4 +557,4 @@ def legend(model: dict) -> list[str]:
         cells = panel["cells"] if panel["kind"] == "frame" else [c for row in panel.get("rows", []) for c in row] if panel["kind"] == "grid" else []
         for cell in cells:
             used.update(cell["flags"])
-    return [LEGEND[k] for k in ("changed", "located", "corrected", "selected", "pending") if k in used]
+    return [LEGEND[k] for k in ("changed", "located", "corrected", "selected", "differs", "pending") if k in used]

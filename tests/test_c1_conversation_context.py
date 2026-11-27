@@ -328,14 +328,19 @@ def test_judge_prompts_are_byte_identical_to_before_this_milestone():
 
 
 def test_c2_c3_c4_tutor_prompts_are_unchanged_and_carry_no_context():
-    from solo_harness.runtime.controlled_executor import contract as unified, instance
+    from solo_harness.runtime.controlled_executor import LEGACY_CONTRACT_ID, contract as unified, instance
     from solo_harness.runtime.controlled_unified_prompts import tutor_prompt
     digest, count = hashlib.sha256(), 0
     for section in ("C2", "C3", "C4"):
-        for sub, block in unified(section)["subsections"].items():
+        # C2 is evaluated under its ORIGINAL contract version (V2), the one every persisted session is bound to: its prompts must stay
+        # byte-identical to what they were before contract versioning existed.  (V3 has its own tests.)
+        legacy = LEGACY_CONTRACT_ID.get(section)
+        for sub, block in unified(section, legacy)["subsections"].items():
             for ped in ("P1", "P2", "P3"):
                 for i, move in enumerate(block["moves_by_pedagogy"][ped]):
-                    text = tutor_prompt(SimpleNamespace(), {}, [], None, instance(sub, ped), move, i)
+                    if legacy:
+                        move = {**move, "contract_id": legacy}
+                    text = tutor_prompt(SimpleNamespace(), {}, [], None, instance(sub, ped, legacy), move, i)
                     assert "conversation_context" not in text
                     digest.update(text.encode())
                     count += 1

@@ -12,15 +12,31 @@ from solo_harness.runtime.v051_conversation import ConversationJudgeOutput, V051
 from solo_harness.runtime.controlled_executor import contract, contract_hash
 
 
+def _section_contract(move):
+    """The contract version THIS move belongs to: the one the session is bound to (carried on the move), else the active one."""
+    return contract(move["id"].split("-")[0].split(".")[0], move.get("contract_id"))
+
+
+def _policy(move) -> dict:
+    return _section_contract(move).get("prompt_policy") or {}
+
+
 def guided_question(move):
     # CHANGED: author the question from the move's stored teacher-script; the
     # full exact_delivery is NEVER returned or sent to the Tutor/Judge.
     section, pedagogy, _ = move["id"].split("-")
     if pedagogy != "P2":
         return None
-    authored = contract(section.split(".", 1)[0])["subsections"][section]["moves_by_pedagogy"][pedagogy]
+    authored = _section_contract(move)["subsections"][section]["moves_by_pedagogy"][pedagogy]
     original = next(item for item in authored if item["id"] == move["id"])
     scripted = original.get("exact_delivery", "")
+    if _policy(move).get("restore_full_authored_question"):
+        # The authoritative source is the authored ``Ask:`` segment, up to the next authored segment (Hint / Follow through).  The earlier
+        # pattern stopped at the FIRST question mark, so a two-part question reached the Tutor as only its first part.
+        match = re.search(r"\bASK(?:\s+ONCE)?\s*:\s*[“\"']?(.*?)(?=\s+(?:Hint|Follow through)\b|$)", scripted, re.I | re.S)
+        if not match or not match.group(1).strip().strip('“”"\' '):
+            raise ValueError("missing authored P2 question for " + move["id"])
+        return match.group(1).strip().strip('“”"\' ')
     match = re.search(r"\bASK(?:\s+ONCE)?\s*:\s*[“\"']?(.{1,360}?\?)", scripted, re.I | re.S)
     if not match:
         raise ValueError("missing authored P2 question for " + move["id"])
@@ -31,7 +47,7 @@ def _selected_facts(move):
     subsection = move["id"].split("-")[0]
     section = subsection.split(".")[0]
     index = int(move["id"].split("-M")[-1])
-    facts = contract(section)["fixed_cases"][subsection]
+    facts = _section_contract(move)["fixed_cases"][subsection]
     # CHANGED: never send the entire section's casebook, next-move examples,
     # or exact_delivery. Map the fixed case bank to the current move stage.
     selections = {
@@ -105,7 +121,7 @@ def _card(move):
     return {"id": move["id"], "policy": move["learner_response_policy"],
             "instructional_action": move["source_instructional_action"],
             "delivery_requirement": move["completion_evidence"],
-            "required_concepts": {ref: contract(subsection.split(".")[0])["subsections"][subsection]["content_reference_legend"][ref]
+            "required_concepts": {ref: _section_contract(move)["subsections"][subsection]["content_reference_legend"][ref]
                                   for ref in move["required_content_refs"]},
             "guided_question": guided_question(move), "visual_descriptor": move.get("visual")}
 
@@ -117,11 +133,19 @@ def tutor_prompt(compiled, context, dialogue, guidance, instance, move, index, v
     scoped = _dialogue_for_move(dialogue, move["id"])
     question_pending = move["learner_response_policy"] == "guided" and response_mode == "MOVE" and not any(
         m["role"] == "LEARNER" for m in scoped)
+    facts, card, notice = _selected_facts(move), _card(move), None
+    if question_pending and _policy(move).get("question_stage_answer_isolation"):
+        from solo_harness.runtime import c2_answer_isolation as isolation
+        if isolation.isolation_applies(move):
+            facts, card, notice = isolation.question_stage_facts(move, facts), isolation.question_stage_card(move, card, facts), isolation.NOTICE
+        elif isolation.wording_only(move):          # facts are not answer-bearing; the authored requirement and objective wording are
+            card = isolation.question_stage_card(move, card, facts)
     payload = {"source_contract_sha256": contract_hash(_progress_for(move)),
-               "active_move": _card(move), "verified_facts_for_active_move_only": _selected_facts(move),
+               "active_move": card, "verified_facts_for_active_move_only": facts,
                "response_mode": response_mode, "first_move_of_subsection": index == 0,
                "first_guided_question_turn": question_pending,
                "current_move_dialogue": scoped, "pending_post_approval_doubt": pending_doubt,
+               **({"question_stage_notice": notice} if notice else {}),
                "judge_repair_guidance_if_any": (guidance or {}).get("next_allowed_instruction")
                    if (guidance or {}).get("last_action") == "CONTINUE" else None,
                "runtime_rules": {"next_requires_learner_action": True, "no_mastery_gate": True,
@@ -153,7 +177,9 @@ required) has occurred. Return only the Tutor JSON schema."""
 
 def _progress_for(move):
     from types import SimpleNamespace
-    return SimpleNamespace(subsection_id=move["id"].split("-")[0])
+    bound = move.get("contract_id")
+    return SimpleNamespace(subsection_id=move["id"].split("-")[0],
+                           instructional_state={"controlled_executor": {"contract_id": bound}} if bound else {})
 
 
 def judge_prompt(compiled, context, dialogue, instance, move, index, last_move, prior_evidence,

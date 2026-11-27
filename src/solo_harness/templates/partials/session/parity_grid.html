@@ -2,8 +2,8 @@
    never model-generated markup.  Every state is shown with a symbol and text as well as colour; screen-reader text describes
    what is visible and never more (a hidden answer is absent from the model, so it cannot appear here). #}
 {% set pg_role_text = {'data': 'data bit', 'row_parity': 'row-parity bit', 'col_parity': 'column-parity bit', 'corner': 'corner parity bit', 'slot': 'corner, not added yet'} %}
-{% set pg_flag_text = {'changed': 'changed bit', 'located': 'located cell', 'corrected': 'corrected bit', 'selected': 'given in the question', 'pending': 'value hidden until you answer'} %}
-{% set pg_flag_badge = {'changed': 'Δ', 'located': '◎', 'corrected': '✓', 'selected': '▣'} %}
+{% set pg_flag_text = {'changed': 'changed bit', 'located': 'located cell', 'corrected': 'corrected bit', 'selected': 'given in the question', 'differs': 'not equal: the checking bit that differs between the two cases', 'pending': 'value hidden until you answer'} %}
+{% set pg_flag_badge = {'changed': 'Δ', 'located': '◎', 'corrected': '✓', 'selected': '▣', 'differs': '≠'} %}
 
 {% macro pg_badges(flags) %}{% for f in flags %}{% if f in pg_flag_badge %}<span class="pg-badge" aria-hidden="true">{{ pg_flag_badge[f] }}</span>{% endif %}{% endfor %}{% endmacro %}
 {% macro pg_sr(role, flags) %}<span class="pg-sr">{{ pg_role_text[role] }}{% for f in flags %}{% if f in pg_flag_text %}, {{ pg_flag_text[f] }}{% endif %}{% endfor %}</span>{% endmacro %}
@@ -66,6 +66,10 @@
   <ul class="pg-card">{% for item in p['items'] %}<li><span class="pg-icon" aria-hidden="true">{{ item.icon }}</span><span>{{ item.text }}</span></li>{% endfor %}</ul>
 {% endmacro %}
 
+{% macro pg_steps(p) %}
+  <ol class="pg-steps">{% for item in p['items'] %}<li><span class="pg-step-n" aria-hidden="true">{{ item.n }}</span><span>{{ item.text }}</span></li>{% endfor %}</ol>
+{% endmacro %}
+
 {% macro pg_figure(visual) %}
 {% set g = visual.c2_grid %}
 <figure class="controlled-c11-visual unified-check-visual pg-figure" data-unified-visual="{{ visual.component }}" data-visual-mode="{{ visual.mode }}" data-visual-stage="{{ visual.stage }}" data-pg-version="{{ g.version }}" data-pg-layout="{{ g.layout }}">
@@ -74,7 +78,7 @@
   {% for p in g.panels %}
     <section class="pg-panel">
       {% if p.get('title') %}<h4 class="pg-title">{{ p.get('title') }}</h4>{% endif %}
-      {% if p.kind == 'grid' %}{{ pg_grid(p) }}{% elif p.kind == 'frame' %}{{ pg_frame(p) }}{% elif p.kind == 'table' %}{{ pg_table(p) }}{% elif p.kind == 'card' %}{{ pg_card(p) }}{% endif %}
+      {% if p.kind == 'grid' %}{{ pg_grid(p) }}{% elif p.kind == 'frame' %}{{ pg_frame(p) }}{% elif p.kind == 'table' %}{{ pg_table(p) }}{% elif p.kind == 'card' %}{{ pg_card(p) }}{% elif p.kind == 'steps' %}{{ pg_steps(p) }}{% endif %}
       {% if p.get('caption') %}<p class="pg-caption">{{ p.get('caption') }}</p>{% endif %}
     </section>
   {% endfor %}

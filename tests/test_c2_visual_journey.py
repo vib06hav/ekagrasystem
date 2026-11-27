@@ -51,7 +51,7 @@ def test_every_c2_move_persists_exactly_one_grid_visual_at_its_first_message(jou
         visuals = [m.instructional_trace["pilot_visual"] for m in messages if m.instructional_trace.get("pilot_visual")]
         assert visuals, move_id
         first = visuals[0]
-        assert first["subsection_id"] == move_id.split("-")[0] and first["c2_grid"]["version"] == "c2.parity_visual.v1"
+        assert first["subsection_id"] == move_id.split("-")[0] and first["c2_grid"]["version"] == "c2.parity_visual.v2"
         assert first["fixed_cases"] == {}                                    # nothing answer-bearing is stored beside the model
         assert messages[0].instructional_trace.get("pilot_visual"), "the visual belongs to the move's FIRST message"
 

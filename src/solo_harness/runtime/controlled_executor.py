@@ -32,14 +32,39 @@ def write_state(progress, value):
     progress.instructional_state = {**(progress.instructional_state or {}), state_key(progress): value}
 
 
-@lru_cache(maxsize=3)
-def contract(section):
+# Side-by-side, versioned contracts.  A session binds to ONE version when its section is reached and keeps it (see ``bound_contract_id``);
+# the superseded file is never edited.  Sections without an entry have a single contract file (the original naming).
+CONTRACT_FILES = {
+    "C2": {"EKAGRAAI_CONTROLLED_C2_V2": "controlled_c2_contracts.json",          # original, preserved byte-for-byte
+           "EKAGRAAI_CONTROLLED_C2_V3": "controlled_c2_contracts_v3.json"},      # independent C2.3 example, answer isolation, full questions
+}
+ACTIVE_CONTRACT_ID = {"C2": "EKAGRAAI_CONTROLLED_C2_V3"}                         # used for sessions that reach the section from now on
+LEGACY_CONTRACT_ID = {"C2": "EKAGRAAI_CONTROLLED_C2_V2"}                         # what every session persisted before versioning is bound to
+
+
+def contract(section, contract_id=None):
+    """The reviewed contract for ``section``.  ``contract_id=None`` means the version ACTIVE for new sessions; a session's own version
+    is obtained with ``bound_contract_id`` and passed explicitly, so a persisted session never silently switches version."""
     if section == "C1":
         return controlled_c1.contract()
     if section not in SECTIONS:
         raise ValueError(f"unsupported controlled section: {section}")
-    path = Path(__file__).parent.parent / "studies" / f"controlled_{section.lower()}_contracts.json"
+    return _load_contract(section, contract_id or ACTIVE_CONTRACT_ID.get(section))
+
+
+@lru_cache(maxsize=8)
+def _load_contract(section, contract_id):
+    files = CONTRACT_FILES.get(section)
+    if files is None:
+        name = f"controlled_{section.lower()}_contracts.json"
+    elif contract_id in files:
+        name = files[contract_id]
+    else:
+        raise ValueError(f"unknown {section} contract version: {contract_id}")
+    path = Path(__file__).parent.parent / "studies" / name
     result = json.loads(path.read_text(encoding="utf-8"))
+    if files is not None and result.get("contract_id") != contract_id:
+        raise ValueError(f"{name} does not carry the contract id {contract_id}")
     subsections = result["subsections"]
     actual = [m for cell in subsections.values() for track in cell["moves_by_pedagogy"].values() for m in track]
     if len(actual) != MOVE_COUNTS[section] or len({m["id"] for m in actual}) != len(actual):
@@ -57,12 +82,20 @@ def contract(section):
     return result
 
 
+def contract_sha256(data):
+    return hashlib.sha256(json.dumps(data, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode()).hexdigest()
+
+
+def bound_contract_id(progress):
+    """The contract version a session's section is bound to, or ``None`` if nothing is recorded (then: the active version)."""
+    record = ((getattr(progress, "instructional_state", None) or {}).get("controlled_executor") or {})
+    return record.get("contract_id") if isinstance(record, dict) else None
+
+
 def contract_hash(progress=None):
     if progress is None or section_of(progress) == "C1":
         return controlled_c1.contract_hash()
-    payload = json.dumps(contract(section_of(progress)), sort_keys=True,
-                         ensure_ascii=False, separators=(",", ":"))
-    return hashlib.sha256(payload.encode()).hexdigest()
+    return contract_sha256(contract(section_of(progress), bound_contract_id(progress)))
 
 
 def is_controlled(progress):
@@ -80,16 +113,43 @@ def initial_state(subsection_id, full_c1=False, unified=False):
         return {"controlled_c11": controlled_c1.new_c1_state() if full_c1 else controlled_c1.new_c11_state()}
     if not unified or section not in ("C2", "C3", "C4"):
         return {}
-    data = contract(section)
-    identity = hashlib.sha256(json.dumps(data, sort_keys=True, ensure_ascii=False,
-                                         separators=(",", ":")).encode()).hexdigest()
+    data = contract(section)                                    # a section reached from now on binds to the ACTIVE version
+    identity = contract_sha256(data)
     return {"controlled_executor": {"section": section, "contract_id": data["contract_id"],
                                     "contract_sha256": identity, "move_index": 0,
                                     "status": "TEACHING", "approval_version": 0}}
 
 
+def pin_to_session_version(db, progress) -> bool:
+    """One contract version per session and subsection.
+
+    ``initial_state`` runs inside the (protected) engine without session context, so a progress row created for a LATER attempt would bind
+    to the version that is active NOW.  Before such a row is first used, this adopts the version its session's earlier rows are bound to.
+    Only a pristine row (move 0, TEACHING, no instance computed) is ever rebound; anything in progress is left alone.  Returns True if the
+    row was rebound.  If earlier rows disagree with each other, nothing is changed."""
+    from sqlalchemy import select
+    from solo_harness.db.models import SubsectionProgress
+    current = progress.instructional_state or {}
+    record = current.get("controlled_executor")
+    if (not isinstance(record, dict) or record.get("move_index") != 0 or record.get("status") != "TEACHING"
+            or current.get("verified_instructional_instance") is not None):
+        return False
+    earlier = db.scalars(select(SubsectionProgress).where(
+        SubsectionProgress.session_id == progress.session_id, SubsectionProgress.subsection_id == progress.subsection_id,
+        SubsectionProgress.id != progress.id)).all()
+    ids = {((row.instructional_state or {}).get("controlled_executor") or {}).get("contract_id") for row in earlier} - {None}
+    if len(ids) != 1:
+        return False
+    pinned = next(iter(ids))
+    if pinned == record.get("contract_id"):
+        return False
+    data = contract(section_of(progress), pinned)                  # raises if the pinned version is not available
+    progress.instructional_state = {**current, "controlled_executor": {**record, "contract_id": pinned, "contract_sha256": contract_sha256(data)}}
+    return True
+
+
 def moves(progress):
-    return contract(section_of(progress))["subsections"][progress.subsection_id]["moves_by_pedagogy"][progress.pedagogy_id]
+    return contract(section_of(progress), bound_contract_id(progress))["subsections"][progress.subsection_id]["moves_by_pedagogy"][progress.pedagogy_id]
 
 
 def active_move(compiled, progress):
@@ -98,10 +158,15 @@ def active_move(compiled, progress):
     if not is_controlled(progress):
         raise ValueError("this subsection has no controlled-execution ledger")
     current = state(progress)
-    if (current.get("contract_id") != contract(section_of(progress))["contract_id"]
-            or current.get("contract_sha256") != contract_hash(progress)):
+    # The session is checked against the contract it is BOUND to (not the one now active), so superseding a contract version never
+    # strands or silently re-targets a session that is already in progress.
+    try:
+        bound = contract(section_of(progress), current.get("contract_id"))
+    except ValueError as exc:
+        raise ValueError("persisted controlled contract is not available") from exc
+    if current.get("contract_id") != bound["contract_id"] or current.get("contract_sha256") != contract_sha256(bound):
         raise ValueError("persisted controlled contract differs from current section contract")
-    authored = moves(progress)
+    authored = bound["subsections"][progress.subsection_id]["moves_by_pedagogy"][progress.pedagogy_id]
     if [m["id"] for m in authored] != list(progress.required_move_ids):
         raise ValueError("controlled move order differs from persisted ledger")
     index = current.get("move_index")
@@ -109,14 +174,16 @@ def active_move(compiled, progress):
         raise ValueError("invalid controlled move index")
     # Preserve verified contract instructions but do not leak scripted delivery.
     move = {k: v for k, v in authored[index].items() if k != "exact_delivery"}
+    if section_of(progress) == "C2":
+        move["contract_id"] = bound["contract_id"]          # prompts and visuals resolve the SAME version as this move
     return move, index
 
 
-def instance(subsection_id, pedagogy_id):
+def instance(subsection_id, pedagogy_id, contract_id=None):
     if subsection_id.startswith("C1."):
         return controlled_c1.c1_instance(subsection_id, pedagogy_id)
     section = subsection_id.split(".", 1)[0]
-    fixed = contract(section)["fixed_cases"][subsection_id]
+    fixed = contract(section, contract_id)["fixed_cases"][subsection_id]
     return {"instruction_only": True, "verified": True,
             "subsection_id": subsection_id, "pedagogy_id": pedagogy_id,
             "public": {"fixed_cases": fixed}, "private_oracle": {},
@@ -144,11 +211,12 @@ def visual_descriptor(move, instructional_instance, stage="complete"):
             raise ValueError("invalid controlled visual stage")
         from solo_harness.runtime import controlled_c2_visuals as c2v
         subsection = move["id"].split("-")[0]
+        contract_id = move.get("contract_id")
         authored = move.get("visual") or {}
         return {"component": authored.get("component") or c2v.COMPONENT[subsection],
                 "mode": authored.get("mode") or "c2_phase2_" + move["id"].split("-", 1)[1].lower(),
                 "stage": stage, "subsection_id": subsection, "fixed_cases": {},
-                "c2_grid": c2v.build(move["id"], stage)}
+                "c2_grid": c2v.build(move["id"], stage, contract_id)}
     if not move.get("visual"):
         return None
     if stage not in ("prompt", "complete"):

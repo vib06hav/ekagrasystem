@@ -76,7 +76,7 @@ def test_comparison_layouts_render_both_sides():
     for move_id, panels in (("C2.2-P3-M04", 2), ("C2.1-P3-M02", 2), ("C2.4-P3-M02", 2), ("C2.4-P3-M03", 3), ("C2.3-P3-M04", 2)):
         html = render(move_id)
         assert count(html, "pg-panel") == panels and "pg-side" in html, move_id
-    assert "pg-single" in render("C2.2-P1-M04")
+    assert "pg-stack" in render("C2.2-P1-M04") and "pg-single" in render("C2.2-P1-M03")
 
 
 def test_frame_panels_show_positions_parity_cell_and_result():
@@ -128,8 +128,8 @@ def test_tables_are_semantic_and_every_state_has_text_not_only_colour(move_id):
 
 def test_chip_text_gives_ones_parity_and_verdict():
     text = sr_text(render("C2.3-P1-M02"))
-    assert "row 1 check: 3 ones, odd, fail" in text and "column 2 check: 3 ones, odd, fail" in text
-    assert "row 2 check: 2 ones, even, pass" in text
+    assert "row 2 check: 3 ones, odd, fail" in text and "column 3 check: 3 ones, odd, fail" in text           # V3 example: R2C3
+    assert "row 1 check: 2 ones, even, pass" in text
     assert "1 ones" not in text
 
 
@@ -177,7 +177,7 @@ def test_styles_are_emitted_once_per_page_and_only_when_a_grid_is_present():
     item = {"kind": "message", "role": "TUTOR", "content": "x", "sequence_no": 1, "timestamp": datetime(2026, 1, 1, 12, 0), "visual": d}
     with_grid = page([item, {**item, "sequence_no": 2}])
     marker = ".pg-sr{position:absolute"                                    # appears exactly once per emitted style block
-    assert with_grid.count(marker) == 1 and with_grid.count('data-pg-version="c2.parity_visual.v1"') == 2     # two figures, one style block
+    assert with_grid.count(marker) == 1 and with_grid.count('data-pg-version="c2.parity_visual.v2"') == 2     # two figures, one style block
     assert marker not in page([{**item, "visual": None}])
 
 
@@ -209,3 +209,12 @@ def test_semantic_colours_meet_wcag_aa_contrast_in_light_and_dark():
         for fg in ("ok", "bad", "chg", "loc"):                                             # text drawn directly on the card background
             assert _ratio(colours[fg], page[name]["panel"]) >= 4.5, (name, fg, "on panel")
         assert _ratio(page[name]["muted"], page[name]["panel"]) >= 4.5 and _ratio(page[name]["muted"], page[name]["soft"]) >= 4.0
+
+
+def test_steps_and_differs_markup():
+    steps = render("C2.2-P1-M04")
+    assert 'class="pg-steps"' in steps and steps.count('class="pg-step-n"') == 3 and "Why the corner is 1" in steps
+    differs = render("C2.2-P3-M04")
+    assert count(differs, "is-differs") == 2 and "≠" in differs and "not equal: the checking bit that differs between the two cases" in sr_text(differs)
+    assert "≠ (not equal to): the checking bit that differs" in differs                     # the symbol is always explained in plain language
+    assert "pg-steps" not in render("C2.2-P2-M04", "prompt")                                    # nothing explained before the learner replies

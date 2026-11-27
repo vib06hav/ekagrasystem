@@ -221,9 +221,13 @@ class AIExecutionRuntime:
             instructional = state.get("verified_instructional_instance")
             from solo_harness.studies.controlled_c1 import is_controlled_c1, active_move, c1_instance, contract_hash
             pilot = _controlled.is_controlled(progress)
+            if pilot and instructional is None and _controlled.section_of(progress) != "C1":
+                # One contract version per session and section: a later attempt must not bind to a newer version than the first one used.
+                _controlled.pin_to_session_version(db, progress)
+                state = progress.instructional_state or {}
             if instructional is None:
                 if pilot:
-                    instructional = _controlled.instance(progress.subsection_id, attempt.pedagogy_id)
+                    instructional = _controlled.instance(progress.subsection_id, attempt.pedagogy_id, _controlled.bound_contract_id(progress))
                 else:
                     from solo_harness.studies.v051_scenarios import resolve_v051_instructional_instance
                     instructional = resolve_v051_instructional_instance(compiled, progress.subsection_id, attempt.pedagogy_id)

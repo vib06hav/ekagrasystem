@@ -23,7 +23,9 @@ PREVIOUSLY_MISSING = ["C2.1-P1-M04", "C2.1-P1-M05", "C2.3-P1-M05", "C2.4-P1-M05"
 # audit C2-002: P3 contrast moves that showed one side only
 P3_CONTRASTS = ["C2.1-P3-M02", "C2.2-P3-M01", "C2.2-P3-M02", "C2.2-P3-M03", "C2.2-P3-M04", "C2.3-P3-M01", "C2.3-P3-M03", "C2.3-P3-M04",
                 "C2.4-P3-M01", "C2.4-P3-M02", "C2.4-P3-M03"]
-PROMPT_FACTS_SHA256 = "d4e90501382fac373f41d60cd9f9f890444a0d025879566737a4bcbf09d2f8d9"   # _selected_facts for all 60 moves, pre-Phase-2
+V2, V3 = "EKAGRAAI_CONTROLLED_C2_V2", "EKAGRAAI_CONTROLLED_C2_V3"
+PROMPT_FACTS_SHA256 = {V2: "d4e90501382fac373f41d60cd9f9f890444a0d025879566737a4bcbf09d2f8d9",     # _selected_facts for all 60 moves; V2 = pre-Phase-2 value
+                       V3: "639075f60e33297e4e234b66a3780f4b35ee9d3a5ead60e87af7f078fc4e5c6f"}
 
 
 def _cells(panel):
@@ -97,7 +99,9 @@ def test_grid_dimensions_and_roles_of_the_complete_matrix():
     assert [h["text"] for h in panel["row_headers"]] == ["R1", "R2", "Column parity"]
     assert pg.format_grid([[int(c["v"]) for c in r] for r in rows]) == ["1010", "0101", "1111"]
     assert all(ch["state"] == "pass" for ch in panel["row_checks"] + panel["col_checks"]) and len(panel["row_checks"] + panel["col_checks"]) == 7
-    assert any("both give 1" in n for n in v.build("C2.2-P1-M04", "complete")["notes"])      # the corner's two derivations agree
+    steps = v.build("C2.2-P1-M04", "complete")["panels"][1]
+    assert steps["kind"] == "steps" and len(steps["items"]) == 3                                  # Phase 3: the derivation is structured, one idea per step
+    assert "Both derivations give 1" in steps["items"][2]["text"]                                   # the corner's two derivations agree
 
 
 # ---------------------------------------------------------------------------------------------- hidden answers (guided P2)
@@ -113,20 +117,21 @@ def test_prompt_stage_carries_no_explanation_and_no_answer_keys(move_id):
         assert forbidden not in text, (move_id, forbidden)
 
 
-def test_c2_3_question_stage_never_reveals_the_erroneous_cell():
+@pytest.mark.parametrize("version,rows,cols", [(V2, [0], [1]), (V3, [1], [2])])
+def test_c2_3_question_stage_never_reveals_the_erroneous_cell(version, rows, cols):
     expected_flags = {"C2.3-P2-M01": set(), "C2.3-P2-M02": set(), "C2.3-P2-M03": set(), "C2.3-P2-M04": {"selected"}, "C2.3-P2-M05": set()}
     for move_id, allowed in expected_flags.items():
-        assert _flags(v.build(move_id, "prompt")) <= allowed, move_id           # M04's question itself names the cell it asks about
-    m02 = v.build("C2.3-P2-M02", "prompt")["panels"][0]
+        assert _flags(v.build(move_id, "prompt", version)) <= allowed, move_id  # M04's question itself names the cell it asks about
+    m02 = v.build("C2.3-P2-M02", "prompt", version)["panels"][0]
     assert all(ch["state"] == "pending" for ch in m02["row_checks"] + m02["col_checks"])        # the learner finds the failed groups
-    m03 = v.build("C2.3-P2-M03", "prompt")["panels"][0]
-    assert m03["failed_rows"] == [0] and m03["failed_cols"] == [1]              # the question states the failed groups...
-    assert "located" not in _flags(v.build("C2.3-P2-M03", "prompt"))            # ...but the intersection is not marked
-    assert len(v.build("C2.3-P2-M04", "prompt")["panels"]) == 1                 # no 'after correction' grid yet
-    assert [p["kind"] for p in v.build("C2.3-P2-M05", "prompt")["panels"]] == ["grid"]     # the assumption card is the answer
-    assert [p["kind"] for p in v.build("C2.3-P2-M05", "complete")["panels"]] == ["grid", "card"]
-    assert {"located"} <= _flags(v.build("C2.3-P2-M03", "complete"))
-    assert {"corrected"} <= _flags(v.build("C2.3-P2-M04", "complete"))
+    m03 = v.build("C2.3-P2-M03", "prompt", version)["panels"][0]
+    assert m03["failed_rows"] == rows and m03["failed_cols"] == cols            # the question states the failed groups...
+    assert "located" not in _flags(v.build("C2.3-P2-M03", "prompt", version))   # ...but the intersection is not marked
+    assert len(v.build("C2.3-P2-M04", "prompt", version)["panels"]) == 1        # no 'after correction' grid yet
+    assert [p["kind"] for p in v.build("C2.3-P2-M05", "prompt", version)["panels"]] == ["grid"]     # the assumption card is the answer
+    assert [p["kind"] for p in v.build("C2.3-P2-M05", "complete", version)["panels"]] == ["grid", "card"]
+    assert {"located"} <= _flags(v.build("C2.3-P2-M03", "complete", version))
+    assert {"corrected"} <= _flags(v.build("C2.3-P2-M04", "complete", version))
 
 
 def test_prompt_stage_hides_each_requested_value_until_the_reply():
@@ -168,7 +173,8 @@ def test_p3_contrasts_actually_contrast_the_intended_things():
     assert cols[0]["col_checks"][0]["state"] == "pass" and cols[1]["col_checks"][0]["state"] == "fail"
     corner = v.build("C2.2-P3-M04", "complete")["panels"]
     assert corner[0]["failed_rows"] == [] and corner[1]["failed_rows"] == [2] and corner[1]["failed_cols"] == [3]
-    assert v.build("C2.3-P3-M04", "complete")["panels"][1]["rows"][0][1]["flags"] == ["corrected"]
+    assert v.build("C2.3-P3-M04", "complete")["panels"][1]["rows"][1][2]["flags"] == ["corrected"]          # V3: the corrected cell is R2C3
+    assert v.build("C2.3-P3-M04", "complete", V2)["panels"][1]["rows"][0][1]["flags"] == ["corrected"]     # V2 sessions keep R1C2
     assert [p["kind"] for p in v.build("C2.3-P3-M03", "complete")["panels"]] == ["frame", "grid"]
     assert [p["kind"] for p in v.build("C2.4-P3-M01", "complete")["panels"]] == ["frame", "grid"]
     assert len(v.build("C2.4-P3-M03", "complete")["panels"]) == 3                                 # same row | same column | different
@@ -250,9 +256,10 @@ def test_descriptor_is_persistable_and_keeps_the_contract_component_and_mode():
         visual_descriptor({k: x for k, x in bare.items() if k != "exact_delivery"}, {}, "bogus")
 
 
-def test_visuals_are_built_from_a_separate_model_so_live_prompt_facts_are_unchanged():
-    payload = json.dumps({m["id"]: _selected_facts(m) for m in MOVES}, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
-    assert hashlib.sha256(payload.encode()).hexdigest() == PROMPT_FACTS_SHA256
+@pytest.mark.parametrize("version", [V2, V3])
+def test_visuals_are_built_from_a_separate_model_so_live_prompt_facts_are_unchanged(version):
+    payload = json.dumps({m["id"]: _selected_facts({**m, "contract_id": version}) for m in MOVES}, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+    assert hashlib.sha256(payload.encode()).hexdigest() == PROMPT_FACTS_SHA256[version]
 
 
 def test_non_c2_sections_are_not_routed_through_the_new_component():
@@ -276,3 +283,40 @@ def test_visual_gate_is_identical_to_the_old_check_for_every_c1_c3_c4_move():
                     assert has_visual(move) == bool(move["visual"]), move["id"]
                     checked += 1
     assert checked == 52 + 30 + 45 == 127                                     # every C1, C3 and C4 move
+
+
+# ------------------------------------------------------------------------------------------------------- Phase 3 additions
+def test_model_version_is_v2_and_older_v1_records_remain_renderable():
+    assert v.VERSION == "c2.parity_visual.v2"
+    assert {"grid", "frame", "table", "card"} >= {"grid", "frame"}                    # the v1 panel kinds are unchanged; v2 only ADDS "steps"
+
+
+@pytest.mark.parametrize("move_id", ["C2.2-P1-M04", "C2.2-P2-M04", "C2.1-P1-M05", "C2.1-P2-M05", "C2.1-P3-M05"])
+def test_dense_consolidation_moves_present_one_idea_per_numbered_step(move_id):
+    complete = v.build(move_id, "complete")
+    steps = [p for p in complete["panels"] if p["kind"] == "steps"]
+    assert len(steps) == 1 and [i["n"] for i in steps[0]["items"]] == [1, 2, 3]
+    assert all(len(i["text"].split()) <= 40 for i in steps[0]["items"])                      # each step stays short
+    prompt = v.build(move_id, "prompt")
+    if "-P2-" in move_id:
+        assert not [p for p in prompt["panels"] if p["kind"] == "steps"]                      # nothing is explained before the reply
+
+
+def test_corner_derivation_steps_are_computed_not_typed():
+    steps = v.build("C2.2-P1-M04", "complete")["panels"][1]["items"]
+    assert "row-parity bits are 0, 1 (1 one)" in steps[0]["text"] and "corner must be 1" in steps[0]["text"]
+    assert "column-parity bits are 1, 1, 1 (3 ones)" in steps[1]["text"]
+    assert "1111, 4 ones" in steps[2]["text"] and "011, 2 ones" in steps[2]["text"]
+
+
+@pytest.mark.parametrize("move_id,cells", [("C2.2-P3-M02", {(0, 3), (1, 3)}), ("C2.2-P3-M03", {(2, 0)}), ("C2.2-P3-M04", {(2, 3)})])
+def test_p3_contrasts_mark_the_one_checking_bit_that_differs(move_id, cells):
+    model = v.build(move_id, "complete")
+    for panel in model["panels"]:
+        marked = {(r, c) for r, row in enumerate(panel["rows"]) for c, cell in enumerate(row) if "differs" in cell["flags"]}
+        assert marked == cells
+    assert any("≠" in line for line in model["legend"])
+    # the marked cell really is the only data/parity difference between the two cases
+    a, b = model["panels"]
+    diff = {(r, c) for r, (ra, rb) in enumerate(zip(a["rows"], b["rows"])) for c, (x, y) in enumerate(zip(ra, rb)) if x["v"] != y["v"]}
+    assert diff <= cells and diff

@@ -1,0 +1,89 @@
+{
+ "changes": [
+  [
+   "C2.3-P1-M02",
+   "exact_delivery",
+   "Flip R1C2 0→1: received grid 1110 / 0101 / 1111. Row 1 and column 2 fail; all other complete groups pass.",
+   "Flip R2C3 0→1: received grid 1010 / 0111 / 1111. Row 2 and column 3 fail; all other complete groups pass."
+  ],
+  [
+   "C2.3-P1-M03",
+   "exact_delivery",
+   "Failed row 1 and column 2 intersect at R1C2. This identifies the changed cell only under the exactly-one-error assumption; the changed cell may also be a row, column or corner check-bit cell.",
+   "Failed row 2 and column 3 intersect at R2C3. This identifies the changed cell only under the exactly-one-error assumption; the changed cell may also be a row, column or corner check-bit cell."
+  ],
+  [
+   "C2.3-P1-M04",
+   "exact_delivery",
+   "At R1C2 reverse 1→0. Grid returns to 1010 / 0101 / 1111; all seven complete groups pass.",
+   "At R2C3 reverse 1→0. Grid returns to 1010 / 0101 / 1111; all seven complete groups pass."
+  ],
+  [
+   "C2.3-P2-M02",
+   "exact_delivery",
+   "Ask: “In the received grid 1110 / 0101 / 1111, which complete row fails first? Which complete column fails?” Hint: “Count the 1s in each complete row, then in each complete column, including the checking-bit row and column.” Fallback: Explain that row 1 and column 2 fail, while row 2, the bottom row, and columns 1, 3 and 4 pass. Continue to the next move regardless of the response.",
+   "Ask: “In the received grid 1010 / 0111 / 1111, which complete row fails first? Which complete column fails?” Hint: “Count the 1s in each complete row, then in each complete column, including the checking-bit row and column.” Fallback: Explain that row 2 and column 3 fail, while row 1, the bottom row, and columns 1, 2 and 4 pass. Continue to the next move regardless of the response."
+  ],
+  [
+   "C2.3-P2-M03",
+   "exact_delivery",
+   "Ask: “Which cell lies at the intersection of failed row 1 and failed column 2?” Hint: “Use the row label and column label together to identify one grid position.” Fallback: Identify R1C2 as the intersection. Explain that it identifies the changed cell only under the stated exactly-one-transmitted-cell-flipped assumption. The possible position may be a data cell or any checking-bit cell, including the corner. Continue to the next move regardless of the response.",
+   "Ask: “Which cell lies at the intersection of failed row 2 and failed column 3?” Hint: “Use the row label and column label together to identify one grid position.” Fallback: Identify R2C3 as the intersection. Explain that it identifies the changed cell only under the stated exactly-one-transmitted-cell-flipped assumption. The possible position may be a data cell or any checking-bit cell, including the corner. Continue to the next move regardless of the response."
+  ],
+  [
+   "C2.3-P2-M03",
+   "completion_evidence",
+   "One learner response opportunity and correct Tutor explanation of the R1C2 intersection, conditional assumption and checking-cell scope; hint only if needed.",
+   "One learner response opportunity and correct Tutor explanation of the intersection cell, conditional assumption and checking-cell scope; hint only if needed."
+  ],
+  [
+   "C2.3-P2-M04",
+   "exact_delivery",
+   "Ask: “The received value at the identified position R1C2 is 1. Under the exactly-one-error assumption, what should the receiver do?” Hint: “A bit flip changes 0 to 1 or 1 to 0; reverse the received value.” Fallback: Explain that reversing 1 to 0 restores the valid example grid 1010 / 0101 / 1111. Recheck all seven complete groups and show that they pass. Continue to the next move regardless of the response.",
+   "Ask: “The received value at the identified position R2C3 is 1. Under the exactly-one-error assumption, what should the receiver do?” Hint: “A bit flip changes 0 to 1 or 1 to 0; reverse the received value.” Fallback: Explain that reversing 1 to 0 restores the valid example grid 1010 / 0101 / 1111. Recheck all seven complete groups and show that they pass. Continue to the next move regardless of the response."
+  ],
+  [
+   "C2.3-P2-M04",
+   "completion_evidence",
+   "One learner response opportunity and correct Tutor explanation of reversing R1C2 and rechecking all seven complete groups; hint only if needed.",
+   "One learner response opportunity and correct Tutor explanation of reversing the located cell and rechecking all seven complete groups; hint only if needed."
+  ],
+  [
+   "C2.3-P3-M01",
+   "exact_delivery",
+   "Compare 1010 / 0101 / 1111 with 1110 / 0101 / 1111 after R1C2 changes 0→1. Receiver initially does not know the position. The receiver sees its received complete grid; the instructor presents both grids to demonstrate the change. All 12 positions, including checking bits, are eligible to flip.",
+   "Compare 1010 / 0101 / 1111 with 1010 / 0111 / 1111 after R2C3 changes 0→1. Receiver initially does not know the position. The receiver sees its received complete grid; the instructor presents both grids to demonstrate the change. All 12 positions, including checking bits, are eligible to flip."
+  ],
+  [
+   "C2.3-P3-M02",
+   "exact_delivery",
+   "For 1110 / 0101 / 1111, row 1 and column 2 fail; row 2, bottom row and columns 1,3,4 pass.",
+   "For 1010 / 0111 / 1111, row 2 and column 3 fail; row 1, bottom row and columns 1,2,4 pass."
+  ],
+  [
+   "C2.3-P3-M03",
+   "exact_delivery",
+   "One overall failure does not name a position. Failed row 1 and column 2 intersect at R1C2, identifying the cell if exactly one transmitted bit flipped; check-bit cells are included.",
+   "One overall failure does not name a position. Failed row 2 and column 3 intersect at R2C3, identifying the cell if exactly one transmitted bit flipped; check-bit cells are included."
+  ],
+  [
+   "C2.3-P3-M04",
+   "exact_delivery",
+   "Compare 1110 / 0101 / 1111 with 1010 / 0101 / 1111 after R1C2 changes 1→0; all seven checks pass after correction.",
+   "Compare 1010 / 0111 / 1111 with 1010 / 0101 / 1111 after R2C3 changes 1→0; all seven checks pass after correction."
+  ],
+  [
+   "C2.3-P1-M01",
+   "exact_delivery",
+   "Valid grid 1010 / 0101 / 1111. Assume exactly one transmitted cell has flipped; receiver initially does not know its position. The two data rows and three data columns occupy the top-left 2×3 block; the right and bottom edges contain transmitted checking bits including corner R3C4.",
+   "Valid grid 1010 / 0101 / 1111. Consider a NEW transmission of this grid in which exactly one transmitted cell flips; receiver initially does not know its position. The two data rows and three data columns occupy the top-left 2×3 block; the right and bottom edges contain transmitted checking bits including corner R3C4."
+  ],
+  [
+   "C2.3-P3-M01",
+   "exact_delivery",
+   "Compare 1010 / 0101 / 1111 with 1010 / 0111 / 1111 after R2C3 changes 0→1. Receiver initially does not know the position. The receiver sees its received complete grid; the instructor presents both grids to demonstrate the change. All 12 positions, including checking bits, are eligible to flip.",
+   "Compare the valid grid 1010 / 0101 / 1111 with 1010 / 0111 / 1111 after R2C3 changes 0→1. Receiver initially does not know the position. The receiver sees its received complete grid; the instructor presents both grids to demonstrate the change. All 12 positions, including checking bits, are eligible to flip."
+  ]
+ ],
+ "count": 14
+}
