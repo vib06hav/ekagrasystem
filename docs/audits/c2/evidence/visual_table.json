@@ -1,0 +1,602 @@
+[
+ {
+  "move": "C2.1-P1-M01",
+  "ped": "P1",
+  "own": true,
+  "contract_visual": true,
+  "mode": "baseline",
+  "text": "C2.1 \u00b7 Checking groups \u00b7 Baseline\nValid complete transmitted frame: 101101",
+  "after": "",
+  "policy": "model"
+ },
+ {
+  "move": "C2.1-P1-M02",
+  "ped": "P1",
+  "own": true,
+  "contract_visual": true,
+  "mode": "single_flip",
+  "text": "C2.1 \u00b7 Checking groups \u00b7 Single flip\nOne flip position 3\n100101\nChanged positions: 3\nAlternative one flip position 1\n001101\nChanged positions: 1",
+  "after": "",
+  "policy": "model"
+ },
+ {
+  "move": "C2.1-P1-M03",
+  "ped": "P1",
+  "own": true,
+  "contract_visual": true,
+  "mode": "two_flip",
+  "text": "C2.1 \u00b7 Checking groups \u00b7 Two flip\nTwo flips positions 2 and 5\n111111\nChanged positions: 2, 5",
+  "after": "",
+  "policy": "model"
+ },
+ {
+  "move": "C2.1-P1-M04",
+  "ped": "P1",
+  "own": false,
+  "contract_visual": false,
+  "mode": null,
+  "text": "",
+  "after": "",
+  "policy": "model"
+ },
+ {
+  "move": "C2.1-P1-M05",
+  "ped": "P1",
+  "own": false,
+  "contract_visual": false,
+  "mode": null,
+  "text": "",
+  "after": "",
+  "policy": "model"
+ },
+ {
+  "move": "C2.2-P1-M01",
+  "ped": "P1",
+  "own": true,
+  "contract_visual": true,
+  "mode": "data_arrangement",
+  "text": "C2.2 \u00b7 Checking groups \u00b7 Data arrangement\nData arrangement: 101 010",
+  "after": "",
+  "policy": "model"
+ },
+ {
+  "move": "C2.2-P1-M02",
+  "ped": "P1",
+  "own": true,
+  "contract_visual": true,
+  "mode": "row_parity",
+  "text": "C2.2 \u00b7 Checking groups \u00b7 Row parity\nData arrangement: 101 010\nRow checking positions\nR1C4 = 0 \u00b7 R2C4 = 1",
+  "after": "",
+  "policy": "model"
+ },
+ {
+  "move": "C2.2-P1-M03",
+  "ped": "P1",
+  "own": true,
+  "contract_visual": true,
+  "mode": "column_parity",
+  "text": "C2.2 \u00b7 Checking groups \u00b7 Column parity\nData arrangement: 101 010\nColumn checking positions\nR3C1 = 1 \u00b7 R3C2 = 1 \u00b7 R3C3 = 1",
+  "after": "",
+  "policy": "model"
+ },
+ {
+  "move": "C2.2-P1-M04",
+  "ped": "P1",
+  "own": true,
+  "contract_visual": true,
+  "mode": "complete_grid",
+  "text": "C2.2 \u00b7 Checking groups \u00b7 Complete grid\nComplete grid: 1010 0101 1111\nShared corner position\nR3C4 = 1\nR1\n1010 \u00b7 2 ones \u00b7 PASS\nR2\n0101 \u00b7 2 ones \u00b7 PASS\nR3\n1111 \u00b7 4 ones \u00b7 PASS\nC1\n101 \u00b7 2 ones \u00b7 PASS\nC2\n011 \u00b7 2 ones \u00b7 PASS\nC3\n101 \u00b7 2 ones \u00b7 PASS\nC4\n011 \u00b7 2 ones \u00b7 PASS",
+  "after": "",
+  "policy": "model"
+ },
+ {
+  "move": "C2.2-P1-M05",
+  "ped": "P1",
+  "own": true,
+  "contract_visual": true,
+  "mode": "receiver_verification",
+  "text": "C2.2 \u00b7 Checking groups \u00b7 Receiver verification\nComplete grid: 1010 0101 1111\nReceived grid\n1110 0101 1111 Example change: R1C2\nFailed checks: R1, C2",
+  "after": "",
+  "policy": "model"
+ },
+ {
+  "move": "C2.3-P1-M01",
+  "ped": "P1",
+  "own": true,
+  "contract_visual": true,
+  "mode": "valid_grid",
+  "text": "C2.3 \u00b7 Checking groups \u00b7 Valid grid\nInitially valid grid: 1010 0101 1111",
+  "after": "",
+  "policy": "model"
+ },
+ {
+  "move": "C2.3-P1-M02",
+  "ped": "P1",
+  "own": true,
+  "contract_visual": true,
+  "mode": "single_error_received",
+  "text": "C2.3 \u00b7 Checking groups \u00b7 Single error received\nInitially valid grid: 1010 0101 1111\nReceived grid\n1110 0101 1111 Example change: R1C2\nFailed checks: R1, C2",
+  "after": "",
+  "policy": "model"
+ },
+ {
+  "move": "C2.3-P1-M03",
+  "ped": "P1",
+  "own": true,
+  "contract_visual": true,
+  "mode": "intersection",
+  "text": "C2.3 \u00b7 Checking groups \u00b7 Intersection\nReceived grid\n1110 0101 1111 Example change: R1C2\nFailed checks: R1, C2",
+  "after": "",
+  "policy": "model"
+ },
+ {
+  "move": "C2.3-P1-M04",
+  "ped": "P1",
+  "own": true,
+  "contract_visual": true,
+  "mode": "correction",
+  "text": "C2.3 \u00b7 Checking groups \u00b7 Correction\nConditional correction\nExactly one transmitted cell has flipped; failed row/column intersection identifies it only under this assumption.\nProposed corrected grid: 1010 0101 1111",
+  "after": "",
+  "policy": "model"
+ },
+ {
+  "move": "C2.3-P1-M05",
+  "ped": "P1",
+  "own": false,
+  "contract_visual": false,
+  "mode": null,
+  "text": "",
+  "after": "",
+  "policy": "model"
+ },
+ {
+  "move": "C2.4-P1-M01",
+  "ped": "P1",
+  "own": true,
+  "contract_visual": true,
+  "mode": "two_error_baseline",
+  "text": "C2.4 \u00b7 Checking groups \u00b7 Two error baseline\nInitially valid grid: 1010 0101 1111",
+  "after": "",
+  "policy": "model"
+ },
+ {
+  "move": "C2.4-P1-M02",
+  "ped": "P1",
+  "own": true,
+  "contract_visual": true,
+  "mode": "same_row",
+  "text": "C2.4 \u00b7 Checking groups \u00b7 Same row\nSame row\nChanged: R1C1, R1C2\nFailed rows: None \u00b7 Failed columns: C1, C2",
+  "after": "",
+  "policy": "model"
+ },
+ {
+  "move": "C2.4-P1-M03",
+  "ped": "P1",
+  "own": true,
+  "contract_visual": true,
+  "mode": "same_column",
+  "text": "C2.4 \u00b7 Checking groups \u00b7 Same column\nSame column\nChanged: R1C1, R2C1\nFailed rows: R1, R2 \u00b7 Failed columns: None",
+  "after": "",
+  "policy": "model"
+ },
+ {
+  "move": "C2.4-P1-M04",
+  "ped": "P1",
+  "own": true,
+  "contract_visual": true,
+  "mode": "different_rows_columns",
+  "text": "C2.4 \u00b7 Checking groups \u00b7 Different rows columns\nDifferent rows and columns\nChanged: R1C1, R2C2\nFailed rows: R1, R2 \u00b7 Failed columns: C1, C2",
+  "after": "",
+  "policy": "model"
+ },
+ {
+  "move": "C2.4-P1-M05",
+  "ped": "P1",
+  "own": false,
+  "contract_visual": false,
+  "mode": null,
+  "text": "",
+  "after": "",
+  "policy": "model"
+ },
+ {
+  "move": "C2.1-P2-M01",
+  "ped": "P2",
+  "own": true,
+  "contract_visual": true,
+  "mode": "baseline_prompt",
+  "text": "C2.1 \u00b7 Checking groups \u00b7 Baseline prompt\nValid complete transmitted frame: 101101\nUse the shown positions and the agreed rule. Checking results will follow the guided response.",
+  "after": "C2.1 \u00b7 Checking groups \u00b7 Baseline prompt\nValid complete transmitted frame: 101101",
+  "policy": "guided"
+ },
+ {
+  "move": "C2.1-P2-M02",
+  "ped": "P2",
+  "own": true,
+  "contract_visual": true,
+  "mode": "single_flip_prompt",
+  "text": "C2.1 \u00b7 Checking groups \u00b7 Single flip prompt\nOne flip position 3\n100101\nChanged positions: 3\nAlternative one flip position 1\n001101\nChanged positions: 1\nUse the shown positions and the agreed rule. Checking results will follow the guided response.",
+  "after": "C2.1 \u00b7 Checking groups \u00b7 Single flip prompt\nOne flip position 3\n100101\nChanged positions: 3\nAlternative one flip position 1\n001101\nChanged positions: 1",
+  "policy": "guided"
+ },
+ {
+  "move": "C2.1-P2-M03",
+  "ped": "P2",
+  "own": true,
+  "contract_visual": true,
+  "mode": "two_flip_prompt",
+  "text": "C2.1 \u00b7 Checking groups \u00b7 Two flip prompt\nTwo flips positions 2 and 5\n111111\nChanged positions: 2, 5\nUse the shown positions and the agreed rule. Checking results will follow the guided response.",
+  "after": "C2.1 \u00b7 Checking groups \u00b7 Two flip prompt\nTwo flips positions 2 and 5\n111111\nChanged positions: 2, 5",
+  "policy": "guided"
+ },
+ {
+  "move": "C2.1-P2-M04",
+  "ped": "P2",
+  "own": false,
+  "contract_visual": false,
+  "mode": null,
+  "text": "",
+  "after": "C2.1 \u00b7 Checking groups \u00b7 Two flip prompt\nTwo flips positions 2 and 5\n111111\nChanged positions: 2, 5",
+  "policy": "guided"
+ },
+ {
+  "move": "C2.1-P2-M05",
+  "ped": "P2",
+  "own": false,
+  "contract_visual": false,
+  "mode": null,
+  "text": "",
+  "after": "C2.1 \u00b7 Checking groups \u00b7 Two flip prompt\nTwo flips positions 2 and 5\n111111\nChanged positions: 2, 5",
+  "policy": "guided"
+ },
+ {
+  "move": "C2.2-P2-M01",
+  "ped": "P2",
+  "own": true,
+  "contract_visual": true,
+  "mode": "data_arrangement_prompt",
+  "text": "C2.2 \u00b7 Checking groups \u00b7 Data arrangement prompt\nData arrangement: 101 010\nUse the shown positions and the agreed rule. Checking results will follow the guided response.",
+  "after": "C2.2 \u00b7 Checking groups \u00b7 Data arrangement prompt\nData arrangement: 101 010",
+  "policy": "guided"
+ },
+ {
+  "move": "C2.2-P2-M02",
+  "ped": "P2",
+  "own": true,
+  "contract_visual": true,
+  "mode": "row_parity_prompt",
+  "text": "C2.2 \u00b7 Checking groups \u00b7 Row parity prompt\nData arrangement: 101 010\nRow checking positions\nR1C4 and R2C4\nUse the shown positions and the agreed rule. Checking results will follow the guided response.",
+  "after": "C2.2 \u00b7 Checking groups \u00b7 Row parity prompt\nData arrangement: 101 010\nRow checking positions\nR1C4 = 0 \u00b7 R2C4 = 1",
+  "policy": "guided"
+ },
+ {
+  "move": "C2.2-P2-M03",
+  "ped": "P2",
+  "own": true,
+  "contract_visual": true,
+  "mode": "column_parity_prompt",
+  "text": "C2.2 \u00b7 Checking groups \u00b7 Column parity prompt\nData arrangement: 101 010\nColumn checking positions\nR3C1, R3C2 and R3C3\nUse the shown positions and the agreed rule. Checking results will follow the guided response.",
+  "after": "C2.2 \u00b7 Checking groups \u00b7 Column parity prompt\nData arrangement: 101 010\nColumn checking positions\nR3C1 = 1 \u00b7 R3C2 = 1 \u00b7 R3C3 = 1",
+  "policy": "guided"
+ },
+ {
+  "move": "C2.2-P2-M04",
+  "ped": "P2",
+  "own": true,
+  "contract_visual": true,
+  "mode": "corner_prompt",
+  "text": "C2.2 \u00b7 Checking groups \u00b7 Corner prompt\nComplete grid: 1010 0101 1111\nShared corner position\nR3C4\nUse the shown positions and the agreed rule. Checking results will follow the guided response.",
+  "after": "C2.2 \u00b7 Checking groups \u00b7 Corner prompt\nComplete grid: 1010 0101 1111\nShared corner position\nR3C4 = 1\nR1\n1010 \u00b7 2 ones \u00b7 PASS\nR2\n0101 \u00b7 2 ones \u00b7 PASS\nR3\n1111 \u00b7 4 ones \u00b7 PASS\nC1\n101 \u00b7 2 ones \u00b7 PASS\nC2\n011 \u00b7 2 ones \u00b7 PASS\nC3\n101 \u00b7 2 ones \u00b7 PASS\nC4\n011 \u00b7 2 ones \u00b7 PASS",
+  "policy": "guided"
+ },
+ {
+  "move": "C2.2-P2-M05",
+  "ped": "P2",
+  "own": true,
+  "contract_visual": true,
+  "mode": "receiver_verification_prompt",
+  "text": "C2.2 \u00b7 Checking groups \u00b7 Receiver verification prompt\nComplete grid: 1010 0101 1111\nReceived grid\n1110 0101 1111 Example change: R1C2\nUse the shown positions and the agreed rule. Checking results will follow the guided response.",
+  "after": "C2.2 \u00b7 Checking groups \u00b7 Receiver verification prompt\nComplete grid: 1010 0101 1111\nReceived grid\n1110 0101 1111 Example change: R1C2\nFailed checks: R1, C2",
+  "policy": "guided"
+ },
+ {
+  "move": "C2.3-P2-M01",
+  "ped": "P2",
+  "own": true,
+  "contract_visual": true,
+  "mode": "single_error_prediction",
+  "text": "C2.3 \u00b7 Checking groups \u00b7 Single error prediction\nInitially valid grid: 1010 0101 1111\nUse the shown positions and the agreed rule. Checking results will follow the guided response.",
+  "after": "C2.3 \u00b7 Checking groups \u00b7 Single error prediction\nInitially valid grid: 1010 0101 1111",
+  "policy": "guided"
+ },
+ {
+  "move": "C2.3-P2-M02",
+  "ped": "P2",
+  "own": true,
+  "contract_visual": true,
+  "mode": "failed_checks_prompt",
+  "text": "C2.3 \u00b7 Checking groups \u00b7 Failed checks prompt\nInitially valid grid: 1010 0101 1111\nReceived grid\n1110 0101 1111 Example change: R1C2\nUse the shown positions and the agreed rule. Checking results will follow the guided response.",
+  "after": "C2.3 \u00b7 Checking groups \u00b7 Failed checks prompt\nInitially valid grid: 1010 0101 1111\nReceived grid\n1110 0101 1111 Example change: R1C2\nFailed checks: R1, C2",
+  "policy": "guided"
+ },
+ {
+  "move": "C2.3-P2-M03",
+  "ped": "P2",
+  "own": true,
+  "contract_visual": true,
+  "mode": "intersection_prompt",
+  "text": "C2.3 \u00b7 Checking groups \u00b7 Intersection prompt\nReceived grid\n1110 0101 1111 Example change: R1C2\nUse the shown positions and the agreed rule. Checking results will follow the guided response.",
+  "after": "C2.3 \u00b7 Checking groups \u00b7 Intersection prompt\nReceived grid\n1110 0101 1111 Example change: R1C2\nFailed checks: R1, C2",
+  "policy": "guided"
+ },
+ {
+  "move": "C2.3-P2-M04",
+  "ped": "P2",
+  "own": true,
+  "contract_visual": true,
+  "mode": "correction_prompt",
+  "text": "C2.3 \u00b7 Checking groups \u00b7 Correction prompt\nConditional correction\nExactly one transmitted cell has flipped; failed row/column intersection identifies it only under this assumption.\nDetermine the proposed correction from the failed row and column.\nUse the shown positions and the agreed rule. Checking results will follow the guided response.",
+  "after": "C2.3 \u00b7 Checking groups \u00b7 Correction prompt\nConditional correction\nExactly one transmitted cell has flipped; failed row/column intersection identifies it only under this assumption.\nProposed corrected grid: 1010 0101 1111",
+  "policy": "guided"
+ },
+ {
+  "move": "C2.3-P2-M05",
+  "ped": "P2",
+  "own": false,
+  "contract_visual": false,
+  "mode": null,
+  "text": "",
+  "after": "C2.3 \u00b7 Checking groups \u00b7 Correction prompt\nConditional correction\nExactly one transmitted cell has flipped; failed row/column intersection identifies it only under this assumption.\nProposed corrected grid: 1010 0101 1111",
+  "policy": "guided"
+ },
+ {
+  "move": "C2.4-P2-M01",
+  "ped": "P2",
+  "own": true,
+  "contract_visual": true,
+  "mode": "two_error_prompt",
+  "text": "C2.4 \u00b7 Checking groups \u00b7 Two error prompt\nInitially valid grid: 1010 0101 1111\nUse the shown positions and the agreed rule. Checking results will follow the guided response.",
+  "after": "C2.4 \u00b7 Checking groups \u00b7 Two error prompt\nInitially valid grid: 1010 0101 1111",
+  "policy": "guided"
+ },
+ {
+  "move": "C2.4-P2-M02",
+  "ped": "P2",
+  "own": true,
+  "contract_visual": true,
+  "mode": "same_row_prompt",
+  "text": "C2.4 \u00b7 Checking groups \u00b7 Same row prompt\nSame row\nChanged: R1C1, R1C2\nUse the shown positions and the agreed rule. Checking results will follow the guided response.",
+  "after": "C2.4 \u00b7 Checking groups \u00b7 Same row prompt\nSame row\nChanged: R1C1, R1C2\nFailed rows: None \u00b7 Failed columns: C1, C2",
+  "policy": "guided"
+ },
+ {
+  "move": "C2.4-P2-M03",
+  "ped": "P2",
+  "own": true,
+  "contract_visual": true,
+  "mode": "same_column_prompt",
+  "text": "C2.4 \u00b7 Checking groups \u00b7 Same column prompt\nSame column\nChanged: R1C1, R2C1\nUse the shown positions and the agreed rule. Checking results will follow the guided response.",
+  "after": "C2.4 \u00b7 Checking groups \u00b7 Same column prompt\nSame column\nChanged: R1C1, R2C1\nFailed rows: R1, R2 \u00b7 Failed columns: None",
+  "policy": "guided"
+ },
+ {
+  "move": "C2.4-P2-M04",
+  "ped": "P2",
+  "own": true,
+  "contract_visual": true,
+  "mode": "different_rows_columns_prompt",
+  "text": "C2.4 \u00b7 Checking groups \u00b7 Different rows columns prompt\nDifferent rows and columns\nChanged: R1C1, R2C2\nUse the shown positions and the agreed rule. Checking results will follow the guided response.",
+  "after": "C2.4 \u00b7 Checking groups \u00b7 Different rows columns prompt\nDifferent rows and columns\nChanged: R1C1, R2C2\nFailed rows: R1, R2 \u00b7 Failed columns: C1, C2",
+  "policy": "guided"
+ },
+ {
+  "move": "C2.4-P2-M05",
+  "ped": "P2",
+  "own": false,
+  "contract_visual": false,
+  "mode": null,
+  "text": "",
+  "after": "C2.4 \u00b7 Checking groups \u00b7 Different rows columns prompt\nDifferent rows and columns\nChanged: R1C1, R2C2\nFailed rows: R1, R2 \u00b7 Failed columns: C1, C2",
+  "policy": "guided"
+ },
+ {
+  "move": "C2.1-P3-M01",
+  "ped": "P3",
+  "own": true,
+  "contract_visual": true,
+  "mode": "baseline",
+  "text": "C2.1 \u00b7 Checking groups \u00b7 Baseline\nValid complete transmitted frame: 101101",
+  "after": "",
+  "policy": "compare"
+ },
+ {
+  "move": "C2.1-P3-M02",
+  "ped": "P3",
+  "own": true,
+  "contract_visual": true,
+  "mode": "single_vs_double",
+  "text": "C2.1 \u00b7 Checking groups \u00b7 Single vs double\nOne flip position 3\n100101\nChanged positions: 3\nAlternative one flip position 1\n001101\nChanged positions: 1",
+  "after": "",
+  "policy": "compare"
+ },
+ {
+  "move": "C2.1-P3-M03",
+  "ped": "P3",
+  "own": false,
+  "contract_visual": false,
+  "mode": null,
+  "text": "",
+  "after": "",
+  "policy": "compare"
+ },
+ {
+  "move": "C2.1-P3-M04",
+  "ped": "P3",
+  "own": false,
+  "contract_visual": false,
+  "mode": null,
+  "text": "",
+  "after": "",
+  "policy": "compare"
+ },
+ {
+  "move": "C2.1-P3-M05",
+  "ped": "P3",
+  "own": false,
+  "contract_visual": false,
+  "mode": null,
+  "text": "",
+  "after": "",
+  "policy": "compare"
+ },
+ {
+  "move": "C2.2-P3-M01",
+  "ped": "P3",
+  "own": true,
+  "contract_visual": true,
+  "mode": "single_vs_2d",
+  "text": "C2.2 \u00b7 Checking groups \u00b7 Single vs 2d\nData arrangement: 101 010",
+  "after": "",
+  "policy": "compare"
+ },
+ {
+  "move": "C2.2-P3-M02",
+  "ped": "P3",
+  "own": true,
+  "contract_visual": true,
+  "mode": "row_parity_contrast",
+  "text": "C2.2 \u00b7 Checking groups \u00b7 Row parity contrast\nData arrangement: 101 010\nRow checking positions\nR1C4 = 0 \u00b7 R2C4 = 1",
+  "after": "",
+  "policy": "compare"
+ },
+ {
+  "move": "C2.2-P3-M03",
+  "ped": "P3",
+  "own": true,
+  "contract_visual": true,
+  "mode": "column_parity_contrast",
+  "text": "C2.2 \u00b7 Checking groups \u00b7 Column parity contrast\nData arrangement: 101 010\nColumn checking positions\nR3C1 = 1 \u00b7 R3C2 = 1 \u00b7 R3C3 = 1",
+  "after": "",
+  "policy": "compare"
+ },
+ {
+  "move": "C2.2-P3-M04",
+  "ped": "P3",
+  "own": true,
+  "contract_visual": true,
+  "mode": "corner_contrast",
+  "text": "C2.2 \u00b7 Checking groups \u00b7 Corner contrast\nComplete grid: 1010 0101 1111\nShared corner position\nR3C4 = 1\nR1\n1010 \u00b7 2 ones \u00b7 PASS\nR2\n0101 \u00b7 2 ones \u00b7 PASS\nR3\n1111 \u00b7 4 ones \u00b7 PASS\nC1\n101 \u00b7 2 ones \u00b7 PASS\nC2\n011 \u00b7 2 ones \u00b7 PASS\nC3\n101 \u00b7 2 ones \u00b7 PASS\nC4\n011 \u00b7 2 ones \u00b7 PASS",
+  "after": "",
+  "policy": "compare"
+ },
+ {
+  "move": "C2.2-P3-M05",
+  "ped": "P3",
+  "own": true,
+  "contract_visual": true,
+  "mode": "valid_vs_corrupted",
+  "text": "C2.2 \u00b7 Checking groups \u00b7 Valid vs corrupted\nComplete grid: 1010 0101 1111\nReceived grid\n1110 0101 1111 Example change: R1C2\nFailed checks: R1, C2",
+  "after": "",
+  "policy": "compare"
+ },
+ {
+  "move": "C2.3-P3-M01",
+  "ped": "P3",
+  "own": true,
+  "contract_visual": true,
+  "mode": "intact_vs_corrupted",
+  "text": "C2.3 \u00b7 Checking groups \u00b7 Intact vs corrupted\nInitially valid grid: 1010 0101 1111",
+  "after": "",
+  "policy": "compare"
+ },
+ {
+  "move": "C2.3-P3-M02",
+  "ped": "P3",
+  "own": true,
+  "contract_visual": true,
+  "mode": "pass_fail_groups",
+  "text": "C2.3 \u00b7 Checking groups \u00b7 Pass fail groups\nInitially valid grid: 1010 0101 1111\nReceived grid\n1110 0101 1111 Example change: R1C2\nFailed checks: R1, C2",
+  "after": "",
+  "policy": "compare"
+ },
+ {
+  "move": "C2.3-P3-M03",
+  "ped": "P3",
+  "own": true,
+  "contract_visual": true,
+  "mode": "single_vs_2d",
+  "text": "C2.3 \u00b7 Checking groups \u00b7 Single vs 2d\nReceived grid\n1110 0101 1111 Example change: R1C2\nFailed checks: R1, C2",
+  "after": "",
+  "policy": "compare"
+ },
+ {
+  "move": "C2.3-P3-M04",
+  "ped": "P3",
+  "own": true,
+  "contract_visual": true,
+  "mode": "corrupted_vs_corrected",
+  "text": "C2.3 \u00b7 Checking groups \u00b7 Corrupted vs corrected\nConditional correction\nExactly one transmitted cell has flipped; failed row/column intersection identifies it only under this assumption.\nProposed corrected grid: 1010 0101 1111",
+  "after": "",
+  "policy": "compare"
+ },
+ {
+  "move": "C2.3-P3-M05",
+  "ped": "P3",
+  "own": false,
+  "contract_visual": false,
+  "mode": null,
+  "text": "",
+  "after": "",
+  "policy": "compare"
+ },
+ {
+  "move": "C2.4-P3-M01",
+  "ped": "P3",
+  "own": true,
+  "contract_visual": true,
+  "mode": "single_vs_2d",
+  "text": "C2.4 \u00b7 Checking groups \u00b7 Single vs 2d\nInitially valid grid: 1010 0101 1111",
+  "after": "",
+  "policy": "compare"
+ },
+ {
+  "move": "C2.4-P3-M02",
+  "ped": "P3",
+  "own": true,
+  "contract_visual": true,
+  "mode": "same_row_vs_same_column",
+  "text": "C2.4 \u00b7 Checking groups \u00b7 Same row vs same column\nSame row\nChanged: R1C1, R1C2\nFailed rows: None \u00b7 Failed columns: C1, C2",
+  "after": "",
+  "policy": "compare"
+ },
+ {
+  "move": "C2.4-P3-M03",
+  "ped": "P3",
+  "own": true,
+  "contract_visual": true,
+  "mode": "aligned_vs_unaligned",
+  "text": "C2.4 \u00b7 Checking groups \u00b7 Aligned vs unaligned\nSame column\nChanged: R1C1, R2C1\nFailed rows: R1, R2 \u00b7 Failed columns: None",
+  "after": "",
+  "policy": "compare"
+ },
+ {
+  "move": "C2.4-P3-M04",
+  "ped": "P3",
+  "own": false,
+  "contract_visual": false,
+  "mode": null,
+  "text": "",
+  "after": "",
+  "policy": "compare"
+ },
+ {
+  "move": "C2.4-P3-M05",
+  "ped": "P3",
+  "own": false,
+  "contract_visual": false,
+  "mode": null,
+  "text": "",
+  "after": "",
+  "policy": "compare"
+ }
+]
