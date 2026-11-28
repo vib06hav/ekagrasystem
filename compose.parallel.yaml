@@ -1,0 +1,63 @@
+# PARALLEL deployment of the ekagra-c1-console worktree (same code and settings as the dev site, separate everything else).
+#   project  : ekagra-c1par           app  : http://localhost:18100     (dev site stays on 18090, the C3 site on 8000)
+#   database : own Postgres container + own volume (ekagra-c1par_pgdata); no host port; never shares anything with other sites.
+# Operate it ONLY through scripts/parallel_site.sh (it passes the env files and the project name; see docs/PARALLEL_DEPLOYMENT.md).
+name: ekagra-c1par
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: ekagra-c1par-db
+    environment:
+      POSTGRES_DB: ekagra_c1par
+      POSTGRES_USER: ekagra_c1par
+      POSTGRES_PASSWORD: ${EKAGRA_PAR_DB_PASSWORD:?run scripts/parallel_site.sh (needs .env.parallel)}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 3s
+      timeout: 3s
+      retries: 25
+
+  app:
+    build: .
+    image: ekagra-c1par-app
+    container_name: ekagra-c1par-app
+    environment:
+      APP_ENV: development
+      DATABASE_URL: postgresql+psycopg://ekagra_c1par:${EKAGRA_PAR_DB_PASSWORD}@db:5432/ekagra_c1par
+      STUDY_DIR: /app/studies/networks_error_detection_parity_f1/v0.5
+      ACTIVATE_STUDY_ON_BOOTSTRAP: "true"
+      ENABLE_F1_V04_DEVELOPMENT: "false"
+      ENABLE_V051_UNIFIED_STUDY: "true"
+      REQUIRE_ACTIVE_CAPTURE: ${EKAGRA_DEV_REQUIRE_ACTIVE_CAPTURE:-false}
+      REQUIRED_CAPTURE_STREAMS: ${EKAGRA_DEV_REQUIRED_CAPTURE_STREAMS:-screen_and_webcam}
+      ACTIVE_CAPTURE_MAX_AGE_SECONDS: ${EKAGRA_DEV_ACTIVE_CAPTURE_MAX_AGE_SECONDS:-15}
+      RESEARCH_DATA_DIR: /var/lib/ekagra-dev/research-data
+      APP_BUILD_ID: ekagra-c1-console-parallel
+      WEB_SESSION_SECRET: ${EKAGRA_PAR_SESSION_SECRET}
+      # Same review settings as the dev site (dev-only; the application's own defaults are unchanged: V3 + original bank).
+      EKAGRA_TUTOR_CLAIM_VALIDATION: ${EKAGRA_DEV_TUTOR_CLAIM_VALIDATION:-observe}
+      ENABLE_RESEARCH_VERSION_SELECTION: ${EKAGRA_DEV_ENABLE_RESEARCH_VERSION_SELECTION:-true}
+      # Provider: the SAME values as the dev site (forwarded from the dev env file, never read by tooling).  EKAGRA_PAR_AICREDITS_* override them,
+      # used only to point this site at the local scripted stub for no-cost verification (scripts/parallel_site.sh verify).
+      AICREDITS_BASE_URL: ${EKAGRA_PAR_AICREDITS_BASE_URL:-${EKAGRA_DEV_AICREDITS_BASE_URL:-}}
+      AICREDITS_API_KEY: ${EKAGRA_PAR_AICREDITS_API_KEY:-${EKAGRA_DEV_AICREDITS_API_KEY:-}}
+      TUTOR_MODEL: ${EKAGRA_PAR_TUTOR_MODEL:-${EKAGRA_DEV_TUTOR_MODEL:-}}
+      JUDGE_MODEL: ${EKAGRA_PAR_JUDGE_MODEL:-${EKAGRA_DEV_JUDGE_MODEL:-}}
+    ports:
+      - "127.0.0.1:18100:8000"
+    volumes:
+      - ./local-artifacts/ekagra-parallel:/var/lib/ekagra-dev/research-data
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health/ready')"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  pgdata:

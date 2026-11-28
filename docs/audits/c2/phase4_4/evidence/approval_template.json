@@ -1,0 +1,13 @@
+{
+ "approved": false,
+ "approved_by": "",
+ "manifest_sha256": "<sha256 of C2_PROVIDER_EXECUTION_MANIFEST.md at approval time>",
+ "provider_base_url": "",
+ "model": "",
+ "credential_env_var": "EKAGRA_DRY_RUN_API_KEY",
+ "max_calls": 900,
+ "max_budget_usd": 0,
+ "temperature": 0,
+ "timeout_seconds": 60,
+ "max_output_tokens": 1000
+}

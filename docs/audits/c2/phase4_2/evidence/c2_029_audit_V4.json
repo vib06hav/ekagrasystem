@@ -1,0 +1,1399 @@
+[
+ {
+  "move": "C2.1-P1-M01",
+  "pedagogy": "P1",
+  "fact_keys": [
+   "initial_ones_count",
+   "initial_valid_complete_transmitted_frame",
+   "position_roles"
+  ],
+  "facts_tokens": [
+   "101101"
+  ],
+  "own_tokens": [
+   "10110",
+   "101101"
+  ],
+  "foreign_in_facts": [],
+  "foreign_in_prompts": [],
+  "foreign_question_stage": [],
+  "foreign_replied_stage": [],
+  "missing_from_facts": [
+   "10110"
+  ],
+  "interactive": false
+ },
+ {
+  "move": "C2.1-P1-M02",
+  "pedagogy": "P1",
+  "fact_keys": [
+   "cases"
+  ],
+  "facts_tokens": [
+   "100101"
+  ],
+  "own_tokens": [
+   "100101",
+   "101101"
+  ],
+  "foreign_in_facts": [],
+  "foreign_in_prompts": [],
+  "foreign_question_stage": [],
+  "foreign_replied_stage": [],
+  "missing_from_facts": [
+   "101101"
+  ],
+  "interactive": false
+ },
+ {
+  "move": "C2.1-P1-M03",
+  "pedagogy": "P1",
+  "fact_keys": [
+   "cases"
+  ],
+  "facts_tokens": [
+   "111111"
+  ],
+  "own_tokens": [
+   "101101",
+   "111111"
+  ],
+  "foreign_in_facts": [],
+  "foreign_in_prompts": [],
+  "foreign_question_stage": [],
+  "foreign_replied_stage": [],
+  "missing_from_facts": [
+   "101101"
+  ],
+  "interactive": false
+ },
+ {
+  "move": "C2.1-P1-M04",
+  "pedagogy": "P1",
+  "fact_keys": [
+   "cases",
+   "rule"
+  ],
+  "facts_tokens": [
+   "011111",
+   "100101",
+   "111111"
+  ],
+  "own_tokens": [
+   "011111",
+   "100101",
+   "111111"
+  ],
+  "foreign_in_facts": [],
+  "foreign_in_prompts": [],
+  "foreign_question_stage": [],
+  "foreign_replied_stage": [],
+  "missing_from_facts": [],
+  "interactive": false
+ },
+ {
+  "move": "C2.1-P1-M05",
+  "pedagogy": "P1",
+  "fact_keys": [
+   "cases",
+   "rule"
+  ],
+  "facts_tokens": [
+   "001101",
+   "100101",
+   "111111"
+  ],
+  "own_tokens": [
+   "001101",
+   "100101"
+  ],
+  "foreign_in_facts": [],
+  "foreign_in_prompts": [],
+  "foreign_question_stage": [],
+  "foreign_replied_stage": [],
+  "missing_from_facts": [],
+  "interactive": false
+ },
+ {
+  "move": "C2.2-P1-M01",
+  "pedagogy": "P1",
+  "fact_keys": [
+   "data_grid",
+   "position_roles"
+  ],
+  "facts_tokens": [],
+  "own_tokens": [],
+  "foreign_in_facts": [],
+  "foreign_in_prompts": [],
+  "foreign_question_stage": [],
+  "foreign_replied_stage": [],
+  "missing_from_facts": [],
+  "interactive": false
+ },
+ {
+  "move": "C2.2-P1-M02",
+  "pedagogy": "P1",
+  "fact_keys": [
+   "data_grid",
+   "row_parity_bits"
+  ],
+  "facts_tokens": [],
+  "own_tokens": [
+   "0101",
+   "1010"
+  ],
+  "foreign_in_facts": [],
+  "foreign_in_prompts": [],
+  "foreign_question_stage": [],
+  "foreign_replied_stage": [],
+  "missing_from_facts": [
+   "0101",
+   "1010"
+  ],
+  "interactive": false
+ },
+ {
+  "move": "C2.2-P1-M03",
+  "pedagogy": "P1",
+  "fact_keys": [
+   "column_parity_bits",
+   "data_grid"
+  ],
+  "facts_tokens": [],
+  "own_tokens": [],
+  "foreign_in_facts": [],
+  "foreign_in_prompts": [],
+  "foreign_question_stage": [],
+  "foreign_replied_stage": [],
+  "missing_from_facts": [],
+  "interactive": false
+ },
+ {
+  "move": "C2.2-P1-M04",
+  "pedagogy": "P1",
+  "fact_keys": [
+   "complete_columns",
+   "complete_rows",
+   "complete_transmitted_grid",
+   "corner_parity_bit"
+  ],
+  "facts_tokens": [
+   "0101",
+   "1010",
+   "1111"
+  ],
+  "own_tokens": [
+   "0101",
+   "1010",
+   "1111",
+   "R1C4",
+   "R2C4",
+   "R3C1",
+   "R3C3",
+   "R3C4"
+  ],
+  "foreign_in_facts": [],
+  "foreign_in_prompts": [],
+  "foreign_question_stage": [],
+  "foreign_replied_stage": [],
+  "missing_from_facts": [
+   "R1C4",
+   "R2C4",
+   "R3C1",
+   "R3C3",
+   "R3C4"
+  ],
+  "interactive": false
+ },
+ {
+  "move": "C2.2-P1-M05",
+  "pedagogy": "P1",
+  "fact_keys": [
+   "complete_transmitted_grid",
+   "position_roles",
+   "receiver_corruption"
+  ],
+  "facts_tokens": [
+   "0101",
+   "1010",
+   "1110",
+   "1111",
+   "R1C2"
+  ],
+  "own_tokens": [
+   "0101",
+   "1110",
+   "1111",
+   "R1C2"
+  ],
+  "foreign_in_facts": [],
+  "foreign_in_prompts": [],
+  "foreign_question_stage": [],
+  "foreign_replied_stage": [],
+  "missing_from_facts": [],
+  "interactive": false
+ },
+ {
+  "move": "C2.3-P1-M01",
+  "pedagogy": "P1",
+  "fact_keys": [
+   "condition",
+   "initial_grid"
+  ],
+  "facts_tokens": [
+   "0101",
+   "1010",
+   "1111"
+  ],
+  "own_tokens": [
+   "0101",
+   "1010",
+   "1111",
+   "R3C4"
+  ],
+  "foreign_in_facts": [],
+  "foreign_in_prompts": [],
+  "foreign_question_stage": [],
+  "foreign_replied_stage": [],
+  "missing_from_facts": [
+   "R3C4"
+  ],
+  "interactive": false
+ },
+ {
+  "move": "C2.3-P1-M02",
+  "pedagogy": "P1",
+  "fact_keys": [
+   "initial_grid",
+   "receiver_corruption"
+  ],
+  "facts_tokens": [
+   "0101",
+   "0111",
+   "1010",
+   "1111",
+   "R2C3"
+  ],
+  "own_tokens": [
+   "0111",
+   "1010",
+   "1111",
+   "R2C3"
+  ],
+  "foreign_in_facts": [],
+  "foreign_in_prompts": [],
+  "foreign_question_stage": [],
+  "foreign_replied_stage": [],
+  "missing_from_facts": [],
+  "interactive": false
+ },
+ {
+  "move": "C2.3-P1-M03",
+  "pedagogy": "P1",
+  "fact_keys": [
+   "condition",
+   "localized_position",
+   "receiver_corruption"
+  ],
+  "facts_tokens": [
+   "0111",
+   "1010",
+   "1111",
+   "R2C3"
+  ],
+  "own_tokens": [
+   "R2C3"
+  ],
+  "foreign_in_facts": [],
+  "foreign_in_prompts": [],
+  "foreign_question_stage": [],
+  "foreign_replied_stage": [],
+  "missing_from_facts": [],
+  "interactive": false
+ },
+ {
+  "move": "C2.3-P1-M04",
+  "pedagogy": "P1",
+  "fact_keys": [
+   "condition",
+   "corrected_grid",
+   "correction"
+  ],
+  "facts_tokens": [
+   "0101",
+   "1010",
+   "1111"
+  ],
+  "own_tokens": [
+   "0101",
+   "1010",
+   "1111",
+   "R2C3"
+  ],
+  "foreign_in_facts": [],
+  "foreign_in_prompts": [],
+  "foreign_question_stage": [],
+  "foreign_replied_stage": [],
+  "missing_from_facts": [
+   "R2C3"
+  ],
+  "interactive": false
+ },
+ {
+  "move": "C2.3-P1-M05",
+  "pedagogy": "P1",
+  "fact_keys": [
+   "condition",
+   "localized_position",
+   "scope"
+  ],
+  "facts_tokens": [
+   "R2C3"
+  ],
+  "own_tokens": [],
+  "foreign_in_facts": [],
+  "foreign_in_prompts": [],
+  "foreign_question_stage": [],
+  "foreign_replied_stage": [],
+  "missing_from_facts": [],
+  "interactive": false
+ },
+ {
+  "move": "C2.4-P1-M01",
+  "pedagogy": "P1",
+  "fact_keys": [
+   "initial_grid",
+   "single_parity_comparison"
+  ],
+  "facts_tokens": [
+   "0101",
+   "1010",
+   "1111"
+  ],
+  "own_tokens": [
+   "0101",
+   "1010",
+   "1111"
+  ],
+  "foreign_in_facts": [],
+  "foreign_in_prompts": [],
+  "foreign_question_stage": [],
+  "foreign_replied_stage": [],
+  "missing_from_facts": [],
+  "interactive": false
+ },
+ {
+  "move": "C2.4-P1-M02",
+  "pedagogy": "P1",
+  "fact_keys": [
+   "two_bit_cases"
+  ],
+  "facts_tokens": [
+   "R1C1",
+   "R1C2"
+  ],
+  "own_tokens": [
+   "R1C1",
+   "R1C2"
+  ],
+  "foreign_in_facts": [],
+  "foreign_in_prompts": [],
+  "foreign_question_stage": [],
+  "foreign_replied_stage": [],
+  "missing_from_facts": [],
+  "interactive": false
+ },
+ {
+  "move": "C2.4-P1-M03",
+  "pedagogy": "P1",
+  "fact_keys": [
+   "two_bit_cases"
+  ],
+  "facts_tokens": [
+   "R1C1",
+   "R2C1"
+  ],
+  "own_tokens": [
+   "R1C1",
+   "R2C1"
+  ],
+  "foreign_in_facts": [],
+  "foreign_in_prompts": [],
+  "foreign_question_stage": [],
+  "foreign_replied_stage": [],
+  "missing_from_facts": [],
+  "interactive": false
+ },
+ {
+  "move": "C2.4-P1-M04",
+  "pedagogy": "P1",
+  "fact_keys": [
+   "non_uniqueness_demo",
+   "two_bit_cases"
+  ],
+  "facts_tokens": [
+   "R1C1",
+   "R1C2",
+   "R2C1",
+   "R2C2"
+  ],
+  "own_tokens": [
+   "R1C1",
+   "R1C2",
+   "R2C1",
+   "R2C2"
+  ],
+  "foreign_in_facts": [],
+  "foreign_in_prompts": [],
+  "foreign_question_stage": [],
+  "foreign_replied_stage": [],
+  "missing_from_facts": [],
+  "interactive": false
+ },
+ {
+  "move": "C2.4-P1-M05",
+  "pedagogy": "P1",
+  "fact_keys": [
+   "guarantee",
+   "limitation",
+   "two_bit_cases"
+  ],
+  "facts_tokens": [
+   "R1C1",
+   "R1C2",
+   "R2C1",
+   "R2C2"
+  ],
+  "own_tokens": [],
+  "foreign_in_facts": [],
+  "foreign_in_prompts": [],
+  "foreign_question_stage": [],
+  "foreign_replied_stage": [],
+  "missing_from_facts": [],
+  "interactive": false
+ },
+ {
+  "move": "C2.1-P2-M01",
+  "pedagogy": "P2",
+  "fact_keys": [
+   "initial_ones_count",
+   "initial_valid_complete_transmitted_frame",
+   "position_roles"
+  ],
+  "facts_tokens": [
+   "101101"
+  ],
+  "own_tokens": [
+   "10110",
+   "101101"
+  ],
+  "foreign_in_facts": [],
+  "foreign_in_prompts": [],
+  "foreign_question_stage": [],
+  "foreign_replied_stage": [],
+  "missing_from_facts": [
+   "10110"
+  ],
+  "interactive": false
+ },
+ {
+  "move": "C2.1-P2-M02",
+  "pedagogy": "P2",
+  "fact_keys": [
+   "cases"
+  ],
+  "facts_tokens": [
+   "100101"
+  ],
+  "own_tokens": [
+   "100101"
+  ],
+  "foreign_in_facts": [],
+  "foreign_in_prompts": [],
+  "foreign_question_stage": [],
+  "foreign_replied_stage": [],
+  "missing_from_facts": [],
+  "interactive": false
+ },
+ {
+  "move": "C2.1-P2-M03",
+  "pedagogy": "P2",
+  "fact_keys": [
+   "cases"
+  ],
+  "facts_tokens": [
+   "111111"
+  ],
+  "own_tokens": [
+   "111111"
+  ],
+  "foreign_in_facts": [],
+  "foreign_in_prompts": [],
+  "foreign_question_stage": [],
+  "foreign_replied_stage": [],
+  "missing_from_facts": [],
+  "interactive": false
+ },
+ {
+  "move": "C2.1-P2-M04",
+  "pedagogy": "P2",
+  "fact_keys": [
+   "cases",
+   "rule"
+  ],
+  "facts_tokens": [
+   "011111",
+   "100101",
+   "111111"
+  ],
+  "own_tokens": [
+   "011111",
+   "100101",
+   "111111"
+  ],
+  "foreign_in_facts": [],
+  "foreign_in_prompts": [],
+  "foreign_question_stage": [],
+  "foreign_replied_stage": [],
+  "missing_from_facts": [],
+  "interactive": false
+ },
+ {
+  "move": "C2.1-P2-M05",
+  "pedagogy": "P2",
+  "fact_keys": [
+   "cases",
+   "rule"
+  ],
+  "facts_tokens": [
+   "001101",
+   "100101",
+   "111111"
+  ],
+  "own_tokens": [
+   "001101",
+   "100101"
+  ],
+  "foreign_in_facts": [],
+  "foreign_in_prompts": [],
+  "foreign_question_stage": [],
+  "foreign_replied_stage": [],
+  "missing_from_facts": [],
+  "interactive": false
+ },
+ {
+  "move": "C2.2-P2-M01",
+  "pedagogy": "P2",
+  "fact_keys": [
+   "data_grid",
+   "position_roles"
+  ],
+  "facts_tokens": [],
+  "own_tokens": [],
+  "foreign_in_facts": [],
+  "foreign_in_prompts": [],
+  "foreign_question_stage": [],
+  "foreign_replied_stage": [],
+  "missing_from_facts": [],
+  "interactive": false
+ },
+ {
+  "move": "C2.2-P2-M02",
+  "pedagogy": "P2",
+  "fact_keys": [
+   "data_grid",
+   "row_parity_bits"
+  ],
+  "facts_tokens": [],
+  "own_tokens": [
+   "0101",
+   "1010"
+  ],
+  "foreign_in_facts": [],
+  "foreign_in_prompts": [],
+  "foreign_question_stage": [],
+  "foreign_replied_stage": [],
+  "missing_from_facts": [
+   "0101",
+   "1010"
+  ],
+  "interactive": false
+ },
+ {
+  "move": "C2.2-P2-M03",
+  "pedagogy": "P2",
+  "fact_keys": [
+   "column_parity_bits",
+   "data_grid"
+  ],
+  "facts_tokens": [],
+  "own_tokens": [],
+  "foreign_in_facts": [],
+  "foreign_in_prompts": [],
+  "foreign_question_stage": [],
+  "foreign_replied_stage": [],
+  "missing_from_facts": [],
+  "interactive": false
+ },
+ {
+  "move": "C2.2-P2-M04",
+  "pedagogy": "P2",
+  "fact_keys": [
+   "complete_columns",
+   "complete_rows",
+   "complete_transmitted_grid",
+   "corner_parity_bit"
+  ],
+  "facts_tokens": [
+   "0101",
+   "1010",
+   "1111"
+  ],
+  "own_tokens": [
+   "0101",
+   "1010",
+   "1111",
+   "R1C4",
+   "R2C4",
+   "R3C1",
+   "R3C3",
+   "R3C4"
+  ],
+  "foreign_in_facts": [],
+  "foreign_in_prompts": [],
+  "foreign_question_stage": [],
+  "foreign_replied_stage": [],
+  "missing_from_facts": [
+   "R1C4",
+   "R2C4",
+   "R3C1",
+   "R3C3",
+   "R3C4"
+  ],
+  "interactive": false
+ },
+ {
+  "move": "C2.2-P2-M05",
+  "pedagogy": "P2",
+  "fact_keys": [
+   "complete_transmitted_grid",
+   "position_roles",
+   "receiver_corruption"
+  ],
+  "facts_tokens": [
+   "0101",
+   "1010",
+   "1110",
+   "1111",
+   "R1C2"
+  ],
+  "own_tokens": [
+   "0101",
+   "1110",
+   "1111",
+   "R1C2"
+  ],
+  "foreign_in_facts": [],
+  "foreign_in_prompts": [],
+  "foreign_question_stage": [],
+  "foreign_replied_stage": [],
+  "missing_from_facts": [],
+  "interactive": false
+ },
+ {
+  "move": "C2.3-P2-M01",
+  "pedagogy": "P2",
+  "fact_keys": [
+   "condition",
+   "initial_grid"
+  ],
+  "facts_tokens": [
+   "0101",
+   "1010",
+   "1111"
+  ],
+  "own_tokens": [],
+  "foreign_in_facts": [],
+  "foreign_in_prompts": [],
+  "foreign_question_stage": [],
+  "foreign_replied_stage": [],
+  "missing_from_facts": [],
+  "interactive": false
+ },
+ {
+  "move": "C2.3-P2-M02",
+  "pedagogy": "P2",
+  "fact_keys": [
+   "initial_grid",
+   "receiver_corruption"
+  ],
+  "facts_tokens": [
+   "0101",
+   "0111",
+   "1010",
+   "1111"
+  ],
+  "own_tokens": [
+   "0111",
+   "1010",
+   "1111"
+  ],
+  "foreign_in_facts": [],
+  "foreign_in_prompts": [],
+  "foreign_question_stage": [],
+  "foreign_replied_stage": [],
+  "missing_from_facts": [],
+  "interactive": false
+ },
+ {
+  "move": "C2.3-P2-M03",
+  "pedagogy": "P2",
+  "fact_keys": [
+   "condition",
+   "localized_position",
+   "receiver_corruption"
+  ],
+  "facts_tokens": [
+   "0111",
+   "1010",
+   "1111",
+   "R2C3"
+  ],
+  "own_tokens": [
+   "R2C3"
+  ],
+  "foreign_in_facts": [],
+  "foreign_in_prompts": [],
+  "foreign_question_stage": [],
+  "foreign_replied_stage": [],
+  "missing_from_facts": [],
+  "interactive": false
+ },
+ {
+  "move": "C2.3-P2-M04",
+  "pedagogy": "P2",
+  "fact_keys": [
+   "condition",
+   "corrected_grid",
+   "correction"
+  ],
+  "facts_tokens": [
+   "0101",
+   "1010",
+   "1111"
+  ],
+  "own_tokens": [
+   "0101",
+   "1010",
+   "1111",
+   "R2C3"
+  ],
+  "foreign_in_facts": [],
+  "foreign_in_prompts": [],
+  "foreign_question_stage": [],
+  "foreign_replied_stage": [],
+  "missing_from_facts": [
+   "R2C3"
+  ],
+  "interactive": false
+ },
+ {
+  "move": "C2.3-P2-M05",
+  "pedagogy": "P2",
+  "fact_keys": [
+   "condition",
+   "localized_position",
+   "scope"
+  ],
+  "facts_tokens": [
+   "R2C3"
+  ],
+  "own_tokens": [
+   "R2C3"
+  ],
+  "foreign_in_facts": [],
+  "foreign_in_prompts": [],
+  "foreign_question_stage": [],
+  "foreign_replied_stage": [],
+  "missing_from_facts": [],
+  "interactive": false
+ },
+ {
+  "move": "C2.4-P2-M01",
+  "pedagogy": "P2",
+  "fact_keys": [
+   "initial_grid",
+   "single_parity_comparison"
+  ],
+  "facts_tokens": [
+   "0101",
+   "1010",
+   "1111"
+  ],
+  "own_tokens": [],
+  "foreign_in_facts": [],
+  "foreign_in_prompts": [],
+  "foreign_question_stage": [],
+  "foreign_replied_stage": [],
+  "missing_from_facts": [],
+  "interactive": false
+ },
+ {
+  "move": "C2.4-P2-M02",
+  "pedagogy": "P2",
+  "fact_keys": [
+   "two_bit_cases"
+  ],
+  "facts_tokens": [
+   "R1C1",
+   "R1C2"
+  ],
+  "own_tokens": [
+   "R1C1",
+   "R1C2"
+  ],
+  "foreign_in_facts": [],
+  "foreign_in_prompts": [],
+  "foreign_question_stage": [],
+  "foreign_replied_stage": [],
+  "missing_from_facts": [],
+  "interactive": false
+ },
+ {
+  "move": "C2.4-P2-M03",
+  "pedagogy": "P2",
+  "fact_keys": [
+   "two_bit_cases"
+  ],
+  "facts_tokens": [
+   "R1C1",
+   "R2C1"
+  ],
+  "own_tokens": [
+   "R1C1",
+   "R2C1"
+  ],
+  "foreign_in_facts": [],
+  "foreign_in_prompts": [],
+  "foreign_question_stage": [],
+  "foreign_replied_stage": [],
+  "missing_from_facts": [],
+  "interactive": false
+ },
+ {
+  "move": "C2.4-P2-M04",
+  "pedagogy": "P2",
+  "fact_keys": [
+   "non_uniqueness_demo",
+   "two_bit_cases"
+  ],
+  "facts_tokens": [
+   "R1C1",
+   "R1C2",
+   "R2C1",
+   "R2C2"
+  ],
+  "own_tokens": [
+   "R1C1",
+   "R1C2",
+   "R2C1",
+   "R2C2"
+  ],
+  "foreign_in_facts": [],
+  "foreign_in_prompts": [],
+  "foreign_question_stage": [],
+  "foreign_replied_stage": [],
+  "missing_from_facts": [],
+  "interactive": false
+ },
+ {
+  "move": "C2.4-P2-M05",
+  "pedagogy": "P2",
+  "fact_keys": [
+   "guarantee",
+   "limitation",
+   "two_bit_cases"
+  ],
+  "facts_tokens": [
+   "R1C1",
+   "R1C2",
+   "R2C1",
+   "R2C2"
+  ],
+  "own_tokens": [],
+  "foreign_in_facts": [],
+  "foreign_in_prompts": [],
+  "foreign_question_stage": [],
+  "foreign_replied_stage": [],
+  "missing_from_facts": [],
+  "interactive": false
+ },
+ {
+  "move": "C2.1-P3-M01",
+  "pedagogy": "P3",
+  "fact_keys": [
+   "initial_ones_count",
+   "initial_valid_complete_transmitted_frame",
+   "position_roles"
+  ],
+  "facts_tokens": [
+   "101101"
+  ],
+  "own_tokens": [
+   "10110",
+   "101101"
+  ],
+  "foreign_in_facts": [],
+  "foreign_in_prompts": [],
+  "foreign_question_stage": [],
+  "foreign_replied_stage": [],
+  "missing_from_facts": [
+   "10110"
+  ],
+  "interactive": false
+ },
+ {
+  "move": "C2.1-P3-M02",
+  "pedagogy": "P3",
+  "fact_keys": [
+   "cases"
+  ],
+  "facts_tokens": [
+   "100101",
+   "111111"
+  ],
+  "own_tokens": [
+   "100101",
+   "111111"
+  ],
+  "foreign_in_facts": [],
+  "foreign_in_prompts": [],
+  "foreign_question_stage": [],
+  "foreign_replied_stage": [],
+  "missing_from_facts": [],
+  "interactive": false
+ },
+ {
+  "move": "C2.1-P3-M03",
+  "pedagogy": "P3",
+  "fact_keys": [
+   "cases"
+  ],
+  "facts_tokens": [
+   "100101",
+   "111111"
+  ],
+  "own_tokens": [
+   "100101",
+   "111111"
+  ],
+  "foreign_in_facts": [],
+  "foreign_in_prompts": [],
+  "foreign_question_stage": [],
+  "foreign_replied_stage": [],
+  "missing_from_facts": [],
+  "interactive": false
+ },
+ {
+  "move": "C2.1-P3-M04",
+  "pedagogy": "P3",
+  "fact_keys": [
+   "cases",
+   "rule"
+  ],
+  "facts_tokens": [
+   "011111",
+   "100101",
+   "111111"
+  ],
+  "own_tokens": [
+   "011111",
+   "100101",
+   "111111"
+  ],
+  "foreign_in_facts": [],
+  "foreign_in_prompts": [],
+  "foreign_question_stage": [],
+  "foreign_replied_stage": [],
+  "missing_from_facts": [],
+  "interactive": false
+ },
+ {
+  "move": "C2.1-P3-M05",
+  "pedagogy": "P3",
+  "fact_keys": [
+   "cases",
+   "rule"
+  ],
+  "facts_tokens": [
+   "001101",
+   "100101",
+   "111111"
+  ],
+  "own_tokens": [
+   "001101",
+   "100101"
+  ],
+  "foreign_in_facts": [],
+  "foreign_in_prompts": [],
+  "foreign_question_stage": [],
+  "foreign_replied_stage": [],
+  "missing_from_facts": [],
+  "interactive": false
+ },
+ {
+  "move": "C2.2-P3-M01",
+  "pedagogy": "P3",
+  "fact_keys": [
+   "data_grid",
+   "position_roles"
+  ],
+  "facts_tokens": [],
+  "own_tokens": [],
+  "foreign_in_facts": [],
+  "foreign_in_prompts": [],
+  "foreign_question_stage": [],
+  "foreign_replied_stage": [],
+  "missing_from_facts": [],
+  "interactive": false
+ },
+ {
+  "move": "C2.2-P3-M02",
+  "pedagogy": "P3",
+  "fact_keys": [
+   "data_grid",
+   "row_parity_bits"
+  ],
+  "facts_tokens": [],
+  "own_tokens": [
+   "0100",
+   "0101",
+   "1010",
+   "1011"
+  ],
+  "foreign_in_facts": [],
+  "foreign_in_prompts": [],
+  "foreign_question_stage": [],
+  "foreign_replied_stage": [],
+  "missing_from_facts": [
+   "0100",
+   "0101",
+   "1010",
+   "1011"
+  ],
+  "interactive": false
+ },
+ {
+  "move": "C2.2-P3-M03",
+  "pedagogy": "P3",
+  "fact_keys": [
+   "column_parity_bits",
+   "data_grid"
+  ],
+  "facts_tokens": [],
+  "own_tokens": [],
+  "foreign_in_facts": [],
+  "foreign_in_prompts": [],
+  "foreign_question_stage": [],
+  "foreign_replied_stage": [],
+  "missing_from_facts": [],
+  "interactive": false
+ },
+ {
+  "move": "C2.2-P3-M04",
+  "pedagogy": "P3",
+  "fact_keys": [
+   "complete_columns",
+   "complete_rows",
+   "complete_transmitted_grid",
+   "corner_parity_bit"
+  ],
+  "facts_tokens": [
+   "0101",
+   "1010",
+   "1111"
+  ],
+  "own_tokens": [
+   "0101",
+   "1010",
+   "1111",
+   "R3C4"
+  ],
+  "foreign_in_facts": [],
+  "foreign_in_prompts": [],
+  "foreign_question_stage": [],
+  "foreign_replied_stage": [],
+  "missing_from_facts": [
+   "R3C4"
+  ],
+  "interactive": false
+ },
+ {
+  "move": "C2.2-P3-M05",
+  "pedagogy": "P3",
+  "fact_keys": [
+   "complete_transmitted_grid",
+   "position_roles",
+   "receiver_corruption"
+  ],
+  "facts_tokens": [
+   "0101",
+   "1010",
+   "1110",
+   "1111",
+   "R1C2"
+  ],
+  "own_tokens": [
+   "0101",
+   "1010",
+   "1110",
+   "1111",
+   "R1C2"
+  ],
+  "foreign_in_facts": [],
+  "foreign_in_prompts": [],
+  "foreign_question_stage": [],
+  "foreign_replied_stage": [],
+  "missing_from_facts": [],
+  "interactive": false
+ },
+ {
+  "move": "C2.3-P3-M01",
+  "pedagogy": "P3",
+  "fact_keys": [
+   "condition",
+   "initial_grid"
+  ],
+  "facts_tokens": [
+   "0101",
+   "1010",
+   "1111"
+  ],
+  "own_tokens": [
+   "0101",
+   "0111",
+   "1010",
+   "1111",
+   "R2C3"
+  ],
+  "foreign_in_facts": [],
+  "foreign_in_prompts": [],
+  "foreign_question_stage": [],
+  "foreign_replied_stage": [],
+  "missing_from_facts": [
+   "0111",
+   "R2C3"
+  ],
+  "interactive": false
+ },
+ {
+  "move": "C2.3-P3-M02",
+  "pedagogy": "P3",
+  "fact_keys": [
+   "initial_grid",
+   "receiver_corruption"
+  ],
+  "facts_tokens": [
+   "0101",
+   "0111",
+   "1010",
+   "1111",
+   "R2C3"
+  ],
+  "own_tokens": [
+   "0111",
+   "1010",
+   "1111"
+  ],
+  "foreign_in_facts": [],
+  "foreign_in_prompts": [],
+  "foreign_question_stage": [],
+  "foreign_replied_stage": [],
+  "missing_from_facts": [],
+  "interactive": false
+ },
+ {
+  "move": "C2.3-P3-M03",
+  "pedagogy": "P3",
+  "fact_keys": [
+   "condition",
+   "localized_position",
+   "receiver_corruption"
+  ],
+  "facts_tokens": [
+   "0111",
+   "1010",
+   "1111",
+   "R2C3"
+  ],
+  "own_tokens": [
+   "R2C3"
+  ],
+  "foreign_in_facts": [],
+  "foreign_in_prompts": [],
+  "foreign_question_stage": [],
+  "foreign_replied_stage": [],
+  "missing_from_facts": [],
+  "interactive": false
+ },
+ {
+  "move": "C2.3-P3-M04",
+  "pedagogy": "P3",
+  "fact_keys": [
+   "condition",
+   "corrected_grid",
+   "correction"
+  ],
+  "facts_tokens": [
+   "0101",
+   "1010",
+   "1111"
+  ],
+  "own_tokens": [
+   "0101",
+   "0111",
+   "1010",
+   "1111",
+   "R2C3"
+  ],
+  "foreign_in_facts": [],
+  "foreign_in_prompts": [],
+  "foreign_question_stage": [],
+  "foreign_replied_stage": [],
+  "missing_from_facts": [
+   "0111",
+   "R2C3"
+  ],
+  "interactive": false
+ },
+ {
+  "move": "C2.3-P3-M05",
+  "pedagogy": "P3",
+  "fact_keys": [
+   "condition",
+   "localized_position",
+   "scope"
+  ],
+  "facts_tokens": [
+   "R2C3"
+  ],
+  "own_tokens": [],
+  "foreign_in_facts": [],
+  "foreign_in_prompts": [],
+  "foreign_question_stage": [],
+  "foreign_replied_stage": [],
+  "missing_from_facts": [],
+  "interactive": false
+ },
+ {
+  "move": "C2.4-P3-M01",
+  "pedagogy": "P3",
+  "fact_keys": [
+   "initial_grid",
+   "single_parity_comparison"
+  ],
+  "facts_tokens": [
+   "0101",
+   "1010",
+   "1111"
+  ],
+  "own_tokens": [],
+  "foreign_in_facts": [],
+  "foreign_in_prompts": [],
+  "foreign_question_stage": [],
+  "foreign_replied_stage": [],
+  "missing_from_facts": [],
+  "interactive": false
+ },
+ {
+  "move": "C2.4-P3-M02",
+  "pedagogy": "P3",
+  "fact_keys": [
+   "two_bit_cases"
+  ],
+  "facts_tokens": [
+   "R1C1",
+   "R1C2",
+   "R2C1"
+  ],
+  "own_tokens": [
+   "R1C1",
+   "R1C2",
+   "R2C1"
+  ],
+  "foreign_in_facts": [],
+  "foreign_in_prompts": [],
+  "foreign_question_stage": [],
+  "foreign_replied_stage": [],
+  "missing_from_facts": [],
+  "interactive": false
+ },
+ {
+  "move": "C2.4-P3-M03",
+  "pedagogy": "P3",
+  "fact_keys": [
+   "non_uniqueness_demo",
+   "two_bit_cases"
+  ],
+  "facts_tokens": [
+   "R1C1",
+   "R1C2",
+   "R2C1",
+   "R2C2"
+  ],
+  "own_tokens": [
+   "R1C1",
+   "R1C2",
+   "R2C1",
+   "R2C2"
+  ],
+  "foreign_in_facts": [],
+  "foreign_in_prompts": [],
+  "foreign_question_stage": [],
+  "foreign_replied_stage": [],
+  "missing_from_facts": [],
+  "interactive": false
+ },
+ {
+  "move": "C2.4-P3-M04",
+  "pedagogy": "P3",
+  "fact_keys": [
+   "two_bit_cases"
+  ],
+  "facts_tokens": [
+   "R1C1",
+   "R1C2",
+   "R2C1",
+   "R2C2"
+  ],
+  "own_tokens": [],
+  "foreign_in_facts": [],
+  "foreign_in_prompts": [],
+  "foreign_question_stage": [],
+  "foreign_replied_stage": [],
+  "missing_from_facts": [],
+  "interactive": false
+ },
+ {
+  "move": "C2.4-P3-M05",
+  "pedagogy": "P3",
+  "fact_keys": [
+   "guarantee",
+   "limitation",
+   "two_bit_cases"
+  ],
+  "facts_tokens": [
+   "R1C1",
+   "R1C2",
+   "R2C1",
+   "R2C2"
+  ],
+  "own_tokens": [],
+  "foreign_in_facts": [],
+  "foreign_in_prompts": [],
+  "foreign_question_stage": [],
+  "foreign_replied_stage": [],
+  "missing_from_facts": [],
+  "interactive": false
+ }
+]

@@ -86,6 +86,9 @@ def _selected_facts(move):
     selected = {key: facts[key] for key in allowed if key in facts}
     # CHANGED: C4.1 M02 introduces only Group A and its checking bit P.
     # CHANGED: Group B and Q belong to M03; do not preview them in the UI.
+    if _policy(move).get("prerequisite_demonstrations") and subsection == "C2.4" and "non_uniqueness_demo" in facts and (
+            (index == 4 and move["id"].split("-")[1] in ("P1", "P2")) or (index == 3 and move["id"].split("-")[1] == "P3")):
+        selected["non_uniqueness_demo"] = facts["non_uniqueness_demo"]
     if subsection == "C4.1" and index == 2:
         selected["position_order"] = facts["position_order"][:-1]  # CHANGED
         selected["initial_complete_sequence"] = facts["initial_complete_sequence"][:-1]  # CHANGED
@@ -107,13 +110,74 @@ def _selected_facts(move):
         alternatives = selected["additional_check_alternatives"]
         if index == 2:
             selected["additional_check_alternatives"] = {"candidate_A": alternatives["candidate_A"]}
+    if _policy(move).get("exact_case_selection"):
+        _exact_cases(move, subsection, index, selected, facts)
+        _exact_fields(move, subsection, index, selected)
+    # Phase 4.3 (O-3), V4 only: C2.3-M01 keeps the assumption but not the intersection method (taught at M03).  The key is chosen by the move's
+    # position, identical for P1/P2/P3; the full ``condition`` still reaches M03-M05.
+    if _policy(move).get("sequenced_condition") and subsection == "C2.3" and index == 1 and "condition" in selected:
+        selected["condition"] = facts["exactly_one_flip_assumption"]
+    # Phase 4.4 (O-1), V4 only: values the move DISPLAYS that the Tutor could not otherwise know.  Each is already shown to that pedagogy by this move's
+    # own content or an earlier move, so none is premature.  Derivable values (e.g. complete rows from the data grid) are deliberately not added.
+    if _policy(move).get("display_facts"):
+        for key, keep in DISPLAY_FACTS.get((subsection, move["id"].split("-")[1], index), {}).items():
+            value = facts[key]
+            selected[key] = {name: value[name] for name in keep} if keep else value
     return selected
+
+
+# Contract V4 (C2-026 / C2-029): case selection by the move's OWN content, not by move number alone.  The legacy rule matches case names by
+# substring, so C2.1-M02 and M04 also received M05's example frame (001101), and the P3 contrast moves of C2.1 / C2.4 received the case of a
+# different move.  Only moves whose selection is wrong are listed; every other move keeps the legacy selection.
+EXACT_CASES = {
+    ("C2.1", "P1", 2): ["one_flip_position_3"], ("C2.1", "P2", 2): ["one_flip_position_3"], ("C2.1", "P3", 2): ["one_flip_position_3", "two_flips_positions_2_and_5"],
+    ("C2.1", "P3", 3): ["one_flip_position_3", "two_flips_positions_2_and_5"],
+    ("C2.1", "P1", 4): ["one_flip_position_3", "two_flips_positions_2_and_5", "three_flips_positions_1_2_and_5"],
+    ("C2.1", "P2", 4): ["one_flip_position_3", "two_flips_positions_2_and_5", "three_flips_positions_1_2_and_5"],
+    ("C2.1", "P3", 4): ["one_flip_position_3", "two_flips_positions_2_and_5", "three_flips_positions_1_2_and_5"],
+    ("C2.4", "P3", 2): ["same_row", "same_column"],
+    ("C2.4", "P3", 3): ["same_row", "same_column", "different_rows_and_columns"],
+    ("C2.4", "P3", 4): ["same_row", "same_column", "different_rows_and_columns"],
+}
+
+
+def _exact_cases(move, subsection, index, selected, facts):
+    names = EXACT_CASES.get((subsection, move["id"].split("-")[1], index))
+    if names is None:
+        return
+    key = "cases" if subsection == "C2.1" else "two_bit_cases"
+    selected[key] = [case for name in names for case in facts[key] if case["name"] == name]
 
 
 def _dialogue_for_move(dialogue, move_id):
     first = next((i for i, row in enumerate(dialogue) if row["role"] == "TUTOR"
                   and (row.get("instructional_trace") or {}).get("pilot_move_id") == move_id), None)
     return dialogue[first:] if first is not None else []
+
+
+def hint_state(move, scoped):
+    """Deterministic hint state for a P2 move under a hint-ladder contract.  It depends ONLY on how many learner replies this move has had, never
+    on what the learner asks for, so a repeated request cannot skip a level.  The Tutor receives at most ONE level's text per turn."""
+    levels = (move.get("hint_ladder") or {}).get("levels") or []
+    replies = sum(1 for row in scoped if row["role"] == "LEARNER")
+    base = {"ladder_length": len(levels), "learner_replies_this_move": replies}
+    if replies == 0:
+        return {**base, "stage": "ask", "permitted_hint": None}
+    if replies <= len(levels):
+        level = levels[replies - 1]
+        return {**base, "stage": "hint_if_needed", "permitted_hint": {"level": level["level"], "kind": level["kind"], "text": level["text"]}}
+    return {**base, "stage": "explain", "permitted_hint": None}
+
+
+HINT_RULES = """
+Hint ladder (this move): see hint_policy. stage "ask": ask the authored question; give no hint.
+stage "hint_if_needed": if the learner's reply is correct and complete, confirm it and
+give the correct explanation (ready_for_judge=true). If it is wrong, uncertain or asks
+for help, do NOT explain the answer yet: give ONLY the permitted_hint (you may rephrase
+it naturally but add no facts, values, cells or conclusions), invite another attempt at
+the same question and set ready_for_judge=false. stage "explain": the hints are
+exhausted; address the learner's reply and give the correct explanation
+(ready_for_judge=true). Never use or hint at any other level than permitted_hint."""
 
 
 def _card(move):
@@ -136,16 +200,20 @@ def tutor_prompt(compiled, context, dialogue, guidance, instance, move, index, v
     facts, card, notice = _selected_facts(move), _card(move), None
     if question_pending and _policy(move).get("question_stage_answer_isolation"):
         from solo_harness.runtime import c2_answer_isolation as isolation
+        profile = _policy(move).get("question_stage_isolation_profile", "p3")
         if isolation.isolation_applies(move):
-            facts, card, notice = isolation.question_stage_facts(move, facts), isolation.question_stage_card(move, card, facts), isolation.NOTICE
+            facts, card, notice = (isolation.question_stage_facts(move, facts, profile),
+                                   isolation.question_stage_card(move, card, facts, profile), isolation.NOTICE)
         elif isolation.wording_only(move):          # facts are not answer-bearing; the authored requirement and objective wording are
-            card = isolation.question_stage_card(move, card, facts)
+            card = isolation.question_stage_card(move, card, facts, profile)
+    hint_policy = hint_state(move, scoped) if _policy(move).get("hint_ladder") and move["id"].split("-")[1] == "P2" and response_mode == "MOVE" else None
     payload = {"source_contract_sha256": contract_hash(_progress_for(move)),
                "active_move": card, "verified_facts_for_active_move_only": facts,
                "response_mode": response_mode, "first_move_of_subsection": index == 0,
                "first_guided_question_turn": question_pending,
                "current_move_dialogue": scoped, "pending_post_approval_doubt": pending_doubt,
                **({"question_stage_notice": notice} if notice else {}),
+               **({"hint_policy": hint_policy} if hint_policy else {}),
                "judge_repair_guidance_if_any": (guidance or {}).get("next_allowed_instruction")
                    if (guidance or {}).get("last_action") == "CONTINUE" else None,
                "runtime_rules": {"next_requires_learner_action": True, "no_mastery_gate": True,
@@ -170,6 +238,8 @@ then request review; do not repeat the approved lesson. The visual is passive
 and is never proof of Tutor delivery. Only set ready_for_judge=true once the
 required learner-visible explanation (and guided response opportunity, where
 required) has occurred. Return only the Tutor JSON schema."""
+    if hint_policy:
+        rules += HINT_RULES
     return (rules + "\n[ACTIVE_MOVE_CONTEXT]\n" + json.dumps(payload, ensure_ascii=False,
             sort_keys=True, separators=(",", ":")) + "\n[OUTPUT_SCHEMA]\n" +
             json.dumps(V051TutorOutput.model_json_schema(), sort_keys=True, separators=(",", ":")))
@@ -210,3 +280,25 @@ within this move: no mastery or assessment gate. Return only the simple
             ensure_ascii=False, sort_keys=True, separators=(",", ":")) +
             "\n[OUTPUT_SCHEMA]\n" + json.dumps(ConversationJudgeOutput.model_json_schema(),
                                                      sort_keys=True, separators=(",", ":")))
+
+
+# Contract V4 (C2-029, Phase 4.2): field-level trimming for a move whose facts carry an answer that belongs to a LATER move of the same pedagogy.
+# C2.3-P2-M02 asks which row and column FAIL; its receiver_corruption fact also named the changed cell (R2C3) and the change, which is the
+# answer to C2.3-P2-M03 and which that pedagogy has not shown yet.  Only the received grid and the failed/passing groups are kept.
+EXACT_FIELDS = {("C2.3", "P2", 2): {"receiver_corruption": ("received_grid", "failed_groups", "all_other_groups")}}
+
+
+def _exact_fields(move, subsection, index, selected):
+    for key, keep in EXACT_FIELDS.get((subsection, move["id"].split("-")[1], index), {}).items():
+        if key in selected:
+            selected[key] = {name: value for name, value in selected[key].items() if name in keep}
+
+
+# Phase 4.4 (O-1): (subsection, pedagogy, move) -> {fact key: fields to keep, or None for the whole fact}.
+#   C2.3-P3-M01 displays the intact AND the received grid; the Tutor was given only the intact grid, so it could not say what changed.
+#   C2.3-P1/P3-M04 display the reversal at the changed cell; the Tutor was given the correction and the corrected grid but not WHICH cell.
+DISPLAY_FACTS = {
+    ("C2.3", "P3", 1): {"receiver_corruption": ("received_grid", "changed_position", "change")},
+    ("C2.3", "P1", 4): {"localized_position": None},
+    ("C2.3", "P3", 4): {"localized_position": None},
+}

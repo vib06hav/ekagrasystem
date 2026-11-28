@@ -1,0 +1,9 @@
+participant_id,probe_id,probe_prompt,response_verbatim,understanding(correct|partly|incorrect|no_response),difficulty_type(reading|conceptual|visual|missing_prerequisite|sequencing),note
+,B1,"In your own words, what does the extra bit at the end of the six-bit sequence do?",,,,
+,B2,"If one bit changes, what happens to the check? Why?",,,,
+,B3,"If two bits change, what could happen to the single check? Why does that matter?",,,,
+,B4,Why use rows and columns instead of one check?,,,,
+,B5,Point to the checks that fail in this grid (picture). What does that tell you?,,,,
+,B6,When can you be sure which cell changed? When can you not?,,,,
+,B7,"If two cells change, will the grid checks notice? Can they tell you which two?",,,,
+,B8,"Which of these words did you not understand: parity, frame, payload, row check, column check, intersection, localize, correct, detect?",,,,

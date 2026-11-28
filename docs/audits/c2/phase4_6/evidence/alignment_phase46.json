@@ -1,0 +1,1749 @@
+{
+  "read_only": true,
+  "banks": {
+    "original": {
+      "slots": {
+        "MCQ1": {
+          "role": "single_parity_even_flip_limitation",
+          "subsections": [
+            "C2.1"
+          ]
+        },
+        "MCQ2": {
+          "role": "two_dimensional_single_cell_check_interpretation",
+          "subsections": [
+            "C2.2",
+            "C2.3"
+          ]
+        },
+        "MCQ3": {
+          "role": "two_dimensional_two_bit_same_row_detection",
+          "subsections": [
+            "C2.4"
+          ]
+        },
+        "SUB1": {
+          "role": "comparison_of_two_bit_error_patterns",
+          "subsections": [
+            "C2.2",
+            "C2.4"
+          ]
+        }
+      },
+      "alignment": [
+        {
+          "bank": "original",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V3",
+          "pedagogy": "P1",
+          "slot": "MCQ1",
+          "required": [
+            "K1_two_flips_preserve_single_parity"
+          ],
+          "not_taught_anywhere": [],
+          "taught_only_inside_guided_fallback": [],
+          "first_moves": {
+            "K1_two_flips_preserve_single_parity": "C2.1-P1-M03"
+          }
+        },
+        {
+          "bank": "original",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V3",
+          "pedagogy": "P1",
+          "slot": "MCQ2",
+          "required": [
+            "K2_failed_row_and_column_pattern",
+            "K3_intersection_locates_under_one_error"
+          ],
+          "not_taught_anywhere": [],
+          "taught_only_inside_guided_fallback": [],
+          "first_moves": {
+            "K2_failed_row_and_column_pattern": "C2.2-P1-M05",
+            "K3_intersection_locates_under_one_error": "C2.2-P1-M05"
+          }
+        },
+        {
+          "bank": "original",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V3",
+          "pedagogy": "P1",
+          "slot": "MCQ3",
+          "required": [
+            "K5_same_row_two_flips_row_passes_columns_fail"
+          ],
+          "not_taught_anywhere": [],
+          "taught_only_inside_guided_fallback": [],
+          "first_moves": {
+            "K5_same_row_two_flips_row_passes_columns_fail": "C2.4-P1-M02"
+          }
+        },
+        {
+          "bank": "original",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V3",
+          "pedagogy": "P1",
+          "slot": "SUB1",
+          "required": [
+            "K5_same_row_two_flips_row_passes_columns_fail",
+            "K6_two_bit_pattern_not_uniquely_localised",
+            "K8_detection_is_not_localisation_or_correction"
+          ],
+          "not_taught_anywhere": [],
+          "taught_only_inside_guided_fallback": [],
+          "first_moves": {
+            "K5_same_row_two_flips_row_passes_columns_fail": "C2.4-P1-M02",
+            "K6_two_bit_pattern_not_uniquely_localised": "C2.1-P1-M05",
+            "K8_detection_is_not_localisation_or_correction": "C2.1-P1-M05"
+          }
+        },
+        {
+          "bank": "original",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V3",
+          "pedagogy": "P2",
+          "slot": "MCQ1",
+          "required": [
+            "K1_two_flips_preserve_single_parity"
+          ],
+          "not_taught_anywhere": [],
+          "taught_only_inside_guided_fallback": [],
+          "first_moves": {
+            "K1_two_flips_preserve_single_parity": "C2.1-P2-M03"
+          }
+        },
+        {
+          "bank": "original",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V3",
+          "pedagogy": "P2",
+          "slot": "MCQ2",
+          "required": [
+            "K2_failed_row_and_column_pattern",
+            "K3_intersection_locates_under_one_error"
+          ],
+          "not_taught_anywhere": [],
+          "taught_only_inside_guided_fallback": [
+            "K2_failed_row_and_column_pattern"
+          ],
+          "first_moves": {
+            "K2_failed_row_and_column_pattern": "C2.2-P2-M05",
+            "K3_intersection_locates_under_one_error": "C2.2-P2-M05"
+          }
+        },
+        {
+          "bank": "original",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V3",
+          "pedagogy": "P2",
+          "slot": "MCQ3",
+          "required": [
+            "K5_same_row_two_flips_row_passes_columns_fail"
+          ],
+          "not_taught_anywhere": [],
+          "taught_only_inside_guided_fallback": [],
+          "first_moves": {
+            "K5_same_row_two_flips_row_passes_columns_fail": "C2.4-P2-M02"
+          }
+        },
+        {
+          "bank": "original",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V3",
+          "pedagogy": "P2",
+          "slot": "SUB1",
+          "required": [
+            "K5_same_row_two_flips_row_passes_columns_fail",
+            "K6_two_bit_pattern_not_uniquely_localised",
+            "K8_detection_is_not_localisation_or_correction"
+          ],
+          "not_taught_anywhere": [
+            "K6_two_bit_pattern_not_uniquely_localised"
+          ],
+          "taught_only_inside_guided_fallback": [],
+          "first_moves": {
+            "K5_same_row_two_flips_row_passes_columns_fail": "C2.4-P2-M02",
+            "K6_two_bit_pattern_not_uniquely_localised": null,
+            "K8_detection_is_not_localisation_or_correction": "C2.1-P2-M02"
+          }
+        },
+        {
+          "bank": "original",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V3",
+          "pedagogy": "P3",
+          "slot": "MCQ1",
+          "required": [
+            "K1_two_flips_preserve_single_parity"
+          ],
+          "not_taught_anywhere": [],
+          "taught_only_inside_guided_fallback": [],
+          "first_moves": {
+            "K1_two_flips_preserve_single_parity": "C2.1-P3-M04"
+          }
+        },
+        {
+          "bank": "original",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V3",
+          "pedagogy": "P3",
+          "slot": "MCQ2",
+          "required": [
+            "K2_failed_row_and_column_pattern",
+            "K3_intersection_locates_under_one_error"
+          ],
+          "not_taught_anywhere": [],
+          "taught_only_inside_guided_fallback": [],
+          "first_moves": {
+            "K2_failed_row_and_column_pattern": "C2.2-P3-M05",
+            "K3_intersection_locates_under_one_error": "C2.2-P3-M05"
+          }
+        },
+        {
+          "bank": "original",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V3",
+          "pedagogy": "P3",
+          "slot": "MCQ3",
+          "required": [
+            "K5_same_row_two_flips_row_passes_columns_fail"
+          ],
+          "not_taught_anywhere": [],
+          "taught_only_inside_guided_fallback": [],
+          "first_moves": {
+            "K5_same_row_two_flips_row_passes_columns_fail": "C2.4-P3-M02"
+          }
+        },
+        {
+          "bank": "original",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V3",
+          "pedagogy": "P3",
+          "slot": "SUB1",
+          "required": [
+            "K5_same_row_two_flips_row_passes_columns_fail",
+            "K6_two_bit_pattern_not_uniquely_localised",
+            "K8_detection_is_not_localisation_or_correction"
+          ],
+          "not_taught_anywhere": [],
+          "taught_only_inside_guided_fallback": [],
+          "first_moves": {
+            "K5_same_row_two_flips_row_passes_columns_fail": "C2.4-P3-M02",
+            "K6_two_bit_pattern_not_uniquely_localised": "C2.1-P3-M05",
+            "K8_detection_is_not_localisation_or_correction": "C2.1-P3-M05"
+          }
+        },
+        {
+          "bank": "original",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V4",
+          "pedagogy": "P1",
+          "slot": "MCQ1",
+          "required": [
+            "K1_two_flips_preserve_single_parity"
+          ],
+          "not_taught_anywhere": [],
+          "taught_only_inside_guided_fallback": [],
+          "first_moves": {
+            "K1_two_flips_preserve_single_parity": "C2.1-P1-M03"
+          }
+        },
+        {
+          "bank": "original",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V4",
+          "pedagogy": "P1",
+          "slot": "MCQ2",
+          "required": [
+            "K2_failed_row_and_column_pattern",
+            "K3_intersection_locates_under_one_error"
+          ],
+          "not_taught_anywhere": [],
+          "taught_only_inside_guided_fallback": [],
+          "first_moves": {
+            "K2_failed_row_and_column_pattern": "C2.2-P1-M05",
+            "K3_intersection_locates_under_one_error": "C2.2-P1-M05"
+          }
+        },
+        {
+          "bank": "original",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V4",
+          "pedagogy": "P1",
+          "slot": "MCQ3",
+          "required": [
+            "K5_same_row_two_flips_row_passes_columns_fail"
+          ],
+          "not_taught_anywhere": [],
+          "taught_only_inside_guided_fallback": [],
+          "first_moves": {
+            "K5_same_row_two_flips_row_passes_columns_fail": "C2.4-P1-M02"
+          }
+        },
+        {
+          "bank": "original",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V4",
+          "pedagogy": "P1",
+          "slot": "SUB1",
+          "required": [
+            "K5_same_row_two_flips_row_passes_columns_fail",
+            "K6_two_bit_pattern_not_uniquely_localised",
+            "K8_detection_is_not_localisation_or_correction"
+          ],
+          "not_taught_anywhere": [],
+          "taught_only_inside_guided_fallback": [],
+          "first_moves": {
+            "K5_same_row_two_flips_row_passes_columns_fail": "C2.4-P1-M02",
+            "K6_two_bit_pattern_not_uniquely_localised": "C2.1-P1-M05",
+            "K8_detection_is_not_localisation_or_correction": "C2.1-P1-M05"
+          }
+        },
+        {
+          "bank": "original",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V4",
+          "pedagogy": "P2",
+          "slot": "MCQ1",
+          "required": [
+            "K1_two_flips_preserve_single_parity"
+          ],
+          "not_taught_anywhere": [],
+          "taught_only_inside_guided_fallback": [],
+          "first_moves": {
+            "K1_two_flips_preserve_single_parity": "C2.1-P2-M03"
+          }
+        },
+        {
+          "bank": "original",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V4",
+          "pedagogy": "P2",
+          "slot": "MCQ2",
+          "required": [
+            "K2_failed_row_and_column_pattern",
+            "K3_intersection_locates_under_one_error"
+          ],
+          "not_taught_anywhere": [],
+          "taught_only_inside_guided_fallback": [
+            "K2_failed_row_and_column_pattern"
+          ],
+          "first_moves": {
+            "K2_failed_row_and_column_pattern": "C2.2-P2-M05",
+            "K3_intersection_locates_under_one_error": "C2.2-P2-M05"
+          }
+        },
+        {
+          "bank": "original",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V4",
+          "pedagogy": "P2",
+          "slot": "MCQ3",
+          "required": [
+            "K5_same_row_two_flips_row_passes_columns_fail"
+          ],
+          "not_taught_anywhere": [],
+          "taught_only_inside_guided_fallback": [],
+          "first_moves": {
+            "K5_same_row_two_flips_row_passes_columns_fail": "C2.4-P2-M02"
+          }
+        },
+        {
+          "bank": "original",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V4",
+          "pedagogy": "P2",
+          "slot": "SUB1",
+          "required": [
+            "K5_same_row_two_flips_row_passes_columns_fail",
+            "K6_two_bit_pattern_not_uniquely_localised",
+            "K8_detection_is_not_localisation_or_correction"
+          ],
+          "not_taught_anywhere": [],
+          "taught_only_inside_guided_fallback": [
+            "K6_two_bit_pattern_not_uniquely_localised"
+          ],
+          "first_moves": {
+            "K5_same_row_two_flips_row_passes_columns_fail": "C2.4-P2-M02",
+            "K6_two_bit_pattern_not_uniquely_localised": "C2.4-P2-M04",
+            "K8_detection_is_not_localisation_or_correction": "C2.1-P2-M02"
+          }
+        },
+        {
+          "bank": "original",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V4",
+          "pedagogy": "P3",
+          "slot": "MCQ1",
+          "required": [
+            "K1_two_flips_preserve_single_parity"
+          ],
+          "not_taught_anywhere": [],
+          "taught_only_inside_guided_fallback": [],
+          "first_moves": {
+            "K1_two_flips_preserve_single_parity": "C2.1-P3-M04"
+          }
+        },
+        {
+          "bank": "original",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V4",
+          "pedagogy": "P3",
+          "slot": "MCQ2",
+          "required": [
+            "K2_failed_row_and_column_pattern",
+            "K3_intersection_locates_under_one_error"
+          ],
+          "not_taught_anywhere": [],
+          "taught_only_inside_guided_fallback": [],
+          "first_moves": {
+            "K2_failed_row_and_column_pattern": "C2.2-P3-M05",
+            "K3_intersection_locates_under_one_error": "C2.2-P3-M05"
+          }
+        },
+        {
+          "bank": "original",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V4",
+          "pedagogy": "P3",
+          "slot": "MCQ3",
+          "required": [
+            "K5_same_row_two_flips_row_passes_columns_fail"
+          ],
+          "not_taught_anywhere": [],
+          "taught_only_inside_guided_fallback": [],
+          "first_moves": {
+            "K5_same_row_two_flips_row_passes_columns_fail": "C2.4-P3-M02"
+          }
+        },
+        {
+          "bank": "original",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V4",
+          "pedagogy": "P3",
+          "slot": "SUB1",
+          "required": [
+            "K5_same_row_two_flips_row_passes_columns_fail",
+            "K6_two_bit_pattern_not_uniquely_localised",
+            "K8_detection_is_not_localisation_or_correction"
+          ],
+          "not_taught_anywhere": [],
+          "taught_only_inside_guided_fallback": [],
+          "first_moves": {
+            "K5_same_row_two_flips_row_passes_columns_fail": "C2.4-P3-M02",
+            "K6_two_bit_pattern_not_uniquely_localised": "C2.1-P3-M05",
+            "K8_detection_is_not_localisation_or_correction": "C2.1-P3-M05"
+          }
+        }
+      ],
+      "example_reuse": [
+        {
+          "bank": "original",
+          "set": "A",
+          "item": "MCQ1",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V3",
+          "reuse_level": "EXACT_TAUGHT_CASE",
+          "frame": "101101",
+          "flips": [
+            2,
+            5
+          ]
+        },
+        {
+          "bank": "original",
+          "set": "A",
+          "item": "MCQ2",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V3",
+          "reuse_level": "SAME_CELL_LABEL_DIFFERENT_GRID",
+          "received_grid": [
+            "1110",
+            "0110",
+            "1100"
+          ],
+          "cells": [
+            "R1C2"
+          ]
+        },
+        {
+          "bank": "original",
+          "set": "A",
+          "item": "MCQ3",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V3",
+          "reuse_level": "SAME_CELL_LABEL_DIFFERENT_GRID",
+          "received_grid": [
+            "0110",
+            "0110",
+            "1100"
+          ],
+          "cells": [
+            "R1C1",
+            "R1C2"
+          ]
+        },
+        {
+          "bank": "original",
+          "set": "B",
+          "item": "MCQ1",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V3",
+          "reuse_level": "NOVEL",
+          "frame": "110011",
+          "flips": [
+            1,
+            4
+          ]
+        },
+        {
+          "bank": "original",
+          "set": "B",
+          "item": "MCQ2",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V3",
+          "reuse_level": "NOVEL",
+          "received_grid": [
+            "1100",
+            "1011",
+            "1111"
+          ],
+          "cells": [
+            "R2C1"
+          ]
+        },
+        {
+          "bank": "original",
+          "set": "B",
+          "item": "MCQ3",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V3",
+          "reuse_level": "NOVEL",
+          "received_grid": [
+            "1100",
+            "1111",
+            "1111"
+          ],
+          "cells": [
+            "R2C1",
+            "R2C2"
+          ]
+        },
+        {
+          "bank": "original",
+          "set": "C",
+          "item": "MCQ1",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V3",
+          "reuse_level": "NOVEL",
+          "frame": "011011",
+          "flips": [
+            2,
+            3
+          ]
+        },
+        {
+          "bank": "original",
+          "set": "C",
+          "item": "MCQ2",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V3",
+          "reuse_level": "NOVEL",
+          "received_grid": [
+            "0100",
+            "1001",
+            "1111"
+          ],
+          "cells": [
+            "R1C3"
+          ]
+        },
+        {
+          "bank": "original",
+          "set": "C",
+          "item": "MCQ3",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V3",
+          "reuse_level": "SAME_CELL_LABEL_DIFFERENT_GRID",
+          "received_grid": [
+            "0000",
+            "1001",
+            "1111"
+          ],
+          "cells": [
+            "R1C2",
+            "R1C3"
+          ]
+        },
+        {
+          "bank": "original",
+          "set": "A",
+          "item": "MCQ1",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V4",
+          "reuse_level": "EXACT_TAUGHT_CASE",
+          "frame": "101101",
+          "flips": [
+            2,
+            5
+          ]
+        },
+        {
+          "bank": "original",
+          "set": "A",
+          "item": "MCQ2",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V4",
+          "reuse_level": "SAME_CELL_LABEL_DIFFERENT_GRID",
+          "received_grid": [
+            "1110",
+            "0110",
+            "1100"
+          ],
+          "cells": [
+            "R1C2"
+          ]
+        },
+        {
+          "bank": "original",
+          "set": "A",
+          "item": "MCQ3",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V4",
+          "reuse_level": "SAME_CELL_LABEL_DIFFERENT_GRID",
+          "received_grid": [
+            "0110",
+            "0110",
+            "1100"
+          ],
+          "cells": [
+            "R1C1",
+            "R1C2"
+          ]
+        },
+        {
+          "bank": "original",
+          "set": "B",
+          "item": "MCQ1",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V4",
+          "reuse_level": "NOVEL",
+          "frame": "110011",
+          "flips": [
+            1,
+            4
+          ]
+        },
+        {
+          "bank": "original",
+          "set": "B",
+          "item": "MCQ2",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V4",
+          "reuse_level": "NOVEL",
+          "received_grid": [
+            "1100",
+            "1011",
+            "1111"
+          ],
+          "cells": [
+            "R2C1"
+          ]
+        },
+        {
+          "bank": "original",
+          "set": "B",
+          "item": "MCQ3",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V4",
+          "reuse_level": "NOVEL",
+          "received_grid": [
+            "1100",
+            "1111",
+            "1111"
+          ],
+          "cells": [
+            "R2C1",
+            "R2C2"
+          ]
+        },
+        {
+          "bank": "original",
+          "set": "C",
+          "item": "MCQ1",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V4",
+          "reuse_level": "NOVEL",
+          "frame": "011011",
+          "flips": [
+            2,
+            3
+          ]
+        },
+        {
+          "bank": "original",
+          "set": "C",
+          "item": "MCQ2",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V4",
+          "reuse_level": "NOVEL",
+          "received_grid": [
+            "0100",
+            "1001",
+            "1111"
+          ],
+          "cells": [
+            "R1C3"
+          ]
+        },
+        {
+          "bank": "original",
+          "set": "C",
+          "item": "MCQ3",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V4",
+          "reuse_level": "SAME_CELL_LABEL_DIFFERENT_GRID",
+          "received_grid": [
+            "0000",
+            "1001",
+            "1111"
+          ],
+          "cells": [
+            "R1C2",
+            "R1C3"
+          ]
+        }
+      ],
+      "distractors": [
+        {
+          "bank": "original",
+          "set": "A",
+          "item": "MCQ2",
+          "grid": [
+            "1110",
+            "0110",
+            "1100"
+          ],
+          "recomputed_failed_groups": [
+            [
+              1
+            ],
+            [
+              2
+            ]
+          ],
+          "authored_key": "C",
+          "keyed_option_matches_recomputation": true,
+          "number_of_options_matching_recomputation": 1,
+          "options": [
+            {
+              "id": "A",
+              "text": "R1 and C1",
+              "is_key": false,
+              "is_pair": true,
+              "within_grid": true,
+              "is_actual_failure": false
+            },
+            {
+              "id": "B",
+              "text": "R2 and C2",
+              "is_key": false,
+              "is_pair": true,
+              "within_grid": true,
+              "is_actual_failure": false
+            },
+            {
+              "id": "C",
+              "text": "R1 and C2",
+              "is_key": true,
+              "is_pair": true,
+              "within_grid": true,
+              "is_actual_failure": true
+            },
+            {
+              "id": "D",
+              "text": "R1 and C3",
+              "is_key": false,
+              "is_pair": true,
+              "within_grid": true,
+              "is_actual_failure": false
+            }
+          ]
+        },
+        {
+          "bank": "original",
+          "set": "B",
+          "item": "MCQ2",
+          "grid": [
+            "1100",
+            "1011",
+            "1111"
+          ],
+          "recomputed_failed_groups": [
+            [
+              2
+            ],
+            [
+              1
+            ]
+          ],
+          "authored_key": "A",
+          "keyed_option_matches_recomputation": true,
+          "number_of_options_matching_recomputation": 1,
+          "options": [
+            {
+              "id": "A",
+              "text": "R2 and C1",
+              "is_key": true,
+              "is_pair": true,
+              "within_grid": true,
+              "is_actual_failure": true
+            },
+            {
+              "id": "B",
+              "text": "R1 and C1",
+              "is_key": false,
+              "is_pair": true,
+              "within_grid": true,
+              "is_actual_failure": false
+            },
+            {
+              "id": "C",
+              "text": "R2 and C2",
+              "is_key": false,
+              "is_pair": true,
+              "within_grid": true,
+              "is_actual_failure": false
+            },
+            {
+              "id": "D",
+              "text": "R1 and C3",
+              "is_key": false,
+              "is_pair": true,
+              "within_grid": true,
+              "is_actual_failure": false
+            }
+          ]
+        },
+        {
+          "bank": "original",
+          "set": "C",
+          "item": "MCQ2",
+          "grid": [
+            "0100",
+            "1001",
+            "1111"
+          ],
+          "recomputed_failed_groups": [
+            [
+              1
+            ],
+            [
+              3
+            ]
+          ],
+          "authored_key": "D",
+          "keyed_option_matches_recomputation": true,
+          "number_of_options_matching_recomputation": 1,
+          "options": [
+            {
+              "id": "A",
+              "text": "R1 and C1",
+              "is_key": false,
+              "is_pair": true,
+              "within_grid": true,
+              "is_actual_failure": false
+            },
+            {
+              "id": "B",
+              "text": "R2 and C2",
+              "is_key": false,
+              "is_pair": true,
+              "within_grid": true,
+              "is_actual_failure": false
+            },
+            {
+              "id": "C",
+              "text": "R2 and C3",
+              "is_key": false,
+              "is_pair": true,
+              "within_grid": true,
+              "is_actual_failure": false
+            },
+            {
+              "id": "D",
+              "text": "R1 and C3",
+              "is_key": true,
+              "is_pair": true,
+              "within_grid": true,
+              "is_actual_failure": true
+            }
+          ]
+        }
+      ],
+      "gaps": [
+        {
+          "bank": "original",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V3",
+          "pedagogy": "P2",
+          "slot": "SUB1",
+          "required": [
+            "K5_same_row_two_flips_row_passes_columns_fail",
+            "K6_two_bit_pattern_not_uniquely_localised",
+            "K8_detection_is_not_localisation_or_correction"
+          ],
+          "not_taught_anywhere": [
+            "K6_two_bit_pattern_not_uniquely_localised"
+          ],
+          "taught_only_inside_guided_fallback": [],
+          "first_moves": {
+            "K5_same_row_two_flips_row_passes_columns_fail": "C2.4-P2-M02",
+            "K6_two_bit_pattern_not_uniquely_localised": null,
+            "K8_detection_is_not_localisation_or_correction": "C2.1-P2-M02"
+          }
+        }
+      ],
+      "fallback_only": [
+        {
+          "bank": "original",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V3",
+          "pedagogy": "P2",
+          "slot": "MCQ2",
+          "required": [
+            "K2_failed_row_and_column_pattern",
+            "K3_intersection_locates_under_one_error"
+          ],
+          "not_taught_anywhere": [],
+          "taught_only_inside_guided_fallback": [
+            "K2_failed_row_and_column_pattern"
+          ],
+          "first_moves": {
+            "K2_failed_row_and_column_pattern": "C2.2-P2-M05",
+            "K3_intersection_locates_under_one_error": "C2.2-P2-M05"
+          }
+        },
+        {
+          "bank": "original",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V4",
+          "pedagogy": "P2",
+          "slot": "MCQ2",
+          "required": [
+            "K2_failed_row_and_column_pattern",
+            "K3_intersection_locates_under_one_error"
+          ],
+          "not_taught_anywhere": [],
+          "taught_only_inside_guided_fallback": [
+            "K2_failed_row_and_column_pattern"
+          ],
+          "first_moves": {
+            "K2_failed_row_and_column_pattern": "C2.2-P2-M05",
+            "K3_intersection_locates_under_one_error": "C2.2-P2-M05"
+          }
+        },
+        {
+          "bank": "original",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V4",
+          "pedagogy": "P2",
+          "slot": "SUB1",
+          "required": [
+            "K5_same_row_two_flips_row_passes_columns_fail",
+            "K6_two_bit_pattern_not_uniquely_localised",
+            "K8_detection_is_not_localisation_or_correction"
+          ],
+          "not_taught_anywhere": [],
+          "taught_only_inside_guided_fallback": [
+            "K6_two_bit_pattern_not_uniquely_localised"
+          ],
+          "first_moves": {
+            "K5_same_row_two_flips_row_passes_columns_fail": "C2.4-P2-M02",
+            "K6_two_bit_pattern_not_uniquely_localised": "C2.4-P2-M04",
+            "K8_detection_is_not_localisation_or_correction": "C2.1-P2-M02"
+          }
+        }
+      ]
+    },
+    "C2_BANK_V2": {
+      "slots": {
+        "MCQ1": {
+          "role": "single_parity_even_flip_limitation",
+          "subsections": [
+            "C2.1"
+          ]
+        },
+        "MCQ2": {
+          "role": "single_cell_localization_and_correction",
+          "subsections": [
+            "C2.3"
+          ]
+        },
+        "MCQ3": {
+          "role": "parity_grid_construction",
+          "subsections": [
+            "C2.2"
+          ]
+        },
+        "SUB1": {
+          "role": "comparison_of_two_bit_error_patterns",
+          "subsections": [
+            "C2.2",
+            "C2.4"
+          ]
+        }
+      },
+      "alignment": [
+        {
+          "bank": "C2_BANK_V2",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V3",
+          "pedagogy": "P1",
+          "slot": "MCQ1",
+          "required": [
+            "K1_two_flips_preserve_single_parity"
+          ],
+          "not_taught_anywhere": [],
+          "taught_only_inside_guided_fallback": [],
+          "first_moves": {
+            "K1_two_flips_preserve_single_parity": "C2.1-P1-M03"
+          }
+        },
+        {
+          "bank": "C2_BANK_V2",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V3",
+          "pedagogy": "P1",
+          "slot": "MCQ2",
+          "required": [
+            "K2_failed_row_and_column_pattern",
+            "K3_intersection_locates_under_one_error",
+            "K4_reverse_value_to_correct"
+          ],
+          "not_taught_anywhere": [],
+          "taught_only_inside_guided_fallback": [],
+          "first_moves": {
+            "K2_failed_row_and_column_pattern": "C2.2-P1-M05",
+            "K3_intersection_locates_under_one_error": "C2.2-P1-M05",
+            "K4_reverse_value_to_correct": "C2.3-P1-M04"
+          }
+        },
+        {
+          "bank": "C2_BANK_V2",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V3",
+          "pedagogy": "P1",
+          "slot": "MCQ3",
+          "required": [
+            "K7_construct_row_column_corner_parity"
+          ],
+          "not_taught_anywhere": [],
+          "taught_only_inside_guided_fallback": [],
+          "first_moves": {
+            "K7_construct_row_column_corner_parity": "C2.2-P1-M03"
+          }
+        },
+        {
+          "bank": "C2_BANK_V2",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V3",
+          "pedagogy": "P1",
+          "slot": "SUB1",
+          "required": [
+            "K5_same_row_two_flips_row_passes_columns_fail",
+            "K6_two_bit_pattern_not_uniquely_localised",
+            "K8_detection_is_not_localisation_or_correction"
+          ],
+          "not_taught_anywhere": [],
+          "taught_only_inside_guided_fallback": [],
+          "first_moves": {
+            "K5_same_row_two_flips_row_passes_columns_fail": "C2.4-P1-M02",
+            "K6_two_bit_pattern_not_uniquely_localised": "C2.1-P1-M05",
+            "K8_detection_is_not_localisation_or_correction": "C2.1-P1-M05"
+          }
+        },
+        {
+          "bank": "C2_BANK_V2",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V3",
+          "pedagogy": "P2",
+          "slot": "MCQ1",
+          "required": [
+            "K1_two_flips_preserve_single_parity"
+          ],
+          "not_taught_anywhere": [],
+          "taught_only_inside_guided_fallback": [],
+          "first_moves": {
+            "K1_two_flips_preserve_single_parity": "C2.1-P2-M03"
+          }
+        },
+        {
+          "bank": "C2_BANK_V2",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V3",
+          "pedagogy": "P2",
+          "slot": "MCQ2",
+          "required": [
+            "K2_failed_row_and_column_pattern",
+            "K3_intersection_locates_under_one_error",
+            "K4_reverse_value_to_correct"
+          ],
+          "not_taught_anywhere": [],
+          "taught_only_inside_guided_fallback": [
+            "K2_failed_row_and_column_pattern"
+          ],
+          "first_moves": {
+            "K2_failed_row_and_column_pattern": "C2.2-P2-M05",
+            "K3_intersection_locates_under_one_error": "C2.2-P2-M05",
+            "K4_reverse_value_to_correct": "C2.3-P2-M04"
+          }
+        },
+        {
+          "bank": "C2_BANK_V2",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V3",
+          "pedagogy": "P2",
+          "slot": "MCQ3",
+          "required": [
+            "K7_construct_row_column_corner_parity"
+          ],
+          "not_taught_anywhere": [],
+          "taught_only_inside_guided_fallback": [],
+          "first_moves": {
+            "K7_construct_row_column_corner_parity": "C2.2-P2-M01"
+          }
+        },
+        {
+          "bank": "C2_BANK_V2",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V3",
+          "pedagogy": "P2",
+          "slot": "SUB1",
+          "required": [
+            "K5_same_row_two_flips_row_passes_columns_fail",
+            "K6_two_bit_pattern_not_uniquely_localised",
+            "K8_detection_is_not_localisation_or_correction"
+          ],
+          "not_taught_anywhere": [
+            "K6_two_bit_pattern_not_uniquely_localised"
+          ],
+          "taught_only_inside_guided_fallback": [],
+          "first_moves": {
+            "K5_same_row_two_flips_row_passes_columns_fail": "C2.4-P2-M02",
+            "K6_two_bit_pattern_not_uniquely_localised": null,
+            "K8_detection_is_not_localisation_or_correction": "C2.1-P2-M02"
+          }
+        },
+        {
+          "bank": "C2_BANK_V2",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V3",
+          "pedagogy": "P3",
+          "slot": "MCQ1",
+          "required": [
+            "K1_two_flips_preserve_single_parity"
+          ],
+          "not_taught_anywhere": [],
+          "taught_only_inside_guided_fallback": [],
+          "first_moves": {
+            "K1_two_flips_preserve_single_parity": "C2.1-P3-M04"
+          }
+        },
+        {
+          "bank": "C2_BANK_V2",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V3",
+          "pedagogy": "P3",
+          "slot": "MCQ2",
+          "required": [
+            "K2_failed_row_and_column_pattern",
+            "K3_intersection_locates_under_one_error",
+            "K4_reverse_value_to_correct"
+          ],
+          "not_taught_anywhere": [],
+          "taught_only_inside_guided_fallback": [],
+          "first_moves": {
+            "K2_failed_row_and_column_pattern": "C2.2-P3-M05",
+            "K3_intersection_locates_under_one_error": "C2.2-P3-M05",
+            "K4_reverse_value_to_correct": "C2.3-P3-M04"
+          }
+        },
+        {
+          "bank": "C2_BANK_V2",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V3",
+          "pedagogy": "P3",
+          "slot": "MCQ3",
+          "required": [
+            "K7_construct_row_column_corner_parity"
+          ],
+          "not_taught_anywhere": [],
+          "taught_only_inside_guided_fallback": [],
+          "first_moves": {
+            "K7_construct_row_column_corner_parity": "C2.2-P3-M02"
+          }
+        },
+        {
+          "bank": "C2_BANK_V2",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V3",
+          "pedagogy": "P3",
+          "slot": "SUB1",
+          "required": [
+            "K5_same_row_two_flips_row_passes_columns_fail",
+            "K6_two_bit_pattern_not_uniquely_localised",
+            "K8_detection_is_not_localisation_or_correction"
+          ],
+          "not_taught_anywhere": [],
+          "taught_only_inside_guided_fallback": [],
+          "first_moves": {
+            "K5_same_row_two_flips_row_passes_columns_fail": "C2.4-P3-M02",
+            "K6_two_bit_pattern_not_uniquely_localised": "C2.1-P3-M05",
+            "K8_detection_is_not_localisation_or_correction": "C2.1-P3-M05"
+          }
+        },
+        {
+          "bank": "C2_BANK_V2",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V4",
+          "pedagogy": "P1",
+          "slot": "MCQ1",
+          "required": [
+            "K1_two_flips_preserve_single_parity"
+          ],
+          "not_taught_anywhere": [],
+          "taught_only_inside_guided_fallback": [],
+          "first_moves": {
+            "K1_two_flips_preserve_single_parity": "C2.1-P1-M03"
+          }
+        },
+        {
+          "bank": "C2_BANK_V2",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V4",
+          "pedagogy": "P1",
+          "slot": "MCQ2",
+          "required": [
+            "K2_failed_row_and_column_pattern",
+            "K3_intersection_locates_under_one_error",
+            "K4_reverse_value_to_correct"
+          ],
+          "not_taught_anywhere": [],
+          "taught_only_inside_guided_fallback": [],
+          "first_moves": {
+            "K2_failed_row_and_column_pattern": "C2.2-P1-M05",
+            "K3_intersection_locates_under_one_error": "C2.2-P1-M05",
+            "K4_reverse_value_to_correct": "C2.3-P1-M04"
+          }
+        },
+        {
+          "bank": "C2_BANK_V2",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V4",
+          "pedagogy": "P1",
+          "slot": "MCQ3",
+          "required": [
+            "K7_construct_row_column_corner_parity"
+          ],
+          "not_taught_anywhere": [],
+          "taught_only_inside_guided_fallback": [],
+          "first_moves": {
+            "K7_construct_row_column_corner_parity": "C2.2-P1-M03"
+          }
+        },
+        {
+          "bank": "C2_BANK_V2",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V4",
+          "pedagogy": "P1",
+          "slot": "SUB1",
+          "required": [
+            "K5_same_row_two_flips_row_passes_columns_fail",
+            "K6_two_bit_pattern_not_uniquely_localised",
+            "K8_detection_is_not_localisation_or_correction"
+          ],
+          "not_taught_anywhere": [],
+          "taught_only_inside_guided_fallback": [],
+          "first_moves": {
+            "K5_same_row_two_flips_row_passes_columns_fail": "C2.4-P1-M02",
+            "K6_two_bit_pattern_not_uniquely_localised": "C2.1-P1-M05",
+            "K8_detection_is_not_localisation_or_correction": "C2.1-P1-M05"
+          }
+        },
+        {
+          "bank": "C2_BANK_V2",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V4",
+          "pedagogy": "P2",
+          "slot": "MCQ1",
+          "required": [
+            "K1_two_flips_preserve_single_parity"
+          ],
+          "not_taught_anywhere": [],
+          "taught_only_inside_guided_fallback": [],
+          "first_moves": {
+            "K1_two_flips_preserve_single_parity": "C2.1-P2-M03"
+          }
+        },
+        {
+          "bank": "C2_BANK_V2",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V4",
+          "pedagogy": "P2",
+          "slot": "MCQ2",
+          "required": [
+            "K2_failed_row_and_column_pattern",
+            "K3_intersection_locates_under_one_error",
+            "K4_reverse_value_to_correct"
+          ],
+          "not_taught_anywhere": [],
+          "taught_only_inside_guided_fallback": [
+            "K2_failed_row_and_column_pattern"
+          ],
+          "first_moves": {
+            "K2_failed_row_and_column_pattern": "C2.2-P2-M05",
+            "K3_intersection_locates_under_one_error": "C2.2-P2-M05",
+            "K4_reverse_value_to_correct": "C2.3-P2-M04"
+          }
+        },
+        {
+          "bank": "C2_BANK_V2",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V4",
+          "pedagogy": "P2",
+          "slot": "MCQ3",
+          "required": [
+            "K7_construct_row_column_corner_parity"
+          ],
+          "not_taught_anywhere": [],
+          "taught_only_inside_guided_fallback": [],
+          "first_moves": {
+            "K7_construct_row_column_corner_parity": "C2.2-P2-M01"
+          }
+        },
+        {
+          "bank": "C2_BANK_V2",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V4",
+          "pedagogy": "P2",
+          "slot": "SUB1",
+          "required": [
+            "K5_same_row_two_flips_row_passes_columns_fail",
+            "K6_two_bit_pattern_not_uniquely_localised",
+            "K8_detection_is_not_localisation_or_correction"
+          ],
+          "not_taught_anywhere": [],
+          "taught_only_inside_guided_fallback": [
+            "K6_two_bit_pattern_not_uniquely_localised"
+          ],
+          "first_moves": {
+            "K5_same_row_two_flips_row_passes_columns_fail": "C2.4-P2-M02",
+            "K6_two_bit_pattern_not_uniquely_localised": "C2.4-P2-M04",
+            "K8_detection_is_not_localisation_or_correction": "C2.1-P2-M02"
+          }
+        },
+        {
+          "bank": "C2_BANK_V2",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V4",
+          "pedagogy": "P3",
+          "slot": "MCQ1",
+          "required": [
+            "K1_two_flips_preserve_single_parity"
+          ],
+          "not_taught_anywhere": [],
+          "taught_only_inside_guided_fallback": [],
+          "first_moves": {
+            "K1_two_flips_preserve_single_parity": "C2.1-P3-M04"
+          }
+        },
+        {
+          "bank": "C2_BANK_V2",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V4",
+          "pedagogy": "P3",
+          "slot": "MCQ2",
+          "required": [
+            "K2_failed_row_and_column_pattern",
+            "K3_intersection_locates_under_one_error",
+            "K4_reverse_value_to_correct"
+          ],
+          "not_taught_anywhere": [],
+          "taught_only_inside_guided_fallback": [],
+          "first_moves": {
+            "K2_failed_row_and_column_pattern": "C2.2-P3-M05",
+            "K3_intersection_locates_under_one_error": "C2.2-P3-M05",
+            "K4_reverse_value_to_correct": "C2.3-P3-M04"
+          }
+        },
+        {
+          "bank": "C2_BANK_V2",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V4",
+          "pedagogy": "P3",
+          "slot": "MCQ3",
+          "required": [
+            "K7_construct_row_column_corner_parity"
+          ],
+          "not_taught_anywhere": [],
+          "taught_only_inside_guided_fallback": [],
+          "first_moves": {
+            "K7_construct_row_column_corner_parity": "C2.2-P3-M02"
+          }
+        },
+        {
+          "bank": "C2_BANK_V2",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V4",
+          "pedagogy": "P3",
+          "slot": "SUB1",
+          "required": [
+            "K5_same_row_two_flips_row_passes_columns_fail",
+            "K6_two_bit_pattern_not_uniquely_localised",
+            "K8_detection_is_not_localisation_or_correction"
+          ],
+          "not_taught_anywhere": [],
+          "taught_only_inside_guided_fallback": [],
+          "first_moves": {
+            "K5_same_row_two_flips_row_passes_columns_fail": "C2.4-P3-M02",
+            "K6_two_bit_pattern_not_uniquely_localised": "C2.1-P3-M05",
+            "K8_detection_is_not_localisation_or_correction": "C2.1-P3-M05"
+          }
+        }
+      ],
+      "example_reuse": [
+        {
+          "bank": "C2_BANK_V2",
+          "set": "A",
+          "item": "MCQ1",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V3",
+          "reuse_level": "SAME_FRAME_NEW_FLIPS",
+          "frame": "101101",
+          "flips": [
+            3,
+            5
+          ]
+        },
+        {
+          "bank": "C2_BANK_V2",
+          "set": "A",
+          "item": "MCQ2",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V3",
+          "reuse_level": "NOVEL",
+          "received_grid": [
+            "1100",
+            "1110",
+            "1010"
+          ],
+          "cells": [
+            "R2C1"
+          ]
+        },
+        {
+          "bank": "C2_BANK_V2",
+          "set": "A",
+          "item": "MCQ3",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V3",
+          "reuse_level": "NOVEL",
+          "received_grid": [],
+          "cells": []
+        },
+        {
+          "bank": "C2_BANK_V2",
+          "set": "B",
+          "item": "MCQ1",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V3",
+          "reuse_level": "NOVEL",
+          "frame": "110011",
+          "flips": [
+            1,
+            4
+          ]
+        },
+        {
+          "bank": "C2_BANK_V2",
+          "set": "B",
+          "item": "MCQ2",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V3",
+          "reuse_level": "NOVEL",
+          "received_grid": [
+            "1011",
+            "1111",
+            "0110"
+          ],
+          "cells": [
+            "R1C3"
+          ]
+        },
+        {
+          "bank": "C2_BANK_V2",
+          "set": "B",
+          "item": "MCQ3",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V3",
+          "reuse_level": "NOVEL",
+          "received_grid": [],
+          "cells": []
+        },
+        {
+          "bank": "C2_BANK_V2",
+          "set": "C",
+          "item": "MCQ1",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V3",
+          "reuse_level": "NOVEL",
+          "frame": "011011",
+          "flips": [
+            2,
+            3
+          ]
+        },
+        {
+          "bank": "C2_BANK_V2",
+          "set": "C",
+          "item": "MCQ2",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V3",
+          "reuse_level": "NOVEL",
+          "received_grid": [
+            "1111",
+            "0111",
+            "1100"
+          ],
+          "cells": [
+            "R2C2"
+          ]
+        },
+        {
+          "bank": "C2_BANK_V2",
+          "set": "C",
+          "item": "MCQ3",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V3",
+          "reuse_level": "NOVEL",
+          "received_grid": [],
+          "cells": []
+        },
+        {
+          "bank": "C2_BANK_V2",
+          "set": "A",
+          "item": "MCQ1",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V4",
+          "reuse_level": "SAME_FRAME_NEW_FLIPS",
+          "frame": "101101",
+          "flips": [
+            3,
+            5
+          ]
+        },
+        {
+          "bank": "C2_BANK_V2",
+          "set": "A",
+          "item": "MCQ2",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V4",
+          "reuse_level": "NOVEL",
+          "received_grid": [
+            "1100",
+            "1110",
+            "1010"
+          ],
+          "cells": [
+            "R2C1"
+          ]
+        },
+        {
+          "bank": "C2_BANK_V2",
+          "set": "A",
+          "item": "MCQ3",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V4",
+          "reuse_level": "NOVEL",
+          "received_grid": [],
+          "cells": []
+        },
+        {
+          "bank": "C2_BANK_V2",
+          "set": "B",
+          "item": "MCQ1",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V4",
+          "reuse_level": "NOVEL",
+          "frame": "110011",
+          "flips": [
+            1,
+            4
+          ]
+        },
+        {
+          "bank": "C2_BANK_V2",
+          "set": "B",
+          "item": "MCQ2",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V4",
+          "reuse_level": "NOVEL",
+          "received_grid": [
+            "1011",
+            "1111",
+            "0110"
+          ],
+          "cells": [
+            "R1C3"
+          ]
+        },
+        {
+          "bank": "C2_BANK_V2",
+          "set": "B",
+          "item": "MCQ3",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V4",
+          "reuse_level": "NOVEL",
+          "received_grid": [],
+          "cells": []
+        },
+        {
+          "bank": "C2_BANK_V2",
+          "set": "C",
+          "item": "MCQ1",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V4",
+          "reuse_level": "NOVEL",
+          "frame": "011011",
+          "flips": [
+            2,
+            3
+          ]
+        },
+        {
+          "bank": "C2_BANK_V2",
+          "set": "C",
+          "item": "MCQ2",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V4",
+          "reuse_level": "NOVEL",
+          "received_grid": [
+            "1111",
+            "0111",
+            "1100"
+          ],
+          "cells": [
+            "R2C2"
+          ]
+        },
+        {
+          "bank": "C2_BANK_V2",
+          "set": "C",
+          "item": "MCQ3",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V4",
+          "reuse_level": "NOVEL",
+          "received_grid": [],
+          "cells": []
+        }
+      ],
+      "distractors": [
+        {
+          "bank": "C2_BANK_V2",
+          "set": "A",
+          "item": "MCQ2",
+          "grid": [
+            "1100",
+            "1110",
+            "1010"
+          ],
+          "not_evaluated": "options are not 'R<i> and C<j>' pairs (different item format)"
+        },
+        {
+          "bank": "C2_BANK_V2",
+          "set": "B",
+          "item": "MCQ2",
+          "grid": [
+            "1011",
+            "1111",
+            "0110"
+          ],
+          "not_evaluated": "options are not 'R<i> and C<j>' pairs (different item format)"
+        },
+        {
+          "bank": "C2_BANK_V2",
+          "set": "C",
+          "item": "MCQ2",
+          "grid": [
+            "1111",
+            "0111",
+            "1100"
+          ],
+          "not_evaluated": "options are not 'R<i> and C<j>' pairs (different item format)"
+        }
+      ],
+      "gaps": [
+        {
+          "bank": "C2_BANK_V2",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V3",
+          "pedagogy": "P2",
+          "slot": "SUB1",
+          "required": [
+            "K5_same_row_two_flips_row_passes_columns_fail",
+            "K6_two_bit_pattern_not_uniquely_localised",
+            "K8_detection_is_not_localisation_or_correction"
+          ],
+          "not_taught_anywhere": [
+            "K6_two_bit_pattern_not_uniquely_localised"
+          ],
+          "taught_only_inside_guided_fallback": [],
+          "first_moves": {
+            "K5_same_row_two_flips_row_passes_columns_fail": "C2.4-P2-M02",
+            "K6_two_bit_pattern_not_uniquely_localised": null,
+            "K8_detection_is_not_localisation_or_correction": "C2.1-P2-M02"
+          }
+        }
+      ],
+      "fallback_only": [
+        {
+          "bank": "C2_BANK_V2",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V3",
+          "pedagogy": "P2",
+          "slot": "MCQ2",
+          "required": [
+            "K2_failed_row_and_column_pattern",
+            "K3_intersection_locates_under_one_error",
+            "K4_reverse_value_to_correct"
+          ],
+          "not_taught_anywhere": [],
+          "taught_only_inside_guided_fallback": [
+            "K2_failed_row_and_column_pattern"
+          ],
+          "first_moves": {
+            "K2_failed_row_and_column_pattern": "C2.2-P2-M05",
+            "K3_intersection_locates_under_one_error": "C2.2-P2-M05",
+            "K4_reverse_value_to_correct": "C2.3-P2-M04"
+          }
+        },
+        {
+          "bank": "C2_BANK_V2",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V4",
+          "pedagogy": "P2",
+          "slot": "MCQ2",
+          "required": [
+            "K2_failed_row_and_column_pattern",
+            "K3_intersection_locates_under_one_error",
+            "K4_reverse_value_to_correct"
+          ],
+          "not_taught_anywhere": [],
+          "taught_only_inside_guided_fallback": [
+            "K2_failed_row_and_column_pattern"
+          ],
+          "first_moves": {
+            "K2_failed_row_and_column_pattern": "C2.2-P2-M05",
+            "K3_intersection_locates_under_one_error": "C2.2-P2-M05",
+            "K4_reverse_value_to_correct": "C2.3-P2-M04"
+          }
+        },
+        {
+          "bank": "C2_BANK_V2",
+          "contract": "EKAGRAAI_CONTROLLED_C2_V4",
+          "pedagogy": "P2",
+          "slot": "SUB1",
+          "required": [
+            "K5_same_row_two_flips_row_passes_columns_fail",
+            "K6_two_bit_pattern_not_uniquely_localised",
+            "K8_detection_is_not_localisation_or_correction"
+          ],
+          "not_taught_anywhere": [],
+          "taught_only_inside_guided_fallback": [
+            "K6_two_bit_pattern_not_uniquely_localised"
+          ],
+          "first_moves": {
+            "K5_same_row_two_flips_row_passes_columns_fail": "C2.4-P2-M02",
+            "K6_two_bit_pattern_not_uniquely_localised": "C2.4-P2-M04",
+            "K8_detection_is_not_localisation_or_correction": "C2.1-P2-M02"
+          }
+        }
+      ]
+    }
+  },
+  "coverage_difference": {
+    "MCQ1": {
+      "original": [
+        "single_parity_even_flip_limitation",
+        [
+          "C2.1"
+        ]
+      ],
+      "C2_BANK_V2": [
+        "single_parity_even_flip_limitation",
+        [
+          "C2.1"
+        ]
+      ],
+      "same_role": true
+    },
+    "MCQ2": {
+      "original": [
+        "two_dimensional_single_cell_check_interpretation",
+        [
+          "C2.2",
+          "C2.3"
+        ]
+      ],
+      "C2_BANK_V2": [
+        "single_cell_localization_and_correction",
+        [
+          "C2.3"
+        ]
+      ],
+      "same_role": false
+    },
+    "MCQ3": {
+      "original": [
+        "two_dimensional_two_bit_same_row_detection",
+        [
+          "C2.4"
+        ]
+      ],
+      "C2_BANK_V2": [
+        "parity_grid_construction",
+        [
+          "C2.2"
+        ]
+      ],
+      "same_role": false
+    },
+    "SUB1": {
+      "original": [
+        "comparison_of_two_bit_error_patterns",
+        [
+          "C2.2",
+          "C2.4"
+        ]
+      ],
+      "C2_BANK_V2": [
+        "comparison_of_two_bit_error_patterns",
+        [
+          "C2.2",
+          "C2.4"
+        ]
+      ],
+      "same_role": true
+    }
+  }
+}

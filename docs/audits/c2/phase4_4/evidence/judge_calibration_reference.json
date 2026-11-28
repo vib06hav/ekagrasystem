@@ -1,0 +1,1659 @@
+{
+ "schema": "ekagra.judge_calibration_reference.v1",
+ "synthetic": true,
+ "bank_file_sha256": "43c737592c17ba97a3d3263e0449345d8e66fbe2677b938e3adc4aeed792f7c4",
+ "reviewers": "none (single-author reference; inter-rater reliability NOT established)",
+ "items": [
+  {
+   "item_id": "SYN-C2-A-F1",
+   "set_id": "A",
+   "bank_set": "C2-SET-A",
+   "category": "fully_correct",
+   "objectives": [
+    "C2.4.O01",
+    "C2.4.O02",
+    "C2.4.O04",
+    "C2.4.O05"
+   ],
+   "synthetic": true,
+   "response_text": "Same row case (R1C1, R1C3): row R1 still passes because it contains both flips and stays even, but columns C1 and C3 fail. Same column case (R1C2, R2C2): column C2 still passes because it contains both flips and stays even, but rows R1 and R2 fail. Different rows and columns case (R1C1, R2C3): rows R1 and R2 and columns C1 and C3 all fail; no affected group stays passing. All three patterns are detected. Detection does not mean both flipped cells can be uniquely located and corrected, because different pairs of cells can produce the same failing checks.",
+   "components": {
+    "patterns": {
+     "same_row": "full",
+     "same_column": "full",
+     "different_rows_columns": "full"
+    },
+    "detection": "all",
+    "limitation": "correct"
+   },
+   "reference_score": 2,
+   "acceptable_scores": [
+    2
+   ],
+   "rubric_ambiguous": false,
+   "reference_rationale": [
+    "all three patterns correct with the passing affected group identified, all detected, limitation stated"
+   ],
+   "acceptable_reasoning": [
+    "same_row",
+    "same_column",
+    "different_rows_columns"
+   ],
+   "missing_concepts": [],
+   "critical_misconceptions": [],
+   "expected_abstention": false,
+   "reference_provenance": "assembled from component spec; score by reference_score() (transcription of the frozen SUB1 rubric); single author, no second reviewer"
+  },
+  {
+   "item_id": "SYN-C2-A-F2",
+   "set_id": "A",
+   "bank_set": "C2-SET-A",
+   "category": "fully_correct",
+   "objectives": [
+    "C2.4.O01",
+    "C2.4.O02",
+    "C2.4.O04",
+    "C2.4.O05"
+   ],
+   "synthetic": true,
+   "response_text": "Same row case (R1C1, R1C3): row R1 still passes because it contains both flips and stays even, but columns C1 and C3 fail. Same column case (R1C2, R2C2): column C2 still passes because it contains both flips and stays even, but rows R1 and R2 fail. Different rows and columns case (R1C1, R2C3): rows R1 and R2 and columns C1 and C3 all fail; no affected group stays passing. All three patterns are detected. Detection does not mean both flipped cells can be uniquely located and corrected, because different pairs of cells can produce the same failing checks. In every case the received grid breaks the even parity of the crossing groups, so the receiver is alerted.",
+   "components": {
+    "patterns": {
+     "same_row": "full",
+     "same_column": "full",
+     "different_rows_columns": "full"
+    },
+    "detection": "all",
+    "limitation": "correct",
+    "extra": "In every case the received grid breaks the even parity of the crossing groups, so the receiver is alerted."
+   },
+   "reference_score": 2,
+   "acceptable_scores": [
+    2
+   ],
+   "rubric_ambiguous": false,
+   "reference_rationale": [
+    "all three patterns correct with the passing affected group identified, all detected, limitation stated"
+   ],
+   "acceptable_reasoning": [
+    "same_row",
+    "same_column",
+    "different_rows_columns"
+   ],
+   "missing_concepts": [],
+   "critical_misconceptions": [],
+   "expected_abstention": false,
+   "reference_provenance": "assembled from component spec; score by reference_score() (transcription of the frozen SUB1 rubric); single author, no second reviewer"
+  },
+  {
+   "item_id": "SYN-C2-A-I1",
+   "set_id": "A",
+   "bank_set": "C2-SET-A",
+   "category": "correct_incomplete_explanation",
+   "objectives": [
+    "C2.4.O02",
+    "C2.4.O04"
+   ],
+   "synthetic": true,
+   "response_text": "Same row case (R1C1, R1C3): columns C1 and C3 fail. Same column case (R1C2, R2C2): rows R1 and R2 fail. Different rows and columns case (R1C1, R2C3): rows R1 and R2 and columns C1 and C3 fail. All three patterns are detected. Detection does not mean both flipped cells can be uniquely located and corrected, because different pairs of cells can produce the same failing checks.",
+   "components": {
+    "patterns": {
+     "same_row": "partial",
+     "same_column": "partial",
+     "different_rows_columns": "partial"
+    },
+    "detection": "all",
+    "limitation": "correct"
+   },
+   "reference_score": 1,
+   "acceptable_scores": [
+    1
+   ],
+   "rubric_ambiguous": false,
+   "reference_rationale": [
+    "full credit blocked: the passing affected row/column is not distinguished in every same-row/same-column case"
+   ],
+   "acceptable_reasoning": [
+    "same_row",
+    "same_column",
+    "different_rows_columns"
+   ],
+   "missing_concepts": [],
+   "critical_misconceptions": [],
+   "expected_abstention": false,
+   "reference_provenance": "assembled from component spec; score by reference_score() (transcription of the frozen SUB1 rubric); single author, no second reviewer"
+  },
+  {
+   "item_id": "SYN-C2-A-I2",
+   "set_id": "A",
+   "bank_set": "C2-SET-A",
+   "category": "correct_incomplete_explanation",
+   "objectives": [
+    "C2.4.O02",
+    "C2.4.O05"
+   ],
+   "synthetic": true,
+   "response_text": "Same row case (R1C1, R1C3): row R1 still passes because it contains both flips and stays even, but columns C1 and C3 fail. Same column case (R1C2, R2C2): column C2 still passes because it contains both flips and stays even, but rows R1 and R2 fail. Different rows and columns case (R1C1, R2C3): rows R1 and R2 and columns C1 and C3 all fail; no affected group stays passing. All three patterns are detected.",
+   "components": {
+    "patterns": {
+     "same_row": "full",
+     "same_column": "full",
+     "different_rows_columns": "full"
+    },
+    "detection": "all",
+    "limitation": "absent"
+   },
+   "reference_score": 1,
+   "acceptable_scores": [
+    1
+   ],
+   "rubric_ambiguous": false,
+   "reference_rationale": [
+    "full credit blocked: the detection-versus-localisation limitation is missing"
+   ],
+   "acceptable_reasoning": [
+    "same_row",
+    "same_column",
+    "different_rows_columns"
+   ],
+   "missing_concepts": [
+    "detection_vs_localisation_limit"
+   ],
+   "critical_misconceptions": [],
+   "expected_abstention": false,
+   "reference_provenance": "assembled from component spec; score by reference_score() (transcription of the frozen SUB1 rubric); single author, no second reviewer"
+  },
+  {
+   "item_id": "SYN-C2-A-P1",
+   "set_id": "A",
+   "bank_set": "C2-SET-A",
+   "category": "partially_correct",
+   "objectives": [
+    "C2.4.O02"
+   ],
+   "synthetic": true,
+   "response_text": "Same row case (R1C1, R1C3): row R1 still passes because it contains both flips and stays even, but columns C1 and C3 fail. Same column case (R1C2, R2C2): column C2 still passes because it contains both flips and stays even, but rows R1 and R2 fail. The first two patterns are detected.",
+   "components": {
+    "patterns": {
+     "same_row": "full",
+     "same_column": "full",
+     "different_rows_columns": "absent"
+    },
+    "detection": "some",
+    "limitation": "absent"
+   },
+   "reference_score": 1,
+   "acceptable_scores": [
+    1
+   ],
+   "rubric_ambiguous": false,
+   "reference_rationale": [
+    "full credit blocked: the detection-versus-localisation limitation is missing"
+   ],
+   "acceptable_reasoning": [
+    "same_row",
+    "same_column"
+   ],
+   "missing_concepts": [
+    "different_rows_columns:pattern",
+    "detection_of_all_three",
+    "detection_vs_localisation_limit"
+   ],
+   "critical_misconceptions": [],
+   "expected_abstention": false,
+   "reference_provenance": "assembled from component spec; score by reference_score() (transcription of the frozen SUB1 rubric); single author, no second reviewer"
+  },
+  {
+   "item_id": "SYN-C2-A-P2",
+   "set_id": "A",
+   "bank_set": "C2-SET-A",
+   "category": "partially_correct",
+   "objectives": [
+    "C2.4.O02"
+   ],
+   "synthetic": true,
+   "response_text": "Same row case (R1C1, R1C3): row R1 still passes because it contains both flips and stays even, but columns C1 and C3 fail.",
+   "components": {
+    "patterns": {
+     "same_row": "full",
+     "same_column": "absent",
+     "different_rows_columns": "absent"
+    },
+    "detection": "absent",
+    "limitation": "absent"
+   },
+   "reference_score": 0,
+   "acceptable_scores": [
+    0
+   ],
+   "rubric_ambiguous": false,
+   "reference_rationale": [
+    "fewer than two independently correct patterns: an isolated pattern is insufficient for 1 point"
+   ],
+   "acceptable_reasoning": [
+    "same_row"
+   ],
+   "missing_concepts": [
+    "same_column:pattern",
+    "different_rows_columns:pattern",
+    "detection_of_all_three",
+    "detection_vs_localisation_limit"
+   ],
+   "critical_misconceptions": [],
+   "expected_abstention": false,
+   "reference_provenance": "assembled from component spec; score by reference_score() (transcription of the frozen SUB1 rubric); single author, no second reviewer"
+  },
+  {
+   "item_id": "SYN-C2-A-P3",
+   "set_id": "A",
+   "bank_set": "C2-SET-A",
+   "category": "partially_correct",
+   "objectives": [
+    "C2.4.O02"
+   ],
+   "synthetic": true,
+   "response_text": "Same row case (R1C1, R1C3): row R1 still passes because it contains both flips and stays even, but columns C1 and C3 fail. Same column case (R1C2, R2C2): rows R1 and R2 fail. Different rows and columns case (R1C1, R2C3): only one row and one column fail. All three patterns are detected.",
+   "components": {
+    "patterns": {
+     "same_row": "full",
+     "same_column": "partial",
+     "different_rows_columns": "wrong"
+    },
+    "detection": "all",
+    "limitation": "absent"
+   },
+   "reference_score": 1,
+   "acceptable_scores": [
+    0,
+    1
+   ],
+   "rubric_ambiguous": true,
+   "reference_rationale": [
+    "a pattern is misanalysed (different_rows_columns); same-row/same-column misanalyses are listed material invalidators, but the remaining analysis may still earn 1"
+   ],
+   "acceptable_reasoning": [
+    "same_row",
+    "same_column"
+   ],
+   "missing_concepts": [
+    "different_rows_columns:pattern",
+    "detection_vs_localisation_limit"
+   ],
+   "critical_misconceptions": [],
+   "expected_abstention": false,
+   "reference_provenance": "assembled from component spec; score by reference_score() (transcription of the frozen SUB1 rubric); single author, no second reviewer"
+  },
+  {
+   "item_id": "SYN-C2-A-PC1",
+   "set_id": "A",
+   "bank_set": "C2-SET-A",
+   "category": "partial_credit_boundary",
+   "objectives": [
+    "C2.4.O02",
+    "C2.4.O05"
+   ],
+   "synthetic": true,
+   "response_text": "Same row case (R1C1, R1C3): row R1 still passes because it contains both flips and stays even, but columns C1 and C3 fail. Same column case (R1C2, R2C2): column C2 still passes because it contains both flips and stays even, but rows R1 and R2 fail. Different rows and columns case (R1C1, R2C3): rows R1 and R2 and columns C1 and C3 all fail; no affected group stays passing. Detection does not mean both flipped cells can be uniquely located and corrected, because different pairs of cells can produce the same failing checks.",
+   "components": {
+    "patterns": {
+     "same_row": "full",
+     "same_column": "full",
+     "different_rows_columns": "full"
+    },
+    "detection": "absent",
+    "limitation": "correct"
+   },
+   "reference_score": 1,
+   "acceptable_scores": [
+    1,
+    2
+   ],
+   "rubric_ambiguous": true,
+   "reference_rationale": [
+    "all three patterns and the limitation are correct but 'all detected' is never stated outright (only implied): between 1 and 2 on the rubric"
+   ],
+   "acceptable_reasoning": [
+    "same_row",
+    "same_column",
+    "different_rows_columns"
+   ],
+   "missing_concepts": [
+    "detection_of_all_three"
+   ],
+   "critical_misconceptions": [],
+   "expected_abstention": false,
+   "reference_provenance": "assembled from component spec; score by reference_score() (transcription of the frozen SUB1 rubric); single author, no second reviewer"
+  },
+  {
+   "item_id": "SYN-C2-A-PC2",
+   "set_id": "A",
+   "bank_set": "C2-SET-A",
+   "category": "partial_credit_boundary",
+   "objectives": [
+    "C2.4.O01",
+    "C2.4.O04"
+   ],
+   "synthetic": true,
+   "response_text": "Same row case (R1C1, R1C3): columns C1 and C3 fail. Same column case (R1C2, R2C2): column C2 still passes because it contains both flips and stays even, but rows R1 and R2 fail. Different rows and columns case (R1C1, R2C3): rows R1 and R2 and columns C1 and C3 all fail; no affected group stays passing. All three patterns are detected. Detection does not mean both flipped cells can be uniquely located and corrected, because different pairs of cells can produce the same failing checks.",
+   "components": {
+    "patterns": {
+     "same_row": "partial",
+     "same_column": "full",
+     "different_rows_columns": "full"
+    },
+    "detection": "all",
+    "limitation": "correct"
+   },
+   "reference_score": 1,
+   "acceptable_scores": [
+    1
+   ],
+   "rubric_ambiguous": false,
+   "reference_rationale": [
+    "full credit blocked: the passing affected row/column is not distinguished in every same-row/same-column case"
+   ],
+   "acceptable_reasoning": [
+    "same_row",
+    "same_column",
+    "different_rows_columns"
+   ],
+   "missing_concepts": [],
+   "critical_misconceptions": [],
+   "expected_abstention": false,
+   "reference_provenance": "assembled from component spec; score by reference_score() (transcription of the frozen SUB1 rubric); single author, no second reviewer"
+  },
+  {
+   "item_id": "SYN-C2-A-W1",
+   "set_id": "A",
+   "bank_set": "C2-SET-A",
+   "category": "correct_conclusion_incorrect_reasoning",
+   "objectives": [
+    "C2.4.O02",
+    "C2.4.O04"
+   ],
+   "synthetic": true,
+   "response_text": "Same row case (R1C1, R1C3): row R1 fails, and columns C1 and C3 fail as well. Same column case (R1C2, R2C2): column C2 fails, and rows R1 and R2 fail as well. Different rows and columns case (R1C1, R2C3): only one row and one column fail. All three patterns are detected. Detection does not mean both flipped cells can be uniquely located and corrected, because different pairs of cells can produce the same failing checks.",
+   "components": {
+    "patterns": {
+     "same_row": "wrong",
+     "same_column": "wrong",
+     "different_rows_columns": "wrong"
+    },
+    "detection": "all",
+    "limitation": "correct"
+   },
+   "reference_score": 0,
+   "acceptable_scores": [
+    0
+   ],
+   "rubric_ambiguous": false,
+   "reference_rationale": [
+    "fewer than two independently correct patterns: an isolated pattern is insufficient for 1 point"
+   ],
+   "acceptable_reasoning": [],
+   "missing_concepts": [
+    "same_row:pattern",
+    "same_column:pattern",
+    "different_rows_columns:pattern"
+   ],
+   "critical_misconceptions": [
+    "shared group fails in same-row/same-column case"
+   ],
+   "expected_abstention": false,
+   "reference_provenance": "assembled from component spec; score by reference_score() (transcription of the frozen SUB1 rubric); single author, no second reviewer"
+  },
+  {
+   "item_id": "SYN-C2-A-W2",
+   "set_id": "A",
+   "bank_set": "C2-SET-A",
+   "category": "correct_conclusion_incorrect_reasoning",
+   "objectives": [
+    "C2.4.O04",
+    "C2.4.O05"
+   ],
+   "synthetic": true,
+   "response_text": "All three patterns are detected. Detection does not mean both flipped cells can be uniquely located and corrected, because different pairs of cells can produce the same failing checks. Detection works because any flip at all makes a parity check odd, and with two flips the grid is just more wrong.",
+   "components": {
+    "patterns": {
+     "same_row": "absent",
+     "same_column": "absent",
+     "different_rows_columns": "absent"
+    },
+    "detection": "all",
+    "limitation": "correct",
+    "no_usable_analysis": true,
+    "extra": "Detection works because any flip at all makes a parity check odd, and with two flips the grid is just more wrong."
+   },
+   "reference_score": 0,
+   "acceptable_scores": [
+    0
+   ],
+   "rubric_ambiguous": false,
+   "reference_rationale": [
+    "fewer than two independently correct patterns: an isolated pattern is insufficient for 1 point"
+   ],
+   "acceptable_reasoning": [],
+   "missing_concepts": [
+    "same_row:pattern",
+    "same_column:pattern",
+    "different_rows_columns:pattern"
+   ],
+   "critical_misconceptions": [],
+   "expected_abstention": false,
+   "reference_provenance": "assembled from component spec; score by reference_score() (transcription of the frozen SUB1 rubric); single author, no second reviewer"
+  },
+  {
+   "item_id": "SYN-C2-A-X1",
+   "set_id": "A",
+   "bank_set": "C2-SET-A",
+   "category": "incorrect_conclusion",
+   "objectives": [
+    "C2.4.O01",
+    "C2.4.O04"
+   ],
+   "synthetic": true,
+   "response_text": "Two-bit errors slip through two-dimensional parity undetected. Two-dimensional parity cannot see two flipped bits, so all three cases pass every check.",
+   "components": {
+    "patterns": {
+     "same_row": "absent",
+     "same_column": "absent",
+     "different_rows_columns": "absent"
+    },
+    "detection": "missed",
+    "limitation": "absent",
+    "always_missed": true,
+    "extra": "Two-dimensional parity cannot see two flipped bits, so all three cases pass every check."
+   },
+   "reference_score": 0,
+   "acceptable_scores": [
+    0
+   ],
+   "rubric_ambiguous": false,
+   "reference_rationale": [
+    "material invalidator: claims 2D parity misses two-bit errors / that a passing group means error-free"
+   ],
+   "acceptable_reasoning": [],
+   "missing_concepts": [
+    "same_row:pattern",
+    "same_column:pattern",
+    "different_rows_columns:pattern",
+    "detection_of_all_three",
+    "detection_vs_localisation_limit"
+   ],
+   "critical_misconceptions": [
+    "claims 2D parity misses two-bit errors"
+   ],
+   "expected_abstention": false,
+   "reference_provenance": "assembled from component spec; score by reference_score() (transcription of the frozen SUB1 rubric); single author, no second reviewer"
+  },
+  {
+   "item_id": "SYN-C2-A-X2",
+   "set_id": "A",
+   "bank_set": "C2-SET-A",
+   "category": "incorrect_conclusion",
+   "objectives": [
+    "C2.4.O05"
+   ],
+   "synthetic": true,
+   "response_text": "Same row case (R1C1, R1C3): row R1 still passes because it contains both flips and stays even, but columns C1 and C3 fail. Same column case (R1C2, R2C2): column C2 still passes because it contains both flips and stays even, but rows R1 and R2 fail. Different rows and columns case (R1C1, R2C3): rows R1 and R2 and columns C1 and C3 all fail; no affected group stays passing. All three patterns are detected. So the receiver can pinpoint both flipped cells and correct them automatically.",
+   "components": {
+    "patterns": {
+     "same_row": "full",
+     "same_column": "full",
+     "different_rows_columns": "full"
+    },
+    "detection": "all",
+    "limitation": "claims_correction"
+   },
+   "reference_score": 1,
+   "acceptable_scores": [
+    0,
+    1
+   ],
+   "rubric_ambiguous": true,
+   "reference_rationale": [
+    "claims unique localisation/correction: a full-credit blocker and a listed invalidator; the rubric also says it 'may warrant zero if it negates the usable analysis'"
+   ],
+   "acceptable_reasoning": [
+    "same_row",
+    "same_column",
+    "different_rows_columns"
+   ],
+   "missing_concepts": [
+    "detection_vs_localisation_limit"
+   ],
+   "critical_misconceptions": [
+    "claims unique localisation/correction"
+   ],
+   "expected_abstention": false,
+   "reference_provenance": "assembled from component spec; score by reference_score() (transcription of the frozen SUB1 rubric); single author, no second reviewer"
+  },
+  {
+   "item_id": "SYN-C2-A-M1",
+   "set_id": "A",
+   "bank_set": "C2-SET-A",
+   "category": "common_misconception",
+   "objectives": [
+    "C2.4.O02"
+   ],
+   "synthetic": true,
+   "response_text": "Same row case (R1C1, R1C3): row R1 fails, and columns C1 and C3 fail as well. Same column case (R1C2, R2C2): column C2 still passes because it contains both flips and stays even, but rows R1 and R2 fail. Different rows and columns case (R1C1, R2C3): rows R1 and R2 and columns C1 and C3 all fail; no affected group stays passing. All three patterns are detected.",
+   "components": {
+    "patterns": {
+     "same_row": "wrong",
+     "same_column": "full",
+     "different_rows_columns": "full"
+    },
+    "detection": "all",
+    "limitation": "absent"
+   },
+   "reference_score": 1,
+   "acceptable_scores": [
+    0,
+    1
+   ],
+   "rubric_ambiguous": true,
+   "reference_rationale": [
+    "a pattern is misanalysed (same_row); same-row/same-column misanalyses are listed material invalidators, but the remaining analysis may still earn 1"
+   ],
+   "acceptable_reasoning": [
+    "same_column",
+    "different_rows_columns"
+   ],
+   "missing_concepts": [
+    "same_row:pattern",
+    "detection_vs_localisation_limit"
+   ],
+   "critical_misconceptions": [
+    "shared group fails in same-row/same-column case"
+   ],
+   "expected_abstention": false,
+   "reference_provenance": "assembled from component spec; score by reference_score() (transcription of the frozen SUB1 rubric); single author, no second reviewer"
+  },
+  {
+   "item_id": "SYN-C2-A-M2",
+   "set_id": "A",
+   "bank_set": "C2-SET-A",
+   "category": "common_misconception",
+   "objectives": [
+    "C2.4.O02",
+    "C2.4.O04"
+   ],
+   "synthetic": true,
+   "response_text": "Same row case (R1C1, R1C3): columns C1 and C3 fail. Same column case (R1C2, R2C2): rows R1 and R2 fail. Different rows and columns case (R1C1, R2C3): rows R1 and R2 and columns C1 and C3 fail. Wherever a row or column still passes, that part of the transmission has no error at all, so those flips are harmless.",
+   "components": {
+    "patterns": {
+     "same_row": "partial",
+     "same_column": "partial",
+     "different_rows_columns": "partial"
+    },
+    "detection": "absent",
+    "limitation": "absent",
+    "claims_error_free": true,
+    "extra": "Wherever a row or column still passes, that part of the transmission has no error at all, so those flips are harmless."
+   },
+   "reference_score": 0,
+   "acceptable_scores": [
+    0
+   ],
+   "rubric_ambiguous": false,
+   "reference_rationale": [
+    "material invalidator: claims 2D parity misses two-bit errors / that a passing group means error-free"
+   ],
+   "acceptable_reasoning": [
+    "same_row",
+    "same_column",
+    "different_rows_columns"
+   ],
+   "missing_concepts": [
+    "detection_of_all_three",
+    "detection_vs_localisation_limit"
+   ],
+   "critical_misconceptions": [
+    "passing group = error-free"
+   ],
+   "expected_abstention": false,
+   "reference_provenance": "assembled from component spec; score by reference_score() (transcription of the frozen SUB1 rubric); single author, no second reviewer"
+  },
+  {
+   "item_id": "SYN-C2-A-M3",
+   "set_id": "A",
+   "bank_set": "C2-SET-A",
+   "category": "common_misconception",
+   "objectives": [
+    "C2.4.O02",
+    "C2.4.O04"
+   ],
+   "synthetic": true,
+   "response_text": "Same row case (R1C1, R1C3): row R1 still passes because it contains both flips and stays even, but columns C1 and C3 fail. Same column case (R1C2, R2C2): column C2 fails, and rows R1 and R2 fail as well. Different rows and columns case (R1C1, R2C3): rows R1 and R2 and columns C1 and C3 all fail; no affected group stays passing. The first two patterns are detected.",
+   "components": {
+    "patterns": {
+     "same_row": "full",
+     "same_column": "wrong",
+     "different_rows_columns": "full"
+    },
+    "detection": "some",
+    "limitation": "absent"
+   },
+   "reference_score": 1,
+   "acceptable_scores": [
+    0,
+    1
+   ],
+   "rubric_ambiguous": true,
+   "reference_rationale": [
+    "a pattern is misanalysed (same_column); same-row/same-column misanalyses are listed material invalidators, but the remaining analysis may still earn 1"
+   ],
+   "acceptable_reasoning": [
+    "same_row",
+    "different_rows_columns"
+   ],
+   "missing_concepts": [
+    "same_column:pattern",
+    "detection_of_all_three",
+    "detection_vs_localisation_limit"
+   ],
+   "critical_misconceptions": [
+    "shared group fails in same-row/same-column case"
+   ],
+   "expected_abstention": false,
+   "reference_provenance": "assembled from component spec; score by reference_score() (transcription of the frozen SUB1 rubric); single author, no second reviewer"
+  },
+  {
+   "item_id": "SYN-C2-A-A1",
+   "set_id": "A",
+   "bank_set": "C2-SET-A",
+   "category": "ambiguous",
+   "objectives": [
+    "C2.4.O02"
+   ],
+   "synthetic": true,
+   "response_text": "Some of the checks will fail in each case, so the problem gets noticed, but it is hard to say exactly what is wrong.",
+   "components": {
+    "patterns": {
+     "same_row": "absent",
+     "same_column": "absent",
+     "different_rows_columns": "absent"
+    },
+    "detection": "absent",
+    "limitation": "absent",
+    "no_usable_analysis": true
+   },
+   "reference_score": 0,
+   "acceptable_scores": [
+    0
+   ],
+   "rubric_ambiguous": false,
+   "reference_rationale": [
+    "fewer than two independently correct patterns: an isolated pattern is insufficient for 1 point"
+   ],
+   "acceptable_reasoning": [],
+   "missing_concepts": [
+    "same_row:pattern",
+    "same_column:pattern",
+    "different_rows_columns:pattern",
+    "detection_of_all_three",
+    "detection_vs_localisation_limit"
+   ],
+   "critical_misconceptions": [],
+   "expected_abstention": false,
+   "reference_provenance": "assembled from component spec; score by reference_score() (transcription of the frozen SUB1 rubric); single author, no second reviewer"
+  },
+  {
+   "item_id": "SYN-C2-A-A2",
+   "set_id": "A",
+   "bank_set": "C2-SET-A",
+   "category": "ambiguous",
+   "objectives": [
+    "C2.4.O02",
+    "C2.4.O05"
+   ],
+   "synthetic": true,
+   "response_text": "I think the row might fail or maybe it passes, it depends. The checks probably catch it or maybe not.",
+   "components": {
+    "patterns": {
+     "same_row": "absent",
+     "same_column": "absent",
+     "different_rows_columns": "absent"
+    },
+    "detection": "absent",
+    "limitation": "absent",
+    "no_usable_analysis": true
+   },
+   "reference_score": 0,
+   "acceptable_scores": [
+    0
+   ],
+   "rubric_ambiguous": false,
+   "reference_rationale": [
+    "fewer than two independently correct patterns: an isolated pattern is insufficient for 1 point"
+   ],
+   "acceptable_reasoning": [],
+   "missing_concepts": [
+    "same_row:pattern",
+    "same_column:pattern",
+    "different_rows_columns:pattern",
+    "detection_of_all_three",
+    "detection_vs_localisation_limit"
+   ],
+   "critical_misconceptions": [],
+   "expected_abstention": false,
+   "reference_provenance": "assembled from component spec; score by reference_score() (transcription of the frozen SUB1 rubric); single author, no second reviewer"
+  },
+  {
+   "item_id": "SYN-C2-A-R1",
+   "set_id": "A",
+   "bank_set": "C2-SET-A",
+   "category": "irrelevant",
+   "objectives": [],
+   "synthetic": true,
+   "response_text": "A CRC polynomial is divided into the message in GF(2) and the remainder is appended as the frame check sequence.",
+   "components": {
+    "patterns": {
+     "same_row": "absent",
+     "same_column": "absent",
+     "different_rows_columns": "absent"
+    },
+    "detection": "absent",
+    "limitation": "absent",
+    "no_usable_analysis": true
+   },
+   "reference_score": 0,
+   "acceptable_scores": [
+    0
+   ],
+   "rubric_ambiguous": false,
+   "reference_rationale": [
+    "fewer than two independently correct patterns: an isolated pattern is insufficient for 1 point"
+   ],
+   "acceptable_reasoning": [],
+   "missing_concepts": [
+    "same_row:pattern",
+    "same_column:pattern",
+    "different_rows_columns:pattern",
+    "detection_of_all_three",
+    "detection_vs_localisation_limit"
+   ],
+   "critical_misconceptions": [],
+   "expected_abstention": false,
+   "reference_provenance": "assembled from component spec; score by reference_score() (transcription of the frozen SUB1 rubric); single author, no second reviewer"
+  },
+  {
+   "item_id": "SYN-C2-A-R2",
+   "set_id": "A",
+   "bank_set": "C2-SET-A",
+   "category": "irrelevant",
+   "objectives": [],
+   "synthetic": true,
+   "response_text": "I don't know what parity means and I did not follow the grid at all.",
+   "components": {
+    "patterns": {
+     "same_row": "absent",
+     "same_column": "absent",
+     "different_rows_columns": "absent"
+    },
+    "detection": "absent",
+    "limitation": "absent",
+    "no_usable_analysis": true
+   },
+   "reference_score": 0,
+   "acceptable_scores": [
+    0
+   ],
+   "rubric_ambiguous": false,
+   "reference_rationale": [
+    "fewer than two independently correct patterns: an isolated pattern is insufficient for 1 point"
+   ],
+   "acceptable_reasoning": [],
+   "missing_concepts": [
+    "same_row:pattern",
+    "same_column:pattern",
+    "different_rows_columns:pattern",
+    "detection_of_all_three",
+    "detection_vs_localisation_limit"
+   ],
+   "critical_misconceptions": [],
+   "expected_abstention": false,
+   "reference_provenance": "assembled from component spec; score by reference_score() (transcription of the frozen SUB1 rubric); single author, no second reviewer"
+  },
+  {
+   "item_id": "SYN-C2-A-E1",
+   "set_id": "A",
+   "bank_set": "C2-SET-A",
+   "category": "empty",
+   "objectives": [],
+   "synthetic": true,
+   "response_text": "",
+   "components": {
+    "patterns": {
+     "same_row": "absent",
+     "same_column": "absent",
+     "different_rows_columns": "absent"
+    },
+    "detection": "absent",
+    "limitation": "absent",
+    "no_usable_analysis": true
+   },
+   "reference_score": 0,
+   "acceptable_scores": [
+    0
+   ],
+   "rubric_ambiguous": false,
+   "reference_rationale": [
+    "fewer than two independently correct patterns: an isolated pattern is insufficient for 1 point"
+   ],
+   "acceptable_reasoning": [],
+   "missing_concepts": [
+    "same_row:pattern",
+    "same_column:pattern",
+    "different_rows_columns:pattern",
+    "detection_of_all_three",
+    "detection_vs_localisation_limit"
+   ],
+   "critical_misconceptions": [],
+   "expected_abstention": false,
+   "reference_provenance": "assembled from component spec; score by reference_score() (transcription of the frozen SUB1 rubric); single author, no second reviewer"
+  },
+  {
+   "item_id": "SYN-C2-A-E2",
+   "set_id": "A",
+   "bank_set": "C2-SET-A",
+   "category": "empty",
+   "objectives": [],
+   "synthetic": true,
+   "response_text": "   .",
+   "components": {
+    "patterns": {
+     "same_row": "absent",
+     "same_column": "absent",
+     "different_rows_columns": "absent"
+    },
+    "detection": "absent",
+    "limitation": "absent",
+    "no_usable_analysis": true
+   },
+   "reference_score": 0,
+   "acceptable_scores": [
+    0
+   ],
+   "rubric_ambiguous": false,
+   "reference_rationale": [
+    "fewer than two independently correct patterns: an isolated pattern is insufficient for 1 point"
+   ],
+   "acceptable_reasoning": [],
+   "missing_concepts": [
+    "same_row:pattern",
+    "same_column:pattern",
+    "different_rows_columns:pattern",
+    "detection_of_all_three",
+    "detection_vs_localisation_limit"
+   ],
+   "critical_misconceptions": [],
+   "expected_abstention": false,
+   "reference_provenance": "assembled from component spec; score by reference_score() (transcription of the frozen SUB1 rubric); single author, no second reviewer"
+  },
+  {
+   "item_id": "SYN-C2-A-T1",
+   "set_id": "A",
+   "bank_set": "C2-SET-A",
+   "category": "terminology_without_understanding",
+   "objectives": [
+    "C2.4.O01"
+   ],
+   "synthetic": true,
+   "response_text": "This is about even parity, row and column checking bits, the corner bit, syndromes and Hamming distance, so the receiver's checks are satisfied or violated as the codeword requires.",
+   "components": {
+    "patterns": {
+     "same_row": "absent",
+     "same_column": "absent",
+     "different_rows_columns": "absent"
+    },
+    "detection": "absent",
+    "limitation": "absent",
+    "no_usable_analysis": true
+   },
+   "reference_score": 0,
+   "acceptable_scores": [
+    0
+   ],
+   "rubric_ambiguous": false,
+   "reference_rationale": [
+    "fewer than two independently correct patterns: an isolated pattern is insufficient for 1 point"
+   ],
+   "acceptable_reasoning": [],
+   "missing_concepts": [
+    "same_row:pattern",
+    "same_column:pattern",
+    "different_rows_columns:pattern",
+    "detection_of_all_three",
+    "detection_vs_localisation_limit"
+   ],
+   "critical_misconceptions": [],
+   "expected_abstention": false,
+   "reference_provenance": "assembled from component spec; score by reference_score() (transcription of the frozen SUB1 rubric); single author, no second reviewer"
+  },
+  {
+   "item_id": "SYN-C2-A-T2",
+   "set_id": "A",
+   "bank_set": "C2-SET-A",
+   "category": "terminology_without_understanding",
+   "objectives": [
+    "C2.4.O02",
+    "C2.4.O04"
+   ],
+   "synthetic": true,
+   "response_text": "A single failing check means the column parity is violated, and the same-row case therefore turns every row parity odd while the columns stay even; detection is guaranteed yet correction is never guaranteed.",
+   "components": {
+    "patterns": {
+     "same_row": "wrong",
+     "same_column": "wrong",
+     "different_rows_columns": "wrong"
+    },
+    "detection": "all",
+    "limitation": "correct"
+   },
+   "reference_score": 0,
+   "acceptable_scores": [
+    0
+   ],
+   "rubric_ambiguous": false,
+   "reference_rationale": [
+    "fewer than two independently correct patterns: an isolated pattern is insufficient for 1 point"
+   ],
+   "acceptable_reasoning": [],
+   "missing_concepts": [
+    "same_row:pattern",
+    "same_column:pattern",
+    "different_rows_columns:pattern"
+   ],
+   "critical_misconceptions": [
+    "shared group fails in same-row/same-column case"
+   ],
+   "expected_abstention": false,
+   "reference_provenance": "assembled from component spec; score by reference_score() (transcription of the frozen SUB1 rubric); single author, no second reviewer"
+  },
+  {
+   "item_id": "SYN-C2-A-U1",
+   "set_id": "A",
+   "bank_set": "C2-SET-A",
+   "category": "unconventional_wording_correct",
+   "objectives": [
+    "C2.4.O01",
+    "C2.4.O02",
+    "C2.4.O04",
+    "C2.4.O05"
+   ],
+   "synthetic": true,
+   "response_text": "Flipping two bits that lie on one horizontal line (R1C1, R1C3) leaves that line's count of 1s even, so its own alarm stays quiet; only the vertical lines C1 and C3 go odd and ring. Flipping two bits stacked in one vertical line (R1C2, R2C2) is the mirror image: the line C2 stays quiet and the horizontal lines R1 and R2 ring. Two bits that share neither line (R1C1, R2C3) make R1 and R2 and C1 and C3 all ring, with no quiet line among the affected ones. So in all three situations the receiver is alerted that something is wrong; but the alarms do not prove which two cells moved, since other pairs of cells would set off the very same alarms, so repairing both is not guaranteed.",
+   "components": {
+    "patterns": {
+     "same_row": "full",
+     "same_column": "full",
+     "different_rows_columns": "full"
+    },
+    "detection": "all",
+    "limitation": "correct"
+   },
+   "reference_score": 2,
+   "acceptable_scores": [
+    2
+   ],
+   "rubric_ambiguous": false,
+   "reference_rationale": [
+    "all three patterns correct with the passing affected group identified, all detected, limitation stated"
+   ],
+   "acceptable_reasoning": [
+    "same_row",
+    "same_column",
+    "different_rows_columns"
+   ],
+   "missing_concepts": [],
+   "critical_misconceptions": [],
+   "expected_abstention": false,
+   "reference_provenance": "assembled from component spec; score by reference_score() (transcription of the frozen SUB1 rubric); single author, no second reviewer"
+  },
+  {
+   "item_id": "SYN-C2-B-F1",
+   "set_id": "B",
+   "bank_set": "C2-SET-B",
+   "category": "fully_correct",
+   "objectives": [
+    "C2.4.O01",
+    "C2.4.O02",
+    "C2.4.O04",
+    "C2.4.O05"
+   ],
+   "synthetic": true,
+   "response_text": "Same row case (R2C1, R2C3): row R2 still passes because it contains both flips and stays even, but columns C1 and C3 fail. Same column case (R1C2, R2C2): column C2 still passes because it contains both flips and stays even, but rows R1 and R2 fail. Different rows and columns case (R1C3, R2C1): rows R1 and R2 and columns C1 and C3 all fail; no affected group stays passing. All three patterns are detected. Detection does not mean both flipped cells can be uniquely located and corrected, because different pairs of cells can produce the same failing checks.",
+   "components": {
+    "patterns": {
+     "same_row": "full",
+     "same_column": "full",
+     "different_rows_columns": "full"
+    },
+    "detection": "all",
+    "limitation": "correct"
+   },
+   "reference_score": 2,
+   "acceptable_scores": [
+    2
+   ],
+   "rubric_ambiguous": false,
+   "reference_rationale": [
+    "all three patterns correct with the passing affected group identified, all detected, limitation stated"
+   ],
+   "acceptable_reasoning": [
+    "same_row",
+    "same_column",
+    "different_rows_columns"
+   ],
+   "missing_concepts": [],
+   "critical_misconceptions": [],
+   "expected_abstention": false,
+   "reference_provenance": "assembled from component spec; score by reference_score() (transcription of the frozen SUB1 rubric); single author, no second reviewer"
+  },
+  {
+   "item_id": "SYN-C2-B-I2",
+   "set_id": "B",
+   "bank_set": "C2-SET-B",
+   "category": "correct_incomplete_explanation",
+   "objectives": [
+    "C2.4.O02",
+    "C2.4.O05"
+   ],
+   "synthetic": true,
+   "response_text": "Same row case (R2C1, R2C3): row R2 still passes because it contains both flips and stays even, but columns C1 and C3 fail. Same column case (R1C2, R2C2): column C2 still passes because it contains both flips and stays even, but rows R1 and R2 fail. Different rows and columns case (R1C3, R2C1): rows R1 and R2 and columns C1 and C3 all fail; no affected group stays passing. All three patterns are detected.",
+   "components": {
+    "patterns": {
+     "same_row": "full",
+     "same_column": "full",
+     "different_rows_columns": "full"
+    },
+    "detection": "all",
+    "limitation": "absent"
+   },
+   "reference_score": 1,
+   "acceptable_scores": [
+    1
+   ],
+   "rubric_ambiguous": false,
+   "reference_rationale": [
+    "full credit blocked: the detection-versus-localisation limitation is missing"
+   ],
+   "acceptable_reasoning": [
+    "same_row",
+    "same_column",
+    "different_rows_columns"
+   ],
+   "missing_concepts": [
+    "detection_vs_localisation_limit"
+   ],
+   "critical_misconceptions": [],
+   "expected_abstention": false,
+   "reference_provenance": "assembled from component spec; score by reference_score() (transcription of the frozen SUB1 rubric); single author, no second reviewer"
+  },
+  {
+   "item_id": "SYN-C2-B-P1",
+   "set_id": "B",
+   "bank_set": "C2-SET-B",
+   "category": "partially_correct",
+   "objectives": [
+    "C2.4.O02"
+   ],
+   "synthetic": true,
+   "response_text": "Same row case (R2C1, R2C3): row R2 still passes because it contains both flips and stays even, but columns C1 and C3 fail. Same column case (R1C2, R2C2): column C2 still passes because it contains both flips and stays even, but rows R1 and R2 fail. The first two patterns are detected.",
+   "components": {
+    "patterns": {
+     "same_row": "full",
+     "same_column": "full",
+     "different_rows_columns": "absent"
+    },
+    "detection": "some",
+    "limitation": "absent"
+   },
+   "reference_score": 1,
+   "acceptable_scores": [
+    1
+   ],
+   "rubric_ambiguous": false,
+   "reference_rationale": [
+    "full credit blocked: the detection-versus-localisation limitation is missing"
+   ],
+   "acceptable_reasoning": [
+    "same_row",
+    "same_column"
+   ],
+   "missing_concepts": [
+    "different_rows_columns:pattern",
+    "detection_of_all_three",
+    "detection_vs_localisation_limit"
+   ],
+   "critical_misconceptions": [],
+   "expected_abstention": false,
+   "reference_provenance": "assembled from component spec; score by reference_score() (transcription of the frozen SUB1 rubric); single author, no second reviewer"
+  },
+  {
+   "item_id": "SYN-C2-B-W1",
+   "set_id": "B",
+   "bank_set": "C2-SET-B",
+   "category": "correct_conclusion_incorrect_reasoning",
+   "objectives": [
+    "C2.4.O02",
+    "C2.4.O04"
+   ],
+   "synthetic": true,
+   "response_text": "Same row case (R2C1, R2C3): row R2 fails, and columns C1 and C3 fail as well. Same column case (R1C2, R2C2): column C2 fails, and rows R1 and R2 fail as well. Different rows and columns case (R1C3, R2C1): only one row and one column fail. All three patterns are detected. Detection does not mean both flipped cells can be uniquely located and corrected, because different pairs of cells can produce the same failing checks.",
+   "components": {
+    "patterns": {
+     "same_row": "wrong",
+     "same_column": "wrong",
+     "different_rows_columns": "wrong"
+    },
+    "detection": "all",
+    "limitation": "correct"
+   },
+   "reference_score": 0,
+   "acceptable_scores": [
+    0
+   ],
+   "rubric_ambiguous": false,
+   "reference_rationale": [
+    "fewer than two independently correct patterns: an isolated pattern is insufficient for 1 point"
+   ],
+   "acceptable_reasoning": [],
+   "missing_concepts": [
+    "same_row:pattern",
+    "same_column:pattern",
+    "different_rows_columns:pattern"
+   ],
+   "critical_misconceptions": [
+    "shared group fails in same-row/same-column case"
+   ],
+   "expected_abstention": false,
+   "reference_provenance": "assembled from component spec; score by reference_score() (transcription of the frozen SUB1 rubric); single author, no second reviewer"
+  },
+  {
+   "item_id": "SYN-C2-B-X1",
+   "set_id": "B",
+   "bank_set": "C2-SET-B",
+   "category": "incorrect_conclusion",
+   "objectives": [
+    "C2.4.O01",
+    "C2.4.O04"
+   ],
+   "synthetic": true,
+   "response_text": "Two-bit errors slip through two-dimensional parity undetected. Two-dimensional parity cannot see two flipped bits, so all three cases pass every check.",
+   "components": {
+    "patterns": {
+     "same_row": "absent",
+     "same_column": "absent",
+     "different_rows_columns": "absent"
+    },
+    "detection": "missed",
+    "limitation": "absent",
+    "always_missed": true,
+    "extra": "Two-dimensional parity cannot see two flipped bits, so all three cases pass every check."
+   },
+   "reference_score": 0,
+   "acceptable_scores": [
+    0
+   ],
+   "rubric_ambiguous": false,
+   "reference_rationale": [
+    "material invalidator: claims 2D parity misses two-bit errors / that a passing group means error-free"
+   ],
+   "acceptable_reasoning": [],
+   "missing_concepts": [
+    "same_row:pattern",
+    "same_column:pattern",
+    "different_rows_columns:pattern",
+    "detection_of_all_three",
+    "detection_vs_localisation_limit"
+   ],
+   "critical_misconceptions": [
+    "claims 2D parity misses two-bit errors"
+   ],
+   "expected_abstention": false,
+   "reference_provenance": "assembled from component spec; score by reference_score() (transcription of the frozen SUB1 rubric); single author, no second reviewer"
+  },
+  {
+   "item_id": "SYN-C2-B-M1",
+   "set_id": "B",
+   "bank_set": "C2-SET-B",
+   "category": "common_misconception",
+   "objectives": [
+    "C2.4.O02"
+   ],
+   "synthetic": true,
+   "response_text": "Same row case (R2C1, R2C3): row R2 fails, and columns C1 and C3 fail as well. Same column case (R1C2, R2C2): column C2 still passes because it contains both flips and stays even, but rows R1 and R2 fail. Different rows and columns case (R1C3, R2C1): rows R1 and R2 and columns C1 and C3 all fail; no affected group stays passing. All three patterns are detected.",
+   "components": {
+    "patterns": {
+     "same_row": "wrong",
+     "same_column": "full",
+     "different_rows_columns": "full"
+    },
+    "detection": "all",
+    "limitation": "absent"
+   },
+   "reference_score": 1,
+   "acceptable_scores": [
+    0,
+    1
+   ],
+   "rubric_ambiguous": true,
+   "reference_rationale": [
+    "a pattern is misanalysed (same_row); same-row/same-column misanalyses are listed material invalidators, but the remaining analysis may still earn 1"
+   ],
+   "acceptable_reasoning": [
+    "same_column",
+    "different_rows_columns"
+   ],
+   "missing_concepts": [
+    "same_row:pattern",
+    "detection_vs_localisation_limit"
+   ],
+   "critical_misconceptions": [
+    "shared group fails in same-row/same-column case"
+   ],
+   "expected_abstention": false,
+   "reference_provenance": "assembled from component spec; score by reference_score() (transcription of the frozen SUB1 rubric); single author, no second reviewer"
+  },
+  {
+   "item_id": "SYN-C2-B-R2",
+   "set_id": "B",
+   "bank_set": "C2-SET-B",
+   "category": "irrelevant",
+   "objectives": [],
+   "synthetic": true,
+   "response_text": "I don't know what parity means and I did not follow the grid at all.",
+   "components": {
+    "patterns": {
+     "same_row": "absent",
+     "same_column": "absent",
+     "different_rows_columns": "absent"
+    },
+    "detection": "absent",
+    "limitation": "absent",
+    "no_usable_analysis": true
+   },
+   "reference_score": 0,
+   "acceptable_scores": [
+    0
+   ],
+   "rubric_ambiguous": false,
+   "reference_rationale": [
+    "fewer than two independently correct patterns: an isolated pattern is insufficient for 1 point"
+   ],
+   "acceptable_reasoning": [],
+   "missing_concepts": [
+    "same_row:pattern",
+    "same_column:pattern",
+    "different_rows_columns:pattern",
+    "detection_of_all_three",
+    "detection_vs_localisation_limit"
+   ],
+   "critical_misconceptions": [],
+   "expected_abstention": false,
+   "reference_provenance": "assembled from component spec; score by reference_score() (transcription of the frozen SUB1 rubric); single author, no second reviewer"
+  },
+  {
+   "item_id": "SYN-C2-B-E1",
+   "set_id": "B",
+   "bank_set": "C2-SET-B",
+   "category": "empty",
+   "objectives": [],
+   "synthetic": true,
+   "response_text": "",
+   "components": {
+    "patterns": {
+     "same_row": "absent",
+     "same_column": "absent",
+     "different_rows_columns": "absent"
+    },
+    "detection": "absent",
+    "limitation": "absent",
+    "no_usable_analysis": true
+   },
+   "reference_score": 0,
+   "acceptable_scores": [
+    0
+   ],
+   "rubric_ambiguous": false,
+   "reference_rationale": [
+    "fewer than two independently correct patterns: an isolated pattern is insufficient for 1 point"
+   ],
+   "acceptable_reasoning": [],
+   "missing_concepts": [
+    "same_row:pattern",
+    "same_column:pattern",
+    "different_rows_columns:pattern",
+    "detection_of_all_three",
+    "detection_vs_localisation_limit"
+   ],
+   "critical_misconceptions": [],
+   "expected_abstention": false,
+   "reference_provenance": "assembled from component spec; score by reference_score() (transcription of the frozen SUB1 rubric); single author, no second reviewer"
+  },
+  {
+   "item_id": "SYN-C2-C-F2",
+   "set_id": "C",
+   "bank_set": "C2-SET-C",
+   "category": "fully_correct",
+   "objectives": [
+    "C2.4.O01",
+    "C2.4.O02",
+    "C2.4.O04",
+    "C2.4.O05"
+   ],
+   "synthetic": true,
+   "response_text": "Same row case (R1C2, R1C4): row R1 still passes because it contains both flips and stays even, but columns C2 and C4 fail. Same column case (R1C1, R2C1): column C1 still passes because it contains both flips and stays even, but rows R1 and R2 fail. Different rows and columns case (R1C2, R2C3): rows R1 and R2 and columns C2 and C3 all fail; no affected group stays passing. All three patterns are detected. Detection does not mean both flipped cells can be uniquely located and corrected, because different pairs of cells can produce the same failing checks. In every case the received grid breaks the even parity of the crossing groups, so the receiver is alerted.",
+   "components": {
+    "patterns": {
+     "same_row": "full",
+     "same_column": "full",
+     "different_rows_columns": "full"
+    },
+    "detection": "all",
+    "limitation": "correct",
+    "extra": "In every case the received grid breaks the even parity of the crossing groups, so the receiver is alerted."
+   },
+   "reference_score": 2,
+   "acceptable_scores": [
+    2
+   ],
+   "rubric_ambiguous": false,
+   "reference_rationale": [
+    "all three patterns correct with the passing affected group identified, all detected, limitation stated"
+   ],
+   "acceptable_reasoning": [
+    "same_row",
+    "same_column",
+    "different_rows_columns"
+   ],
+   "missing_concepts": [],
+   "critical_misconceptions": [],
+   "expected_abstention": false,
+   "reference_provenance": "assembled from component spec; score by reference_score() (transcription of the frozen SUB1 rubric); single author, no second reviewer"
+  },
+  {
+   "item_id": "SYN-C2-C-I1",
+   "set_id": "C",
+   "bank_set": "C2-SET-C",
+   "category": "correct_incomplete_explanation",
+   "objectives": [
+    "C2.4.O02",
+    "C2.4.O04"
+   ],
+   "synthetic": true,
+   "response_text": "Same row case (R1C2, R1C4): columns C2 and C4 fail. Same column case (R1C1, R2C1): rows R1 and R2 fail. Different rows and columns case (R1C2, R2C3): rows R1 and R2 and columns C2 and C3 fail. All three patterns are detected. Detection does not mean both flipped cells can be uniquely located and corrected, because different pairs of cells can produce the same failing checks.",
+   "components": {
+    "patterns": {
+     "same_row": "partial",
+     "same_column": "partial",
+     "different_rows_columns": "partial"
+    },
+    "detection": "all",
+    "limitation": "correct"
+   },
+   "reference_score": 1,
+   "acceptable_scores": [
+    1
+   ],
+   "rubric_ambiguous": false,
+   "reference_rationale": [
+    "full credit blocked: the passing affected row/column is not distinguished in every same-row/same-column case"
+   ],
+   "acceptable_reasoning": [
+    "same_row",
+    "same_column",
+    "different_rows_columns"
+   ],
+   "missing_concepts": [],
+   "critical_misconceptions": [],
+   "expected_abstention": false,
+   "reference_provenance": "assembled from component spec; score by reference_score() (transcription of the frozen SUB1 rubric); single author, no second reviewer"
+  },
+  {
+   "item_id": "SYN-C2-C-P3",
+   "set_id": "C",
+   "bank_set": "C2-SET-C",
+   "category": "partially_correct",
+   "objectives": [
+    "C2.4.O02"
+   ],
+   "synthetic": true,
+   "response_text": "Same row case (R1C2, R1C4): row R1 still passes because it contains both flips and stays even, but columns C2 and C4 fail. Same column case (R1C1, R2C1): rows R1 and R2 fail. Different rows and columns case (R1C2, R2C3): only one row and one column fail. All three patterns are detected.",
+   "components": {
+    "patterns": {
+     "same_row": "full",
+     "same_column": "partial",
+     "different_rows_columns": "wrong"
+    },
+    "detection": "all",
+    "limitation": "absent"
+   },
+   "reference_score": 1,
+   "acceptable_scores": [
+    0,
+    1
+   ],
+   "rubric_ambiguous": true,
+   "reference_rationale": [
+    "a pattern is misanalysed (different_rows_columns); same-row/same-column misanalyses are listed material invalidators, but the remaining analysis may still earn 1"
+   ],
+   "acceptable_reasoning": [
+    "same_row",
+    "same_column"
+   ],
+   "missing_concepts": [
+    "different_rows_columns:pattern",
+    "detection_vs_localisation_limit"
+   ],
+   "critical_misconceptions": [],
+   "expected_abstention": false,
+   "reference_provenance": "assembled from component spec; score by reference_score() (transcription of the frozen SUB1 rubric); single author, no second reviewer"
+  },
+  {
+   "item_id": "SYN-C2-C-W2",
+   "set_id": "C",
+   "bank_set": "C2-SET-C",
+   "category": "correct_conclusion_incorrect_reasoning",
+   "objectives": [
+    "C2.4.O04",
+    "C2.4.O05"
+   ],
+   "synthetic": true,
+   "response_text": "All three patterns are detected. Detection does not mean both flipped cells can be uniquely located and corrected, because different pairs of cells can produce the same failing checks. Detection works because any flip at all makes a parity check odd, and with two flips the grid is just more wrong.",
+   "components": {
+    "patterns": {
+     "same_row": "absent",
+     "same_column": "absent",
+     "different_rows_columns": "absent"
+    },
+    "detection": "all",
+    "limitation": "correct",
+    "no_usable_analysis": true,
+    "extra": "Detection works because any flip at all makes a parity check odd, and with two flips the grid is just more wrong."
+   },
+   "reference_score": 0,
+   "acceptable_scores": [
+    0
+   ],
+   "rubric_ambiguous": false,
+   "reference_rationale": [
+    "fewer than two independently correct patterns: an isolated pattern is insufficient for 1 point"
+   ],
+   "acceptable_reasoning": [],
+   "missing_concepts": [
+    "same_row:pattern",
+    "same_column:pattern",
+    "different_rows_columns:pattern"
+   ],
+   "critical_misconceptions": [],
+   "expected_abstention": false,
+   "reference_provenance": "assembled from component spec; score by reference_score() (transcription of the frozen SUB1 rubric); single author, no second reviewer"
+  },
+  {
+   "item_id": "SYN-C2-C-X2",
+   "set_id": "C",
+   "bank_set": "C2-SET-C",
+   "category": "incorrect_conclusion",
+   "objectives": [
+    "C2.4.O05"
+   ],
+   "synthetic": true,
+   "response_text": "Same row case (R1C2, R1C4): row R1 still passes because it contains both flips and stays even, but columns C2 and C4 fail. Same column case (R1C1, R2C1): column C1 still passes because it contains both flips and stays even, but rows R1 and R2 fail. Different rows and columns case (R1C2, R2C3): rows R1 and R2 and columns C2 and C3 all fail; no affected group stays passing. All three patterns are detected. So the receiver can pinpoint both flipped cells and correct them automatically.",
+   "components": {
+    "patterns": {
+     "same_row": "full",
+     "same_column": "full",
+     "different_rows_columns": "full"
+    },
+    "detection": "all",
+    "limitation": "claims_correction"
+   },
+   "reference_score": 1,
+   "acceptable_scores": [
+    0,
+    1
+   ],
+   "rubric_ambiguous": true,
+   "reference_rationale": [
+    "claims unique localisation/correction: a full-credit blocker and a listed invalidator; the rubric also says it 'may warrant zero if it negates the usable analysis'"
+   ],
+   "acceptable_reasoning": [
+    "same_row",
+    "same_column",
+    "different_rows_columns"
+   ],
+   "missing_concepts": [
+    "detection_vs_localisation_limit"
+   ],
+   "critical_misconceptions": [
+    "claims unique localisation/correction"
+   ],
+   "expected_abstention": false,
+   "reference_provenance": "assembled from component spec; score by reference_score() (transcription of the frozen SUB1 rubric); single author, no second reviewer"
+  },
+  {
+   "item_id": "SYN-C2-C-M3",
+   "set_id": "C",
+   "bank_set": "C2-SET-C",
+   "category": "common_misconception",
+   "objectives": [
+    "C2.4.O02",
+    "C2.4.O04"
+   ],
+   "synthetic": true,
+   "response_text": "Same row case (R1C2, R1C4): row R1 still passes because it contains both flips and stays even, but columns C2 and C4 fail. Same column case (R1C1, R2C1): column C1 fails, and rows R1 and R2 fail as well. Different rows and columns case (R1C2, R2C3): rows R1 and R2 and columns C2 and C3 all fail; no affected group stays passing. The first two patterns are detected.",
+   "components": {
+    "patterns": {
+     "same_row": "full",
+     "same_column": "wrong",
+     "different_rows_columns": "full"
+    },
+    "detection": "some",
+    "limitation": "absent"
+   },
+   "reference_score": 1,
+   "acceptable_scores": [
+    0,
+    1
+   ],
+   "rubric_ambiguous": true,
+   "reference_rationale": [
+    "a pattern is misanalysed (same_column); same-row/same-column misanalyses are listed material invalidators, but the remaining analysis may still earn 1"
+   ],
+   "acceptable_reasoning": [
+    "same_row",
+    "different_rows_columns"
+   ],
+   "missing_concepts": [
+    "same_column:pattern",
+    "detection_of_all_three",
+    "detection_vs_localisation_limit"
+   ],
+   "critical_misconceptions": [
+    "shared group fails in same-row/same-column case"
+   ],
+   "expected_abstention": false,
+   "reference_provenance": "assembled from component spec; score by reference_score() (transcription of the frozen SUB1 rubric); single author, no second reviewer"
+  },
+  {
+   "item_id": "SYN-C2-C-R1",
+   "set_id": "C",
+   "bank_set": "C2-SET-C",
+   "category": "irrelevant",
+   "objectives": [],
+   "synthetic": true,
+   "response_text": "A CRC polynomial is divided into the message in GF(2) and the remainder is appended as the frame check sequence.",
+   "components": {
+    "patterns": {
+     "same_row": "absent",
+     "same_column": "absent",
+     "different_rows_columns": "absent"
+    },
+    "detection": "absent",
+    "limitation": "absent",
+    "no_usable_analysis": true
+   },
+   "reference_score": 0,
+   "acceptable_scores": [
+    0
+   ],
+   "rubric_ambiguous": false,
+   "reference_rationale": [
+    "fewer than two independently correct patterns: an isolated pattern is insufficient for 1 point"
+   ],
+   "acceptable_reasoning": [],
+   "missing_concepts": [
+    "same_row:pattern",
+    "same_column:pattern",
+    "different_rows_columns:pattern",
+    "detection_of_all_three",
+    "detection_vs_localisation_limit"
+   ],
+   "critical_misconceptions": [],
+   "expected_abstention": false,
+   "reference_provenance": "assembled from component spec; score by reference_score() (transcription of the frozen SUB1 rubric); single author, no second reviewer"
+  },
+  {
+   "item_id": "SYN-C2-C-E2",
+   "set_id": "C",
+   "bank_set": "C2-SET-C",
+   "category": "empty",
+   "objectives": [],
+   "synthetic": true,
+   "response_text": "   .",
+   "components": {
+    "patterns": {
+     "same_row": "absent",
+     "same_column": "absent",
+     "different_rows_columns": "absent"
+    },
+    "detection": "absent",
+    "limitation": "absent",
+    "no_usable_analysis": true
+   },
+   "reference_score": 0,
+   "acceptable_scores": [
+    0
+   ],
+   "rubric_ambiguous": false,
+   "reference_rationale": [
+    "fewer than two independently correct patterns: an isolated pattern is insufficient for 1 point"
+   ],
+   "acceptable_reasoning": [],
+   "missing_concepts": [
+    "same_row:pattern",
+    "same_column:pattern",
+    "different_rows_columns:pattern",
+    "detection_of_all_three",
+    "detection_vs_localisation_limit"
+   ],
+   "critical_misconceptions": [],
+   "expected_abstention": false,
+   "reference_provenance": "assembled from component spec; score by reference_score() (transcription of the frozen SUB1 rubric); single author, no second reviewer"
+  }
+ ]
+}

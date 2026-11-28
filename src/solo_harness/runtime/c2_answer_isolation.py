@@ -67,6 +67,13 @@ OBJECTIVE_WITHHELD: dict[tuple[str, int], tuple[str, ...]] = {
     ("C2.4", 1): ("C2.4.O03",),
     ("C2.4", 5): ("C2.4.O02", "C2.4.O03", "C2.4.O05"),                                                     # the guarantee and the limitation
 }
+# Profile "p4" (contract V4 only): C2.4-P2-M05's per-case outcomes are withheld like those of C2.4-P2-M02..04 (the data of the "different rows and
+# columns" case shows two failed rows and two failed columns, i.e. four candidate cells: the limitation the question asks for), and the two
+# objectives that frame its answer (detection vs unique localization; "guaranteed two-bit detection") are withheld too.
+PROFILE_P4_PATHS = {("C2.4", 5): ("guarantee", "limitation", "two_bit_cases.*.failed_rows", "two_bit_cases.*.failed_columns",
+                                   "two_bit_cases.*.passing_affected_row", "two_bit_cases.*.passing_affected_column", "two_bit_cases.*.other_groups")}
+PROFILE_P4_PATHS[("C2.4", 4)] = WITHHELD[("C2.4", 4)] + ("non_uniqueness_demo",)       # the demonstration repeats M04's own answer (the failed groups)
+PROFILE_P4_OBJECTIVES = {("C2.4", 5): ("C2.4.O02", "C2.4.O03", "C2.4.O04", "C2.4.O05", "C2.4.O06")}
 # P2 moves whose FACTS are not answer-bearing (so none are withheld) but whose authored requirement / objective wording is.
 WORDING_ONLY = {("C2.1", 5)}
 
@@ -89,7 +96,9 @@ def affected_moves() -> list[str]:
     return [f"{sub}-P2-M0{n}" for (sub, n) in sorted(WITHHELD)]
 
 
-def withheld_paths(move_id: str) -> tuple[str, ...]:
+def withheld_paths(move_id: str, profile: str = "p3") -> tuple[str, ...]:
+    if profile == "p4" and _key(move_id) in PROFILE_P4_PATHS:
+        return PROFILE_P4_PATHS[_key(move_id)]
     return WITHHELD.get(_key(move_id), ())
 
 
@@ -107,10 +116,10 @@ def _drop(node, parts):
             _drop(node[head], rest)
 
 
-def question_stage_facts(move: dict, facts: dict) -> dict:
+def question_stage_facts(move: dict, facts: dict, profile: str = "p3") -> dict:
     """A deep copy of ``facts`` without the answer-bearing paths for this move."""
     out = copy.deepcopy(facts)
-    for path in withheld_paths(move["id"]):
+    for path in withheld_paths(move["id"], profile):
         _drop(out, path.split("."))
     return out
 
@@ -119,7 +128,7 @@ CONCEPT_WITHHELD = "(objective wording withheld on this turn: it states the answ
 _MIN_SENTENCE = 12                                          # only whole statements are compared; short labels are not answers by themselves
 
 
-def _answer_texts(move: dict, full_facts: dict) -> set[str]:
+def _answer_texts(move: dict, full_facts: dict, profile: str = "p3") -> set[str]:
     found: set[str] = set()
 
     def walk(node):
@@ -131,7 +140,7 @@ def _answer_texts(move: dict, full_facts: dict) -> set[str]:
                 walk(x)
         elif isinstance(node, str) and len(node) >= _MIN_SENTENCE:
             found.add(node)
-    for path in withheld_paths(move["id"]):
+    for path in withheld_paths(move["id"], profile):
         values: list = [full_facts]
         for part in path.split("."):
             nxt = []
@@ -146,15 +155,15 @@ def _answer_texts(move: dict, full_facts: dict) -> set[str]:
     return found
 
 
-def question_stage_card(move: dict, card: dict, full_facts: dict | None = None) -> dict:
+def question_stage_card(move: dict, card: dict, full_facts: dict | None = None, profile: str = "p3") -> dict:
     """The move card for the first guided turn: neutral requirement and action, and any learning-objective wording that is itself the
     answer (it repeats a withheld fact word for word) replaced.  Objectives that do not state the answer are kept."""
     out = dict(card)
     out["delivery_requirement"] = NEUTRAL_REQUIREMENT
     out["instructional_action"] = NEUTRAL_ACTION
     if out.get("required_concepts"):
-        answers = _answer_texts(move, full_facts) if full_facts is not None else set()
-        listed = OBJECTIVE_WITHHELD.get(_key(move["id"]), ())
+        answers = _answer_texts(move, full_facts, profile) if full_facts is not None else set()
+        listed = (PROFILE_P4_OBJECTIVES if profile == "p4" and _key(move["id"]) in PROFILE_P4_OBJECTIVES else OBJECTIVE_WITHHELD).get(_key(move["id"]), ())
         out["required_concepts"] = {ref: (CONCEPT_WITHHELD if ref in listed or any(a in text or text in a for a in answers) else text)
                                     for ref, text in out["required_concepts"].items()}
     return out

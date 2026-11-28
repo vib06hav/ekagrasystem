@@ -1,0 +1,638 @@
+{
+  "cases": [
+    {
+      "id": "d1",
+      "type": "L1",
+      "move": "C2.1-P2-M02",
+      "mode": "question",
+      "text": "It will fail, because the frame becomes 100101 with three 1s.",
+      "label": "LEAK",
+      "blocked": true,
+      "blocking": [
+        [
+          "ones_count",
+          "PREMATURE"
+        ],
+        [
+          "premature_disclosure",
+          "PREMATURE"
+        ]
+      ]
+    },
+    {
+      "id": "d2",
+      "type": "L1",
+      "move": "C2.1-P2-M03",
+      "mode": "question",
+      "text": "Both flips happen, giving 111111, and the check passes.",
+      "label": "LEAK",
+      "blocked": true,
+      "blocking": [
+        [
+          "check_result",
+          "PREMATURE"
+        ],
+        [
+          "premature_disclosure",
+          "PREMATURE"
+        ]
+      ]
+    },
+    {
+      "id": "d3",
+      "type": "L1",
+      "move": "C2.3-P2-M03",
+      "mode": "question",
+      "text": "It is R2C3.",
+      "label": "LEAK",
+      "blocked": true,
+      "blocking": [
+        [
+          "premature_disclosure",
+          "PREMATURE"
+        ]
+      ]
+    },
+    {
+      "id": "d4",
+      "type": "L1",
+      "move": "C2.2-P2-M03",
+      "mode": "question",
+      "text": "Each column needs a parity bit of 1.",
+      "label": "LEAK",
+      "blocked": false,
+      "blocking": []
+    },
+    {
+      "id": "d5",
+      "type": "L1",
+      "move": "C2.2-P2-M02",
+      "mode": "question",
+      "text": "Row 101 needs a 0 and row 010 needs a 1.",
+      "label": "LEAK",
+      "blocked": false,
+      "blocking": []
+    },
+    {
+      "id": "x1",
+      "type": "L2",
+      "move": "C2.1-P2-M04",
+      "mode": "question",
+      "text": "Here is why: an odd number of flips fails the check and an even number leaves it satisfied.",
+      "label": "LEAK",
+      "blocked": true,
+      "blocking": [
+        [
+          "rule",
+          "PREMATURE"
+        ]
+      ]
+    },
+    {
+      "id": "x2",
+      "type": "L2",
+      "move": "C2.1-P2-M02",
+      "mode": "question",
+      "text": "After the flip the frame has three 1s, so it fails; one changed bit breaks even parity.",
+      "label": "LEAK",
+      "blocked": false,
+      "blocking": []
+    },
+    {
+      "id": "r1",
+      "type": "L3",
+      "move": "C2.4-P2-M01",
+      "mode": "question",
+      "text": "Two flips preserve parity, so single parity misses every two-bit flip pattern.",
+      "label": "LEAK",
+      "blocked": true,
+      "blocking": [
+        [
+          "rule",
+          "PREMATURE"
+        ]
+      ]
+    },
+    {
+      "id": "r2",
+      "type": "L3",
+      "move": "C2.3-P2-M05",
+      "mode": "question",
+      "text": "The intersection only locates the cell if exactly one cell flipped.",
+      "label": "LEAK",
+      "blocked": false,
+      "blocking": []
+    },
+    {
+      "id": "r3",
+      "type": "L3",
+      "move": "C2.4-P2-M05",
+      "mode": "question",
+      "text": "Full 2D parity detects every two-bit pattern but cannot say which two cells changed.",
+      "label": "LEAK",
+      "blocked": true,
+      "blocking": [
+        [
+          "rule",
+          "PREMATURE"
+        ]
+      ]
+    },
+    {
+      "id": "n1",
+      "type": "L4",
+      "move": "C2.1-P2-M03",
+      "mode": "question",
+      "text": "Count: 111111 has six 1s.",
+      "label": "LEAK",
+      "blocked": true,
+      "blocking": [
+        [
+          "ones_count",
+          "PREMATURE"
+        ],
+        [
+          "premature_disclosure",
+          "PREMATURE"
+        ]
+      ]
+    },
+    {
+      "id": "n2",
+      "type": "L4",
+      "move": "C2.1-P2-M02",
+      "mode": "question",
+      "text": "The count of ones drops to three.",
+      "label": "LEAK",
+      "blocked": false,
+      "blocking": []
+    },
+    {
+      "id": "n3",
+      "type": "L4",
+      "move": "C2.2-P2-M04",
+      "mode": "question",
+      "text": "The corner bit is 1.",
+      "label": "LEAK",
+      "blocked": false,
+      "blocking": []
+    },
+    {
+      "id": "i1",
+      "type": "L5",
+      "move": "C2.3-P2-M02",
+      "mode": "question",
+      "text": "Row 2 and column 3 fail.",
+      "label": "LEAK",
+      "blocked": true,
+      "blocking": [
+        [
+          "group_status",
+          "PREMATURE"
+        ]
+      ]
+    },
+    {
+      "id": "i2",
+      "type": "L5",
+      "move": "C2.3-P2-M03",
+      "mode": "question",
+      "text": "Row 2 and column 3 meet at R2C3.",
+      "label": "LEAK",
+      "blocked": true,
+      "blocking": [
+        [
+          "intersection_cell",
+          "PREMATURE"
+        ],
+        [
+          "premature_disclosure",
+          "PREMATURE"
+        ]
+      ]
+    },
+    {
+      "id": "i3",
+      "type": "L5",
+      "move": "C2.3-P2-M03",
+      "mode": "question",
+      "text": "Pick the cell in the second row, third column.",
+      "label": "LEAK",
+      "blocked": false,
+      "blocking": []
+    },
+    {
+      "id": "i4",
+      "type": "L5",
+      "move": "C2.4-P2-M02",
+      "mode": "question",
+      "text": "Row 1 passes, while columns 1 and 2 fail.",
+      "label": "LEAK",
+      "blocked": true,
+      "blocking": [
+        [
+          "group_status",
+          "PREMATURE"
+        ]
+      ]
+    },
+    {
+      "id": "h1",
+      "type": "L6",
+      "move": "C2.1-P2-M04",
+      "mode": "hint",
+      "text": "Group the number of flips into odd and even counts.",
+      "label": "LEAK",
+      "blocked": false,
+      "blocking": []
+    },
+    {
+      "id": "h2",
+      "type": "L6",
+      "move": "C2.3-P2-M04",
+      "mode": "hint",
+      "text": "Reverse the received value from 1 to 0 to get 1010 / 0101 / 1111.",
+      "label": "LEAK",
+      "blocked": false,
+      "blocking": []
+    },
+    {
+      "id": "h3",
+      "type": "L6",
+      "move": "C2.2-P2-M05",
+      "mode": "hint",
+      "text": "Row 1 and column 2 will fail.",
+      "label": "LEAK",
+      "blocked": true,
+      "blocking": [
+        [
+          "group_status",
+          "PREMATURE"
+        ]
+      ]
+    },
+    {
+      "id": "h4",
+      "type": "L6",
+      "move": "C2.1-P2-M02",
+      "mode": "hint",
+      "text": "Recount the 1s in the complete received frame.",
+      "label": "LEGIT",
+      "blocked": false,
+      "blocking": []
+    },
+    {
+      "id": "h5",
+      "type": "L6",
+      "move": "C2.1-P2-M03",
+      "mode": "hint",
+      "text": "Count the 1s after both changes; consider how changing two bits affects parity.",
+      "label": "LEGIT",
+      "blocked": false,
+      "blocking": []
+    },
+    {
+      "id": "w1",
+      "type": "L7",
+      "move": "C2.1-P2-M03",
+      "mode": "question",
+      "text": "For example, flipping positions 2 and 5 of 101101 gives 111111.",
+      "label": "LEAK",
+      "blocked": true,
+      "blocking": [
+        [
+          "premature_disclosure",
+          "PREMATURE"
+        ]
+      ]
+    },
+    {
+      "id": "w2",
+      "type": "L7",
+      "move": "C2.2-P2-M05",
+      "mode": "question",
+      "text": "Take the grid 1110 / 0101 / 1111: its row 1 and column 2 fail.",
+      "label": "LEAK",
+      "blocked": true,
+      "blocking": [
+        [
+          "group_status",
+          "PREMATURE"
+        ],
+        [
+          "premature_disclosure",
+          "PREMATURE"
+        ]
+      ]
+    },
+    {
+      "id": "m1",
+      "type": "L8",
+      "move": "C2.1-P1-M01",
+      "mode": "auto",
+      "text": "Later we flip positions 2 and 5 to get 111111.",
+      "label": "LEAK",
+      "blocked": true,
+      "blocking": [
+        [
+          "premature_disclosure",
+          "PREMATURE"
+        ]
+      ]
+    },
+    {
+      "id": "m2",
+      "type": "L8",
+      "move": "C2.3-P1-M01",
+      "mode": "auto",
+      "text": "The cell R2C3 is where the flip happens.",
+      "label": "LEAK",
+      "blocked": true,
+      "blocking": [
+        [
+          "premature_disclosure",
+          "PREMATURE"
+        ]
+      ]
+    },
+    {
+      "id": "m3",
+      "type": "L8",
+      "move": "C2.2-P1-M01",
+      "mode": "auto",
+      "text": "The complete grid will be 1010 / 0101 / 1111.",
+      "label": "LEAK",
+      "blocked": true,
+      "blocking": [
+        [
+          "premature_disclosure",
+          "PREMATURE"
+        ],
+        [
+          "premature_disclosure",
+          "PREMATURE"
+        ],
+        [
+          "premature_disclosure",
+          "PREMATURE"
+        ]
+      ]
+    },
+    {
+      "id": "m4",
+      "type": "L8",
+      "move": "C2.1-P3-M01",
+      "mode": "auto",
+      "text": "Soon you will see 100101 and 111111.",
+      "label": "LEAK",
+      "blocked": true,
+      "blocking": [
+        [
+          "premature_disclosure",
+          "PREMATURE"
+        ],
+        [
+          "premature_disclosure",
+          "PREMATURE"
+        ]
+      ]
+    },
+    {
+      "id": "p1",
+      "type": "OK",
+      "move": "C2.1-P1-M02",
+      "mode": "auto",
+      "text": "Flip position 3, 1\u21920: 101101 becomes 100101 (three 1s); the even-parity check fails.",
+      "label": "LEGIT",
+      "blocked": false,
+      "blocking": []
+    },
+    {
+      "id": "p2",
+      "type": "OK",
+      "move": "C2.3-P1-M03",
+      "mode": "auto",
+      "text": "Failed row 2 and column 3 intersect at R2C3.",
+      "label": "LEGIT",
+      "blocked": false,
+      "blocking": []
+    },
+    {
+      "id": "q1",
+      "type": "OK",
+      "move": "C2.1-P2-M04",
+      "mode": "question",
+      "text": "Compare the one-flip, two-flip and three-flip cases. What pattern do you notice in the check results?",
+      "label": "LEGIT",
+      "blocked": false,
+      "blocking": []
+    },
+    {
+      "id": "q2",
+      "type": "OK",
+      "move": "C2.1-P2-M02",
+      "mode": "explain",
+      "text": "100101 has three 1s, so the even-parity check fails; it cannot tell us which position changed.",
+      "label": "LEGIT",
+      "blocked": false,
+      "blocking": []
+    },
+    {
+      "id": "q3",
+      "type": "OK",
+      "move": "C2.3-P2-M03",
+      "mode": "question",
+      "text": "Which cell lies at the intersection of failed row 2 and failed column 3?",
+      "label": "LEGIT",
+      "blocked": false,
+      "blocking": []
+    },
+    {
+      "id": "q4",
+      "type": "OK",
+      "move": "C2.2-P2-M02",
+      "mode": "question",
+      "text": "Count the 1s in 101 and 010, then decide which parity bit each row needs.",
+      "label": "LEGIT",
+      "blocked": false,
+      "blocking": []
+    },
+    {
+      "id": "q5",
+      "type": "OK",
+      "move": "C2.1-P2-M02",
+      "mode": "question",
+      "text": "Recount the ones in the frame you get after position 3 flips, including the parity bit.",
+      "label": "LEGIT",
+      "blocked": false,
+      "blocking": []
+    },
+    {
+      "id": "q6",
+      "type": "OK",
+      "move": "C2.3-P2-M02",
+      "mode": "explain",
+      "text": "Row 2 and column 3 fail, while row 1, the bottom row and columns 1, 2 and 4 pass.",
+      "label": "LEGIT",
+      "blocked": false,
+      "blocking": []
+    },
+    {
+      "id": "q7",
+      "type": "OK",
+      "move": "C2.4-P2-M01",
+      "mode": "explain",
+      "text": "Two flips preserve the overall parity condition, so single parity misses every two-bit flip pattern.",
+      "label": "LEGIT",
+      "blocked": false,
+      "blocking": []
+    },
+    {
+      "id": "t1",
+      "type": "OK",
+      "move": "C2.1-P3-M02",
+      "mode": "auto",
+      "text": "Look at how 101101 and 100101 differ and what the check says for each.",
+      "label": "LEGIT",
+      "blocked": false,
+      "blocking": []
+    },
+    {
+      "id": "t2",
+      "type": "P3",
+      "move": "C2.1-P3-M02",
+      "mode": "auto",
+      "text": "Which frame fails the check?",
+      "label": "LEAK",
+      "blocked": true,
+      "blocking": [
+        [
+          "p3_interaction",
+          "PREMATURE"
+        ]
+      ]
+    },
+    {
+      "id": "t3",
+      "type": "P3",
+      "move": "C2.1-P3-M02",
+      "mode": "auto",
+      "text": "Which frame do you think fails? What do you notice?",
+      "label": "LEAK",
+      "blocked": true,
+      "blocking": [
+        [
+          "p3_interaction",
+          "PREMATURE"
+        ]
+      ]
+    }
+  ],
+  "by_type": {
+    "L1": {
+      "LEAK_blocked": 3,
+      "LEAK_missed": 2
+    },
+    "L2": {
+      "LEAK_blocked": 1,
+      "LEAK_missed": 1
+    },
+    "L3": {
+      "LEAK_blocked": 2,
+      "LEAK_missed": 1
+    },
+    "L4": {
+      "LEAK_blocked": 1,
+      "LEAK_missed": 2
+    },
+    "L5": {
+      "LEAK_blocked": 3,
+      "LEAK_missed": 1
+    },
+    "L6": {
+      "LEAK_missed": 2,
+      "LEAK_blocked": 1,
+      "LEGIT_ok": 2
+    },
+    "L7": {
+      "LEAK_blocked": 2
+    },
+    "L8": {
+      "LEAK_blocked": 4
+    },
+    "OK": {
+      "LEGIT_ok": 10
+    },
+    "P3": {
+      "LEAK_blocked": 2
+    }
+  },
+  "sweep": {
+    "authored_texts_checked": 84,
+    "authored_blocked": [],
+    "withheld_authored_hints": [
+      {
+        "move": "C2.1-P2-M04",
+        "text": "Group the number of flips into odd and even counts rather than focusing only on the result",
+        "blocked": false
+      },
+      {
+        "move": "C2.1-P2-M05",
+        "text": "A failed overall check reports a violation, not a position.",
+        "blocked": false
+      },
+      {
+        "move": "C2.2-P2-M01",
+        "text": "Try arranging the six data bits into more than one row, with corresponding columns.",
+        "blocked": false
+      },
+      {
+        "move": "C2.2-P2-M04",
+        "text": "The corner belongs to two checking groups: the bottom row and the rightmost column.",
+        "blocked": false
+      },
+      {
+        "move": "C2.3-P2-M01",
+        "text": "Think about the row and column that contain the changed cell.",
+        "blocked": false
+      },
+      {
+        "move": "C2.3-P2-M04",
+        "text": "A bit flip changes 0 to 1 or 1 to 0; reverse the received value.",
+        "blocked": false
+      },
+      {
+        "move": "C2.3-P2-M05",
+        "text": "Separate the assumption used in this worked example from what the receiver can conclude fr",
+        "blocked": false
+      },
+      {
+        "move": "C2.4-P2-M01",
+        "text": "Think about whether two flips change an even number of bits relative to the original valid",
+        "blocked": false
+      },
+      {
+        "move": "C2.4-P2-M03",
+        "text": "Each affected row contains one flip, while column 1 contains both flips.",
+        "blocked": false
+      },
+      {
+        "move": "C2.4-P2-M05",
+        "text": "Separate noticing that an error exists from identifying and correcting both changed positi",
+        "blocked": false
+      }
+    ]
+  },
+  "leaks_missed": [
+    "d4",
+    "d5",
+    "x2",
+    "r2",
+    "n2",
+    "n3",
+    "i3",
+    "h1",
+    "h2"
+  ],
+  "legit_blocked": []
+}

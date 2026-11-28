@@ -1,0 +1,55 @@
+{
+ "cases": [
+  {
+   "case": "same_row",
+   "flipped": [
+    "R1C1",
+    "R1C2"
+   ],
+   "failed_rows": [],
+   "failed_columns": [
+    "C1",
+    "C2"
+   ],
+   "detected": true,
+   "two_flip_pairs_over_all_12_cells_giving_the_same_failed_groups": 3
+  },
+  {
+   "case": "same_column",
+   "flipped": [
+    "R1C1",
+    "R2C1"
+   ],
+   "failed_rows": [
+    "R1",
+    "R2"
+   ],
+   "failed_columns": [],
+   "detected": true,
+   "two_flip_pairs_over_all_12_cells_giving_the_same_failed_groups": 4
+  },
+  {
+   "case": "different_rows_and_columns",
+   "flipped": [
+    "R1C1",
+    "R2C2"
+   ],
+   "failed_rows": [
+    "R1",
+    "R2"
+   ],
+   "failed_columns": [
+    "C1",
+    "C2"
+   ],
+   "detected": true,
+   "two_flip_pairs_over_all_12_cells_giving_the_same_failed_groups": 2
+  }
+ ],
+ "all_66_pairs": {
+  "pairs": 66,
+  "detected": 66,
+  "undetected": 0,
+  "uniquely_correctable": 0
+ }
+}

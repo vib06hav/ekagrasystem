@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import hashlib
+import io
+import zipfile
 import json
 import logging
 import secrets
@@ -11,7 +13,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from fastapi import APIRouter, BackgroundTasks, Form, Header, HTTPException, Request
-from fastapi.responses import HTMLResponse, RedirectResponse, Response
+from fastapi.responses import HTMLResponse, RedirectResponse, Response, StreamingResponse
 from fastapi.templating import Jinja2Templates
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
@@ -33,6 +35,10 @@ from solo_harness.db.models import (
 )
 from solo_harness.runtime.ai import AIExecutionRuntime, OpenAICompatibleClient
 from solo_harness.runtime.engine import SessionRuntime
+from solo_harness.runtime import research_versions
+from solo_harness.runtime.master_console import (
+    PEDAGOGIES, SECTIONS, SETS, create_master_session, is_master_session,
+)
 from solo_harness.transition_summaries import post_pass_transition_summary
 from solo_harness.teaching_render import render_tutor_markdown
 from solo_harness.runtime.paas import instrument_snapshot
@@ -113,6 +119,25 @@ def _operation_refresh_required(pending, client_subsection_id, active_subsection
     return not pending or client_subsection_id != active_subsection_id
 
 
+def _master_console_enabled(settings) -> bool:
+    """Expose local developer controls only in the explicit development environment."""
+    return getattr(settings, "app_environment", "production") == "development"
+
+
+def _master_console_csrf(request: Request) -> str:
+    token = request.session.get("master_console_csrf")
+    if not isinstance(token, str):
+        token = secrets.token_urlsafe(24)
+        request.session["master_console_csrf"] = token
+    return token
+
+
+def _master_console_csrf_valid(browser_session, value: str) -> bool:
+    candidate = browser_session.get("master_console_csrf")
+    return bool(isinstance(candidate, str) and isinstance(value, str)
+                and secrets.compare_digest(candidate, value))
+
+
 def _internal_v051_access_enabled(settings, presented_token):
     configured = getattr(settings, "v051_internal_testing_token", None)
     return bool(getattr(settings, "enable_v051_internal_testing", False) and configured and presented_token
@@ -124,6 +149,38 @@ def _internal_v051_candidate(db, settings):
     return db.scalar(select(StudyVersion).where(
         StudyVersion.content_version == settings.v051_internal_candidate_version
     ))
+
+
+def _research_selector_context(application, db, version) -> dict:
+    """What the operator console shows: every option with its availability (verified against the pinned registry), never styling alone."""
+    compiled = application.execution.runtime.catalog.load(db, version.id) if version is not None else None
+    authorized = research_versions.selection_authorized(application.settings)
+    options = {"teaching": [], "assessment": []}
+    for key, spec in research_versions.TEACHING_VERSIONS.items():
+        status, detail = "available", ""
+        try:
+            research_versions.verify_teaching(key)
+        except research_versions.SelectionError as exc:
+            status, detail = "unavailable", exc.code
+        if spec["experimental"] and not authorized:
+            status, detail = "locked", "requires enable_research_version_selection"
+        options["teaching"].append({"value": key, "label": spec["label"], "experimental": spec["experimental"], "status": status, "detail": detail})
+    for key, spec in research_versions.ASSESSMENT_BANKS.items():
+        status, detail = "available", ""
+        try:
+            research_versions.verify_bank(key, compiled)
+        except research_versions.SelectionError as exc:
+            status, detail = "unavailable", exc.code
+        if spec["experimental"] and not authorized:
+            status, detail = "locked", "requires enable_research_version_selection"
+        options["assessment"].append({"value": key, "label": spec["label"], "experimental": spec["experimental"], "status": status, "detail": detail})
+    return {"enabled": authorized, "options": options, "default_teaching": research_versions.DEFAULT_TEACHING,
+            "default_bank": research_versions.DEFAULT_BANK, "environment": application.settings.app_environment}
+
+
+def _selection_http_error(exc) -> HTTPException:
+    status = {"UNAUTHORIZED": 403, "AUDIT_WRITE_FAILED": 503}.get(exc.code, 422)
+    return HTTPException(status_code=status, detail=str(exc))
 
 
 class ParticipantApplication:
@@ -277,7 +334,11 @@ class ParticipantApplication:
             else:
                 current_index = 0
             requested_index = current_index if selected_section is None else selected_section - 1
-            if requested_index < 0 or requested_index >= len(transition_ids) or requested_index > current_index:
+            master_entry = (session.runtime_config_snapshot or {}).get("master_console_entry_section") \
+                if is_master_session(session) else None
+            master_start = transition_ids.index(master_entry) if master_entry in transition_ids else 0
+            if (requested_index < master_start or requested_index < 0
+                    or requested_index >= len(transition_ids) or requested_index > current_index):
                 requested_index = current_index
             selected_transition_id = transition_ids[requested_index]
             is_current = requested_index == current_index
@@ -288,11 +349,14 @@ class ParticipantApplication:
                     state = "unresolved" if completed_outcomes.get(transition_id) == "UNRESOLVED" else "completed"
                 elif index == current_index and session.phase != "TERMINAL":
                     state = "current"
+                elif index < master_start:
+                    state = "skipped"
                 elif index < current_index:
                     state = "completed"
                 else:
                     state = "locked"
-                sections.append({"number": index + 1, "state": state, "enabled": index <= current_index})
+                sections.append({"number": index + 1, "state": state,
+                                 "enabled": index <= current_index and state != "skipped"})
 
             current_attempt = db.get(Attempt, session.current_attempt_id) if session.current_attempt_id else None
             section_titles = {item["id"]: item["title"] for item in compiled.authored.get("v051", {}).get("scientific", {}).get("curriculum.yaml", {}).get("sections", [])}
@@ -566,11 +630,151 @@ def participant_router(application: ParticipantApplication) -> APIRouter:
         request.session["participant_session_id"] = str(session_id)
         return RedirectResponse("/session", status_code=303)
 
+    @router.get("/internal/master", response_class=HTMLResponse)
+    async def master_console_page(request: Request):
+        if not _master_console_enabled(application.settings):
+            raise HTTPException(status_code=404)
+        csrf = _master_console_csrf(request)
+        latest = None
+        _, capture_reason = inspect_active_capture(
+            application.settings.research_data_dir,
+            required_streams=application.settings.required_capture_streams,
+            heartbeat_max_age_seconds=application.settings.active_capture_max_age_seconds,
+        )
+        raw = request.session.get("master_console_latest_session_id")
+        if raw:
+            try:
+                with application.factory() as db:
+                    latest_candidate = db.get(Session, uuid.UUID(raw))
+                    if is_master_session(latest_candidate):
+                        try:
+                            pin = research_versions.session_pin(latest_candidate)
+                            configuration = pin["configuration_label"] if pin else "Teaching: V3 | Assessment: original bank (no research pin; default)"
+                        except research_versions.SelectionError as exc:
+                            configuration = f"INVALID PIN ({exc.code})"
+                        latest = {"id": str(latest_candidate.id),
+                                  "section": latest_candidate.current_transition_id,
+                                  "phase": latest_candidate.phase, "configuration": configuration}
+            except (ValueError, TypeError):
+                pass
+        with application.factory() as db_for_selector:
+            version_for_selector = _internal_v051_candidate(db_for_selector, application.settings)
+            research_context = _research_selector_context(application, db_for_selector, version_for_selector)
+        return templates.TemplateResponse(request, "internal/master.html", {
+            "csrf": csrf,
+            "sections": SECTIONS, "pedagogies": PEDAGOGIES, "sets": SETS,
+            "capture_status": capture_reason, "latest": latest,
+            "research": research_context,
+        }, headers={"Cache-Control": "no-store"})
+
+    @router.post("/internal/master/launch")
+    async def master_console_launch(request: Request):
+        if not _master_console_enabled(application.settings):
+            raise HTTPException(status_code=404)
+        form = await request.form()
+        section, pedagogy, mode = (form.get(key) for key in ("section", "pedagogy", "mode"))
+        assessment_set = form.get("assessment_set", "random")
+        csrf = form.get("csrf", "")
+        teaching_version = form.get("teaching_version") or None
+        assessment_bank = form.get("assessment_bank") or None
+        if not all(isinstance(value, str) and len(value) <= 40
+                   for value in (section, pedagogy, mode, assessment_set, csrf)):
+            raise HTTPException(status_code=422, detail="invalid console form")
+        if not all(value is None or (isinstance(value, str) and len(value) <= 40) for value in (teaching_version, assessment_bank)):
+            raise HTTPException(status_code=422, detail="invalid console form")
+        if not _master_console_csrf_valid(request.session, csrf):
+            raise HTTPException(status_code=403, detail="invalid console form token")
+        try:
+            with application.factory() as db:
+                version = _internal_v051_candidate(db, application.settings)
+                if version is None:
+                    raise ValueError("the configured immutable study revision is not registered")
+                # Phase 4.3: independent teaching-contract / assessment-bank selection, authorized and audited server-side.  The
+                # CSRF check and the development-environment gate above are the channel authorization; the selector setting is the
+                # explicit experimental authorization.  No field from a learner route ever reaches this code.
+                browser_id = request.session.get("operator_browser_id")
+                if not isinstance(browser_id, str):
+                    browser_id = request.session["operator_browser_id"] = secrets.token_urlsafe(8)
+                operator = research_versions.operator_identity(
+                    "master_console", credential=browser_id, authentication="development_environment_gate_with_csrf_no_individual_login")
+                compiled = application.execution.runtime.catalog.load(db, version.id)
+                selection = research_versions.select_for_new_session(
+                    teaching=teaching_version, bank=assessment_bank, settings=application.settings, operator=operator, compiled=compiled)
+                created = create_master_session(
+                    db, application.execution.runtime, version.id, section=section,
+                    pedagogy=pedagogy, mode=mode, assessment_set=assessment_set,
+                    build_id=application.settings.app_build_id,
+                    selection=selection, operator=operator, research_dir=application.settings.research_data_dir,
+                    environment=application.settings.app_environment,
+                )
+                created_id = str(created.id)
+        except research_versions.SelectionError as exc:
+            raise _selection_http_error(exc) from exc
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        request.session["participant_session_id"] = created_id
+        request.session["master_console_latest_session_id"] = created_id
+        return RedirectResponse("/session", status_code=303,
+                                headers={"Cache-Control": "no-store"})
+
+    @router.get("/internal/master/trace/{session_id}")
+    async def master_console_trace(request: Request, session_id: uuid.UUID):
+        if not _master_console_enabled(application.settings):
+            raise HTTPException(status_code=404)
+        with application.factory() as db:
+            record = db.get(Session, session_id)
+            if not is_master_session(record):
+                raise HTTPException(status_code=404)
+        from solo_harness.research_export import build_session_export
+        document = build_session_export(
+            application.settings.database_url, session_id,
+            research_data_root=application.settings.research_data_dir,
+        )
+        # Include session-local telemetry when present. Never traverse outside
+        # the authorized session directory or pull in other participants' data.
+        output = io.BytesIO()
+        included = []
+        omitted = []
+        limit_bytes = 64 * 1024 * 1024
+        total = 0
+        with zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED) as bundle:
+            export_bytes = json.dumps(document, indent=2, ensure_ascii=False, sort_keys=True).encode("utf-8")
+            bundle.writestr("session_export.json", export_bytes)
+            included.append({"path": "session_export.json", "sha256": hashlib.sha256(export_bytes).hexdigest()})
+            base = (application.settings.research_data_dir / str(session_id)).resolve()
+            if base.is_dir():
+                for file in sorted(base.rglob("*")):
+                    if not file.is_file() or file.is_symlink() or not file.resolve().is_relative_to(base):
+                        continue
+                    relative = file.relative_to(base).as_posix()
+                    size = file.stat().st_size
+                    if total + size > limit_bytes:
+                        omitted.append({"path": relative, "reason": "64 MiB artifact limit"})
+                        continue
+                    body = file.read_bytes()
+                    path = f"session_artifacts/{relative}"
+                    bundle.writestr(path, body)
+                    included.append({"path": path, "sha256": hashlib.sha256(body).hexdigest()})
+                    total += len(body)
+            bundle.writestr("manifest.json", json.dumps({
+                "schema": "ekagra.master_console_trace.v1",
+                "session_id": str(session_id), "synthetic_dev_session": True,
+                "artifacts_included": included, "artifacts_omitted": omitted,
+                "note": "Capture-run files outside this session directory are referenced by the session export, not embedded.",
+            }, indent=2, sort_keys=True))
+        output.seek(0)
+        return StreamingResponse(output, media_type="application/zip", headers={
+            "Content-Disposition": f'attachment; filename="EKAGRAAI_DEV_TRACE_{session_id}.zip"',
+            "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff",
+        })
+
     @router.post("/internal/v051/session")
     async def internal_v051_session(request: Request, x_ekagra_internal_test_token: str | None = Header(None),
                                     x_ekagra_internal_pedagogy: str | None = Header(None),
                                     x_ekagra_internal_full_c1: str | None = Header(None),
-                                    x_ekagra_internal_unified: str | None = Header(None)):  # CHANGED
+                                    x_ekagra_internal_unified: str | None = Header(None),
+                                    x_ekagra_internal_teaching_version: str | None = Header(None),
+                                    x_ekagra_internal_assessment_bank: str | None = Header(None)):  # CHANGED
         """Opt-in staff-only candidate entry point; ordinary enrollment never calls it."""
         if not _internal_v051_access_enabled(application.settings, x_ekagra_internal_test_token):
             raise HTTPException(status_code=404)
@@ -578,11 +782,23 @@ def participant_router(application: ParticipantApplication) -> APIRouter:
             version = _internal_v051_candidate(db, application.settings)
             if version is None:
                 raise HTTPException(status_code=404)
+            # Phase 4.3: optional research-version selection.  Authorized by the same shared-secret check as the route itself PLUS the explicit
+            # selector setting; absent headers = the ordinary behaviour of this route (no pin, V3 + original bank).
+            selection = operator = None
+            if x_ekagra_internal_teaching_version or x_ekagra_internal_assessment_bank:
+                operator = research_versions.operator_identity("internal_v051_api", credential=x_ekagra_internal_test_token,
+                                                               authentication="shared_secret_header")
+                try:
+                    selection = research_versions.select_for_new_session(
+                        teaching=x_ekagra_internal_teaching_version or None, bank=x_ekagra_internal_assessment_bank or None,
+                        settings=application.settings, operator=operator, compiled=application.execution.runtime.catalog.load(db, version.id))
+                except research_versions.SelectionError as exc:
+                    raise _selection_http_error(exc) from exc
             unified = x_ekagra_internal_unified == "true"  # CHANGED
             full_c1 = (getattr(application.settings, "enable_controlled_c1_full_pilot", False)
                        or x_ekagra_internal_full_c1 == "true" or unified)
             session = application.execution.runtime.create_v051_internal_test_session(
-                db, version.id,
+                db, version.id, commit=(selection is None),
                 controlled_c11_pilot=(getattr(application.settings, "enable_controlled_c11_pilot", False) or full_c1),
                 controlled_c1_full_pilot=full_c1,
                 initial_pedagogy_id=x_ekagra_internal_pedagogy,
@@ -596,6 +812,14 @@ def participant_router(application: ParticipantApplication) -> APIRouter:
             handoff_token = secrets.token_urlsafe(32)
             session.runtime_config_snapshot = {**(session.runtime_config_snapshot or {}),
                 "internal_v051_browser_handoff_sha256": hashlib.sha256(handoff_token.encode("utf-8")).hexdigest()}
+            if selection is not None:
+                try:
+                    research_versions.pin_and_record(db, application.execution.runtime, session, session.current_attempt_id, selection,
+                                                     operator=operator, environment=application.settings.app_environment,
+                                                     research_dir=application.settings.research_data_dir)
+                except research_versions.SelectionError as exc:
+                    db.rollback()
+                    raise _selection_http_error(exc) from exc
             db.commit()
         request.session["participant_session_id"] = str(session.id)
         response = RedirectResponse("/session", status_code=303)

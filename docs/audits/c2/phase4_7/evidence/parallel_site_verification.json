@@ -1,0 +1,81 @@
+{
+  "checks": [
+    {
+      "check": "build id",
+      "status": "PASS",
+      "detail": "{'version': '0.0.1', 'build_id': 'ekagra-c1-console-parallel'}"
+    },
+    {
+      "check": "health",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "static /static/css/master_console.css equals the worktree file",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "console shows the DEFAULT configuration",
+      "status": "PASS",
+      "detail": "Teaching: V3 | Assessment: Original bank \u2014 DEFAULT configuration"
+    },
+    {
+      "check": "session created in the parallel database",
+      "status": "PASS",
+      "detail": "9e92dcfa-3389-4666-bb09-0412bbc54c76"
+    },
+    {
+      "check": "default teaching contract is V3",
+      "status": "PASS",
+      "detail": "EKAGRAAI_CONTROLLED_C2_V3"
+    },
+    {
+      "check": "first move shows the authored sentence",
+      "status": "PASS",
+      "detail": "C2.1-P3-M01"
+    },
+    {
+      "check": "all 20 P3 moves displayed their authored text in order",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "assessment evaluated and PASSED; session reached the end of the section",
+      "status": "PASS",
+      "detail": "phase=SECTION_COMPLETE evaluated=[['true']]"
+    },
+    {
+      "check": "learner records persisted (one assessment response, one effort rating, tutor messages)",
+      "status": "PASS",
+      "detail": "{'assessment_responses': '1', 'paas_responses': '1', 'messages': '20'}"
+    },
+    {
+      "check": "every model/stub call succeeded; no technical hold",
+      "status": "PASS",
+      "detail": "non-succeeded calls: 0"
+    },
+    {
+      "check": "no browser console/page errors",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "console shows the EXPERIMENTAL configuration in words",
+      "status": "PASS",
+      "detail": "Teaching: V4 | Assessment: C2_BANK_V2 \u2014 EXPERIMENTAL configuration (audited)"
+    },
+    {
+      "check": "second session is pinned to configuration D (V4 + C2_BANK_V2)",
+      "status": "PASS",
+      "detail": "pin=D"
+    },
+    {
+      "check": "other sites unchanged (/version build ids)",
+      "status": "PASS",
+      "detail": "{'8000': 'ekagraai-unified-c1-c4-v1', '18090': 'ekagra-local-development'}"
+    }
+  ],
+  "session_id": "9e92dcfa-3389-4666-bb09-0412bbc54c76",
+  "second_session_id": "b9968336-2bdc-458b-a3d7-db710e8d0e66"
+}

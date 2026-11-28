@@ -38,6 +38,12 @@ class Settings(BaseSettings):
     required_capture_streams: Literal["screen", "screen_and_webcam"] = "screen_and_webcam"
     enable_f1_v04_development: bool = False
     enable_v051_internal_testing: bool = False
+    app_environment: Literal["development", "production"] = Field(
+        default="production", validation_alias="APP_ENV"
+    )
+    # Phase 4.3: explicit authorization for the research-version selector (experimental teaching contract V4 / assessment bank C2_BANK_V2).
+    # Default off: without it every session uses V3 + the original bank and any experimental request is refused server-side.
+    enable_research_version_selection: bool = False
     enable_v051_unified_study: bool = False  # CHANGED: explicit opt-in for real C1--C4 execution
     enable_controlled_c11_pilot: bool = False  # internal v0.5 sessions only; default off
     enable_controlled_c1_full_pilot: bool = False  # explicit internal C1.1--C1.4 overlay; default off

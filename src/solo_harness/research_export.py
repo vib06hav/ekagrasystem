@@ -183,6 +183,12 @@ def build_session_export(database_url: str, session_id: uuid.UUID, research_data
                     "idempotency_records": [_row(item, omit={"request_hash"}) for item in _ordered(db, IdempotencyRecord, IdempotencyRecord.session_id == session_id, IdempotencyRecord.created_at, IdempotencyRecord.id)],
                     "research_artifacts": _artifact_index(research_data_root, session_id, session.capture_run_id),
                 }
+                from solo_harness.runtime.tutor_validation_export import build_section
+                validation_section = build_section(session, attempts, [item for item in _ordered(db, LLMCall, LLMCall.session_id == session_id, LLMCall.started_at, LLMCall.id)],
+                                                   [item for item in _ordered(db, Message, Message.attempt_id.in_(attempt_ids), Message.created_at, Message.attempt_id, Message.sequence_no)] if attempt_ids else [])
+    # Phase 4.6 (additive, self-versioned): only when at least one Tutor call was claim-validated, so historical exports are unchanged.
+    if validation_section is not None:
+        data["tutor_claim_validation"] = validation_section
     canonical = json.dumps(data, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
     return {
         "export_schema_version": EXPORT_SCHEMA_VERSION,

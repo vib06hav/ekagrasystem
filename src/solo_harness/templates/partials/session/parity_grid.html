@@ -72,7 +72,7 @@
 
 {% macro pg_figure(visual) %}
 {% set g = visual.c2_grid %}
-<figure class="controlled-c11-visual unified-check-visual pg-figure" data-unified-visual="{{ visual.component }}" data-visual-mode="{{ visual.mode }}" data-visual-stage="{{ visual.stage }}" data-pg-version="{{ g.version }}" data-pg-layout="{{ g.layout }}">
+<figure class="controlled-c11-visual unified-check-visual pg-figure" data-unified-visual="{{ visual.component }}" data-visual-mode="{{ visual.mode }}" data-visual-stage="{{ visual.stage }}" data-pg-version="{{ g.version }}"{% if visual.visual_identity is defined %} data-visual-schema="{{ visual.visual_identity.schema }}" data-visual-contract="{{ visual.visual_identity.contract_id }}" data-visual-contract-sha="{{ visual.visual_identity.contract_sha256_12 }}"{% endif %} data-pg-layout="{{ g.layout }}">
   <figcaption>{{ {'C2.1': 'Single parity', 'C2.2': 'Two-dimensional parity', 'C2.3': 'Locating and correcting one flipped cell', 'C2.4': 'Two flipped cells'}[visual.subsection_id] }}</figcaption>
   <div class="pg-panels pg-{{ g.layout }}">
   {% for p in g.panels %}

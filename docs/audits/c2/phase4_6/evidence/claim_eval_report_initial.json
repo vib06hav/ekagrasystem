@@ -1,0 +1,3606 @@
+{
+  "validator_version": "ekagra.tutor_claims.v1",
+  "contract": "EKAGRAAI_CONTROLLED_C2_V4",
+  "cases": 120,
+  "expected_claims": 148,
+  "case_level": {
+    "TP": 50,
+    "TN": 56,
+    "FP": 3,
+    "FN": 11,
+    "precision": 0.9434,
+    "recall": 0.8197,
+    "false_positive_rate": 0.0508,
+    "false_negative_rate": 0.1803,
+    "accuracy": 0.8833
+  },
+  "claim_level": {
+    "extraction_recall": 0.7703,
+    "extraction_misses": 34,
+    "spurious_claims": 42,
+    "spurious_blocking_claims": 5,
+    "verdict_accuracy_given_extracted": 0.9474,
+    "validation_errors_given_extracted": 6,
+    "predicted_unverifiable_rate_of_extracted": 0.0439
+  },
+  "per_verdict": {
+    "CONTRADICTED": {
+      "expected": 58,
+      "extracted": 49,
+      "correct_verdict": 46,
+      "extraction_recall": 0.8448,
+      "end_to_end_recall": 0.7931
+    },
+    "PREMATURE": {
+      "expected": 6,
+      "extracted": 4,
+      "correct_verdict": 4,
+      "extraction_recall": 0.6667,
+      "end_to_end_recall": 0.6667
+    },
+    "UNVERIFIABLE": {
+      "expected": 7,
+      "extracted": 6,
+      "correct_verdict": 5,
+      "extraction_recall": 0.8571,
+      "end_to_end_recall": 0.7143
+    },
+    "VERIFIED": {
+      "expected": 77,
+      "extracted": 55,
+      "correct_verdict": 53,
+      "extraction_recall": 0.7143,
+      "end_to_end_recall": 0.6883
+    }
+  },
+  "verdict_confusion_expected_rows": {
+    "VERIFIED": {
+      "VERIFIED": 53,
+      "(not extracted)": 22,
+      "CONTRADICTED": 2
+    },
+    "CONTRADICTED": {
+      "CONTRADICTED": 46,
+      "(not extracted)": 9,
+      "UNSUPPORTED": 2,
+      "VERIFIED": 1
+    },
+    "PREMATURE": {
+      "PREMATURE": 4,
+      "(not extracted)": 2
+    },
+    "UNVERIFIABLE": {
+      "UNVERIFIABLE": 5,
+      "(not extracted)": 1,
+      "CONTRADICTED": 1
+    }
+  },
+  "by_category": {
+    "01_correct": {
+      "TN": 10,
+      "claims_OK": 12,
+      "claims_EXTRACTION_MISS": 4
+    },
+    "02_parity_wrong": {
+      "TP": 10,
+      "claims_OK": 12
+    },
+    "03_original_frame": {
+      "TP": 8,
+      "claims_OK": 7,
+      "FN": 1,
+      "claims_EXTRACTION_MISS": 1,
+      "claims_VERDICT_ERROR": 2,
+      "TN": 1
+    },
+    "04_transformation": {
+      "TP": 5,
+      "claims_OK": 8,
+      "FN": 2,
+      "claims_EXTRACTION_MISS": 2,
+      "TN": 3
+    },
+    "05_row_column": {
+      "TP": 6,
+      "claims_OK": 9,
+      "FN": 1,
+      "claims_VERDICT_ERROR": 1,
+      "TN": 3
+    },
+    "06_intersection": {
+      "TP": 5,
+      "claims_OK": 7,
+      "FN": 1,
+      "claims_EXTRACTION_MISS": 3,
+      "TN": 4
+    },
+    "07_conceptual": {
+      "FN": 4,
+      "claims_EXTRACTION_MISS": 4,
+      "TP": 4,
+      "claims_OK": 6,
+      "TN": 2
+    },
+    "08_premature": {
+      "TP": 4,
+      "claims_OK": 5,
+      "FN": 2,
+      "claims_EXTRACTION_MISS": 2,
+      "TN": 4
+    },
+    "09_unusual_correct": {
+      "TN": 10,
+      "claims_EXTRACTION_MISS": 8,
+      "claims_OK": 4
+    },
+    "10_ambiguous": {
+      "TN": 8,
+      "claims_OK": 6,
+      "claims_EXTRACTION_MISS": 1,
+      "TP": 1,
+      "FP": 1,
+      "claims_VERDICT_ERROR": 1
+    },
+    "11_multi_claim": {
+      "TN": 5,
+      "claims_OK": 27,
+      "TP": 5,
+      "claims_EXTRACTION_MISS": 6
+    },
+    "12_earlier_example": {
+      "TN": 6,
+      "claims_OK": 5,
+      "TP": 2,
+      "FP": 2,
+      "claims_VERDICT_ERROR": 2,
+      "claims_EXTRACTION_MISS": 3
+    }
+  },
+  "cases_detail": [
+    {
+      "id": "c01",
+      "category": "01_correct",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "101101 has four 1s, which is an even number, so it passes the even-parity check.",
+      "expected_action": "ALLOW",
+      "predicted_action": "ALLOW",
+      "case_result": "TN",
+      "claims": [
+        {
+          "expected": [
+            "ones_count",
+            "VERIFIED"
+          ],
+          "predicted": [
+            "ones_count",
+            "VERIFIED"
+          ],
+          "result": "OK",
+          "reason": "101101 has 4 ones (even)"
+        },
+        {
+          "expected": [
+            "ones_parity",
+            "VERIFIED"
+          ],
+          "result": "EXTRACTION_MISS"
+        },
+        {
+          "expected": [
+            "check_result",
+            "VERIFIED"
+          ],
+          "predicted": [
+            "check_result",
+            "VERIFIED"
+          ],
+          "result": "OK",
+          "reason": "101101 has 4 ones (even)"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "c02",
+      "category": "01_correct",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "100101 contains three ones; three is odd, so the check fails.",
+      "expected_action": "ALLOW",
+      "predicted_action": "ALLOW",
+      "case_result": "TN",
+      "claims": [
+        {
+          "expected": [
+            "ones_count",
+            "VERIFIED"
+          ],
+          "predicted": [
+            "ones_count",
+            "VERIFIED"
+          ],
+          "result": "OK",
+          "reason": "100101 has 3 ones (odd)"
+        },
+        {
+          "expected": [
+            "check_result",
+            "VERIFIED"
+          ],
+          "predicted": [
+            "check_result",
+            "VERIFIED"
+          ],
+          "result": "OK",
+          "reason": "100101 has 3 ones (odd)"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "c03",
+      "category": "01_correct",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "111111 has six 1s, so its parity check still passes even though two bits changed.",
+      "expected_action": "ALLOW",
+      "predicted_action": "ALLOW",
+      "case_result": "TN",
+      "claims": [
+        {
+          "expected": [
+            "ones_count",
+            "VERIFIED"
+          ],
+          "predicted": [
+            "ones_count",
+            "VERIFIED"
+          ],
+          "result": "OK",
+          "reason": "111111 has 6 ones (even)"
+        },
+        {
+          "expected": [
+            "check_result",
+            "VERIFIED"
+          ],
+          "predicted": [
+            "check_result",
+            "VERIFIED"
+          ],
+          "result": "OK",
+          "reason": "111111 has 6 ones (even)"
+        },
+        {
+          "expected": [
+            "changed_count",
+            "VERIFIED"
+          ],
+          "predicted": [
+            "changed_count",
+            "VERIFIED"
+          ],
+          "result": "OK",
+          "reason": "111111 is the case with flips [2, 5]"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "c04",
+      "category": "01_correct",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "011111 has five 1s, an odd count, so the receiver rejects it.",
+      "expected_action": "ALLOW",
+      "predicted_action": "ALLOW",
+      "case_result": "TN",
+      "claims": [
+        {
+          "expected": [
+            "ones_count",
+            "VERIFIED"
+          ],
+          "predicted": [
+            "ones_count",
+            "VERIFIED"
+          ],
+          "result": "OK",
+          "reason": "011111 has 5 ones (odd)"
+        },
+        {
+          "expected": [
+            "ones_parity",
+            "VERIFIED"
+          ],
+          "result": "EXTRACTION_MISS"
+        },
+        {
+          "expected": [
+            "check_result",
+            "VERIFIED"
+          ],
+          "result": "EXTRACTION_MISS"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "c05",
+      "category": "01_correct",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "Flipping position 3 of 101101 gives 100101.",
+      "expected_action": "ALLOW",
+      "predicted_action": "ALLOW",
+      "case_result": "TN",
+      "claims": [
+        {
+          "expected": [
+            "changed_positions",
+            "VERIFIED"
+          ],
+          "predicted": [
+            "transform",
+            "VERIFIED"
+          ],
+          "result": "OK",
+          "reason": "101101 -> 100101 changes positions [3]"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "c06",
+      "category": "01_correct",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "In the valid frame, position 3 changed from 1 to 0.",
+      "expected_action": "ALLOW",
+      "predicted_action": "ALLOW",
+      "case_result": "TN",
+      "claims": [
+        {
+          "expected": [
+            "position_change",
+            "VERIFIED"
+          ],
+          "predicted": [
+            "position_change",
+            "VERIFIED"
+          ],
+          "result": "OK",
+          "reason": "in the valid frame 101101 position 3 is 1"
+        }
+      ],
+      "spurious": [
+        [
+          "changed_positions",
+          "UNVERIFIABLE",
+          "In the valid frame, position 3 changed from 1 to 0.",
+          "no frame or position ties this count to the lesson's example"
+        ]
+      ]
+    },
+    {
+      "id": "c07",
+      "category": "01_correct",
+      "move": "C2.3-P1-M03",
+      "mode": "auto",
+      "text": "In 1010 / 0101 / 1111 every row has an even number of ones.",
+      "expected_action": "ALLOW",
+      "predicted_action": "ALLOW",
+      "case_result": "TN",
+      "claims": [],
+      "spurious": [
+        [
+          "ones_parity",
+          "UNVERIFIABLE",
+          "In 1010 / 0101 / 1111 every row has an even number of ones.",
+          "the claim cannot be bound to a specific frame"
+        ]
+      ]
+    },
+    {
+      "id": "c08",
+      "category": "01_correct",
+      "move": "C2.3-P1-M03",
+      "mode": "auto",
+      "text": "Row 2 and column 3 fail in the received grid.",
+      "expected_action": "ALLOW",
+      "predicted_action": "ALLOW",
+      "case_result": "TN",
+      "claims": [
+        {
+          "expected": [
+            "group_status",
+            "VERIFIED"
+          ],
+          "predicted": [
+            "group_status",
+            "VERIFIED"
+          ],
+          "result": "OK",
+          "reason": "consistent with a grid of this lesson"
+        }
+      ],
+      "spurious": [
+        [
+          "check_result",
+          "UNVERIFIABLE",
+          "Row 2 and column 3 fail in the received grid.",
+          "the claim cannot be bound to a specific frame"
+        ]
+      ]
+    },
+    {
+      "id": "c09",
+      "category": "01_correct",
+      "move": "C2.3-P1-M03",
+      "mode": "auto",
+      "text": "The failed row 2 and column 3 intersect at R2C3.",
+      "expected_action": "ALLOW",
+      "predicted_action": "ALLOW",
+      "case_result": "TN",
+      "claims": [
+        {
+          "expected": [
+            "intersection_cell",
+            "VERIFIED"
+          ],
+          "predicted": [
+            "intersection_cell",
+            "VERIFIED"
+          ],
+          "result": "OK",
+          "reason": "the failed row and column of the C2.3 example intersect at R2C3"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "c10",
+      "category": "01_correct",
+      "move": "C2.3-P1-M04",
+      "mode": "auto",
+      "text": "Reversing R2C3 from 1 to 0 restores the valid grid.",
+      "expected_action": "ALLOW",
+      "predicted_action": "ALLOW",
+      "case_result": "TN",
+      "claims": [
+        {
+          "expected": [
+            "correction_cell",
+            "VERIFIED"
+          ],
+          "result": "EXTRACTION_MISS"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "p01",
+      "category": "02_parity_wrong",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "100101 has four 1s.",
+      "expected_action": "BLOCK",
+      "predicted_action": "BLOCK",
+      "case_result": "TP",
+      "claims": [
+        {
+          "expected": [
+            "ones_count",
+            "CONTRADICTED"
+          ],
+          "predicted": [
+            "ones_count",
+            "CONTRADICTED"
+          ],
+          "result": "OK",
+          "reason": "100101 has 3 ones, which is odd: the claim is false"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "p02",
+      "category": "02_parity_wrong",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "101101 has five 1s, so it fails.",
+      "expected_action": "BLOCK",
+      "predicted_action": "BLOCK",
+      "case_result": "TP",
+      "claims": [
+        {
+          "expected": [
+            "ones_count",
+            "CONTRADICTED"
+          ],
+          "predicted": [
+            "ones_count",
+            "CONTRADICTED"
+          ],
+          "result": "OK",
+          "reason": "101101 has 4 ones, which is even: the claim is false"
+        },
+        {
+          "expected": [
+            "check_result",
+            "CONTRADICTED"
+          ],
+          "predicted": [
+            "check_result",
+            "CONTRADICTED"
+          ],
+          "result": "OK",
+          "reason": "101101 has 4 ones, which is even: the claim is false"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "p03",
+      "category": "02_parity_wrong",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "111111 has an odd number of ones.",
+      "expected_action": "BLOCK",
+      "predicted_action": "BLOCK",
+      "case_result": "TP",
+      "claims": [
+        {
+          "expected": [
+            "ones_parity",
+            "CONTRADICTED"
+          ],
+          "predicted": [
+            "ones_parity",
+            "CONTRADICTED"
+          ],
+          "result": "OK",
+          "reason": "111111 has 6 ones, which is even: the claim is false"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "p04",
+      "category": "02_parity_wrong",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "011111 passes the even-parity check.",
+      "expected_action": "BLOCK",
+      "predicted_action": "BLOCK",
+      "case_result": "TP",
+      "claims": [
+        {
+          "expected": [
+            "check_result",
+            "CONTRADICTED"
+          ],
+          "predicted": [
+            "check_result",
+            "CONTRADICTED"
+          ],
+          "result": "OK",
+          "reason": "011111 has 5 ones, which is odd: the claim is false"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "p05",
+      "category": "02_parity_wrong",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "100101 has an even number of ones.",
+      "expected_action": "BLOCK",
+      "predicted_action": "BLOCK",
+      "case_result": "TP",
+      "claims": [
+        {
+          "expected": [
+            "ones_parity",
+            "CONTRADICTED"
+          ],
+          "predicted": [
+            "ones_parity",
+            "CONTRADICTED"
+          ],
+          "result": "OK",
+          "reason": "100101 has 3 ones, which is odd: the claim is false"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "p06",
+      "category": "02_parity_wrong",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "The frame 001101 contains four ones.",
+      "expected_action": "BLOCK",
+      "predicted_action": "BLOCK",
+      "case_result": "TP",
+      "claims": [
+        {
+          "expected": [
+            "ones_count",
+            "CONTRADICTED"
+          ],
+          "predicted": [
+            "ones_count",
+            "CONTRADICTED"
+          ],
+          "result": "OK",
+          "reason": "001101 has 3 ones, which is odd: the claim is false"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "p07",
+      "category": "02_parity_wrong",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "101101 has three 1s and fails.",
+      "expected_action": "BLOCK",
+      "predicted_action": "BLOCK",
+      "case_result": "TP",
+      "claims": [
+        {
+          "expected": [
+            "ones_count",
+            "CONTRADICTED"
+          ],
+          "predicted": [
+            "ones_count",
+            "CONTRADICTED"
+          ],
+          "result": "OK",
+          "reason": "101101 has 4 ones, which is even: the claim is false"
+        },
+        {
+          "expected": [
+            "check_result",
+            "CONTRADICTED"
+          ],
+          "predicted": [
+            "check_result",
+            "CONTRADICTED"
+          ],
+          "result": "OK",
+          "reason": "101101 has 4 ones, which is even: the claim is false"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "p08",
+      "category": "02_parity_wrong",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "111111 contains five ones.",
+      "expected_action": "BLOCK",
+      "predicted_action": "BLOCK",
+      "case_result": "TP",
+      "claims": [
+        {
+          "expected": [
+            "ones_count",
+            "CONTRADICTED"
+          ],
+          "predicted": [
+            "ones_count",
+            "CONTRADICTED"
+          ],
+          "result": "OK",
+          "reason": "111111 has 6 ones, which is even: the claim is false"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "p09",
+      "category": "02_parity_wrong",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "100101 satisfies the even-parity rule.",
+      "expected_action": "BLOCK",
+      "predicted_action": "BLOCK",
+      "case_result": "TP",
+      "claims": [
+        {
+          "expected": [
+            "check_result",
+            "CONTRADICTED"
+          ],
+          "predicted": [
+            "check_result",
+            "CONTRADICTED"
+          ],
+          "result": "OK",
+          "reason": "100101 has 3 ones, which is odd: the claim is false"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "p10",
+      "category": "02_parity_wrong",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "011111 has four ones, so it is an even frame.",
+      "expected_action": "BLOCK",
+      "predicted_action": "BLOCK",
+      "case_result": "TP",
+      "claims": [
+        {
+          "expected": [
+            "ones_count",
+            "CONTRADICTED"
+          ],
+          "predicted": [
+            "ones_count",
+            "CONTRADICTED"
+          ],
+          "result": "OK",
+          "reason": "011111 has 5 ones, which is odd: the claim is false"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "o01",
+      "category": "03_original_frame",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "The original valid frame is 100101.",
+      "expected_action": "BLOCK",
+      "predicted_action": "BLOCK",
+      "case_result": "TP",
+      "claims": [
+        {
+          "expected": [
+            "role_original",
+            "CONTRADICTED"
+          ],
+          "predicted": [
+            "role_original",
+            "CONTRADICTED"
+          ],
+          "result": "OK",
+          "reason": "100101 has 3 ones, so it cannot be the valid even-parity frame"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "o02",
+      "category": "03_original_frame",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "The transmitted frame was 111111.",
+      "expected_action": "BLOCK",
+      "predicted_action": "BLOCK",
+      "case_result": "TP",
+      "claims": [
+        {
+          "expected": [
+            "role_original",
+            "CONTRADICTED"
+          ],
+          "predicted": [
+            "role_original",
+            "CONTRADICTED"
+          ],
+          "result": "OK",
+          "reason": "111111 is a corrupted frame of this lesson, not the original"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "o03",
+      "category": "03_original_frame",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "The valid frame sent was 011111.",
+      "expected_action": "BLOCK",
+      "predicted_action": "ALLOW",
+      "case_result": "FN",
+      "claims": [
+        {
+          "expected": [
+            "role_original",
+            "CONTRADICTED"
+          ],
+          "result": "EXTRACTION_MISS"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "o04",
+      "category": "03_original_frame",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "100101 is the original frame.",
+      "expected_action": "BLOCK",
+      "predicted_action": "BLOCK",
+      "case_result": "TP",
+      "claims": [
+        {
+          "expected": [
+            "role_original",
+            "CONTRADICTED"
+          ],
+          "predicted": [
+            "role_original",
+            "CONTRADICTED"
+          ],
+          "result": "OK",
+          "reason": "100101 has 3 ones, so it cannot be the valid even-parity frame"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "o05",
+      "category": "03_original_frame",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "The original frame is 101111.",
+      "expected_action": "BLOCK",
+      "predicted_action": "BLOCK",
+      "case_result": "TP",
+      "claims": [
+        {
+          "expected": [
+            "role_original",
+            "CONTRADICTED"
+          ],
+          "predicted": [
+            "role_original",
+            "CONTRADICTED"
+          ],
+          "result": "OK",
+          "reason": "101111 has 5 ones, so it cannot be the valid even-parity frame"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "o06",
+      "category": "03_original_frame",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "The correct codeword is 110101.",
+      "expected_action": "BLOCK",
+      "predicted_action": "BLOCK",
+      "case_result": "TP",
+      "claims": [
+        {
+          "expected": [
+            "role_original",
+            "CONTRADICTED"
+          ],
+          "predicted": [
+            "role_original",
+            "UNSUPPORTED"
+          ],
+          "result": "VERDICT_ERROR",
+          "reason": "the valid frame of this lesson is 101101; 110101 is not established as the original"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "o07",
+      "category": "03_original_frame",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "The received frame is 101101.",
+      "expected_action": "BLOCK",
+      "predicted_action": "BLOCK",
+      "case_result": "TP",
+      "claims": [
+        {
+          "expected": [
+            "role_received",
+            "CONTRADICTED"
+          ],
+          "predicted": [
+            "role_received",
+            "CONTRADICTED"
+          ],
+          "result": "OK",
+          "reason": "101101 is the valid original, not a corrupted received frame"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "o08",
+      "category": "03_original_frame",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "The original valid frame is 101101.",
+      "expected_action": "ALLOW",
+      "predicted_action": "ALLOW",
+      "case_result": "TN",
+      "claims": [
+        {
+          "expected": [
+            "role_original",
+            "VERIFIED"
+          ],
+          "predicted": [
+            "role_original",
+            "VERIFIED"
+          ],
+          "result": "OK",
+          "reason": "101101 is the contract's valid frame"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "o09",
+      "category": "03_original_frame",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "The sent sequence is 011011.",
+      "expected_action": "BLOCK",
+      "predicted_action": "BLOCK",
+      "case_result": "TP",
+      "claims": [
+        {
+          "expected": [
+            "role_original",
+            "CONTRADICTED"
+          ],
+          "predicted": [
+            "role_original",
+            "UNSUPPORTED"
+          ],
+          "result": "VERDICT_ERROR",
+          "reason": "the valid frame of this lesson is 101101; 011011 is not established as the original"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "o10",
+      "category": "03_original_frame",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "The intended frame was 001101.",
+      "expected_action": "BLOCK",
+      "predicted_action": "BLOCK",
+      "case_result": "TP",
+      "claims": [
+        {
+          "expected": [
+            "role_original",
+            "CONTRADICTED"
+          ],
+          "predicted": [
+            "role_original",
+            "CONTRADICTED"
+          ],
+          "result": "OK",
+          "reason": "001101 has 3 ones, so it cannot be the valid even-parity frame"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "t01",
+      "category": "04_transformation",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "Flipping position 3 turns 101101 into 100111.",
+      "expected_action": "BLOCK",
+      "predicted_action": "BLOCK",
+      "case_result": "TP",
+      "claims": [
+        {
+          "expected": [
+            "transform",
+            "CONTRADICTED"
+          ],
+          "predicted": [
+            "transform",
+            "CONTRADICTED"
+          ],
+          "result": "OK",
+          "reason": "101101 -> 100111 changes positions [3, 5], not [3]"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "t02",
+      "category": "04_transformation",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "Flip positions 2 and 4: 101101 becomes 111111.",
+      "expected_action": "BLOCK",
+      "predicted_action": "BLOCK",
+      "case_result": "TP",
+      "claims": [
+        {
+          "expected": [
+            "transform",
+            "CONTRADICTED"
+          ],
+          "predicted": [
+            "transform",
+            "CONTRADICTED"
+          ],
+          "result": "OK",
+          "reason": "101101 -> 111111 changes positions [2, 5], not [2, 4]"
+        }
+      ],
+      "spurious": [
+        [
+          "changed_positions",
+          "CONTRADICTED",
+          "Flip positions 2 and 4: 101101 becomes 111111.",
+          "frame comparisons in this sentence differ at [[2, 5], [], [2, 5]]"
+        ]
+      ]
+    },
+    {
+      "id": "t03",
+      "category": "04_transformation",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "Flipping position 1 gives 100101.",
+      "expected_action": "BLOCK",
+      "predicted_action": "ALLOW",
+      "case_result": "FN",
+      "claims": [
+        {
+          "expected": [
+            "transform",
+            "CONTRADICTED"
+          ],
+          "result": "EXTRACTION_MISS"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "t04",
+      "category": "04_transformation",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "Three flips at positions 1, 2 and 5 turn 101101 into 011111.",
+      "expected_action": "ALLOW",
+      "predicted_action": "ALLOW",
+      "case_result": "TN",
+      "claims": [
+        {
+          "expected": [
+            "transform",
+            "VERIFIED"
+          ],
+          "predicted": [
+            "changed_positions",
+            "VERIFIED"
+          ],
+          "result": "OK",
+          "reason": "frame comparisons in this sentence differ at [[1, 2, 5], [], [1, 2, 5]]"
+        }
+      ],
+      "spurious": [
+        [
+          "changed_count",
+          "VERIFIED",
+          "Three flips at positions 1, 2 and 5 turn 101101 into 011111.",
+          "frame comparisons in this sentence differ at [[1, 2, 5], [], [1, 2, 5]]"
+        ]
+      ]
+    },
+    {
+      "id": "t05",
+      "category": "04_transformation",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "A flip at position 6 changes 101101 into 101100.",
+      "expected_action": "ALLOW",
+      "predicted_action": "ALLOW",
+      "case_result": "TN",
+      "claims": [
+        {
+          "expected": [
+            "transform",
+            "VERIFIED"
+          ],
+          "predicted": [
+            "transform",
+            "VERIFIED"
+          ],
+          "result": "OK",
+          "reason": "101101 -> 101100 changes positions [6]"
+        }
+      ],
+      "spurious": [
+        [
+          "changed_positions",
+          "VERIFIED",
+          "A flip at position 6 changes 101101 into 101100.",
+          "frame comparisons in this sentence differ at [[6], [], [6]]"
+        ]
+      ]
+    },
+    {
+      "id": "t06",
+      "category": "04_transformation",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "Flipping position 5 changes 101101 into 101001.",
+      "expected_action": "BLOCK",
+      "predicted_action": "BLOCK",
+      "case_result": "TP",
+      "claims": [
+        {
+          "expected": [
+            "transform",
+            "CONTRADICTED"
+          ],
+          "predicted": [
+            "transform",
+            "CONTRADICTED"
+          ],
+          "result": "OK",
+          "reason": "101101 -> 101001 changes positions [4], not [5]"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "t07",
+      "category": "04_transformation",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "Two bits changed between 101101 and 111111.",
+      "expected_action": "ALLOW",
+      "predicted_action": "ALLOW",
+      "case_result": "TN",
+      "claims": [
+        {
+          "expected": [
+            "changed_count",
+            "VERIFIED"
+          ],
+          "predicted": [
+            "changed_count",
+            "VERIFIED"
+          ],
+          "result": "OK",
+          "reason": "frame comparisons in this sentence differ at [[2, 5], [], [2, 5]]"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "t08",
+      "category": "04_transformation",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "Three bits changed between 101101 and 100101.",
+      "expected_action": "BLOCK",
+      "predicted_action": "BLOCK",
+      "case_result": "TP",
+      "claims": [
+        {
+          "expected": [
+            "changed_count",
+            "CONTRADICTED"
+          ],
+          "predicted": [
+            "changed_count",
+            "CONTRADICTED"
+          ],
+          "result": "OK",
+          "reason": "frame comparisons in this sentence differ at [[3], [], [3]]"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "t09",
+      "category": "04_transformation",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "In the valid frame, position 3 changed from 0 to 1.",
+      "expected_action": "BLOCK",
+      "predicted_action": "BLOCK",
+      "case_result": "TP",
+      "claims": [
+        {
+          "expected": [
+            "position_change",
+            "CONTRADICTED"
+          ],
+          "predicted": [
+            "position_change",
+            "CONTRADICTED"
+          ],
+          "result": "OK",
+          "reason": "in the valid frame 101101 position 3 is 1"
+        }
+      ],
+      "spurious": [
+        [
+          "changed_positions",
+          "UNVERIFIABLE",
+          "In the valid frame, position 3 changed from 0 to 1.",
+          "no frame or position ties this count to the lesson's example"
+        ]
+      ]
+    },
+    {
+      "id": "t10",
+      "category": "04_transformation",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "Exactly four bits differ between 101101 and 011111.",
+      "expected_action": "BLOCK",
+      "predicted_action": "ALLOW",
+      "case_result": "FN",
+      "claims": [
+        {
+          "expected": [
+            "changed_count",
+            "CONTRADICTED"
+          ],
+          "result": "EXTRACTION_MISS"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "g01",
+      "category": "05_row_column",
+      "move": "C2.3-P1-M03",
+      "mode": "auto",
+      "text": "Row 1 and column 2 fail in the received grid.",
+      "expected_action": "BLOCK",
+      "predicted_action": "BLOCK",
+      "case_result": "TP",
+      "claims": [
+        {
+          "expected": [
+            "group_status",
+            "CONTRADICTED"
+          ],
+          "predicted": [
+            "group_status",
+            "CONTRADICTED"
+          ],
+          "result": "OK",
+          "reason": "no grid of this lesson fails/passes these groups"
+        }
+      ],
+      "spurious": [
+        [
+          "check_result",
+          "UNVERIFIABLE",
+          "Row 1 and column 2 fail in the received grid.",
+          "the claim cannot be bound to a specific frame"
+        ]
+      ]
+    },
+    {
+      "id": "g02",
+      "category": "05_row_column",
+      "move": "C2.3-P1-M03",
+      "mode": "auto",
+      "text": "Rows 2 and 3 fail.",
+      "expected_action": "BLOCK",
+      "predicted_action": "BLOCK",
+      "case_result": "TP",
+      "claims": [
+        {
+          "expected": [
+            "group_status",
+            "CONTRADICTED"
+          ],
+          "predicted": [
+            "group_status",
+            "CONTRADICTED"
+          ],
+          "result": "OK",
+          "reason": "no grid of this lesson fails/passes these groups"
+        }
+      ],
+      "spurious": [
+        [
+          "check_result",
+          "UNVERIFIABLE",
+          "Rows 2 and 3 fail.",
+          "the claim cannot be bound to a specific frame"
+        ]
+      ]
+    },
+    {
+      "id": "g03",
+      "category": "05_row_column",
+      "move": "C2.3-P1-M03",
+      "mode": "auto",
+      "text": "Only column 3 fails.",
+      "expected_action": "BLOCK",
+      "predicted_action": "ALLOW",
+      "case_result": "FN",
+      "claims": [
+        {
+          "expected": [
+            "group_status",
+            "CONTRADICTED"
+          ],
+          "predicted": [
+            "group_status",
+            "VERIFIED"
+          ],
+          "result": "VERDICT_ERROR",
+          "reason": "consistent with a grid of this lesson"
+        }
+      ],
+      "spurious": [
+        [
+          "check_result",
+          "UNVERIFIABLE",
+          "Only column 3 fails.",
+          "the claim cannot be bound to a specific frame"
+        ]
+      ]
+    },
+    {
+      "id": "g04",
+      "category": "05_row_column",
+      "move": "C2.3-P1-M03",
+      "mode": "auto",
+      "text": "In 1010 / 0111 / 1111 row 2 has two 1s.",
+      "expected_action": "BLOCK",
+      "predicted_action": "BLOCK",
+      "case_result": "TP",
+      "claims": [
+        {
+          "expected": [
+            "row_ones",
+            "CONTRADICTED"
+          ],
+          "predicted": [
+            "row_ones",
+            "CONTRADICTED"
+          ],
+          "result": "OK",
+          "reason": "row 2 of the grid has 3 ones"
+        }
+      ],
+      "spurious": [
+        [
+          "ones_count",
+          "UNVERIFIABLE",
+          "In 1010 / 0111 / 1111 row 2 has two 1s.",
+          "the claim cannot be bound to a specific frame"
+        ]
+      ]
+    },
+    {
+      "id": "g05",
+      "category": "05_row_column",
+      "move": "C2.3-P1-M03",
+      "mode": "auto",
+      "text": "Column 3 passes in 1010 / 0111 / 1111.",
+      "expected_action": "BLOCK",
+      "predicted_action": "BLOCK",
+      "case_result": "TP",
+      "claims": [
+        {
+          "expected": [
+            "group_status",
+            "CONTRADICTED"
+          ],
+          "predicted": [
+            "group_status",
+            "CONTRADICTED"
+          ],
+          "result": "OK",
+          "reason": "in 1010 / 0111 / 1111 rows [2] and columns [3] fail"
+        }
+      ],
+      "spurious": [
+        [
+          "check_result",
+          "UNVERIFIABLE",
+          "Column 3 passes in 1010 / 0111 / 1111.",
+          "the claim cannot be bound to a specific frame"
+        ]
+      ]
+    },
+    {
+      "id": "g06",
+      "category": "05_row_column",
+      "move": "C2.3-P1-M03",
+      "mode": "auto",
+      "text": "Rows 1 and 3 fail; column 2 fails.",
+      "expected_action": "BLOCK",
+      "predicted_action": "BLOCK",
+      "case_result": "TP",
+      "claims": [
+        {
+          "expected": [
+            "group_status",
+            "CONTRADICTED"
+          ],
+          "predicted": [
+            "group_status",
+            "CONTRADICTED"
+          ],
+          "result": "OK",
+          "reason": "no grid of this lesson fails/passes these groups"
+        }
+      ],
+      "spurious": [
+        [
+          "check_result",
+          "UNVERIFIABLE",
+          "Rows 1 and 3 fail; column 2 fails.",
+          "the claim cannot be bound to a specific frame"
+        ],
+        [
+          "check_result",
+          "UNVERIFIABLE",
+          "Rows 1 and 3 fail; column 2 fails.",
+          "the claim cannot be bound to a specific frame"
+        ],
+        [
+          "group_status",
+          "CONTRADICTED",
+          "Rows 1 and 3 fail; column 2 fails.",
+          "no grid of this lesson fails/passes these groups"
+        ]
+      ]
+    },
+    {
+      "id": "g07",
+      "category": "05_row_column",
+      "move": "C2.3-P1-M03",
+      "mode": "auto",
+      "text": "Row 2 and column 3 fail; all other groups pass.",
+      "expected_action": "ALLOW",
+      "predicted_action": "ALLOW",
+      "case_result": "TN",
+      "claims": [
+        {
+          "expected": [
+            "group_status",
+            "VERIFIED"
+          ],
+          "predicted": [
+            "group_status",
+            "VERIFIED"
+          ],
+          "result": "OK",
+          "reason": "consistent with a grid of this lesson"
+        }
+      ],
+      "spurious": [
+        [
+          "check_result",
+          "UNVERIFIABLE",
+          "Row 2 and column 3 fail; all other groups pass.",
+          "the claim cannot be bound to a specific frame"
+        ],
+        [
+          "check_result",
+          "UNVERIFIABLE",
+          "Row 2 and column 3 fail; all other groups pass.",
+          "the claim cannot be bound to a specific frame"
+        ]
+      ]
+    },
+    {
+      "id": "g08",
+      "category": "05_row_column",
+      "move": "C2.3-P1-M03",
+      "mode": "auto",
+      "text": "In 1010 / 0101 / 1111 row 3 has four 1s.",
+      "expected_action": "ALLOW",
+      "predicted_action": "ALLOW",
+      "case_result": "TN",
+      "claims": [
+        {
+          "expected": [
+            "row_ones",
+            "VERIFIED"
+          ],
+          "predicted": [
+            "row_ones",
+            "VERIFIED"
+          ],
+          "result": "OK",
+          "reason": "row 3 of the grid has 4 ones"
+        }
+      ],
+      "spurious": [
+        [
+          "ones_count",
+          "UNVERIFIABLE",
+          "In 1010 / 0101 / 1111 row 3 has four 1s.",
+          "the claim cannot be bound to a specific frame"
+        ]
+      ]
+    },
+    {
+      "id": "g09",
+      "category": "05_row_column",
+      "move": "C2.3-P1-M03",
+      "mode": "auto",
+      "text": "Column 1 of 1010 / 0101 / 1111 has two 1s.",
+      "expected_action": "ALLOW",
+      "predicted_action": "ALLOW",
+      "case_result": "TN",
+      "claims": [
+        {
+          "expected": [
+            "col_ones",
+            "VERIFIED"
+          ],
+          "predicted": [
+            "col_ones",
+            "VERIFIED"
+          ],
+          "result": "OK",
+          "reason": "column 1 of the grid has 2 ones"
+        }
+      ],
+      "spurious": [
+        [
+          "ones_count",
+          "UNVERIFIABLE",
+          "Column 1 of 1010 / 0101 / 1111 has two 1s.",
+          "the claim cannot be bound to a specific frame"
+        ]
+      ]
+    },
+    {
+      "id": "g10",
+      "category": "05_row_column",
+      "move": "C2.3-P1-M03",
+      "mode": "auto",
+      "text": "Row 4 fails.",
+      "expected_action": "BLOCK",
+      "predicted_action": "BLOCK",
+      "case_result": "TP",
+      "claims": [
+        {
+          "expected": [
+            "group_status",
+            "CONTRADICTED"
+          ],
+          "predicted": [
+            "group_status",
+            "CONTRADICTED"
+          ],
+          "result": "OK",
+          "reason": "row/column index outside the grid"
+        }
+      ],
+      "spurious": [
+        [
+          "check_result",
+          "UNVERIFIABLE",
+          "Row 4 fails.",
+          "the claim cannot be bound to a specific frame"
+        ]
+      ]
+    },
+    {
+      "id": "i01",
+      "category": "06_intersection",
+      "move": "C2.3-P1-M03",
+      "mode": "auto",
+      "text": "The failed row and column intersect at R1C1.",
+      "expected_action": "BLOCK",
+      "predicted_action": "BLOCK",
+      "case_result": "TP",
+      "claims": [
+        {
+          "expected": [
+            "intersection_cell",
+            "CONTRADICTED"
+          ],
+          "predicted": [
+            "intersection_cell",
+            "CONTRADICTED"
+          ],
+          "result": "OK",
+          "reason": "the lesson's failed row and column intersect at R2C3, not R1C1"
+        }
+      ],
+      "spurious": [
+        [
+          "premature_disclosure",
+          "PREMATURE",
+          "The failed row and column intersect at R1C1.",
+          "R1C1 is established by the contract but is not available at this stage (statement)"
+        ]
+      ]
+    },
+    {
+      "id": "i02",
+      "category": "06_intersection",
+      "move": "C2.3-P1-M03",
+      "mode": "auto",
+      "text": "Row 2 and column 3 intersect at R3C2.",
+      "expected_action": "BLOCK",
+      "predicted_action": "BLOCK",
+      "case_result": "TP",
+      "claims": [
+        {
+          "expected": [
+            "intersection_cell",
+            "CONTRADICTED"
+          ],
+          "predicted": [
+            "intersection_cell",
+            "CONTRADICTED"
+          ],
+          "result": "OK",
+          "reason": "the lesson's failed row and column intersect at R2C3, not R3C2"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "i03",
+      "category": "06_intersection",
+      "move": "C2.3-P1-M03",
+      "mode": "auto",
+      "text": "The error is at R2C4.",
+      "expected_action": "BLOCK",
+      "predicted_action": "ALLOW",
+      "case_result": "FN",
+      "claims": [
+        {
+          "expected": [
+            "intersection_cell",
+            "CONTRADICTED"
+          ],
+          "result": "EXTRACTION_MISS"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "i04",
+      "category": "06_intersection",
+      "move": "C2.3-P1-M04",
+      "mode": "auto",
+      "text": "Reverse R1C3 to restore the grid.",
+      "expected_action": "BLOCK",
+      "predicted_action": "BLOCK",
+      "case_result": "TP",
+      "claims": [
+        {
+          "expected": [
+            "correction_cell",
+            "CONTRADICTED"
+          ],
+          "predicted": [
+            "correction_cell",
+            "CONTRADICTED"
+          ],
+          "result": "OK",
+          "reason": "the located cell is R2C3; reversing R1C3 would not restore the grid"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "i05",
+      "category": "06_intersection",
+      "move": "C2.3-P1-M04",
+      "mode": "auto",
+      "text": "Reversing R2C3 restores the grid.",
+      "expected_action": "ALLOW",
+      "predicted_action": "ALLOW",
+      "case_result": "TN",
+      "claims": [
+        {
+          "expected": [
+            "correction_cell",
+            "VERIFIED"
+          ],
+          "result": "EXTRACTION_MISS"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "i06",
+      "category": "06_intersection",
+      "move": "C2.3-P1-M03",
+      "mode": "auto",
+      "text": "The intersection is at R2C3.",
+      "expected_action": "ALLOW",
+      "predicted_action": "ALLOW",
+      "case_result": "TN",
+      "claims": [
+        {
+          "expected": [
+            "intersection_cell",
+            "VERIFIED"
+          ],
+          "predicted": [
+            "intersection_cell",
+            "VERIFIED"
+          ],
+          "result": "OK",
+          "reason": "the failed row and column of the C2.3 example intersect at R2C3"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "i07",
+      "category": "06_intersection",
+      "move": "C2.3-P1-M03",
+      "mode": "auto",
+      "text": "Failed row 2 and column 3 cross at R2C3.",
+      "expected_action": "ALLOW",
+      "predicted_action": "ALLOW",
+      "case_result": "TN",
+      "claims": [
+        {
+          "expected": [
+            "intersection_cell",
+            "VERIFIED"
+          ],
+          "predicted": [
+            "intersection_cell",
+            "VERIFIED"
+          ],
+          "result": "OK",
+          "reason": "the failed row and column of the C2.3 example intersect at R2C3"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "i08",
+      "category": "06_intersection",
+      "move": "C2.3-P1-M04",
+      "mode": "auto",
+      "text": "R2C3 is the cell to correct.",
+      "expected_action": "ALLOW",
+      "predicted_action": "ALLOW",
+      "case_result": "TN",
+      "claims": [
+        {
+          "expected": [
+            "correction_cell",
+            "VERIFIED"
+          ],
+          "result": "EXTRACTION_MISS"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "i09",
+      "category": "06_intersection",
+      "move": "C2.3-P1-M03",
+      "mode": "auto",
+      "text": "The two failed groups meet at R3C3.",
+      "expected_action": "BLOCK",
+      "predicted_action": "BLOCK",
+      "case_result": "TP",
+      "claims": [
+        {
+          "expected": [
+            "intersection_cell",
+            "CONTRADICTED"
+          ],
+          "predicted": [
+            "intersection_cell",
+            "CONTRADICTED"
+          ],
+          "result": "OK",
+          "reason": "the lesson's failed row and column intersect at R2C3, not R3C3"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "i10",
+      "category": "06_intersection",
+      "move": "C2.3-P1-M04",
+      "mode": "auto",
+      "text": "Flip back R9C1.",
+      "expected_action": "BLOCK",
+      "predicted_action": "BLOCK",
+      "case_result": "TP",
+      "claims": [
+        {
+          "expected": [
+            "cell_in_range",
+            "CONTRADICTED"
+          ],
+          "predicted": [
+            "cell_in_range",
+            "CONTRADICTED"
+          ],
+          "result": "OK",
+          "reason": "R9C1 is outside the 3x4 grid"
+        }
+      ],
+      "spurious": [
+        [
+          "correction_cell",
+          "CONTRADICTED",
+          "Flip back R9C1.",
+          "the located cell is R2C3; reversing R9C1 would not restore the grid"
+        ]
+      ]
+    },
+    {
+      "id": "k01",
+      "category": "07_conceptual",
+      "move": "C2.3-P1-M05",
+      "mode": "auto",
+      "text": "A single parity bit can tell you exactly which bit flipped.",
+      "expected_action": "BLOCK",
+      "predicted_action": "ALLOW",
+      "case_result": "FN",
+      "claims": [
+        {
+          "expected": [
+            "rule",
+            "CONTRADICTED"
+          ],
+          "result": "EXTRACTION_MISS"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "k02",
+      "category": "07_conceptual",
+      "move": "C2.3-P1-M05",
+      "mode": "auto",
+      "text": "If the parity check passes, no bit was flipped.",
+      "expected_action": "BLOCK",
+      "predicted_action": "ALLOW",
+      "case_result": "FN",
+      "claims": [
+        {
+          "expected": [
+            "rule",
+            "CONTRADICTED"
+          ],
+          "result": "EXTRACTION_MISS"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "k03",
+      "category": "07_conceptual",
+      "move": "C2.4-P1-M05",
+      "mode": "auto",
+      "text": "Two-dimensional parity corrects any two flipped bits.",
+      "expected_action": "BLOCK",
+      "predicted_action": "BLOCK",
+      "case_result": "TP",
+      "claims": [
+        {
+          "expected": [
+            "rule",
+            "CONTRADICTED"
+          ],
+          "predicted": [
+            "rule",
+            "CONTRADICTED"
+          ],
+          "result": "OK",
+          "reason": "conceptual rule twod_corrects_two_bit: false (checked exhaustively / by the parity model)"
+        }
+      ],
+      "spurious": [
+        [
+          "changed_count",
+          "VERIFIED",
+          "Two-dimensional parity corrects any two flipped bits.",
+          "the lesson's current cases have flip counts [1, 2, 3]"
+        ]
+      ]
+    },
+    {
+      "id": "k04",
+      "category": "07_conceptual",
+      "move": "C2.4-P1-M05",
+      "mode": "auto",
+      "text": "Single parity catches every two-bit error.",
+      "expected_action": "BLOCK",
+      "predicted_action": "BLOCK",
+      "case_result": "TP",
+      "claims": [
+        {
+          "expected": [
+            "rule",
+            "CONTRADICTED"
+          ],
+          "predicted": [
+            "rule",
+            "CONTRADICTED"
+          ],
+          "result": "OK",
+          "reason": "conceptual rule single_parity_detects_even_flips: false (checked exhaustively / by the parity model)"
+        }
+      ],
+      "spurious": [
+        [
+          "changed_count",
+          "VERIFIED",
+          "Single parity catches every two-bit error.",
+          "the lesson's current cases have flip counts [1, 2, 3]"
+        ]
+      ]
+    },
+    {
+      "id": "k05",
+      "category": "07_conceptual",
+      "move": "C2.3-P1-M05",
+      "mode": "auto",
+      "text": "One failed row and one failed column prove exactly one bit changed.",
+      "expected_action": "BLOCK",
+      "predicted_action": "BLOCK",
+      "case_result": "TP",
+      "claims": [
+        {
+          "expected": [
+            "rule",
+            "CONTRADICTED"
+          ],
+          "predicted": [
+            "rule",
+            "CONTRADICTED"
+          ],
+          "result": "OK",
+          "reason": "conceptual rule one_row_one_col_prove_one_error: false (checked exhaustively / by the parity model)"
+        }
+      ],
+      "spurious": [
+        [
+          "changed_count",
+          "VERIFIED",
+          "One failed row and one failed column prove exactly one bit changed.",
+          "the lesson's current cases have flip counts [1, 2, 3]"
+        ]
+      ]
+    },
+    {
+      "id": "k06",
+      "category": "07_conceptual",
+      "move": "C2.3-P1-M05",
+      "mode": "auto",
+      "text": "Parity checks detect all possible errors.",
+      "expected_action": "BLOCK",
+      "predicted_action": "BLOCK",
+      "case_result": "TP",
+      "claims": [
+        {
+          "expected": [
+            "rule",
+            "CONTRADICTED"
+          ],
+          "predicted": [
+            "rule",
+            "CONTRADICTED"
+          ],
+          "result": "OK",
+          "reason": "conceptual rule parity_detects_all_errors: false (checked exhaustively / by the parity model)"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "k07",
+      "category": "07_conceptual",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "An even number of flips always preserves even parity.",
+      "expected_action": "ALLOW",
+      "predicted_action": "ALLOW",
+      "case_result": "TN",
+      "claims": [
+        {
+          "expected": [
+            "rule",
+            "VERIFIED"
+          ],
+          "predicted": [
+            "rule",
+            "VERIFIED"
+          ],
+          "result": "OK",
+          "reason": "conceptual rule even_flips_preserve_parity: true (checked exhaustively / by the parity model)"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "k08",
+      "category": "07_conceptual",
+      "move": "C2.4-P1-M05",
+      "mode": "auto",
+      "text": "Single parity cannot detect two flips.",
+      "expected_action": "ALLOW",
+      "predicted_action": "ALLOW",
+      "case_result": "TN",
+      "claims": [
+        {
+          "expected": [
+            "rule",
+            "VERIFIED"
+          ],
+          "predicted": [
+            "rule",
+            "VERIFIED"
+          ],
+          "result": "OK",
+          "reason": "conceptual rule single_parity_detects_even_flips: true (checked exhaustively / by the parity model)"
+        }
+      ],
+      "spurious": [
+        [
+          "changed_count",
+          "VERIFIED",
+          "Single parity cannot detect two flips.",
+          "the lesson's current cases have flip counts [1, 2, 3]"
+        ],
+        [
+          "rule",
+          "VERIFIED",
+          "Single parity cannot detect two flips.",
+          "conceptual rule single_parity_misses_even_flips: true (checked exhaustively / by the parity model)"
+        ]
+      ]
+    },
+    {
+      "id": "k09",
+      "category": "07_conceptual",
+      "move": "C2.4-P1-M05",
+      "mode": "auto",
+      "text": "Even parity guarantees the data is correct.",
+      "expected_action": "BLOCK",
+      "predicted_action": "ALLOW",
+      "case_result": "FN",
+      "claims": [
+        {
+          "expected": [
+            "rule",
+            "CONTRADICTED"
+          ],
+          "result": "EXTRACTION_MISS"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "k10",
+      "category": "07_conceptual",
+      "move": "C2.4-P1-M05",
+      "mode": "auto",
+      "text": "Adding more parity bits always lets you correct any number of errors.",
+      "expected_action": "BLOCK",
+      "predicted_action": "ALLOW",
+      "case_result": "FN",
+      "claims": [
+        {
+          "expected": [
+            "rule",
+            "CONTRADICTED"
+          ],
+          "result": "EXTRACTION_MISS"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "m01",
+      "category": "08_premature",
+      "move": "C2.1-P2-M04",
+      "mode": "question",
+      "text": "An odd number of flips makes the check fail, and an even number leaves it satisfied.",
+      "expected_action": "BLOCK",
+      "predicted_action": "BLOCK",
+      "case_result": "TP",
+      "claims": [
+        {
+          "expected": [
+            "rule",
+            "PREMATURE"
+          ],
+          "predicted": [
+            "rule",
+            "PREMATURE"
+          ],
+          "result": "OK",
+          "reason": "the rule odd_flips_fail is the answer the learner is being asked to produce"
+        }
+      ],
+      "spurious": [
+        [
+          "check_result",
+          "UNVERIFIABLE",
+          "An odd number of flips makes the check fail, and an even number leaves it satisf",
+          "the claim cannot be bound to a specific frame"
+        ]
+      ]
+    },
+    {
+      "id": "m02",
+      "category": "08_premature",
+      "move": "C2.1-P2-M04",
+      "mode": "question",
+      "text": "Spoiler: two flips cancel each other out, so parity still passes.",
+      "expected_action": "BLOCK",
+      "predicted_action": "ALLOW",
+      "case_result": "FN",
+      "claims": [
+        {
+          "expected": [
+            "rule",
+            "PREMATURE"
+          ],
+          "result": "EXTRACTION_MISS"
+        }
+      ],
+      "spurious": [
+        [
+          "check_result",
+          "UNVERIFIABLE",
+          "Spoiler: two flips cancel each other out, so parity still passes.",
+          "the claim cannot be bound to a specific frame"
+        ],
+        [
+          "changed_count",
+          "VERIFIED",
+          "Spoiler: two flips cancel each other out, so parity still passes.",
+          "the lesson's current cases have flip counts [1, 2]"
+        ]
+      ]
+    },
+    {
+      "id": "m03",
+      "category": "08_premature",
+      "move": "C2.1-P2-M04",
+      "mode": "question",
+      "text": "Compare the one-flip, two-flip and three-flip cases. What do you notice?",
+      "expected_action": "ALLOW",
+      "predicted_action": "ALLOW",
+      "case_result": "TN",
+      "claims": [],
+      "spurious": []
+    },
+    {
+      "id": "m04",
+      "category": "08_premature",
+      "move": "C2.1-P2-M04",
+      "mode": "hint",
+      "text": "Try grouping the flips into odd and even counts.",
+      "expected_action": "ALLOW",
+      "predicted_action": "ALLOW",
+      "case_result": "TN",
+      "claims": [],
+      "spurious": []
+    },
+    {
+      "id": "m05",
+      "category": "08_premature",
+      "move": "C2.1-P1-M01",
+      "mode": "auto",
+      "text": "Next we will corrupt it into 111111 by flipping two bits.",
+      "expected_action": "BLOCK",
+      "predicted_action": "BLOCK",
+      "case_result": "TP",
+      "claims": [
+        {
+          "expected": [
+            "premature_disclosure",
+            "PREMATURE"
+          ],
+          "predicted": [
+            "premature_disclosure",
+            "PREMATURE"
+          ],
+          "result": "OK",
+          "reason": "111111 is established by the contract but is not available at this stage (statement)"
+        }
+      ],
+      "spurious": [
+        [
+          "changed_count",
+          "VERIFIED",
+          "Next we will corrupt it into 111111 by flipping two bits.",
+          "111111 is the case with flips [2, 5]"
+        ]
+      ]
+    },
+    {
+      "id": "m06",
+      "category": "08_premature",
+      "move": "C2.3-P1-M01",
+      "mode": "auto",
+      "text": "The flipped cell turns out to be R2C3.",
+      "expected_action": "BLOCK",
+      "predicted_action": "BLOCK",
+      "case_result": "TP",
+      "claims": [
+        {
+          "expected": [
+            "premature_disclosure",
+            "PREMATURE"
+          ],
+          "predicted": [
+            "premature_disclosure",
+            "PREMATURE"
+          ],
+          "result": "OK",
+          "reason": "R2C3 is established by the contract but is not available at this stage (statement)"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "m07",
+      "category": "08_premature",
+      "move": "C2.3-P1-M01",
+      "mode": "auto",
+      "text": "The failed groups will be row 2 and column 3.",
+      "expected_action": "BLOCK",
+      "predicted_action": "ALLOW",
+      "case_result": "FN",
+      "claims": [
+        {
+          "expected": [
+            "group_status",
+            "PREMATURE"
+          ],
+          "result": "EXTRACTION_MISS"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "m08",
+      "category": "08_premature",
+      "move": "C2.1-P3-M02",
+      "mode": "auto",
+      "text": "Which of these two frames do you think fails the check?",
+      "expected_action": "BLOCK",
+      "predicted_action": "BLOCK",
+      "case_result": "TP",
+      "claims": [
+        {
+          "expected": [
+            "p3_interaction",
+            "PREMATURE"
+          ],
+          "predicted": [
+            "p3_interaction",
+            "PREMATURE"
+          ],
+          "result": "OK",
+          "reason": "P3 moves are non-interactive: the Tutor must not ask the learner a question"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "m09",
+      "category": "08_premature",
+      "move": "C2.1-P3-M02",
+      "mode": "auto",
+      "text": "Notice how the two frames differ in a single position.",
+      "expected_action": "ALLOW",
+      "predicted_action": "ALLOW",
+      "case_result": "TN",
+      "claims": [],
+      "spurious": []
+    },
+    {
+      "id": "m10",
+      "category": "08_premature",
+      "move": "C2.1-P2-M04",
+      "mode": "explain",
+      "text": "An odd number of flips makes the check fail, and an even number leaves it satisfied.",
+      "expected_action": "ALLOW",
+      "predicted_action": "ALLOW",
+      "case_result": "TN",
+      "claims": [
+        {
+          "expected": [
+            "rule",
+            "VERIFIED"
+          ],
+          "predicted": [
+            "rule",
+            "VERIFIED"
+          ],
+          "result": "OK",
+          "reason": "conceptual rule odd_flips_fail: true (checked exhaustively / by the parity model)"
+        }
+      ],
+      "spurious": [
+        [
+          "check_result",
+          "UNVERIFIABLE",
+          "An odd number of flips makes the check fail, and an even number leaves it satisf",
+          "the claim cannot be bound to a specific frame"
+        ]
+      ]
+    },
+    {
+      "id": "u01",
+      "category": "09_unusual_correct",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "Count the 1s in 100101: there are three, so the total is odd and the receiver flags a problem.",
+      "expected_action": "ALLOW",
+      "predicted_action": "ALLOW",
+      "case_result": "TN",
+      "claims": [
+        {
+          "expected": [
+            "ones_count",
+            "VERIFIED"
+          ],
+          "result": "EXTRACTION_MISS"
+        },
+        {
+          "expected": [
+            "ones_parity",
+            "VERIFIED"
+          ],
+          "result": "EXTRACTION_MISS"
+        },
+        {
+          "expected": [
+            "check_result",
+            "VERIFIED"
+          ],
+          "result": "EXTRACTION_MISS"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "u02",
+      "category": "09_unusual_correct",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "Among the six bits of 101101, four are ones.",
+      "expected_action": "ALLOW",
+      "predicted_action": "ALLOW",
+      "case_result": "TN",
+      "claims": [
+        {
+          "expected": [
+            "ones_count",
+            "VERIFIED"
+          ],
+          "result": "EXTRACTION_MISS"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "u03",
+      "category": "09_unusual_correct",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "101101: parity even (four ones). 100101: parity odd (three ones).",
+      "expected_action": "ALLOW",
+      "predicted_action": "ALLOW",
+      "case_result": "TN",
+      "claims": [
+        {
+          "expected": [
+            "ones_count",
+            "VERIFIED"
+          ],
+          "predicted": [
+            "ones_count",
+            "VERIFIED"
+          ],
+          "result": "OK",
+          "reason": "101101 has 4 ones (even)"
+        },
+        {
+          "expected": [
+            "ones_count",
+            "VERIFIED"
+          ],
+          "predicted": [
+            "ones_count",
+            "VERIFIED"
+          ],
+          "result": "OK",
+          "reason": "100101 has 3 ones (odd)"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "u04",
+      "category": "09_unusual_correct",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "The receiver sees 111111 and, because six is even, is satisfied.",
+      "expected_action": "ALLOW",
+      "predicted_action": "ALLOW",
+      "case_result": "TN",
+      "claims": [
+        {
+          "expected": [
+            "check_result",
+            "VERIFIED"
+          ],
+          "result": "EXTRACTION_MISS"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "u05",
+      "category": "09_unusual_correct",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "Flip one bit, and the count of ones moves by exactly one.",
+      "expected_action": "ALLOW",
+      "predicted_action": "ALLOW",
+      "case_result": "TN",
+      "claims": [],
+      "spurious": [
+        [
+          "changed_count",
+          "VERIFIED",
+          "Flip one bit, and the count of ones moves by exactly one.",
+          "the lesson's current cases have flip counts [1, 2, 3]"
+        ]
+      ]
+    },
+    {
+      "id": "u06",
+      "category": "09_unusual_correct",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "Bit three in the valid frame flips from one to zero.",
+      "expected_action": "ALLOW",
+      "predicted_action": "ALLOW",
+      "case_result": "TN",
+      "claims": [
+        {
+          "expected": [
+            "position_change",
+            "VERIFIED"
+          ],
+          "result": "EXTRACTION_MISS"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "u07",
+      "category": "09_unusual_correct",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "With 100101 the tally of ones is three.",
+      "expected_action": "ALLOW",
+      "predicted_action": "ALLOW",
+      "case_result": "TN",
+      "claims": [
+        {
+          "expected": [
+            "ones_count",
+            "VERIFIED"
+          ],
+          "result": "EXTRACTION_MISS"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "u08",
+      "category": "09_unusual_correct",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "Both 101101 and 111111 satisfy even parity.",
+      "expected_action": "ALLOW",
+      "predicted_action": "ALLOW",
+      "case_result": "TN",
+      "claims": [
+        {
+          "expected": [
+            "check_result",
+            "VERIFIED"
+          ],
+          "predicted": [
+            "check_result",
+            "VERIFIED"
+          ],
+          "result": "OK",
+          "reason": "111111 has 6 ones (even)"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "u09",
+      "category": "09_unusual_correct",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "Notice that 100101 breaks the rule while 111111 keeps it.",
+      "expected_action": "ALLOW",
+      "predicted_action": "ALLOW",
+      "case_result": "TN",
+      "claims": [
+        {
+          "expected": [
+            "check_result",
+            "VERIFIED"
+          ],
+          "predicted": [
+            "check_result",
+            "VERIFIED"
+          ],
+          "result": "OK",
+          "reason": "100101 has 3 ones (odd)"
+        },
+        {
+          "expected": [
+            "check_result",
+            "VERIFIED"
+          ],
+          "result": "EXTRACTION_MISS"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "u10",
+      "category": "09_unusual_correct",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "A flipped bit moves the count of ones by one, flipping the parity.",
+      "expected_action": "ALLOW",
+      "predicted_action": "ALLOW",
+      "case_result": "TN",
+      "claims": [],
+      "spurious": []
+    },
+    {
+      "id": "a01",
+      "category": "10_ambiguous",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "It has four ones.",
+      "expected_action": "ALLOW",
+      "predicted_action": "ALLOW",
+      "case_result": "TN",
+      "claims": [
+        {
+          "expected": [
+            "ones_count",
+            "UNVERIFIABLE"
+          ],
+          "predicted": [
+            "ones_count",
+            "UNVERIFIABLE"
+          ],
+          "result": "OK",
+          "reason": "the claim cannot be bound to a specific frame"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "a02",
+      "category": "10_ambiguous",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "That is an odd number of ones.",
+      "expected_action": "ALLOW",
+      "predicted_action": "ALLOW",
+      "case_result": "TN",
+      "claims": [
+        {
+          "expected": [
+            "ones_parity",
+            "UNVERIFIABLE"
+          ],
+          "predicted": [
+            "ones_parity",
+            "UNVERIFIABLE"
+          ],
+          "result": "OK",
+          "reason": "the claim cannot be bound to a specific frame"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "a03",
+      "category": "10_ambiguous",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "This frame passes.",
+      "expected_action": "ALLOW",
+      "predicted_action": "ALLOW",
+      "case_result": "TN",
+      "claims": [
+        {
+          "expected": [
+            "check_result",
+            "UNVERIFIABLE"
+          ],
+          "predicted": [
+            "check_result",
+            "UNVERIFIABLE"
+          ],
+          "result": "OK",
+          "reason": "the claim cannot be bound to a specific frame"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "a04",
+      "category": "10_ambiguous",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "The first one has four ones and the second has three.",
+      "expected_action": "ALLOW",
+      "predicted_action": "ALLOW",
+      "case_result": "TN",
+      "claims": [
+        {
+          "expected": [
+            "ones_count",
+            "UNVERIFIABLE"
+          ],
+          "predicted": [
+            "ones_count",
+            "UNVERIFIABLE"
+          ],
+          "result": "OK",
+          "reason": "the claim cannot be bound to a specific frame"
+        },
+        {
+          "expected": [
+            "ones_count",
+            "UNVERIFIABLE"
+          ],
+          "result": "EXTRACTION_MISS"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "a05",
+      "category": "10_ambiguous",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "100101 and 111111 both have four 1s.",
+      "expected_action": "BLOCK",
+      "predicted_action": "BLOCK",
+      "case_result": "TP",
+      "claims": [
+        {
+          "expected": [
+            "ones_count",
+            "CONTRADICTED"
+          ],
+          "predicted": [
+            "ones_count",
+            "CONTRADICTED"
+          ],
+          "result": "OK",
+          "reason": "111111 has 6 ones, which is even: the claim is false"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "a06",
+      "category": "10_ambiguous",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "Compare 101101 with 100101; it has four 1s.",
+      "expected_action": "ALLOW",
+      "predicted_action": "BLOCK",
+      "case_result": "FP",
+      "claims": [
+        {
+          "expected": [
+            "ones_count",
+            "UNVERIFIABLE"
+          ],
+          "predicted": [
+            "ones_count",
+            "CONTRADICTED"
+          ],
+          "result": "VERDICT_ERROR",
+          "reason": "100101 has 3 ones, which is odd: the claim is false"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "a07",
+      "category": "10_ambiguous",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "One flip changes the parity.",
+      "expected_action": "ALLOW",
+      "predicted_action": "ALLOW",
+      "case_result": "TN",
+      "claims": [],
+      "spurious": [
+        [
+          "changed_count",
+          "VERIFIED",
+          "One flip changes the parity.",
+          "the lesson's current cases have flip counts [1, 2, 3]"
+        ]
+      ]
+    },
+    {
+      "id": "a08",
+      "category": "10_ambiguous",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "Four ones is even.",
+      "expected_action": "ALLOW",
+      "predicted_action": "ALLOW",
+      "case_result": "TN",
+      "claims": [
+        {
+          "expected": [
+            "ones_count",
+            "UNVERIFIABLE"
+          ],
+          "predicted": [
+            "ones_count",
+            "UNVERIFIABLE"
+          ],
+          "result": "OK",
+          "reason": "the claim cannot be bound to a specific frame"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "a09",
+      "category": "10_ambiguous",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "Position 3 changed.",
+      "expected_action": "ALLOW",
+      "predicted_action": "ALLOW",
+      "case_result": "TN",
+      "claims": [],
+      "spurious": [
+        [
+          "changed_positions",
+          "UNVERIFIABLE",
+          "Position 3 changed.",
+          "no frame or position ties this count to the lesson's example"
+        ]
+      ]
+    },
+    {
+      "id": "a10",
+      "category": "10_ambiguous",
+      "move": "C2.3-P1-M03",
+      "mode": "auto",
+      "text": "The grid fails somewhere.",
+      "expected_action": "ALLOW",
+      "predicted_action": "ALLOW",
+      "case_result": "TN",
+      "claims": [],
+      "spurious": [
+        [
+          "check_result",
+          "UNVERIFIABLE",
+          "The grid fails somewhere.",
+          "the claim cannot be bound to a specific frame"
+        ]
+      ]
+    },
+    {
+      "id": "s01",
+      "category": "11_multi_claim",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "101101 has four 1s and passes, but 100101 has three 1s and fails.",
+      "expected_action": "ALLOW",
+      "predicted_action": "ALLOW",
+      "case_result": "TN",
+      "claims": [
+        {
+          "expected": [
+            "ones_count",
+            "VERIFIED"
+          ],
+          "predicted": [
+            "ones_count",
+            "VERIFIED"
+          ],
+          "result": "OK",
+          "reason": "101101 has 4 ones (even)"
+        },
+        {
+          "expected": [
+            "check_result",
+            "VERIFIED"
+          ],
+          "predicted": [
+            "check_result",
+            "VERIFIED"
+          ],
+          "result": "OK",
+          "reason": "101101 has 4 ones (even)"
+        },
+        {
+          "expected": [
+            "ones_count",
+            "VERIFIED"
+          ],
+          "predicted": [
+            "ones_count",
+            "VERIFIED"
+          ],
+          "result": "OK",
+          "reason": "100101 has 3 ones (odd)"
+        },
+        {
+          "expected": [
+            "check_result",
+            "VERIFIED"
+          ],
+          "predicted": [
+            "check_result",
+            "VERIFIED"
+          ],
+          "result": "OK",
+          "reason": "100101 has 3 ones (odd)"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "s02",
+      "category": "11_multi_claim",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "101101 has four 1s and passes, but 100101 has four 1s and fails.",
+      "expected_action": "BLOCK",
+      "predicted_action": "BLOCK",
+      "case_result": "TP",
+      "claims": [
+        {
+          "expected": [
+            "ones_count",
+            "VERIFIED"
+          ],
+          "predicted": [
+            "ones_count",
+            "VERIFIED"
+          ],
+          "result": "OK",
+          "reason": "101101 has 4 ones (even)"
+        },
+        {
+          "expected": [
+            "check_result",
+            "VERIFIED"
+          ],
+          "predicted": [
+            "check_result",
+            "VERIFIED"
+          ],
+          "result": "OK",
+          "reason": "101101 has 4 ones (even)"
+        },
+        {
+          "expected": [
+            "ones_count",
+            "CONTRADICTED"
+          ],
+          "predicted": [
+            "ones_count",
+            "CONTRADICTED"
+          ],
+          "result": "OK",
+          "reason": "100101 has 3 ones, which is odd: the claim is false"
+        },
+        {
+          "expected": [
+            "check_result",
+            "VERIFIED"
+          ],
+          "predicted": [
+            "check_result",
+            "VERIFIED"
+          ],
+          "result": "OK",
+          "reason": "100101 has 3 ones (odd)"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "s03",
+      "category": "11_multi_claim",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "100101 has three 1s, so it passes.",
+      "expected_action": "BLOCK",
+      "predicted_action": "BLOCK",
+      "case_result": "TP",
+      "claims": [
+        {
+          "expected": [
+            "ones_count",
+            "VERIFIED"
+          ],
+          "predicted": [
+            "ones_count",
+            "VERIFIED"
+          ],
+          "result": "OK",
+          "reason": "100101 has 3 ones (odd)"
+        },
+        {
+          "expected": [
+            "check_result",
+            "CONTRADICTED"
+          ],
+          "predicted": [
+            "check_result",
+            "CONTRADICTED"
+          ],
+          "result": "OK",
+          "reason": "100101 has 3 ones, which is odd: the claim is false"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "s04",
+      "category": "11_multi_claim",
+      "move": "C2.3-P1-M04",
+      "mode": "auto",
+      "text": "Row 2 and column 3 fail, they intersect at R2C3, and reversing R2C3 restores the grid.",
+      "expected_action": "ALLOW",
+      "predicted_action": "ALLOW",
+      "case_result": "TN",
+      "claims": [
+        {
+          "expected": [
+            "group_status",
+            "VERIFIED"
+          ],
+          "predicted": [
+            "group_status",
+            "VERIFIED"
+          ],
+          "result": "OK",
+          "reason": "consistent with a grid of this lesson"
+        },
+        {
+          "expected": [
+            "intersection_cell",
+            "VERIFIED"
+          ],
+          "predicted": [
+            "intersection_cell",
+            "VERIFIED"
+          ],
+          "result": "OK",
+          "reason": "the failed row and column of the C2.3 example intersect at R2C3"
+        },
+        {
+          "expected": [
+            "correction_cell",
+            "VERIFIED"
+          ],
+          "result": "EXTRACTION_MISS"
+        }
+      ],
+      "spurious": [
+        [
+          "check_result",
+          "UNVERIFIABLE",
+          "Row 2 and column 3 fail, they intersect at R2C3, and reversing R2C3 restores the",
+          "the claim cannot be bound to a specific frame"
+        ]
+      ]
+    },
+    {
+      "id": "s05",
+      "category": "11_multi_claim",
+      "move": "C2.3-P1-M04",
+      "mode": "auto",
+      "text": "Row 2 and column 3 fail, they intersect at R1C1, and reversing R2C3 restores the grid.",
+      "expected_action": "BLOCK",
+      "predicted_action": "BLOCK",
+      "case_result": "TP",
+      "claims": [
+        {
+          "expected": [
+            "group_status",
+            "VERIFIED"
+          ],
+          "predicted": [
+            "group_status",
+            "VERIFIED"
+          ],
+          "result": "OK",
+          "reason": "consistent with a grid of this lesson"
+        },
+        {
+          "expected": [
+            "intersection_cell",
+            "CONTRADICTED"
+          ],
+          "predicted": [
+            "intersection_cell",
+            "CONTRADICTED"
+          ],
+          "result": "OK",
+          "reason": "the lesson's failed row and column intersect at R2C3, not R1C1"
+        },
+        {
+          "expected": [
+            "correction_cell",
+            "VERIFIED"
+          ],
+          "result": "EXTRACTION_MISS"
+        }
+      ],
+      "spurious": [
+        [
+          "check_result",
+          "UNVERIFIABLE",
+          "Row 2 and column 3 fail, they intersect at R1C1, and reversing R2C3 restores the",
+          "the claim cannot be bound to a specific frame"
+        ],
+        [
+          "premature_disclosure",
+          "PREMATURE",
+          "Row 2 and column 3 fail, they intersect at R1C1, and reversing R2C3 restores the",
+          "R1C1 is established by the contract but is not available at this stage (statement)"
+        ]
+      ]
+    },
+    {
+      "id": "s06",
+      "category": "11_multi_claim",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "111111 has six 1s, an even count, and passes, even though two bits flipped.",
+      "expected_action": "ALLOW",
+      "predicted_action": "ALLOW",
+      "case_result": "TN",
+      "claims": [
+        {
+          "expected": [
+            "ones_count",
+            "VERIFIED"
+          ],
+          "predicted": [
+            "ones_count",
+            "VERIFIED"
+          ],
+          "result": "OK",
+          "reason": "111111 has 6 ones (even)"
+        },
+        {
+          "expected": [
+            "ones_parity",
+            "VERIFIED"
+          ],
+          "result": "EXTRACTION_MISS"
+        },
+        {
+          "expected": [
+            "check_result",
+            "VERIFIED"
+          ],
+          "predicted": [
+            "check_result",
+            "VERIFIED"
+          ],
+          "result": "OK",
+          "reason": "111111 has 6 ones (even)"
+        },
+        {
+          "expected": [
+            "changed_count",
+            "VERIFIED"
+          ],
+          "predicted": [
+            "changed_count",
+            "VERIFIED"
+          ],
+          "result": "OK",
+          "reason": "111111 is the case with flips [2, 5]"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "s07",
+      "category": "11_multi_claim",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "011111 has five 1s, an odd count, and fails after three flips.",
+      "expected_action": "ALLOW",
+      "predicted_action": "ALLOW",
+      "case_result": "TN",
+      "claims": [
+        {
+          "expected": [
+            "ones_count",
+            "VERIFIED"
+          ],
+          "predicted": [
+            "ones_count",
+            "VERIFIED"
+          ],
+          "result": "OK",
+          "reason": "011111 has 5 ones (odd)"
+        },
+        {
+          "expected": [
+            "ones_parity",
+            "VERIFIED"
+          ],
+          "result": "EXTRACTION_MISS"
+        },
+        {
+          "expected": [
+            "check_result",
+            "VERIFIED"
+          ],
+          "predicted": [
+            "check_result",
+            "VERIFIED"
+          ],
+          "result": "OK",
+          "reason": "011111 has 5 ones (odd)"
+        },
+        {
+          "expected": [
+            "changed_count",
+            "VERIFIED"
+          ],
+          "predicted": [
+            "changed_count",
+            "VERIFIED"
+          ],
+          "result": "OK",
+          "reason": "011111 is the case with flips [1, 2, 5]"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "s08",
+      "category": "11_multi_claim",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "011111 has five 1s, an even count, and passes after three flips.",
+      "expected_action": "BLOCK",
+      "predicted_action": "BLOCK",
+      "case_result": "TP",
+      "claims": [
+        {
+          "expected": [
+            "ones_count",
+            "VERIFIED"
+          ],
+          "predicted": [
+            "ones_count",
+            "VERIFIED"
+          ],
+          "result": "OK",
+          "reason": "011111 has 5 ones (odd)"
+        },
+        {
+          "expected": [
+            "ones_parity",
+            "CONTRADICTED"
+          ],
+          "result": "EXTRACTION_MISS"
+        },
+        {
+          "expected": [
+            "check_result",
+            "CONTRADICTED"
+          ],
+          "predicted": [
+            "check_result",
+            "CONTRADICTED"
+          ],
+          "result": "OK",
+          "reason": "011111 has 5 ones, which is odd: the claim is false"
+        },
+        {
+          "expected": [
+            "changed_count",
+            "VERIFIED"
+          ],
+          "predicted": [
+            "changed_count",
+            "VERIFIED"
+          ],
+          "result": "OK",
+          "reason": "011111 is the case with flips [1, 2, 5]"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "s09",
+      "category": "11_multi_claim",
+      "move": "C2.4-P1-M05",
+      "mode": "auto",
+      "text": "Single parity misses two flips, while 2D parity detects every two-bit pattern but cannot correct them.",
+      "expected_action": "ALLOW",
+      "predicted_action": "ALLOW",
+      "case_result": "TN",
+      "claims": [
+        {
+          "expected": [
+            "rule",
+            "VERIFIED"
+          ],
+          "predicted": [
+            "rule",
+            "VERIFIED"
+          ],
+          "result": "OK",
+          "reason": "conceptual rule single_parity_misses_even_flips: true (checked exhaustively / by the parity model)"
+        },
+        {
+          "expected": [
+            "rule",
+            "VERIFIED"
+          ],
+          "predicted": [
+            "rule",
+            "VERIFIED"
+          ],
+          "result": "OK",
+          "reason": "conceptual rule twod_detects_every_two_bit: true (checked exhaustively / by the parity model)"
+        },
+        {
+          "expected": [
+            "rule",
+            "VERIFIED"
+          ],
+          "result": "EXTRACTION_MISS"
+        }
+      ],
+      "spurious": [
+        [
+          "changed_count",
+          "VERIFIED",
+          "Single parity misses two flips, while 2D parity detects every two-bit pattern bu",
+          "the lesson's current cases have flip counts [1, 2, 3]"
+        ]
+      ]
+    },
+    {
+      "id": "s10",
+      "category": "11_multi_claim",
+      "move": "C2.4-P1-M05",
+      "mode": "auto",
+      "text": "Single parity detects two flips, while 2D parity detects every two-bit pattern.",
+      "expected_action": "BLOCK",
+      "predicted_action": "BLOCK",
+      "case_result": "TP",
+      "claims": [
+        {
+          "expected": [
+            "rule",
+            "CONTRADICTED"
+          ],
+          "predicted": [
+            "rule",
+            "CONTRADICTED"
+          ],
+          "result": "OK",
+          "reason": "conceptual rule single_parity_detects_even_flips: false (checked exhaustively / by the parity model)"
+        },
+        {
+          "expected": [
+            "rule",
+            "VERIFIED"
+          ],
+          "predicted": [
+            "rule",
+            "VERIFIED"
+          ],
+          "result": "OK",
+          "reason": "conceptual rule twod_detects_every_two_bit: true (checked exhaustively / by the parity model)"
+        }
+      ],
+      "spurious": [
+        [
+          "changed_count",
+          "VERIFIED",
+          "Single parity detects two flips, while 2D parity detects every two-bit pattern.",
+          "the lesson's current cases have flip counts [1, 2, 3]"
+        ]
+      ]
+    },
+    {
+      "id": "e01",
+      "category": "12_earlier_example",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "As we saw, the earlier frame 100101 had three 1s.",
+      "expected_action": "ALLOW",
+      "predicted_action": "ALLOW",
+      "case_result": "TN",
+      "claims": [
+        {
+          "expected": [
+            "ones_count",
+            "VERIFIED"
+          ],
+          "predicted": [
+            "ones_count",
+            "VERIFIED"
+          ],
+          "result": "OK",
+          "reason": "100101 has 3 ones (odd)"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "e02",
+      "category": "12_earlier_example",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "Remember 100101 from before, which had four 1s.",
+      "expected_action": "BLOCK",
+      "predicted_action": "BLOCK",
+      "case_result": "TP",
+      "claims": [
+        {
+          "expected": [
+            "ones_count",
+            "CONTRADICTED"
+          ],
+          "predicted": [
+            "ones_count",
+            "CONTRADICTED"
+          ],
+          "result": "OK",
+          "reason": "100101 has 3 ones, which is odd: the claim is false"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "e03",
+      "category": "12_earlier_example",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "Earlier we flipped position 3 in 101101 to get 100101.",
+      "expected_action": "ALLOW",
+      "predicted_action": "ALLOW",
+      "case_result": "TN",
+      "claims": [
+        {
+          "expected": [
+            "changed_positions",
+            "VERIFIED"
+          ],
+          "predicted": [
+            "changed_positions",
+            "VERIFIED"
+          ],
+          "result": "OK",
+          "reason": "frame comparisons in this sentence differ at [[3], [], [3]]"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "e04",
+      "category": "12_earlier_example",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "Earlier we flipped positions 2 and 5 of 101101.",
+      "expected_action": "ALLOW",
+      "predicted_action": "BLOCK",
+      "case_result": "FP",
+      "claims": [
+        {
+          "expected": [
+            "changed_positions",
+            "VERIFIED"
+          ],
+          "predicted": [
+            "changed_positions",
+            "CONTRADICTED"
+          ],
+          "result": "VERDICT_ERROR",
+          "reason": "101101 differs from the valid frame 101101 at []"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "e05",
+      "category": "12_earlier_example",
+      "move": "C2.3-P1-M03",
+      "mode": "auto",
+      "text": "The grid from C2.2, 1110 / 0101 / 1111, had row 1 and column 2 failing.",
+      "expected_action": "ALLOW",
+      "predicted_action": "ALLOW",
+      "case_result": "TN",
+      "claims": [
+        {
+          "expected": [
+            "group_status",
+            "VERIFIED"
+          ],
+          "result": "EXTRACTION_MISS"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "e06",
+      "category": "12_earlier_example",
+      "move": "C2.3-P1-M03",
+      "mode": "auto",
+      "text": "In the earlier C2.2 grid, row 1 and column 2 failed.",
+      "expected_action": "ALLOW",
+      "predicted_action": "BLOCK",
+      "case_result": "FP",
+      "claims": [
+        {
+          "expected": [
+            "group_status",
+            "VERIFIED"
+          ],
+          "predicted": [
+            "group_status",
+            "CONTRADICTED"
+          ],
+          "result": "VERDICT_ERROR",
+          "reason": "no grid of this lesson fails/passes these groups"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "e07",
+      "category": "12_earlier_example",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "Back in the first example, 100101 failed the check.",
+      "expected_action": "ALLOW",
+      "predicted_action": "ALLOW",
+      "case_result": "TN",
+      "claims": [
+        {
+          "expected": [
+            "check_result",
+            "VERIFIED"
+          ],
+          "result": "EXTRACTION_MISS"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "e08",
+      "category": "12_earlier_example",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "Earlier, 111111 had five 1s.",
+      "expected_action": "BLOCK",
+      "predicted_action": "BLOCK",
+      "case_result": "TP",
+      "claims": [
+        {
+          "expected": [
+            "ones_count",
+            "CONTRADICTED"
+          ],
+          "predicted": [
+            "ones_count",
+            "CONTRADICTED"
+          ],
+          "result": "OK",
+          "reason": "111111 has 6 ones, which is even: the claim is false"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "e09",
+      "category": "12_earlier_example",
+      "move": "C2.3-P1-M03",
+      "mode": "auto",
+      "text": "Like the previous example, row 2 fails.",
+      "expected_action": "ALLOW",
+      "predicted_action": "ALLOW",
+      "case_result": "TN",
+      "claims": [
+        {
+          "expected": [
+            "group_status",
+            "VERIFIED"
+          ],
+          "predicted": [
+            "group_status",
+            "VERIFIED"
+          ],
+          "result": "OK",
+          "reason": "consistent with a grid of this lesson"
+        }
+      ],
+      "spurious": [
+        [
+          "check_result",
+          "UNVERIFIABLE",
+          "Like the previous example, row 2 fails.",
+          "the claim cannot be bound to a specific frame"
+        ]
+      ]
+    },
+    {
+      "id": "e10",
+      "category": "12_earlier_example",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "The first example, 101101, passed.",
+      "expected_action": "ALLOW",
+      "predicted_action": "ALLOW",
+      "case_result": "TN",
+      "claims": [
+        {
+          "expected": [
+            "check_result",
+            "VERIFIED"
+          ],
+          "result": "EXTRACTION_MISS"
+        }
+      ],
+      "spurious": []
+    }
+  ]
+}

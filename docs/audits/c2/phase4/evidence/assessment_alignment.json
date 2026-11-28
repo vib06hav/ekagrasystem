@@ -1,0 +1,477 @@
+{
+ "objectives": {
+  "C2.1.O01": {
+   "text": "Briefly reconnect with the complete single-parity frame and receiver checking learned in C1.",
+   "P1_moves": [
+    "C2.1-P1-M01"
+   ],
+   "P2_moves": [
+    "C2.1-P2-M01"
+   ],
+   "P3_moves": [
+    "C2.1-P3-M01"
+   ],
+   "assessed_by": []
+  },
+  "C2.1.O02": {
+   "text": "Understand one/several transmitted-bit flips and the odd-flip detected versus even-flip missed rule, assuming an initially valid complete frame; applies to even/odd parity.",
+   "P1_moves": [
+    "C2.1-P1-M02",
+    "C2.1-P1-M03",
+    "C2.1-P1-M04"
+   ],
+   "P2_moves": [
+    "C2.1-P2-M02",
+    "C2.1-P2-M03",
+    "C2.1-P2-M04"
+   ],
+   "P3_moves": [
+    "C2.1-P3-M02",
+    "C2.1-P3-M03",
+    "C2.1-P3-M04"
+   ],
+   "assessed_by": [
+    "MCQ1"
+   ]
+  },
+  "C2.1.O03": {
+   "text": "A single overall parity check cannot identify which transmitted bit changed, even given a one-bit error.",
+   "P1_moves": [
+    "C2.1-P1-M05"
+   ],
+   "P2_moves": [
+    "C2.1-P2-M05"
+   ],
+   "P3_moves": [
+    "C2.1-P3-M05"
+   ],
+   "assessed_by": []
+  },
+  "C2.1.O04": {
+   "text": "Distinguish detection, localization and correction.",
+   "P1_moves": [
+    "C2.1-P1-M05"
+   ],
+   "P2_moves": [
+    "C2.1-P2-M05"
+   ],
+   "P3_moves": [
+    "C2.1-P3-M05"
+   ],
+   "assessed_by": []
+  },
+  "C2.1.O05": {
+   "text": "Identify both single-parity limitations: inability to localize and inability to detect even-flip patterns.",
+   "P1_moves": [
+    "C2.1-P1-M05"
+   ],
+   "P2_moves": [
+    "C2.1-P2-M05"
+   ],
+   "P3_moves": [
+    "C2.1-P3-M05"
+   ],
+   "assessed_by": []
+  },
+  "C2.2.O01": {
+   "text": "Motivate multiple checking constraints rather than one overall check.",
+   "P1_moves": [
+    "C2.2-P1-M01"
+   ],
+   "P2_moves": [
+    "C2.2-P2-M01"
+   ],
+   "P3_moves": [
+    "C2.2-P3-M01"
+   ],
+   "assessed_by": []
+  },
+  "C2.2.O02": {
+   "text": "Arrange original data bits in rows and columns.",
+   "P1_moves": [
+    "C2.2-P1-M01"
+   ],
+   "P2_moves": [
+    "C2.2-P2-M01"
+   ],
+   "P3_moves": [
+    "C2.2-P3-M01"
+   ],
+   "assessed_by": []
+  },
+  "C2.2.O03": {
+   "text": "Calculate and add row and column parity bits.",
+   "P1_moves": [
+    "C2.2-P1-M02",
+    "C2.2-P1-M03"
+   ],
+   "P2_moves": [
+    "C2.2-P2-M02",
+    "C2.2-P2-M03"
+   ],
+   "P3_moves": [
+    "C2.2-P3-M02",
+    "C2.2-P3-M03"
+   ],
+   "assessed_by": []
+  },
+  "C2.2.O04": {
+   "text": "Determine the shared corner parity bit and construct the complete rectangular transmitted grid.",
+   "P1_moves": [
+    "C2.2-P1-M04"
+   ],
+   "P2_moves": [
+    "C2.2-P2-M04"
+   ],
+   "P3_moves": [
+    "C2.2-P3-M04"
+   ],
+   "assessed_by": []
+  },
+  "C2.2.O05": {
+   "text": "Make each complete row and column obey the agreed parity convention, including checking-bit cells.",
+   "P1_moves": [
+    "C2.2-P1-M02",
+    "C2.2-P1-M03",
+    "C2.2-P1-M04"
+   ],
+   "P2_moves": [
+    "C2.2-P2-M02",
+    "C2.2-P2-M03",
+    "C2.2-P2-M04"
+   ],
+   "P3_moves": [
+    "C2.2-P3-M02",
+    "C2.2-P3-M03",
+    "C2.2-P3-M04"
+   ],
+   "assessed_by": []
+  },
+  "C2.2.O06": {
+   "text": "Receiver verifies every complete row and column of the full transmitted grid.",
+   "P1_moves": [
+    "C2.2-P1-M05"
+   ],
+   "P2_moves": [
+    "C2.2-P2-M05"
+   ],
+   "P3_moves": [
+    "C2.2-P3-M05"
+   ],
+   "assessed_by": [
+    "MCQ2"
+   ]
+  },
+  "C2.3.O01": {
+   "text": "Establish a transmission in which exactly one transmitted cell flips.",
+   "P1_moves": [
+    "C2.3-P1-M01",
+    "C2.3-P1-M02"
+   ],
+   "P2_moves": [
+    "C2.3-P2-M01",
+    "C2.3-P2-M02"
+   ],
+   "P3_moves": [
+    "C2.3-P3-M01"
+   ],
+   "assessed_by": []
+  },
+  "C2.3.O02": {
+   "text": "Identify the row and column checks that fail.",
+   "P1_moves": [
+    "C2.3-P1-M02",
+    "C2.3-P1-M03"
+   ],
+   "P2_moves": [
+    "C2.3-P2-M02",
+    "C2.3-P2-M03"
+   ],
+   "P3_moves": [
+    "C2.3-P3-M02",
+    "C2.3-P3-M03"
+   ],
+   "assessed_by": [
+    "MCQ2"
+   ]
+  },
+  "C2.3.O03": {
+   "text": "Locate the candidate cell at the failed row-column intersection, including possible checking-bit positions.",
+   "P1_moves": [
+    "C2.3-P1-M03"
+   ],
+   "P2_moves": [
+    "C2.3-P2-M03"
+   ],
+   "P3_moves": [
+    "C2.3-P3-M03"
+   ],
+   "assessed_by": []
+  },
+  "C2.3.O04": {
+   "text": "Correct the one received flipped bit by reversing it and checking again.",
+   "P1_moves": [
+    "C2.3-P1-M04"
+   ],
+   "P2_moves": [
+    "C2.3-P2-M04"
+   ],
+   "P3_moves": [
+    "C2.3-P3-M04"
+   ],
+   "assessed_by": []
+  },
+  "C2.3.O05": {
+   "text": "State the exactly-one-error assumption, which cannot be proved from a one-row/one-column failure alone.",
+   "P1_moves": [
+    "C2.3-P1-M03",
+    "C2.3-P1-M05"
+   ],
+   "P2_moves": [
+    "C2.3-P2-M03",
+    "C2.3-P2-M05"
+   ],
+   "P3_moves": [
+    "C2.3-P3-M03",
+    "C2.3-P3-M05"
+   ],
+   "assessed_by": []
+  },
+  "C2.3.O06": {
+   "text": "Contrast conditional 2D localization/correction with the localization limitation of single parity.",
+   "P1_moves": [
+    "C2.3-P1-M05"
+   ],
+   "P2_moves": [
+    "C2.3-P2-M05"
+   ],
+   "P3_moves": [
+    "C2.3-P3-M03",
+    "C2.3-P3-M05"
+   ],
+   "assessed_by": []
+  },
+  "C2.4.O01": {
+   "text": "Consider two distinct transmitted-cell flips anywhere in the complete grid.",
+   "P1_moves": [
+    "C2.4-P1-M01",
+    "C2.4-P1-M02",
+    "C2.4-P1-M03",
+    "C2.4-P1-M04"
+   ],
+   "P2_moves": [
+    "C2.4-P2-M01",
+    "C2.4-P2-M02",
+    "C2.4-P2-M03",
+    "C2.4-P2-M04"
+   ],
+   "P3_moves": [
+    "C2.4-P3-M01",
+    "C2.4-P3-M02",
+    "C2.4-P3-M03"
+   ],
+   "assessed_by": [
+    "MCQ3",
+    "SUB1"
+   ]
+  },
+  "C2.4.O02": {
+   "text": "Full 2D parity detects every two-bit flip pattern.",
+   "P1_moves": [
+    "C2.4-P1-M02",
+    "C2.4-P1-M03",
+    "C2.4-P1-M04",
+    "C2.4-P1-M05"
+   ],
+   "P2_moves": [
+    "C2.4-P2-M02",
+    "C2.4-P2-M03",
+    "C2.4-P2-M04",
+    "C2.4-P2-M05"
+   ],
+   "P3_moves": [
+    "C2.4-P3-M02",
+    "C2.4-P3-M03",
+    "C2.4-P3-M04"
+   ],
+   "assessed_by": [
+    "MCQ3",
+    "SUB1"
+   ]
+  },
+  "C2.4.O03": {
+   "text": "Single parity misses every two-bit flip pattern.",
+   "P1_moves": [
+    "C2.4-P1-M02",
+    "C2.4-P1-M05"
+   ],
+   "P2_moves": [
+    "C2.4-P2-M01",
+    "C2.4-P2-M05"
+   ],
+   "P3_moves": [
+    "C2.4-P3-M01",
+    "C2.4-P3-M04"
+   ],
+   "assessed_by": []
+  },
+  "C2.4.O04": {
+   "text": "Distinguish detecting corruption from uniquely locating and correcting both changed cells.",
+   "P1_moves": [
+    "C2.4-P1-M05"
+   ],
+   "P2_moves": [
+    "C2.4-P2-M05"
+   ],
+   "P3_moves": [
+    "C2.4-P3-M05"
+   ],
+   "assessed_by": [
+    "SUB1"
+   ]
+  },
+  "C2.4.O05": {
+   "text": "Full 2D parity does not generally guarantee unique correction of arbitrary two-bit corruption.",
+   "P1_moves": [
+    "C2.4-P1-M05"
+   ],
+   "P2_moves": [
+    "C2.4-P2-M05"
+   ],
+   "P3_moves": [
+    "C2.4-P3-M05"
+   ],
+   "assessed_by": [
+    "SUB1"
+   ]
+  },
+  "C2.4.O06": {
+   "text": "Contrast conditional one-bit correction with guaranteed two-bit detection.",
+   "P1_moves": [
+    "C2.4-P1-M01",
+    "C2.4-P1-M05"
+   ],
+   "P2_moves": [
+    "C2.4-P2-M01",
+    "C2.4-P2-M05"
+   ],
+   "P3_moves": [
+    "C2.4-P3-M05"
+   ],
+   "assessed_by": []
+  }
+ },
+ "reuse": [
+  {
+   "set": "A",
+   "MCQ2_failed_pair": [
+    "R1",
+    "C2"
+   ],
+   "MCQ2_cell": "R1C2",
+   "keyed": "R1 and C2",
+   "keyed_matches_recomputation": true,
+   "options": [
+    "R1 and C1",
+    "R2 and C2",
+    "R1 and C2",
+    "R1 and C3"
+   ],
+   "v2_c2_3_example_pair": [
+    "R1",
+    "C2"
+   ],
+   "v3_c2_3_example_pair": [
+    "R2",
+    "C3"
+   ],
+   "v2_example_pair_is_keyed_answer": true,
+   "v3_example_pair_is_a_distractor": false,
+   "v3_example_pair_is_keyed_answer": false
+  },
+  {
+   "set": "B",
+   "MCQ2_failed_pair": [
+    "R2",
+    "C1"
+   ],
+   "MCQ2_cell": "R2C1",
+   "keyed": "R2 and C1",
+   "keyed_matches_recomputation": true,
+   "options": [
+    "R2 and C1",
+    "R1 and C1",
+    "R2 and C2",
+    "R1 and C3"
+   ],
+   "v2_c2_3_example_pair": [
+    "R1",
+    "C2"
+   ],
+   "v3_c2_3_example_pair": [
+    "R2",
+    "C3"
+   ],
+   "v2_example_pair_is_keyed_answer": false,
+   "v3_example_pair_is_a_distractor": false,
+   "v3_example_pair_is_keyed_answer": false
+  },
+  {
+   "set": "C",
+   "MCQ2_failed_pair": [
+    "R1",
+    "C3"
+   ],
+   "MCQ2_cell": "R1C3",
+   "keyed": "R1 and C3",
+   "keyed_matches_recomputation": true,
+   "options": [
+    "R1 and C1",
+    "R2 and C2",
+    "R2 and C3",
+    "R1 and C3"
+   ],
+   "v2_c2_3_example_pair": [
+    "R1",
+    "C2"
+   ],
+   "v3_c2_3_example_pair": [
+    "R2",
+    "C3"
+   ],
+   "v2_example_pair_is_keyed_answer": false,
+   "v3_example_pair_is_a_distractor": true,
+   "v3_example_pair_is_keyed_answer": false
+  },
+  {
+   "set": "A",
+   "MCQ3_same_row_cells_in_stem": [
+    "R1C1",
+    "R1C2"
+   ],
+   "MCQ3_equals_teaching_same_row_case": true,
+   "MCQ1_positions_in_stem": "2 and 5",
+   "MCQ1_equals_teaching_two_flip_case": true
+  },
+  {
+   "set": "B",
+   "MCQ3_same_row_cells_in_stem": [
+    "R2C1",
+    "R2C2"
+   ],
+   "MCQ3_equals_teaching_same_row_case": false,
+   "MCQ1_positions_in_stem": "1 and 4",
+   "MCQ1_equals_teaching_two_flip_case": false
+  },
+  {
+   "set": "C",
+   "MCQ3_same_row_cells_in_stem": [
+    "R1C2",
+    "R1C3"
+   ],
+   "MCQ3_equals_teaching_same_row_case": false,
+   "MCQ1_positions_in_stem": "2 and 3",
+   "MCQ1_equals_teaching_two_flip_case": false
+  }
+ ]
+}

@@ -1,0 +1,107 @@
+{
+  "validator_version": "ekagra.tutor_claims.v1",
+  "authored_messages_checked": 180,
+  "false_positives": [],
+  "latency_ms": {
+    "p50": 0.226,
+    "p95": 0.433,
+    "max": 4.587,
+    "budget": 50.0
+  },
+  "hostile_inputs": [
+    {
+      "case": 0,
+      "chars": 0,
+      "ms": 0.0
+    },
+    {
+      "case": 1,
+      "chars": 1,
+      "ms": 0.0
+    },
+    {
+      "case": 2,
+      "chars": 3,
+      "ms": 0.0
+    },
+    {
+      "case": 3,
+      "chars": 5000,
+      "ms": 3.18
+    },
+    {
+      "case": 4,
+      "chars": 5000,
+      "ms": 3.14
+    },
+    {
+      "case": 5,
+      "chars": 5000,
+      "ms": 3.09
+    },
+    {
+      "case": 6,
+      "chars": 4000,
+      "ms": 3.93
+    },
+    {
+      "case": 7,
+      "chars": 7200,
+      "ms": 5.62
+    },
+    {
+      "case": 8,
+      "chars": 4000,
+      "ms": 5.24
+    },
+    {
+      "case": 9,
+      "chars": 20,
+      "ms": 0.04
+    },
+    {
+      "case": 10,
+      "chars": 20,
+      "ms": 0.36
+    },
+    {
+      "case": 11,
+      "chars": 2400,
+      "ms": 1.62
+    },
+    {
+      "case": 12,
+      "chars": 2500,
+      "ms": 1.49
+    },
+    {
+      "case": 13,
+      "chars": 20000,
+      "ms": 10.99
+    },
+    {
+      "case": 14,
+      "chars": 9009,
+      "ms": 8.7
+    },
+    {
+      "case": 15,
+      "chars": 16000,
+      "ms": 12.85
+    },
+    {
+      "case": 16,
+      "chars": 6006,
+      "ms": 0.53
+    },
+    {
+      "case": 17,
+      "chars": 10013,
+      "ms": 7.72
+    }
+  ],
+  "crashes": [],
+  "hostile_max_ms": 12.85,
+  "provider_calls": 0,
+  "database_access": false
+}

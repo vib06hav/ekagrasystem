@@ -1,0 +1,427 @@
+{
+ "summary": {
+  "validators": {
+   "original": "validate_fixed_bank PASS",
+   "C2_BANK_V2": "validate_c2_bank_v2 PASS"
+  },
+  "sub1_byte_identical_in_all_sets": true,
+  "hashes": {
+   "original": "43c737592c17ba97a3d3263e0449345d8e66fbe2677b938e3adc4aeed792f7c4",
+   "candidate": "cd6a5ec5be3f13156eb9b50110df0bd99a16635926e94b73b0d7f1c6822b4aad"
+  },
+  "objectives_covered": {
+   "original (documented)": [
+    "C2.1.O02",
+    "C2.3.O02",
+    "C2.3.O03",
+    "C2.4.O01",
+    "C2.4.O02",
+    "C2.4.O04",
+    "C2.4.O05"
+   ],
+   "C2_BANK_V2 (documented)": [
+    "C2.1.O02",
+    "C2.2.O03",
+    "C2.2.O04",
+    "C2.2.O05",
+    "C2.3.O02",
+    "C2.3.O03",
+    "C2.3.O04",
+    "C2.4.O01",
+    "C2.4.O02",
+    "C2.4.O04",
+    "C2.4.O05"
+   ]
+  },
+  "original": {
+   "mcq_count": 9,
+   "mean_stem_words": 24.7,
+   "key_is_longest_rate": "0/9",
+   "authored_key_positions": {
+    "MCQ1": [
+     "A:B",
+     "B:D",
+     "C:A"
+    ],
+    "MCQ2": [
+     "A:C",
+     "B:A",
+     "C:D"
+    ],
+    "MCQ3": [
+     "A:C",
+     "B:B",
+     "C:D"
+    ]
+   },
+   "formats": [
+    "MCQ1:statement",
+    "MCQ2:statement",
+    "MCQ3:statement"
+   ],
+   "roles": [
+    "single_parity_even_flip_limitation",
+    "two_dimensional_single_cell_check_interpretation",
+    "two_dimensional_two_bit_same_row_detection"
+   ]
+  },
+  "C2_BANK_V2": {
+   "mcq_count": 9,
+   "mean_stem_words": 40.3,
+   "key_is_longest_rate": "0/9",
+   "authored_key_positions": {
+    "MCQ1": [
+     "A:B",
+     "B:D",
+     "C:A"
+    ],
+    "MCQ2": [
+     "A:C",
+     "B:A",
+     "C:D"
+    ],
+    "MCQ3": [
+     "A:B",
+     "B:D",
+     "C:A"
+    ]
+   },
+   "formats": [
+    "MCQ1:statement",
+    "MCQ2:statement",
+    "MCQ3:grid_rows"
+   ],
+   "roles": [
+    "parity_grid_construction",
+    "single_cell_localization_and_correction",
+    "single_parity_even_flip_limitation"
+   ]
+  }
+ },
+ "items": [
+  {
+   "bank": "original",
+   "set": "C2-SET-A",
+   "item": "MCQ1",
+   "role": "single_parity_even_flip_limitation",
+   "stem_words": 27,
+   "has_grid": false,
+   "option_words": [
+    10,
+    9,
+    5,
+    6
+   ],
+   "key_is_longest": false,
+   "key_option_authored": "B",
+   "option_format": "statement",
+   "stem_option_word_overlap": 0.33
+  },
+  {
+   "bank": "original",
+   "set": "C2-SET-A",
+   "item": "MCQ2",
+   "role": "two_dimensional_single_cell_check_interpretation",
+   "stem_words": 26,
+   "has_grid": true,
+   "option_words": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "key_is_longest": false,
+   "key_option_authored": "C",
+   "option_format": "statement",
+   "stem_option_word_overlap": 0.33
+  },
+  {
+   "bank": "original",
+   "set": "C2-SET-A",
+   "item": "MCQ3",
+   "role": "two_dimensional_two_bit_same_row_detection",
+   "stem_words": 21,
+   "has_grid": false,
+   "option_words": [
+    14,
+    5,
+    14,
+    9
+   ],
+   "key_is_longest": false,
+   "key_option_authored": "C",
+   "option_format": "statement",
+   "stem_option_word_overlap": 0.36
+  },
+  {
+   "bank": "original",
+   "set": "C2-SET-B",
+   "item": "MCQ1",
+   "role": "single_parity_even_flip_limitation",
+   "stem_words": 27,
+   "has_grid": false,
+   "option_words": [
+    10,
+    5,
+    6,
+    9
+   ],
+   "key_is_longest": false,
+   "key_option_authored": "D",
+   "option_format": "statement",
+   "stem_option_word_overlap": 0.33
+  },
+  {
+   "bank": "original",
+   "set": "C2-SET-B",
+   "item": "MCQ2",
+   "role": "two_dimensional_single_cell_check_interpretation",
+   "stem_words": 26,
+   "has_grid": true,
+   "option_words": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "key_is_longest": false,
+   "key_option_authored": "A",
+   "option_format": "statement",
+   "stem_option_word_overlap": 0.33
+  },
+  {
+   "bank": "original",
+   "set": "C2-SET-B",
+   "item": "MCQ3",
+   "role": "two_dimensional_two_bit_same_row_detection",
+   "stem_words": 21,
+   "has_grid": false,
+   "option_words": [
+    14,
+    14,
+    5,
+    9
+   ],
+   "key_is_longest": false,
+   "key_option_authored": "B",
+   "option_format": "statement",
+   "stem_option_word_overlap": 0.36
+  },
+  {
+   "bank": "original",
+   "set": "C2-SET-C",
+   "item": "MCQ1",
+   "role": "single_parity_even_flip_limitation",
+   "stem_words": 27,
+   "has_grid": false,
+   "option_words": [
+    9,
+    10,
+    5,
+    6
+   ],
+   "key_is_longest": false,
+   "key_option_authored": "A",
+   "option_format": "statement",
+   "stem_option_word_overlap": 0.33
+  },
+  {
+   "bank": "original",
+   "set": "C2-SET-C",
+   "item": "MCQ2",
+   "role": "two_dimensional_single_cell_check_interpretation",
+   "stem_words": 26,
+   "has_grid": true,
+   "option_words": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "key_is_longest": false,
+   "key_option_authored": "D",
+   "option_format": "statement",
+   "stem_option_word_overlap": 0.33
+  },
+  {
+   "bank": "original",
+   "set": "C2-SET-C",
+   "item": "MCQ3",
+   "role": "two_dimensional_two_bit_same_row_detection",
+   "stem_words": 21,
+   "has_grid": false,
+   "option_words": [
+    14,
+    5,
+    9,
+    14
+   ],
+   "key_is_longest": false,
+   "key_option_authored": "D",
+   "option_format": "statement",
+   "stem_option_word_overlap": 0.36
+  },
+  {
+   "bank": "C2_BANK_V2",
+   "set": "C2B2-SET-A",
+   "item": "MCQ1",
+   "role": "single_parity_even_flip_limitation",
+   "stem_words": 27,
+   "has_grid": false,
+   "option_words": [
+    10,
+    9,
+    5,
+    6
+   ],
+   "key_is_longest": false,
+   "key_option_authored": "B",
+   "option_format": "statement",
+   "stem_option_word_overlap": 0.33
+  },
+  {
+   "bank": "C2_BANK_V2",
+   "set": "C2B2-SET-A",
+   "item": "MCQ2",
+   "role": "single_cell_localization_and_correction",
+   "stem_words": 32,
+   "has_grid": true,
+   "option_words": [
+    8,
+    8,
+    8,
+    14
+   ],
+   "key_is_longest": false,
+   "key_option_authored": "C",
+   "option_format": "statement",
+   "stem_option_word_overlap": 0.25
+  },
+  {
+   "bank": "C2_BANK_V2",
+   "set": "C2B2-SET-A",
+   "item": "MCQ3",
+   "role": "parity_grid_construction",
+   "stem_words": 62,
+   "has_grid": false,
+   "option_words": [
+    5,
+    5,
+    5,
+    5
+   ],
+   "key_is_longest": false,
+   "key_option_authored": "B",
+   "option_format": "grid_rows",
+   "stem_option_word_overlap": 0.25
+  },
+  {
+   "bank": "C2_BANK_V2",
+   "set": "C2B2-SET-B",
+   "item": "MCQ1",
+   "role": "single_parity_even_flip_limitation",
+   "stem_words": 27,
+   "has_grid": false,
+   "option_words": [
+    10,
+    5,
+    6,
+    9
+   ],
+   "key_is_longest": false,
+   "key_option_authored": "D",
+   "option_format": "statement",
+   "stem_option_word_overlap": 0.33
+  },
+  {
+   "bank": "C2_BANK_V2",
+   "set": "C2B2-SET-B",
+   "item": "MCQ2",
+   "role": "single_cell_localization_and_correction",
+   "stem_words": 32,
+   "has_grid": true,
+   "option_words": [
+    8,
+    8,
+    8,
+    14
+   ],
+   "key_is_longest": false,
+   "key_option_authored": "A",
+   "option_format": "statement",
+   "stem_option_word_overlap": 0.25
+  },
+  {
+   "bank": "C2_BANK_V2",
+   "set": "C2B2-SET-B",
+   "item": "MCQ3",
+   "role": "parity_grid_construction",
+   "stem_words": 62,
+   "has_grid": false,
+   "option_words": [
+    5,
+    5,
+    5,
+    5
+   ],
+   "key_is_longest": false,
+   "key_option_authored": "D",
+   "option_format": "grid_rows",
+   "stem_option_word_overlap": 0.25
+  },
+  {
+   "bank": "C2_BANK_V2",
+   "set": "C2B2-SET-C",
+   "item": "MCQ1",
+   "role": "single_parity_even_flip_limitation",
+   "stem_words": 27,
+   "has_grid": false,
+   "option_words": [
+    9,
+    10,
+    5,
+    6
+   ],
+   "key_is_longest": false,
+   "key_option_authored": "A",
+   "option_format": "statement",
+   "stem_option_word_overlap": 0.33
+  },
+  {
+   "bank": "C2_BANK_V2",
+   "set": "C2B2-SET-C",
+   "item": "MCQ2",
+   "role": "single_cell_localization_and_correction",
+   "stem_words": 32,
+   "has_grid": true,
+   "option_words": [
+    8,
+    8,
+    14,
+    8
+   ],
+   "key_is_longest": false,
+   "key_option_authored": "D",
+   "option_format": "statement",
+   "stem_option_word_overlap": 0.25
+  },
+  {
+   "bank": "C2_BANK_V2",
+   "set": "C2B2-SET-C",
+   "item": "MCQ3",
+   "role": "parity_grid_construction",
+   "stem_words": 62,
+   "has_grid": false,
+   "option_words": [
+    5,
+    5,
+    5,
+    5
+   ],
+   "key_is_longest": false,
+   "key_option_authored": "A",
+   "option_format": "grid_rows",
+   "stem_option_word_overlap": 0.25
+  }
+ ]
+}

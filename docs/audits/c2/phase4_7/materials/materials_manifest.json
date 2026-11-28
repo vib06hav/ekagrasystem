@@ -1,0 +1,8 @@
+{
+  "moves": 60,
+  "hint_levels": 44,
+  "hint_moves": 20,
+  "personas": 12,
+  "v3_v4_text_differences": 10,
+  "contract_sha256_v4": "75765cdffb847479b2ed619092dfc802e77d2a324773b7acaa43afdc5d5a2a53"
+}

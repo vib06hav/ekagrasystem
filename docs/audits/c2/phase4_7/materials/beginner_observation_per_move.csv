@@ -1,0 +1,1 @@
+participant_id(pseudonym),pedagogy_seen,move_id,unfamiliar_term(quote),difficulty_type(reading|conceptual|visual|missing_prerequisite|sequencing|none),conceptual_jump(Y/N),reread_needed(Y/N),visual_confusion(Y/N + element),participant_paraphrase_correct(Y/Partly/N/NA),missing_step_requested,seconds_on_move,facilitator_note

@@ -1,0 +1,1 @@
+finding_id,reviewer_id,move_id|hint_id|item_id,dimension,severity(minor|major|critical),description,evidence,proposed_change,owner_triage(accept|reject|defer|needs_expert_ruling),resolution,resolved_by(role),resolution_date,status(open|closed)

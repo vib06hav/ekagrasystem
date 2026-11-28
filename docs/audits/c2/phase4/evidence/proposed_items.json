@@ -1,0 +1,125 @@
+{
+ "A": {
+  "data_grid": [
+   "110",
+   "011"
+  ],
+  "complete_grid": [
+   "1100",
+   "0110",
+   "1010"
+  ],
+  "construction": {
+   "correct": "1100 / 0110 / 1010",
+   "corner_inverted": "1100 / 0110 / 1011",
+   "odd_row_bits": "1101 / 0111 / 1010",
+   "odd_column_bits": "1100 / 0110 / 0100"
+  },
+  "received_grid": [
+   "1100",
+   "1110",
+   "1010"
+  ],
+  "flipped_cell": "R2C1",
+  "failed": [
+   "R2",
+   "C1"
+  ],
+  "received_value_at_cell": 1,
+  "localization": {
+   "correct": "The flipped cell is R2C1; reverse that bit.",
+   "adjacent_row": "The flipped cell is R3C1; reverse that bit.",
+   "adjacent_column": "The flipped cell is R2C2; reverse that bit.",
+   "right_cell_wrong_action": "The flipped cell is R2C1; leave it, because the parity bits will fix it."
+  },
+  "profile": {
+   "ones_in_data": 4,
+   "corner": 0,
+   "flipped_cell_type": "data",
+   "correction": "1->0",
+   "bottom_row_ones": 2
+  }
+ },
+ "B": {
+  "data_grid": [
+   "100",
+   "111"
+  ],
+  "complete_grid": [
+   "1001",
+   "1111",
+   "0110"
+  ],
+  "construction": {
+   "correct": "1001 / 1111 / 0110",
+   "corner_inverted": "1001 / 1111 / 0111",
+   "odd_row_bits": "1000 / 1110 / 0110",
+   "odd_column_bits": "1001 / 1111 / 1000"
+  },
+  "received_grid": [
+   "1011",
+   "1111",
+   "0110"
+  ],
+  "flipped_cell": "R1C3",
+  "failed": [
+   "R1",
+   "C3"
+  ],
+  "received_value_at_cell": 1,
+  "localization": {
+   "correct": "The flipped cell is R1C3; reverse that bit.",
+   "adjacent_row": "The flipped cell is R3C3; reverse that bit.",
+   "adjacent_column": "The flipped cell is R1C4; reverse that bit.",
+   "right_cell_wrong_action": "The flipped cell is R1C3; leave it, because the parity bits will fix it."
+  },
+  "profile": {
+   "ones_in_data": 4,
+   "corner": 0,
+   "flipped_cell_type": "data",
+   "correction": "1->0",
+   "bottom_row_ones": 2
+  }
+ },
+ "C": {
+  "data_grid": [
+   "111",
+   "001"
+  ],
+  "complete_grid": [
+   "1111",
+   "0011",
+   "1100"
+  ],
+  "construction": {
+   "correct": "1111 / 0011 / 1100",
+   "corner_inverted": "1111 / 0011 / 1101",
+   "odd_row_bits": "1110 / 0010 / 1100",
+   "odd_column_bits": "1111 / 0011 / 0010"
+  },
+  "received_grid": [
+   "1111",
+   "0111",
+   "1100"
+  ],
+  "flipped_cell": "R2C2",
+  "failed": [
+   "R2",
+   "C2"
+  ],
+  "received_value_at_cell": 1,
+  "localization": {
+   "correct": "The flipped cell is R2C2; reverse that bit.",
+   "adjacent_row": "The flipped cell is R3C2; reverse that bit.",
+   "adjacent_column": "The flipped cell is R2C1; reverse that bit.",
+   "right_cell_wrong_action": "The flipped cell is R2C2; leave it, because the parity bits will fix it."
+  },
+  "profile": {
+   "ones_in_data": 4,
+   "corner": 0,
+   "flipped_cell_type": "data",
+   "correction": "1->0",
+   "bottom_row_ones": 2
+  }
+ }
+}

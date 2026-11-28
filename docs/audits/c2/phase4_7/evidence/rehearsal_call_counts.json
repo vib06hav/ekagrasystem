@@ -1,0 +1,20 @@
+{
+  "basis": "deterministic scripted driver; counts only; includes the full-course driver's C2 section",
+  "per_pedagogy": {
+    "P1": {
+      "C2:CONVERSATION_JUDGE": 21,
+      "C2:TUTOR": 21,
+      "all_sections:JUDGE": 4
+    },
+    "P2": {
+      "C2:CONVERSATION_JUDGE": 21,
+      "C2:TUTOR": 41,
+      "all_sections:JUDGE": 4
+    },
+    "P3": {
+      "C2:CONVERSATION_JUDGE": 21,
+      "C2:TUTOR": 21,
+      "all_sections:JUDGE": 4
+    }
+  }
+}

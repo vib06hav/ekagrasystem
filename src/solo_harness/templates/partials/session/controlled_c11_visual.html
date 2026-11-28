@@ -109,7 +109,12 @@
 {% if visual and visual.c2_grid is defined %}{{ pg_figure(visual) }}{% endif %}
 
 {# CHANGED: one passive science-card renderer for C2--C4; never Tutor HTML. #}
-{% if visual and visual.c2_grid is not defined and visual.subsection_id is defined and visual.subsection_id[:2] in ('C2', 'C3', 'C4') %}
+{# Phase 4.5: a C2 descriptor WITHOUT the version-aware c2_grid model is obsolete (pre-Phase-2 shape). The facts-driven "Checking groups" card below
+   computed its own display from authored facts and is the source of the reported mismatch, so it is never rendered for C2. A hidden marker records the rejection. #}
+{% if visual and visual.c2_grid is not defined and visual.subsection_id is defined and visual.subsection_id[:2] == 'C2' %}
+<span hidden data-visual-integrity="obsolete-c2-fallback-rejected" data-visual-mode="{{ visual.mode }}"></span>
+{% endif %}
+{% if visual and visual.c2_grid is not defined and visual.subsection_id is defined and visual.subsection_id[:2] in ('C3', 'C4') %}
 {% set facts = visual.fixed_cases %}
 {% set concealed = visual.stage == 'prompt' %}
 <figure class="controlled-c11-visual unified-check-visual" data-unified-visual="{{ visual.component }}" data-visual-mode="{{ visual.mode }}" data-visual-stage="{{ visual.stage }}">

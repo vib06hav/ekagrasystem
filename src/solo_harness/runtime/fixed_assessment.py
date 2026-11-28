@@ -9,6 +9,7 @@ import hashlib
 import json
 import re  # CHANGED
 import secrets
+from pathlib import Path
 from typing import Any
 
 
@@ -463,6 +464,161 @@ def validate_fixed_bank(bank: dict, section: str) -> None:
         _verify_subjective_case(section, set_id, subject["prompt"], private.get("subjective_resolved", {}))
 
 
+# ----------------------------------------------------------------------------------------------------------------------------------
+# Phase 4.2: explicit assessment-bank versioning.  The bank identity is independent of the teaching-contract version.
+#   C2_BANK_V1 : the ORIGINAL bank (v0.5/11_FIXED_ASSESSMENTS/C2.json, schema ...v1).  It is the default and the only active bank.
+#   C2_BANK_V2 : a CANDIDATE (schema ...v2).  It is never selected by default and never by fallback; a blueprint must name it explicitly.
+# The candidate file ships with the package and is pinned by SHA-256 below: a changed file is refused, so the bank cannot drift silently.
+# ----------------------------------------------------------------------------------------------------------------------------------
+C2_BANK_V1 = "C2_BANK_V1"
+C2_BANK_V2 = "C2_BANK_V2"
+DEFAULT_BANK_VERSION = {"C2": C2_BANK_V1}          # sections absent from this map have exactly one bank and no version label
+C2_SCHEMA_V1 = "ekagra.c2.fixed_assessment_bank.v1"
+C2_SCHEMA_V2 = "ekagra.c2.fixed_assessment_bank.v2"
+CANDIDATE_BANKS = {
+    C2_BANK_V2: {"section": "C2", "schema_version": C2_SCHEMA_V2, "set_prefix": "C2B2-SET-",
+                 "file": Path(__file__).resolve().parents[1] / "studies" / "c2_assessment_bank_v2_candidate.json",
+                 "sha256": "cd6a5ec5be3f13156eb9b50110df0bd99a16635926e94b73b0d7f1c6822b4aad"},
+}
+C2_V2_ROLES = ("single_parity_even_flip_limitation", "single_cell_localization_and_correction", "parity_grid_construction")
+
+
+def resolve_bank_version(section: str, requested: Any = None) -> str | None:
+    """The bank version a blueprint selects.  ``None`` requests the section's default.  Anything unknown fails; nothing falls back."""
+    if requested is None:
+        return DEFAULT_BANK_VERSION.get(section)
+    _check(isinstance(requested, str), f"{section}: assessment_bank_version must be a string")
+    known = {C2_BANK_V1: "C2", **{version: spec["section"] for version, spec in CANDIDATE_BANKS.items()}}
+    _check(requested in known, f"unknown assessment bank version: {requested!r}")
+    _check(known[requested] == section, f"assessment bank {requested} does not belong to section {section}")
+    return requested
+
+
+def load_candidate_bank(version: str) -> tuple[dict, str]:
+    """Read a pinned candidate bank from the package.  Returns (bank, sha256).  Refuses a file whose bytes differ from the pin."""
+    spec = CANDIDATE_BANKS.get(version)
+    _check(spec is not None, f"not a candidate bank: {version!r}")
+    raw = spec["file"].read_bytes()
+    digest = hashlib.sha256(raw).hexdigest()
+    _check(digest == spec["sha256"], f"{version}: bank file does not match its pinned SHA-256")
+    return json.loads(raw.decode("utf-8")), digest
+
+
+def _rows_of(text: str) -> list[str]:
+    return [part.strip() for part in text.split(" / ")]
+
+
+def _complete_grid(data: list[str]) -> list[str]:
+    """Even-parity 3x4 grid from two 3-bit data rows: a row bit per row, a column bit per data column, and the corner."""
+    _check(isinstance(data, list) and len(data) == 2 and all(isinstance(r, str) and len(r) == 3 and set(r) <= {"0", "1"} for r in data),
+           "invalid 2x3 data grid")
+    rows = [r + str(r.count("1") % 2) for r in data]
+    columns = "".join(str(sum(int(r[c]) for r in data) % 2) for c in range(3))
+    corner = str(columns.count("1") % 2)
+    return rows + [columns + corner]
+
+
+def _verify_v2_mcq2(label: str, question: dict, answer: dict) -> None:
+    oracle = answer.get("oracle") or {}
+    _check(question.get("grid") == oracle.get("received_grid"), label + ": public grid is not the received grid")
+    position = oracle.get("flipped_position")
+    _verify_grid_history(oracle["valid_grid"], oracle["received_grid"], [position], oracle, label)
+    rows, cols = _check_results(oracle["received_grid"])
+    failed_rows = [k for k, v in rows.items() if v == "FAIL"]
+    failed_cols = [k for k, v in cols.items() if v == "FAIL"]
+    _check(len(failed_rows) == 1 and len(failed_cols) == 1, label + ": a single flip must fail exactly one row and one column")
+    _check(position == failed_rows[0] + failed_cols[0], label + ": flipped cell is not the failed row/column intersection")
+    r, c = int(position[1]), int(position[3])
+    received_value = int(oracle["received_grid"][r - 1][c - 1])
+    _check(oracle.get("received_value_at_flipped_cell") == received_value, label + ": wrong received value")
+    _check(oracle.get("correction") == f"reverse {received_value} to {1 - received_value}", label + ": wrong correction")
+    # Reversing the received value must restore the valid grid and every check.
+    repaired, _ = _flip_grid(oracle["received_grid"], [position])
+    _check(repaired == oracle["valid_grid"], label + ": reversal does not reconstruct the valid grid")
+    _check(all(v == "PASS" for result in _check_results(repaired) for v in result.values()), label + ": reconstructed grid fails a parity check")
+    # Options: exactly one states the correct cell AND the correct action; every distractor is wrong in cell or in action.
+    verdicts = []
+    for option in question["options"]:
+        text = option["text"]
+        cell = re.search(r"R([1-3])C([1-4])", text)
+        _check(cell is not None, label + ": option names no cell")
+        reverses, leaves = "reverse" in text, "leave" in text
+        _check(reverses != leaves, label + ": option must state exactly one action (reverse / leave)")
+        verdicts.append(cell.group(0) == position and reverses)
+    _check(sum(verdicts) == 1, label + ": exactly one option must be the correct cell with the correct action")
+    _check(next(o["id"] for o, ok in zip(question["options"], verdicts) if ok) == answer["correct_option_id"], label + ": key is not the verified option")
+    # Each distractor family appears: wrong cell with the right action, and right cell with the wrong action.
+    wrong = [(re.search(r"R\dC\d", o["text"]).group(0) == position, "reverse" in o["text"]) for o, ok in zip(question["options"], verdicts) if not ok]
+    _check(any(same and not rev for same, rev in wrong) and any(not same and rev for same, rev in wrong),
+           label + ": distractors must cover wrong-cell and wrong-action misconceptions")
+    _check(oracle.get("localization_condition") and "exactly-one" in oracle["localization_condition"], label + ": missing single-flip assumption")
+    _check("Exactly one transmitted cell has flipped" in question["stem"], label + ": stem must state the single-flip assumption")
+
+
+def _verify_v2_mcq3(label: str, question: dict, answer: dict) -> None:
+    oracle = answer.get("oracle") or {}
+    data = oracle.get("data_grid")
+    complete = _complete_grid(data)
+    _check(oracle.get("complete_grid") == complete, label + ": oracle grid is not the even-parity completion of the data bits")
+    _check(all(v == "PASS" for result in _check_results(complete) for v in result.values()), label + ": complete grid has a failing group")
+    _check(" / ".join(data) in question["stem"], label + ": stem does not show the data rows")
+    valid, options = [], {}
+    for option in question["options"]:
+        rows = _rows_of(option["text"])
+        _check(len(rows) == 3 and all(len(r) == 4 and set(r) <= {"0", "1"} for r in rows), label + ": option is not a 3x4 grid")
+        _check(rows[0][:3] == data[0] and rows[1][:3] == data[1], label + ": option does not preserve the data bits")
+        options[option["id"]] = rows
+        if all(v == "PASS" for result in _check_results(rows) for v in result.values()):
+            valid.append(option["id"])
+    _check(valid == [answer["correct_option_id"]], label + ": exactly one option must be a fully valid even-parity grid, and it must be the key")
+    _check(options[answer["correct_option_id"]] == complete, label + ": key is not the completed grid")
+    _check(len({tuple(rows) for rows in options.values()}) == 4, label + ": two options are the same grid")
+    for option_id, rows in options.items():
+        if option_id != answer["correct_option_id"]:
+            _check(any(v == "FAIL" for result in _check_results(rows) for v in result.values()), label + ": a distractor is a valid grid")
+
+
+def validate_c2_bank_v2(bank: dict) -> None:
+    """Strict validation of schema ...v2.  Re-derives every key from the parity rules; trusts no authored verdict."""
+    _check(isinstance(bank, dict) and bank.get("schema_version") == C2_SCHEMA_V2, "C2 v2 bank: wrong schema version")
+    _check(bank.get("bank_version") == C2_BANK_V2, "C2 v2 bank: wrong bank version")
+    _check(isinstance(bank.get("status"), str) and bank["status"].startswith("CANDIDATE"), "C2 v2 bank: only a CANDIDATE status may be loaded")
+    _check(bank.get("study_id") == "EkagraAI" and bank.get("transition_id") == "C2", "C2 v2 bank: wrong study/transition")
+    scoring = bank.get("scoring") or {}
+    _check((scoring.get("mcqs") or {}).get("points_per_correct") == 1 and (scoring.get("mcqs") or {}).get("total_possible") == 3
+           and (scoring.get("subjective") or {}).get("possible_points") == [0, 1, 2, None], "C2 v2 bank: scoring must be unchanged")
+    _check(isinstance(bank.get("sets"), dict) and set(bank["sets"]) == {"A", "B", "C"}, "C2 v2 bank: exactly three sets required")
+    for set_id, record in bank["sets"].items():
+        label = f"C2 v2 {set_id}"
+        _check(record.get("set_id") == f"C2B2-SET-{set_id}", label + ": wrong set ID")
+        public, private = record.get("public", {}), record.get("private", {})
+        public_mcqs, private_mcqs = public.get("mcqs", []), private.get("mcqs", [])
+        _check(len(public_mcqs) == len(private_mcqs) == 3, label + ": expected three MCQs")
+        for index, (question, answer) in enumerate(zip(public_mcqs, private_mcqs), 1):
+            item = f"{label} MCQ{index}"
+            _check(question.get("id") == answer.get("id") == f"MCQ{index}", item + ": wrong MCQ ID")
+            _check(answer.get("role") == C2_V2_ROLES[index - 1], item + ": wrong MCQ role")
+            _check(isinstance(question.get("stem"), str) and question["stem"].strip(), item + ": empty stem")
+            options = question.get("options", [])
+            _check(isinstance(options, list) and len(options) == 4 and [o.get("id") for o in options] == list("ABCD"), item + ": expected A/B/C/D options")
+            _check(all(isinstance(o.get("text"), str) and o["text"].strip() for o in options) and len({o["text"] for o in options}) == 4,
+                   item + ": missing/duplicate options")
+            key = answer.get("correct_option_id")
+            _check(isinstance(key, str) and key in "ABCD" and next(o["text"] for o in options if o["id"] == key) == answer.get("correct_answer"),
+                   item + ": wrong answer key")
+            _check(all(name not in question for name in ("correct_option_id", "correct_answer", "oracle", "role", "option_feedback")),
+                   item + ": answer-bearing field in the public question")
+            if index == 1:
+                _verify_non_c1_case("C2", set_id, 1, question, answer)
+            elif index == 2:
+                _verify_v2_mcq2(item, question, answer)
+            else:
+                _verify_v2_mcq3(item, question, answer)
+        subject = public.get("subjective", {})
+        _check(subject.get("id") == "SUB1" and isinstance(subject.get("prompt"), str) and subject["prompt"].strip(), label + ": missing subjective question")
+        _verify_subjective_case("C2", set_id, subject["prompt"], private.get("subjective_resolved", {}))
+
+
 def construct_fixed_assessment(compiled, blueprint: dict) -> dict:
     """Freeze C1-C4 verified questions with independently shuffled, mapped options."""
     section = blueprint.get("transition_id")
@@ -470,8 +626,15 @@ def construct_fixed_assessment(compiled, blueprint: dict) -> dict:
     _check(blueprint.get("task_type") == "V051_FIXED_ASSESSMENT"
            and section in {"C1", "C2", "C3", "C4"} and set_id in {"A", "B", "C"},
            "not a supported fixed-assessment blueprint")
-    bank = compiled.authored["v051"]["fixed_assessment_banks"][section]
-    validate_fixed_bank(bank, section)
+    # Phase 4.2: the bank is chosen explicitly by the blueprint and never inferred from the teaching contract.  No selector = the default bank.
+    bank_version = resolve_bank_version(section, blueprint.get("assessment_bank_version"))
+    if bank_version in CANDIDATE_BANKS:
+        bank, source_hash = load_candidate_bank(bank_version)
+        validate_c2_bank_v2(bank)
+    else:
+        bank = compiled.authored["v051"]["fixed_assessment_banks"][section]
+        validate_fixed_bank(bank, section)
+        source_hash = compiled.authored["v051"]["source_hashes"][f"11_FIXED_ASSESSMENTS/{section}.json"]
     record = bank["sets"][set_id]
     public_mcqs, private_mcqs = [], []
     rng = secrets.SystemRandom()
@@ -494,8 +657,12 @@ def construct_fixed_assessment(compiled, blueprint: dict) -> dict:
         public["notation"] = record["public"]["notation"]  # CHANGED
     private = {"mcqs": private_mcqs, "subjective_resolved": record["private"]["subjective_resolved"]}
     metadata = {"blueprint_id": blueprint["id"], "fixed_set_id": set_id,
-                "fixed_bank_source_hash": compiled.authored["v051"]["source_hashes"][f"11_FIXED_ASSESSMENTS/{section}.json"],
+                "fixed_bank_source_hash": source_hash,
                 "generation_method": "verified_authored_fixed_no_writer_reviewer", "v051": True}
+    if bank_version is not None:  # Phase 4.2: immutable identity of the bank behind this attempt (C2 only; the other sections have one bank)
+        metadata.update({"assessment_schema_version": bank["schema_version"], "assessment_bank_version": bank_version,
+                         "assessment_set_id": record["set_id"], "assessment_bank_sha256": source_hash,
+                         "assessment_bank_status": "CANDIDATE_EXPLICIT_OPT_IN" if bank_version in CANDIDATE_BANKS else "ACTIVE_DEFAULT"})
     fingerprint = hashlib.sha256(_compact({"public": public, "private": private, "metadata": metadata}).encode("utf-8")).hexdigest()
     return {"public": public, "private": private, "metadata": metadata, "fingerprint": fingerprint, "status": "FROZEN"}
 

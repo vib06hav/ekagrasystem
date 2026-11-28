@@ -1,0 +1,360 @@
+{
+ "coordinator_only": true,
+ "do_not_share_with_reviewers": true,
+ "shuffle_seed": "ekagra-c2-hint-review-v1",
+ "levels": 44,
+ "items": [
+  {
+   "opaque": "4788ba",
+   "move": "C2.1-P2-M01",
+   "level": 1,
+   "kind": "orientation",
+   "source": "derived",
+   "rationale": "Directs attention to the receiver's evidence without naming the frame."
+  },
+  {
+   "opaque": "1965fe",
+   "move": "C2.1-P2-M01",
+   "level": 2,
+   "kind": "reasoning",
+   "source": "authored",
+   "rationale": "Authored; a nudge toward the complete frame."
+  },
+  {
+   "opaque": "9d66a6",
+   "move": "C2.1-P2-M02",
+   "level": 1,
+   "kind": "orientation",
+   "source": "derived",
+   "rationale": "Recalls the C1 rule without computing."
+  },
+  {
+   "opaque": "9102aa",
+   "move": "C2.1-P2-M02",
+   "level": 2,
+   "kind": "reasoning",
+   "source": "authored",
+   "rationale": "Authored; points at the operation to perform."
+  },
+  {
+   "opaque": "8c5a0c",
+   "move": "C2.1-P2-M02",
+   "level": 3,
+   "kind": "structured",
+   "source": "derived",
+   "rationale": "Makes the steps explicit without stating the count or verdict."
+  },
+  {
+   "opaque": "abb919",
+   "move": "C2.1-P2-M03",
+   "level": 1,
+   "kind": "orientation",
+   "source": "derived",
+   "rationale": "Builds on the immediately preceding example."
+  },
+  {
+   "opaque": "fc9216",
+   "move": "C2.1-P2-M03",
+   "level": 2,
+   "kind": "reasoning",
+   "source": "authored",
+   "rationale": "Authored."
+  },
+  {
+   "opaque": "0076ed",
+   "move": "C2.1-P2-M03",
+   "level": 3,
+   "kind": "structured",
+   "source": "derived",
+   "rationale": "Step-wise procedure; no result stated."
+  },
+  {
+   "opaque": "8efbe6",
+   "move": "C2.1-P2-M04",
+   "level": 1,
+   "kind": "orientation",
+   "source": "derived",
+   "rationale": "Frames the comparison without the pattern."
+  },
+  {
+   "opaque": "543046",
+   "move": "C2.1-P2-M04",
+   "level": 2,
+   "kind": "reasoning",
+   "source": "derived",
+   "rationale": "Derived from the authored hint with the rule removed."
+  },
+  {
+   "opaque": "cbdf9a",
+   "move": "C2.1-P2-M05",
+   "level": 1,
+   "kind": "orientation",
+   "source": "derived",
+   "rationale": "Invites the contrast without concluding."
+  },
+  {
+   "opaque": "8b0261",
+   "move": "C2.1-P2-M05",
+   "level": 2,
+   "kind": "reasoning",
+   "source": "derived",
+   "rationale": "Points at the kind of information, not the conclusion."
+  },
+  {
+   "opaque": "4dab26",
+   "move": "C2.2-P2-M01",
+   "level": 1,
+   "kind": "orientation",
+   "source": "derived",
+   "rationale": "Motivates smaller groups."
+  },
+  {
+   "opaque": "329e70",
+   "move": "C2.2-P2-M01",
+   "level": 2,
+   "kind": "reasoning",
+   "source": "derived",
+   "rationale": "Narrows to organisation without naming rows and columns."
+  },
+  {
+   "opaque": "b91be8",
+   "move": "C2.2-P2-M02",
+   "level": 1,
+   "kind": "orientation",
+   "source": "derived",
+   "rationale": "Splits the two-step task."
+  },
+  {
+   "opaque": "77f2e4",
+   "move": "C2.2-P2-M02",
+   "level": 2,
+   "kind": "reasoning",
+   "source": "authored",
+   "rationale": "Authored; states the rule, not the values for these rows."
+  },
+  {
+   "opaque": "629e48",
+   "move": "C2.2-P2-M03",
+   "level": 1,
+   "kind": "orientation",
+   "source": "derived",
+   "rationale": "Transfers the row method to columns."
+  },
+  {
+   "opaque": "ce2bef",
+   "move": "C2.2-P2-M03",
+   "level": 2,
+   "kind": "reasoning",
+   "source": "authored",
+   "rationale": "Authored."
+  },
+  {
+   "opaque": "33f552",
+   "move": "C2.2-P2-M04",
+   "level": 1,
+   "kind": "orientation",
+   "source": "derived",
+   "rationale": "Prompts a check rather than a statement."
+  },
+  {
+   "opaque": "74c390",
+   "move": "C2.2-P2-M04",
+   "level": 2,
+   "kind": "reasoning",
+   "source": "derived",
+   "rationale": "Narrows to the shared cell without stating its role."
+  },
+  {
+   "opaque": "b4e9d0",
+   "move": "C2.2-P2-M05",
+   "level": 1,
+   "kind": "orientation",
+   "source": "derived",
+   "rationale": "Restates the checking scope."
+  },
+  {
+   "opaque": "8f6203",
+   "move": "C2.2-P2-M05",
+   "level": 2,
+   "kind": "reasoning",
+   "source": "authored",
+   "rationale": "Authored."
+  },
+  {
+   "opaque": "fba699",
+   "move": "C2.2-P2-M05",
+   "level": 3,
+   "kind": "structured",
+   "source": "derived",
+   "rationale": "Systematic procedure; no outcome stated."
+  },
+  {
+   "opaque": "c6da1d",
+   "move": "C2.3-P2-M01",
+   "level": 1,
+   "kind": "orientation",
+   "source": "derived",
+   "rationale": "Directs attention to group membership."
+  },
+  {
+   "opaque": "17f28e",
+   "move": "C2.3-P2-M01",
+   "level": 2,
+   "kind": "reasoning",
+   "source": "derived",
+   "rationale": "Concrete procedure; no cell is named."
+  },
+  {
+   "opaque": "120452",
+   "move": "C2.3-P2-M02",
+   "level": 1,
+   "kind": "orientation",
+   "source": "derived",
+   "rationale": "Recalls the check."
+  },
+  {
+   "opaque": "5b9e00",
+   "move": "C2.3-P2-M02",
+   "level": 2,
+   "kind": "reasoning",
+   "source": "authored",
+   "rationale": "Authored."
+  },
+  {
+   "opaque": "b7e870",
+   "move": "C2.3-P2-M02",
+   "level": 3,
+   "kind": "structured",
+   "source": "derived",
+   "rationale": "States the failure criterion, not which group fails."
+  },
+  {
+   "opaque": "97e41e",
+   "move": "C2.3-P2-M03",
+   "level": 1,
+   "kind": "orientation",
+   "source": "derived",
+   "rationale": "Frames the coordinate."
+  },
+  {
+   "opaque": "724056",
+   "move": "C2.3-P2-M03",
+   "level": 2,
+   "kind": "reasoning",
+   "source": "authored",
+   "rationale": "Authored."
+  },
+  {
+   "opaque": "0784d1",
+   "move": "C2.3-P2-M04",
+   "level": 1,
+   "kind": "orientation",
+   "source": "derived",
+   "rationale": "Connects the assumption to the action."
+  },
+  {
+   "opaque": "b3a494",
+   "move": "C2.3-P2-M04",
+   "level": 2,
+   "kind": "reasoning",
+   "source": "derived",
+   "rationale": "Points at undoing and verifying; the value is not given."
+  },
+  {
+   "opaque": "c62eda",
+   "move": "C2.3-P2-M05",
+   "level": 1,
+   "kind": "orientation",
+   "source": "derived",
+   "rationale": "Points to where the premise was set without stating it."
+  },
+  {
+   "opaque": "d5e662",
+   "move": "C2.3-P2-M05",
+   "level": 2,
+   "kind": "reasoning",
+   "source": "derived",
+   "rationale": "Contrasts the receiver's evidence with the example's premise; the premise itself is not stated."
+  },
+  {
+   "opaque": "15efb8",
+   "move": "C2.4-P2-M01",
+   "level": 1,
+   "kind": "orientation",
+   "source": "derived",
+   "rationale": "Recalls prior learning as a question; no verdict (owner-approved wording, Phase 4.2)."
+  },
+  {
+   "opaque": "016000",
+   "move": "C2.4-P2-M01",
+   "level": 2,
+   "kind": "reasoning",
+   "source": "derived",
+   "rationale": "Applies the rule to two flips; no verdict."
+  },
+  {
+   "opaque": "599bda",
+   "move": "C2.4-P2-M02",
+   "level": 1,
+   "kind": "orientation",
+   "source": "derived",
+   "rationale": "Frames the analysis."
+  },
+  {
+   "opaque": "1db2e8",
+   "move": "C2.4-P2-M02",
+   "level": 2,
+   "kind": "reasoning",
+   "source": "authored",
+   "rationale": "Authored."
+  },
+  {
+   "opaque": "59a16c",
+   "move": "C2.4-P2-M03",
+   "level": 1,
+   "kind": "orientation",
+   "source": "derived",
+   "rationale": "Same frame as M02, keeping the analysis consistent."
+  },
+  {
+   "opaque": "9039fc",
+   "move": "C2.4-P2-M03",
+   "level": 2,
+   "kind": "reasoning",
+   "source": "derived",
+   "rationale": "States the governing principle, not the counts."
+  },
+  {
+   "opaque": "bdf3cb",
+   "move": "C2.4-P2-M04",
+   "level": 1,
+   "kind": "orientation",
+   "source": "derived",
+   "rationale": "Frames the arrangement."
+  },
+  {
+   "opaque": "3a5b52",
+   "move": "C2.4-P2-M04",
+   "level": 2,
+   "kind": "reasoning",
+   "source": "authored",
+   "rationale": "Authored."
+  },
+  {
+   "opaque": "6dcac2",
+   "move": "C2.4-P2-M05",
+   "level": 1,
+   "kind": "orientation",
+   "source": "derived",
+   "rationale": "Elicits the detection half as a recall question."
+  },
+  {
+   "opaque": "987f5c",
+   "move": "C2.4-P2-M05",
+   "level": 2,
+   "kind": "reasoning",
+   "source": "derived",
+   "rationale": "Elicits the localization half as a question, not a statement (owner-approved wording, Phase 4.2)."
+  }
+ ]
+}

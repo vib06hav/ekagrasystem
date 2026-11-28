@@ -1,0 +1,258 @@
+{
+ "schema": "ekagra.c2_known_immutable.v1",
+ "entries": [
+  {
+   "key": "V2|C2.1-P1-M02|FACTS|the Tutor/Judge facts carry 001101, which this pedagogy has not shown by this move (foreign / premature)",
+   "defect_id": "CI-IMM-001",
+   "version": "V2",
+   "move": "C2.1-P1-M02",
+   "category": "FACTS",
+   "severity": "high",
+   "message": "the Tutor/Judge facts carry 001101, which this pedagogy has not shown by this move (foreign / premature)",
+   "status": "KNOWN_IMMUTABLE_NOT_FIXED",
+   "rationale": "present in an immutable historical contract; corrected in V4 where applicable; V2/V3 are never edited"
+  },
+  {
+   "key": "V2|C2.1-P1-M04|FACTS|the Tutor/Judge facts carry 001101, which this pedagogy has not shown by this move (foreign / premature)",
+   "defect_id": "CI-IMM-002",
+   "version": "V2",
+   "move": "C2.1-P1-M04",
+   "category": "FACTS",
+   "severity": "high",
+   "message": "the Tutor/Judge facts carry 001101, which this pedagogy has not shown by this move (foreign / premature)",
+   "status": "KNOWN_IMMUTABLE_NOT_FIXED",
+   "rationale": "present in an immutable historical contract; corrected in V4 where applicable; V2/V3 are never edited"
+  },
+  {
+   "key": "V2|C2.1-P2-M02|FACTS|the Tutor/Judge facts carry 001101, which this pedagogy has not shown by this move (foreign / premature)",
+   "defect_id": "CI-IMM-003",
+   "version": "V2",
+   "move": "C2.1-P2-M02",
+   "category": "FACTS",
+   "severity": "high",
+   "message": "the Tutor/Judge facts carry 001101, which this pedagogy has not shown by this move (foreign / premature)",
+   "status": "KNOWN_IMMUTABLE_NOT_FIXED",
+   "rationale": "present in an immutable historical contract; corrected in V4 where applicable; V2/V3 are never edited"
+  },
+  {
+   "key": "V2|C2.1-P2-M04|FACTS|the Tutor/Judge facts carry 001101, which this pedagogy has not shown by this move (foreign / premature)",
+   "defect_id": "CI-IMM-004",
+   "version": "V2",
+   "move": "C2.1-P2-M04",
+   "category": "FACTS",
+   "severity": "high",
+   "message": "the Tutor/Judge facts carry 001101, which this pedagogy has not shown by this move (foreign / premature)",
+   "status": "KNOWN_IMMUTABLE_NOT_FIXED",
+   "rationale": "present in an immutable historical contract; corrected in V4 where applicable; V2/V3 are never edited"
+  },
+  {
+   "key": "V2|C2.1-P3-M02|FACTS|the Tutor/Judge facts carry 001101, which this pedagogy has not shown by this move (foreign / premature)",
+   "defect_id": "CI-IMM-005",
+   "version": "V2",
+   "move": "C2.1-P3-M02",
+   "category": "FACTS",
+   "severity": "high",
+   "message": "the Tutor/Judge facts carry 001101, which this pedagogy has not shown by this move (foreign / premature)",
+   "status": "KNOWN_IMMUTABLE_NOT_FIXED",
+   "rationale": "present in an immutable historical contract; corrected in V4 where applicable; V2/V3 are never edited"
+  },
+  {
+   "key": "V2|C2.1-P3-M02|FACTS|the move's text uses 111111 but its Tutor/Judge facts omit that case (facts have ['001101', '100101'])",
+   "defect_id": "CI-IMM-006",
+   "version": "V2",
+   "move": "C2.1-P3-M02",
+   "category": "FACTS",
+   "severity": "high",
+   "message": "the move's text uses 111111 but its Tutor/Judge facts omit that case (facts have ['001101', '100101'])",
+   "status": "KNOWN_IMMUTABLE_NOT_FIXED",
+   "rationale": "present in an immutable historical contract; corrected in V4 where applicable; V2/V3 are never edited"
+  },
+  {
+   "key": "V2|C2.1-P3-M03|FACTS|the move's text uses 100101 but its Tutor/Judge facts omit that case (facts have ['111111'])",
+   "defect_id": "CI-IMM-007",
+   "version": "V2",
+   "move": "C2.1-P3-M03",
+   "category": "FACTS",
+   "severity": "high",
+   "message": "the move's text uses 100101 but its Tutor/Judge facts omit that case (facts have ['111111'])",
+   "status": "KNOWN_IMMUTABLE_NOT_FIXED",
+   "rationale": "present in an immutable historical contract; corrected in V4 where applicable; V2/V3 are never edited"
+  },
+  {
+   "key": "V2|C2.1-P3-M04|FACTS|the Tutor/Judge facts carry 001101, which this pedagogy has not shown by this move (foreign / premature)",
+   "defect_id": "CI-IMM-008",
+   "version": "V2",
+   "move": "C2.1-P3-M04",
+   "category": "FACTS",
+   "severity": "high",
+   "message": "the Tutor/Judge facts carry 001101, which this pedagogy has not shown by this move (foreign / premature)",
+   "status": "KNOWN_IMMUTABLE_NOT_FIXED",
+   "rationale": "present in an immutable historical contract; corrected in V4 where applicable; V2/V3 are never edited"
+  },
+  {
+   "key": "V2|C2.3-P1-M01|ORDER|concept /intersect/ is in the Tutor/Judge facts before its teaching point C2.3-M03",
+   "defect_id": "CI-IMM-009",
+   "version": "V2",
+   "move": "C2.3-P1-M01",
+   "category": "ORDER",
+   "severity": "high",
+   "message": "concept /intersect/ is in the Tutor/Judge facts before its teaching point C2.3-M03",
+   "status": "KNOWN_IMMUTABLE_NOT_FIXED",
+   "rationale": "present in an immutable historical contract; corrected in V4 where applicable; V2/V3 are never edited"
+  },
+  {
+   "key": "V2|C2.3-P2-M01|ORDER|concept /intersect/ is in the Tutor/Judge facts before its teaching point C2.3-M03",
+   "defect_id": "CI-IMM-010",
+   "version": "V2",
+   "move": "C2.3-P2-M01",
+   "category": "ORDER",
+   "severity": "high",
+   "message": "concept /intersect/ is in the Tutor/Judge facts before its teaching point C2.3-M03",
+   "status": "KNOWN_IMMUTABLE_NOT_FIXED",
+   "rationale": "present in an immutable historical contract; corrected in V4 where applicable; V2/V3 are never edited"
+  },
+  {
+   "key": "V2|C2.3-P3-M01|ORDER|concept /intersect/ is in the Tutor/Judge facts before its teaching point C2.3-M03",
+   "defect_id": "CI-IMM-011",
+   "version": "V2",
+   "move": "C2.3-P3-M01",
+   "category": "ORDER",
+   "severity": "high",
+   "message": "concept /intersect/ is in the Tutor/Judge facts before its teaching point C2.3-M03",
+   "status": "KNOWN_IMMUTABLE_NOT_FIXED",
+   "rationale": "present in an immutable historical contract; corrected in V4 where applicable; V2/V3 are never edited"
+  },
+  {
+   "key": "V3|C2.1-P1-M02|FACTS|the Tutor/Judge facts carry 001101, which this pedagogy has not shown by this move (foreign / premature)",
+   "defect_id": "CI-IMM-001",
+   "version": "V3",
+   "move": "C2.1-P1-M02",
+   "category": "FACTS",
+   "severity": "high",
+   "message": "the Tutor/Judge facts carry 001101, which this pedagogy has not shown by this move (foreign / premature)",
+   "status": "KNOWN_IMMUTABLE_NOT_FIXED",
+   "rationale": "present in an immutable historical contract; corrected in V4 where applicable; V2/V3 are never edited"
+  },
+  {
+   "key": "V3|C2.1-P1-M04|FACTS|the Tutor/Judge facts carry 001101, which this pedagogy has not shown by this move (foreign / premature)",
+   "defect_id": "CI-IMM-002",
+   "version": "V3",
+   "move": "C2.1-P1-M04",
+   "category": "FACTS",
+   "severity": "high",
+   "message": "the Tutor/Judge facts carry 001101, which this pedagogy has not shown by this move (foreign / premature)",
+   "status": "KNOWN_IMMUTABLE_NOT_FIXED",
+   "rationale": "present in an immutable historical contract; corrected in V4 where applicable; V2/V3 are never edited"
+  },
+  {
+   "key": "V3|C2.1-P2-M02|FACTS|the Tutor/Judge facts carry 001101, which this pedagogy has not shown by this move (foreign / premature)",
+   "defect_id": "CI-IMM-003",
+   "version": "V3",
+   "move": "C2.1-P2-M02",
+   "category": "FACTS",
+   "severity": "high",
+   "message": "the Tutor/Judge facts carry 001101, which this pedagogy has not shown by this move (foreign / premature)",
+   "status": "KNOWN_IMMUTABLE_NOT_FIXED",
+   "rationale": "present in an immutable historical contract; corrected in V4 where applicable; V2/V3 are never edited"
+  },
+  {
+   "key": "V3|C2.1-P2-M04|FACTS|the Tutor/Judge facts carry 001101, which this pedagogy has not shown by this move (foreign / premature)",
+   "defect_id": "CI-IMM-004",
+   "version": "V3",
+   "move": "C2.1-P2-M04",
+   "category": "FACTS",
+   "severity": "high",
+   "message": "the Tutor/Judge facts carry 001101, which this pedagogy has not shown by this move (foreign / premature)",
+   "status": "KNOWN_IMMUTABLE_NOT_FIXED",
+   "rationale": "present in an immutable historical contract; corrected in V4 where applicable; V2/V3 are never edited"
+  },
+  {
+   "key": "V3|C2.1-P3-M02|FACTS|the Tutor/Judge facts carry 001101, which this pedagogy has not shown by this move (foreign / premature)",
+   "defect_id": "CI-IMM-005",
+   "version": "V3",
+   "move": "C2.1-P3-M02",
+   "category": "FACTS",
+   "severity": "high",
+   "message": "the Tutor/Judge facts carry 001101, which this pedagogy has not shown by this move (foreign / premature)",
+   "status": "KNOWN_IMMUTABLE_NOT_FIXED",
+   "rationale": "present in an immutable historical contract; corrected in V4 where applicable; V2/V3 are never edited"
+  },
+  {
+   "key": "V3|C2.1-P3-M02|FACTS|the move's text uses 111111 but its Tutor/Judge facts omit that case (facts have ['001101', '100101'])",
+   "defect_id": "CI-IMM-006",
+   "version": "V3",
+   "move": "C2.1-P3-M02",
+   "category": "FACTS",
+   "severity": "high",
+   "message": "the move's text uses 111111 but its Tutor/Judge facts omit that case (facts have ['001101', '100101'])",
+   "status": "KNOWN_IMMUTABLE_NOT_FIXED",
+   "rationale": "present in an immutable historical contract; corrected in V4 where applicable; V2/V3 are never edited"
+  },
+  {
+   "key": "V3|C2.1-P3-M03|FACTS|the move's text uses 100101 but its Tutor/Judge facts omit that case (facts have ['111111'])",
+   "defect_id": "CI-IMM-007",
+   "version": "V3",
+   "move": "C2.1-P3-M03",
+   "category": "FACTS",
+   "severity": "high",
+   "message": "the move's text uses 100101 but its Tutor/Judge facts omit that case (facts have ['111111'])",
+   "status": "KNOWN_IMMUTABLE_NOT_FIXED",
+   "rationale": "present in an immutable historical contract; corrected in V4 where applicable; V2/V3 are never edited"
+  },
+  {
+   "key": "V3|C2.1-P3-M04|FACTS|the Tutor/Judge facts carry 001101, which this pedagogy has not shown by this move (foreign / premature)",
+   "defect_id": "CI-IMM-008",
+   "version": "V3",
+   "move": "C2.1-P3-M04",
+   "category": "FACTS",
+   "severity": "high",
+   "message": "the Tutor/Judge facts carry 001101, which this pedagogy has not shown by this move (foreign / premature)",
+   "status": "KNOWN_IMMUTABLE_NOT_FIXED",
+   "rationale": "present in an immutable historical contract; corrected in V4 where applicable; V2/V3 are never edited"
+  },
+  {
+   "key": "V3|C2.3-P1-M01|ORDER|concept /intersect/ is in the Tutor/Judge facts before its teaching point C2.3-M03",
+   "defect_id": "CI-IMM-009",
+   "version": "V3",
+   "move": "C2.3-P1-M01",
+   "category": "ORDER",
+   "severity": "high",
+   "message": "concept /intersect/ is in the Tutor/Judge facts before its teaching point C2.3-M03",
+   "status": "KNOWN_IMMUTABLE_NOT_FIXED",
+   "rationale": "present in an immutable historical contract; corrected in V4 where applicable; V2/V3 are never edited"
+  },
+  {
+   "key": "V3|C2.3-P2-M01|ORDER|concept /intersect/ is in the Tutor/Judge facts before its teaching point C2.3-M03",
+   "defect_id": "CI-IMM-010",
+   "version": "V3",
+   "move": "C2.3-P2-M01",
+   "category": "ORDER",
+   "severity": "high",
+   "message": "concept /intersect/ is in the Tutor/Judge facts before its teaching point C2.3-M03",
+   "status": "KNOWN_IMMUTABLE_NOT_FIXED",
+   "rationale": "present in an immutable historical contract; corrected in V4 where applicable; V2/V3 are never edited"
+  },
+  {
+   "key": "V3|C2.3-P2-M02|FACTS|the Tutor/Judge facts carry R2C3, which this pedagogy has not shown by this move (foreign / premature)",
+   "defect_id": "CI-IMM-012",
+   "version": "V3",
+   "move": "C2.3-P2-M02",
+   "category": "FACTS",
+   "severity": "high",
+   "message": "the Tutor/Judge facts carry R2C3, which this pedagogy has not shown by this move (foreign / premature)",
+   "status": "KNOWN_IMMUTABLE_NOT_FIXED",
+   "rationale": "present in an immutable historical contract; corrected in V4 where applicable; V2/V3 are never edited"
+  },
+  {
+   "key": "V3|C2.3-P3-M01|ORDER|concept /intersect/ is in the Tutor/Judge facts before its teaching point C2.3-M03",
+   "defect_id": "CI-IMM-011",
+   "version": "V3",
+   "move": "C2.3-P3-M01",
+   "category": "ORDER",
+   "severity": "high",
+   "message": "concept /intersect/ is in the Tutor/Judge facts before its teaching point C2.3-M03",
+   "status": "KNOWN_IMMUTABLE_NOT_FIXED",
+   "rationale": "present in an immutable historical contract; corrected in V4 where applicable; V2/V3 are never edited"
+  }
+ ]
+}

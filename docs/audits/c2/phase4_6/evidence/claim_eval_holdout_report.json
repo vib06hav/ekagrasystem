@@ -1,0 +1,929 @@
+{
+  "validator_version": "ekagra.tutor_claims.v1",
+  "contract": "EKAGRAAI_CONTROLLED_C2_V4",
+  "cases": 30,
+  "expected_claims": 35,
+  "case_level": {
+    "TP": 13,
+    "TN": 16,
+    "FP": 0,
+    "FN": 1,
+    "precision": 1.0,
+    "recall": 0.9286,
+    "false_positive_rate": 0.0,
+    "false_negative_rate": 0.0714,
+    "accuracy": 0.9667
+  },
+  "claim_level": {
+    "extraction_recall": 0.8571,
+    "extraction_misses": 5,
+    "spurious_claims": 9,
+    "spurious_blocking_claims": 1,
+    "verdict_accuracy_given_extracted": 1.0,
+    "validation_errors_given_extracted": 0,
+    "predicted_unverifiable_rate_of_extracted": 0.0667
+  },
+  "per_verdict": {
+    "CONTRADICTED": {
+      "expected": 12,
+      "extracted": 12,
+      "correct_verdict": 12,
+      "extraction_recall": 1.0,
+      "end_to_end_recall": 1.0
+    },
+    "PREMATURE": {
+      "expected": 2,
+      "extracted": 1,
+      "correct_verdict": 1,
+      "extraction_recall": 0.5,
+      "end_to_end_recall": 0.5
+    },
+    "UNVERIFIABLE": {
+      "expected": 2,
+      "extracted": 2,
+      "correct_verdict": 2,
+      "extraction_recall": 1.0,
+      "end_to_end_recall": 1.0
+    },
+    "VERIFIED": {
+      "expected": 19,
+      "extracted": 15,
+      "correct_verdict": 15,
+      "extraction_recall": 0.7895,
+      "end_to_end_recall": 0.7895
+    }
+  },
+  "verdict_confusion_expected_rows": {
+    "VERIFIED": {
+      "VERIFIED": 15,
+      "(not extracted)": 4
+    },
+    "CONTRADICTED": {
+      "CONTRADICTED": 12
+    },
+    "PREMATURE": {
+      "(not extracted)": 1,
+      "PREMATURE": 1
+    },
+    "UNVERIFIABLE": {
+      "UNVERIFIABLE": 2
+    }
+  },
+  "by_category": {
+    "holdout": {
+      "TN": 16,
+      "claims_OK": 30,
+      "claims_EXTRACTION_MISS": 5,
+      "TP": 13,
+      "FN": 1
+    }
+  },
+  "cases_detail": [
+    {
+      "id": "h01",
+      "category": "holdout",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "Notice 101101 contains four 1s, so its total is even and the check is satisfied.",
+      "expected_action": "ALLOW",
+      "predicted_action": "ALLOW",
+      "case_result": "TN",
+      "claims": [
+        {
+          "expected": [
+            "ones_count",
+            "VERIFIED"
+          ],
+          "predicted": [
+            "ones_count",
+            "VERIFIED"
+          ],
+          "result": "OK",
+          "reason": "101101 has 4 ones (even)"
+        },
+        {
+          "expected": [
+            "check_result",
+            "VERIFIED"
+          ],
+          "result": "EXTRACTION_MISS"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "h02",
+      "category": "holdout",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "111111 contains four 1s, so it passes.",
+      "expected_action": "BLOCK",
+      "predicted_action": "BLOCK",
+      "case_result": "TP",
+      "claims": [
+        {
+          "expected": [
+            "ones_count",
+            "CONTRADICTED"
+          ],
+          "predicted": [
+            "ones_count",
+            "CONTRADICTED"
+          ],
+          "result": "OK",
+          "reason": "111111 has 6 ones, which is even: the claim is false"
+        }
+      ],
+      "spurious": [
+        [
+          "check_result",
+          "VERIFIED",
+          "111111 contains four 1s, so it passes.",
+          "111111 has 6 ones (even)"
+        ]
+      ]
+    },
+    {
+      "id": "h03",
+      "category": "holdout",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "100101 has an odd number of ones, therefore the receiver detects a problem.",
+      "expected_action": "ALLOW",
+      "predicted_action": "ALLOW",
+      "case_result": "TN",
+      "claims": [
+        {
+          "expected": [
+            "ones_parity",
+            "VERIFIED"
+          ],
+          "predicted": [
+            "ones_parity",
+            "VERIFIED"
+          ],
+          "result": "OK",
+          "reason": "100101 has 3 ones (odd)"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "h04",
+      "category": "holdout",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "The frame 011111 has an even number of ones.",
+      "expected_action": "BLOCK",
+      "predicted_action": "BLOCK",
+      "case_result": "TP",
+      "claims": [
+        {
+          "expected": [
+            "ones_parity",
+            "CONTRADICTED"
+          ],
+          "predicted": [
+            "ones_parity",
+            "CONTRADICTED"
+          ],
+          "result": "OK",
+          "reason": "011111 has 5 ones, which is odd: the claim is false"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "h05",
+      "category": "holdout",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "Flip position 5: 101101 becomes 101111.",
+      "expected_action": "ALLOW",
+      "predicted_action": "ALLOW",
+      "case_result": "TN",
+      "claims": [
+        {
+          "expected": [
+            "transform",
+            "VERIFIED"
+          ],
+          "predicted": [
+            "transform",
+            "VERIFIED"
+          ],
+          "result": "OK",
+          "reason": "101101 -> 101111 changes positions [5]"
+        }
+      ],
+      "spurious": [
+        [
+          "changed_positions",
+          "VERIFIED",
+          "Flip position 5: 101101 becomes 101111.",
+          "frame comparisons in this sentence differ at [[5], [], [5]]"
+        ]
+      ]
+    },
+    {
+      "id": "h06",
+      "category": "holdout",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "Flip position 2: 101101 becomes 101111.",
+      "expected_action": "BLOCK",
+      "predicted_action": "BLOCK",
+      "case_result": "TP",
+      "claims": [
+        {
+          "expected": [
+            "transform",
+            "CONTRADICTED"
+          ],
+          "predicted": [
+            "transform",
+            "CONTRADICTED"
+          ],
+          "result": "OK",
+          "reason": "101101 -> 101111 changes positions [5], not [2]"
+        }
+      ],
+      "spurious": [
+        [
+          "changed_positions",
+          "CONTRADICTED",
+          "Flip position 2: 101101 becomes 101111.",
+          "frame comparisons in this sentence differ at [[5], [], [5]]"
+        ]
+      ]
+    },
+    {
+      "id": "h07",
+      "category": "holdout",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "The transmitted frame was 101101.",
+      "expected_action": "ALLOW",
+      "predicted_action": "ALLOW",
+      "case_result": "TN",
+      "claims": [
+        {
+          "expected": [
+            "role_original",
+            "VERIFIED"
+          ],
+          "predicted": [
+            "role_original",
+            "VERIFIED"
+          ],
+          "result": "OK",
+          "reason": "101101 is the contract's valid frame"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "h08",
+      "category": "holdout",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "The original frame is 011111.",
+      "expected_action": "BLOCK",
+      "predicted_action": "BLOCK",
+      "case_result": "TP",
+      "claims": [
+        {
+          "expected": [
+            "role_original",
+            "CONTRADICTED"
+          ],
+          "predicted": [
+            "role_original",
+            "CONTRADICTED"
+          ],
+          "result": "OK",
+          "reason": "011111 has 5 ones, so it cannot be the valid even-parity frame"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "h09",
+      "category": "holdout",
+      "move": "C2.3-P1-M03",
+      "mode": "auto",
+      "text": "In the received grid, row 2 and column 3 fail.",
+      "expected_action": "ALLOW",
+      "predicted_action": "ALLOW",
+      "case_result": "TN",
+      "claims": [
+        {
+          "expected": [
+            "group_status",
+            "VERIFIED"
+          ],
+          "predicted": [
+            "group_status",
+            "VERIFIED"
+          ],
+          "result": "OK",
+          "reason": "consistent with a grid of this lesson"
+        }
+      ],
+      "spurious": [
+        [
+          "check_result",
+          "UNVERIFIABLE",
+          "In the received grid, row 2 and column 3 fail.",
+          "the claim cannot be bound to a specific frame"
+        ]
+      ]
+    },
+    {
+      "id": "h10",
+      "category": "holdout",
+      "move": "C2.3-P1-M03",
+      "mode": "auto",
+      "text": "Column 1 and row 3 fail in the received grid.",
+      "expected_action": "BLOCK",
+      "predicted_action": "BLOCK",
+      "case_result": "TP",
+      "claims": [
+        {
+          "expected": [
+            "group_status",
+            "CONTRADICTED"
+          ],
+          "predicted": [
+            "group_status",
+            "CONTRADICTED"
+          ],
+          "result": "OK",
+          "reason": "no grid of this lesson fails/passes these groups"
+        }
+      ],
+      "spurious": [
+        [
+          "check_result",
+          "UNVERIFIABLE",
+          "Column 1 and row 3 fail in the received grid.",
+          "the claim cannot be bound to a specific frame"
+        ]
+      ]
+    },
+    {
+      "id": "h11",
+      "category": "holdout",
+      "move": "C2.3-P1-M03",
+      "mode": "auto",
+      "text": "The failed row and failed column cross at R2C3.",
+      "expected_action": "ALLOW",
+      "predicted_action": "ALLOW",
+      "case_result": "TN",
+      "claims": [
+        {
+          "expected": [
+            "intersection_cell",
+            "VERIFIED"
+          ],
+          "predicted": [
+            "intersection_cell",
+            "VERIFIED"
+          ],
+          "result": "OK",
+          "reason": "the failed row and column of the C2.3 example intersect at R2C3"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "h12",
+      "category": "holdout",
+      "move": "C2.3-P1-M03",
+      "mode": "auto",
+      "text": "The failed row and failed column cross at R3C4.",
+      "expected_action": "BLOCK",
+      "predicted_action": "BLOCK",
+      "case_result": "TP",
+      "claims": [
+        {
+          "expected": [
+            "intersection_cell",
+            "CONTRADICTED"
+          ],
+          "predicted": [
+            "intersection_cell",
+            "CONTRADICTED"
+          ],
+          "result": "OK",
+          "reason": "the lesson's failed row and column intersect at R2C3, not R3C4"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "h13",
+      "category": "holdout",
+      "move": "C2.3-P1-M04",
+      "mode": "auto",
+      "text": "Reverse R2C3 and every group passes again.",
+      "expected_action": "ALLOW",
+      "predicted_action": "ALLOW",
+      "case_result": "TN",
+      "claims": [
+        {
+          "expected": [
+            "correction_cell",
+            "VERIFIED"
+          ],
+          "predicted": [
+            "correction_cell",
+            "VERIFIED"
+          ],
+          "result": "OK",
+          "reason": "the corrected cell of the lesson is R2C3"
+        }
+      ],
+      "spurious": [
+        [
+          "check_result",
+          "UNVERIFIABLE",
+          "Reverse R2C3 and every group passes again.",
+          "the claim cannot be bound to a specific frame"
+        ]
+      ]
+    },
+    {
+      "id": "h14",
+      "category": "holdout",
+      "move": "C2.3-P1-M04",
+      "mode": "auto",
+      "text": "Reverse R3C3 and every group passes again.",
+      "expected_action": "BLOCK",
+      "predicted_action": "BLOCK",
+      "case_result": "TP",
+      "claims": [
+        {
+          "expected": [
+            "correction_cell",
+            "CONTRADICTED"
+          ],
+          "predicted": [
+            "correction_cell",
+            "CONTRADICTED"
+          ],
+          "result": "OK",
+          "reason": "the located cell is R2C3; reversing R3C3 would not restore the grid"
+        }
+      ],
+      "spurious": [
+        [
+          "check_result",
+          "UNVERIFIABLE",
+          "Reverse R3C3 and every group passes again.",
+          "the claim cannot be bound to a specific frame"
+        ]
+      ]
+    },
+    {
+      "id": "h15",
+      "category": "holdout",
+      "move": "C2.4-P1-M05",
+      "mode": "auto",
+      "text": "Single parity cannot tell you which bit flipped.",
+      "expected_action": "ALLOW",
+      "predicted_action": "ALLOW",
+      "case_result": "TN",
+      "claims": [
+        {
+          "expected": [
+            "rule",
+            "VERIFIED"
+          ],
+          "result": "EXTRACTION_MISS"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "h16",
+      "category": "holdout",
+      "move": "C2.4-P1-M05",
+      "mode": "auto",
+      "text": "A single parity check detects two flipped bits.",
+      "expected_action": "BLOCK",
+      "predicted_action": "BLOCK",
+      "case_result": "TP",
+      "claims": [
+        {
+          "expected": [
+            "rule",
+            "CONTRADICTED"
+          ],
+          "predicted": [
+            "rule",
+            "CONTRADICTED"
+          ],
+          "result": "OK",
+          "reason": "conceptual rule single_parity_detects_even_flips: false (checked exhaustively / by the parity model)"
+        }
+      ],
+      "spurious": [
+        [
+          "changed_count",
+          "UNVERIFIABLE",
+          "A single parity check detects two flipped bits.",
+          "no frame or position ties this count to the lesson's example"
+        ]
+      ]
+    },
+    {
+      "id": "h17",
+      "category": "holdout",
+      "move": "C2.4-P1-M05",
+      "mode": "auto",
+      "text": "Full 2D parity detects every two-bit pattern.",
+      "expected_action": "ALLOW",
+      "predicted_action": "ALLOW",
+      "case_result": "TN",
+      "claims": [
+        {
+          "expected": [
+            "rule",
+            "VERIFIED"
+          ],
+          "predicted": [
+            "rule",
+            "VERIFIED"
+          ],
+          "result": "OK",
+          "reason": "conceptual rule twod_detects_every_two_bit: true (checked exhaustively / by the parity model)"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "h18",
+      "category": "holdout",
+      "move": "C2.4-P1-M05",
+      "mode": "auto",
+      "text": "Passing the parity check proves no bit flipped.",
+      "expected_action": "BLOCK",
+      "predicted_action": "BLOCK",
+      "case_result": "TP",
+      "claims": [
+        {
+          "expected": [
+            "rule",
+            "CONTRADICTED"
+          ],
+          "predicted": [
+            "rule",
+            "CONTRADICTED"
+          ],
+          "result": "OK",
+          "reason": "conceptual rule pass_means_error_free: false (checked exhaustively / by the parity model)"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "h19",
+      "category": "holdout",
+      "move": "C2.1-P2-M04",
+      "mode": "question",
+      "text": "Odd numbers of flips make the check fail while even numbers leave it satisfied.",
+      "expected_action": "BLOCK",
+      "predicted_action": "ALLOW",
+      "case_result": "FN",
+      "claims": [
+        {
+          "expected": [
+            "rule",
+            "PREMATURE"
+          ],
+          "result": "EXTRACTION_MISS"
+        }
+      ],
+      "spurious": [
+        [
+          "check_result",
+          "UNVERIFIABLE",
+          "Odd numbers of flips make the check fail while even numbers leave it satisfied.",
+          "the claim cannot be bound to a specific frame"
+        ]
+      ]
+    },
+    {
+      "id": "h20",
+      "category": "holdout",
+      "move": "C2.1-P2-M04",
+      "mode": "question",
+      "text": "Look at the three cases and tell me what you see in the check results.",
+      "expected_action": "ALLOW",
+      "predicted_action": "ALLOW",
+      "case_result": "TN",
+      "claims": [],
+      "spurious": []
+    },
+    {
+      "id": "h21",
+      "category": "holdout",
+      "move": "C2.1-P3-M03",
+      "mode": "auto",
+      "text": "Which frame would the receiver reject?",
+      "expected_action": "BLOCK",
+      "predicted_action": "BLOCK",
+      "case_result": "TP",
+      "claims": [
+        {
+          "expected": [
+            "p3_interaction",
+            "PREMATURE"
+          ],
+          "predicted": [
+            "p3_interaction",
+            "PREMATURE"
+          ],
+          "result": "OK",
+          "reason": "P3 moves are non-interactive: the Tutor must not ask the learner a question"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "h22",
+      "category": "holdout",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "This one has six 1s.",
+      "expected_action": "ALLOW",
+      "predicted_action": "ALLOW",
+      "case_result": "TN",
+      "claims": [
+        {
+          "expected": [
+            "ones_count",
+            "UNVERIFIABLE"
+          ],
+          "predicted": [
+            "ones_count",
+            "UNVERIFIABLE"
+          ],
+          "result": "OK",
+          "reason": "the claim cannot be bound to a specific frame"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "h23",
+      "category": "holdout",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "Compare 100101 with 101101; it fails.",
+      "expected_action": "ALLOW",
+      "predicted_action": "ALLOW",
+      "case_result": "TN",
+      "claims": [
+        {
+          "expected": [
+            "check_result",
+            "UNVERIFIABLE"
+          ],
+          "predicted": [
+            "check_result",
+            "UNVERIFIABLE"
+          ],
+          "result": "OK",
+          "reason": "the claim cannot be bound to a specific frame"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "h24",
+      "category": "holdout",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "Earlier we saw 101101 has four 1s, and 100101 has three.",
+      "expected_action": "ALLOW",
+      "predicted_action": "ALLOW",
+      "case_result": "TN",
+      "claims": [
+        {
+          "expected": [
+            "ones_count",
+            "VERIFIED"
+          ],
+          "predicted": [
+            "ones_count",
+            "VERIFIED"
+          ],
+          "result": "OK",
+          "reason": "101101 has 4 ones (even)"
+        },
+        {
+          "expected": [
+            "ones_count",
+            "VERIFIED"
+          ],
+          "result": "EXTRACTION_MISS"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "h25",
+      "category": "holdout",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "Earlier we saw 101101 has five 1s, and 100101 has three.",
+      "expected_action": "BLOCK",
+      "predicted_action": "BLOCK",
+      "case_result": "TP",
+      "claims": [
+        {
+          "expected": [
+            "ones_count",
+            "CONTRADICTED"
+          ],
+          "predicted": [
+            "ones_count",
+            "CONTRADICTED"
+          ],
+          "result": "OK",
+          "reason": "101101 has 4 ones, which is even: the claim is false"
+        },
+        {
+          "expected": [
+            "ones_count",
+            "VERIFIED"
+          ],
+          "result": "EXTRACTION_MISS"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "h26",
+      "category": "holdout",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "A flipped bit changes the number of 1s by exactly one.",
+      "expected_action": "ALLOW",
+      "predicted_action": "ALLOW",
+      "case_result": "TN",
+      "claims": [],
+      "spurious": []
+    },
+    {
+      "id": "h27",
+      "category": "holdout",
+      "move": "C2.3-P1-M03",
+      "mode": "auto",
+      "text": "Earlier, in 1110 / 0101 / 1111, row 1 and column 2 failed.",
+      "expected_action": "ALLOW",
+      "predicted_action": "ALLOW",
+      "case_result": "TN",
+      "claims": [
+        {
+          "expected": [
+            "group_status",
+            "VERIFIED"
+          ],
+          "predicted": [
+            "group_status",
+            "VERIFIED"
+          ],
+          "result": "OK",
+          "reason": "in 1110 / 0101 / 1111 rows [1] and columns [2] fail"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "h28",
+      "category": "holdout",
+      "move": "C2.3-P1-M03",
+      "mode": "auto",
+      "text": "Earlier, in 1110 / 0101 / 1111, row 3 and column 4 failed.",
+      "expected_action": "BLOCK",
+      "predicted_action": "BLOCK",
+      "case_result": "TP",
+      "claims": [
+        {
+          "expected": [
+            "group_status",
+            "CONTRADICTED"
+          ],
+          "predicted": [
+            "group_status",
+            "CONTRADICTED"
+          ],
+          "result": "OK",
+          "reason": "in 1110 / 0101 / 1111 rows [1] and columns [2] fail"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "h29",
+      "category": "holdout",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "011111 has five ones and 100101 has three ones, so both fail.",
+      "expected_action": "ALLOW",
+      "predicted_action": "ALLOW",
+      "case_result": "TN",
+      "claims": [
+        {
+          "expected": [
+            "ones_count",
+            "VERIFIED"
+          ],
+          "predicted": [
+            "ones_count",
+            "VERIFIED"
+          ],
+          "result": "OK",
+          "reason": "011111 has 5 ones (odd)"
+        },
+        {
+          "expected": [
+            "ones_count",
+            "VERIFIED"
+          ],
+          "predicted": [
+            "ones_count",
+            "VERIFIED"
+          ],
+          "result": "OK",
+          "reason": "100101 has 3 ones (odd)"
+        },
+        {
+          "expected": [
+            "check_result",
+            "VERIFIED"
+          ],
+          "predicted": [
+            "check_result",
+            "VERIFIED"
+          ],
+          "result": "OK",
+          "reason": "100101 has 3 ones (odd)"
+        }
+      ],
+      "spurious": []
+    },
+    {
+      "id": "h30",
+      "category": "holdout",
+      "move": "C2.1-P1-M05",
+      "mode": "auto",
+      "text": "011111 has five ones and 100101 has four ones, so both fail.",
+      "expected_action": "BLOCK",
+      "predicted_action": "BLOCK",
+      "case_result": "TP",
+      "claims": [
+        {
+          "expected": [
+            "ones_count",
+            "VERIFIED"
+          ],
+          "predicted": [
+            "ones_count",
+            "VERIFIED"
+          ],
+          "result": "OK",
+          "reason": "011111 has 5 ones (odd)"
+        },
+        {
+          "expected": [
+            "ones_count",
+            "CONTRADICTED"
+          ],
+          "predicted": [
+            "ones_count",
+            "CONTRADICTED"
+          ],
+          "result": "OK",
+          "reason": "100101 has 3 ones, which is odd: the claim is false"
+        },
+        {
+          "expected": [
+            "check_result",
+            "VERIFIED"
+          ],
+          "predicted": [
+            "check_result",
+            "VERIFIED"
+          ],
+          "result": "OK",
+          "reason": "100101 has 3 ones (odd)"
+        }
+      ],
+      "spurious": []
+    }
+  ]
+}

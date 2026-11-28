@@ -1,0 +1,3489 @@
+{
+ "verification_counts": {
+  "fixed_case_groups_recomputed": 12,
+  "visual_panels_frame": 189,
+  "visual_frames_recomputed": 186,
+  "text_sentences": 980,
+  "text_six_bit_frames": 87,
+  "text_grids_3x4": 54,
+  "text_coordinates": 132,
+  "text_position_lists": 52,
+  "claims_ones_count": 45,
+  "claims_pass_fail_candidates": 63,
+  "claims_flip_transformations": 6,
+  "visual_panels_steps": 24,
+  "visual_panels_grid": 339,
+  "visual_grids_recomputed": 267,
+  "visual_panels_card": 15,
+  "visual_panels_table": 24
+ },
+ "artifact_sha256": {
+  "src/solo_harness/studies/controlled_c2_contracts.json": "c174aee42768504036fe3e027754c32d82ace14e03b6032a284eae02293068dd",
+  "src/solo_harness/studies/controlled_c2_contracts_v3.json": "e16748d69f0f441e5a376a51b10b49086bf20d58761b283314d093644ef3c384",
+  "src/solo_harness/studies/controlled_c2_contracts_v4.json": "dfb9dc347cc99489fba81a2ef4fc10714c180d54f3f5126761cdd850697b8153",
+  "studies/networks_error_detection_parity_f1/v0.5/11_FIXED_ASSESSMENTS/C2.json": "43c737592c17ba97a3d3263e0449345d8e66fbe2677b938e3adc4aeed792f7c4",
+  "src/solo_harness/studies/c2_assessment_bank_v2_candidate.json": "cd6a5ec5be3f13156eb9b50110df0bd99a16635926e94b73b0d7f1c6822b4aad",
+  "src/solo_harness/runtime/controlled_c2_visuals.py": "9d74264b0d53a6eb58aae3b339cf4edefb91c5506d1b8e11ecdd259272390af8",
+  "src/solo_harness/runtime/controlled_unified_prompts.py": "21292b9ce0d83cfa709f05c5831f9d6dd3e77760869e639d8d665af7286e907f",
+  "tools/research/build_c2_contract_v4.py": "d1ad3a5f961a46a0c2a8bea9bfe1d3f13680af46331442955ba8cd7582c30b8d",
+  "tools/research/c2_content_integrity.py": "e2d6acbd35153a29e5e1b7b5df2eec3bdea805770478310f9254b590fffc63e4"
+ },
+ "versions": [
+  {
+   "version": "V2",
+   "contract_id": "EKAGRAAI_CONTROLLED_C2_V2",
+   "contract_sha256": "11f96f6c7f717898c44df5a6812b1caaae758770b0a2f6d64a4cbe8bc15df45a",
+   "moves_audited": 60,
+   "result_counts": {
+    "PASS": 45,
+    "KNOWN-DEFECT": 10,
+    "WARN": 5
+   },
+   "findings": [
+    {
+     "move": "C2.1-P1-M02",
+     "category": "FACTS",
+     "severity": "high",
+     "message": "the Tutor/Judge facts carry 001101, which this pedagogy has not shown by this move (foreign / premature)",
+     "where": "facts",
+     "evidence": "{\"cases\": [{\"name\": \"one_flip_position_3\", \"flipped_positions\": [3], \"flip\": \"1_to_0\", \"received_frame\": \"100101\", \"ones"
+    },
+    {
+     "move": "C2.1-P1-M04",
+     "category": "FACTS",
+     "severity": "high",
+     "message": "the Tutor/Judge facts carry 001101, which this pedagogy has not shown by this move (foreign / premature)",
+     "where": "facts",
+     "evidence": "{\"rule\": \"From an initially valid transmitted frame, odd numbers of transmitted-bit flips fail a single parity check and"
+    },
+    {
+     "move": "C2.1-P2-M02",
+     "category": "FACTS",
+     "severity": "high",
+     "message": "the Tutor/Judge facts carry 001101, which this pedagogy has not shown by this move (foreign / premature)",
+     "where": "facts",
+     "evidence": "{\"cases\": [{\"name\": \"one_flip_position_3\", \"flipped_positions\": [3], \"flip\": \"1_to_0\", \"received_frame\": \"100101\", \"ones"
+    },
+    {
+     "move": "C2.1-P2-M04",
+     "category": "FACTS",
+     "severity": "high",
+     "message": "the Tutor/Judge facts carry 001101, which this pedagogy has not shown by this move (foreign / premature)",
+     "where": "facts",
+     "evidence": "{\"rule\": \"From an initially valid transmitted frame, odd numbers of transmitted-bit flips fail a single parity check and"
+    },
+    {
+     "move": "C2.1-P3-M02",
+     "category": "FACTS",
+     "severity": "high",
+     "message": "the Tutor/Judge facts carry 001101, which this pedagogy has not shown by this move (foreign / premature)",
+     "where": "facts",
+     "evidence": "{\"cases\": [{\"name\": \"one_flip_position_3\", \"flipped_positions\": [3], \"flip\": \"1_to_0\", \"received_frame\": \"100101\", \"ones"
+    },
+    {
+     "move": "C2.1-P3-M02",
+     "category": "FACTS",
+     "severity": "high",
+     "message": "the move's text uses 111111 but its Tutor/Judge facts omit that case (facts have ['001101', '100101'])",
+     "where": "facts vs text",
+     "evidence": ""
+    },
+    {
+     "move": "C2.1-P3-M03",
+     "category": "FACTS",
+     "severity": "high",
+     "message": "the move's text uses 100101 but its Tutor/Judge facts omit that case (facts have ['111111'])",
+     "where": "facts vs text",
+     "evidence": ""
+    },
+    {
+     "move": "C2.1-P3-M04",
+     "category": "FACTS",
+     "severity": "high",
+     "message": "the Tutor/Judge facts carry 001101, which this pedagogy has not shown by this move (foreign / premature)",
+     "where": "facts",
+     "evidence": "{\"rule\": \"From an initially valid transmitted frame, odd numbers of transmitted-bit flips fail a single parity check and"
+    },
+    {
+     "move": "C2.2-P2-M01",
+     "category": "ORDER",
+     "severity": "medium",
+     "message": "forward reference to /corner/ before its teaching point C2.2-M04 (a preview or a deferral, not an explanation)",
+     "where": "exact_delivery",
+     "evidence": "Ask: “How could we check smaller groups of the data instead of relying on one overall check?” Hint: “Try arranging the six data bits into mo"
+    },
+    {
+     "move": "C2.2-P3-M02",
+     "category": "ORDER",
+     "severity": "medium",
+     "message": "forward reference to /corner/ before its teaching point C2.2-M04 (a preview or a deferral, not an explanation)",
+     "where": "exact_delivery",
+     "evidence": "Compare row 101 with appended 0 (1010: two 1s, PASS) against appended 1 (1011: three 1s, FAIL). Compare row 010 with appended 1 (0101: two 1"
+    },
+    {
+     "move": "C2.2-P3-M03",
+     "category": "ORDER",
+     "severity": "medium",
+     "message": "forward reference to /corner/ before its teaching point C2.2-M04 (a preview or a deferral, not an explanation)",
+     "where": "exact_delivery",
+     "evidence": "The original data columns 10, 01 and 10 each contain one 1, so each needs a column-check bit 1 to make its complete column even. For one suc"
+    },
+    {
+     "move": "C2.2-P3-M03",
+     "category": "ORDER",
+     "severity": "medium",
+     "message": "forward reference to /corner/ before its teaching point C2.2-M04 (a preview or a deferral, not an explanation)",
+     "where": "action",
+     "evidence": "Contrast correct versus incorrect column checking-bit choices while constructing the bottom checking row; defer implications for the complet"
+    },
+    {
+     "move": "C2.2-P3-M03",
+     "category": "ORDER",
+     "severity": "medium",
+     "message": "forward reference to /corner/ before its teaching point C2.2-M04 (a preview or a deferral, not an explanation)",
+     "where": "evidence",
+     "evidence": "All three column bits and a correct-versus-incorrect column result are explained; bottom-row checking is deferred until the corner is presen"
+    },
+    {
+     "move": "C2.2-P3-M05",
+     "category": "ORDER",
+     "severity": "medium",
+     "message": "forward reference to /intersect/ before its teaching point C2.3-M03 (a preview or a deferral, not an explanation)",
+     "where": "exact_delivery",
+     "evidence": "Valid 1010 / 0101 / 1111: all seven pass. After R1C2 0→1, 1110 / 0101 / 1111: row 1 and column 2 fail; other five pass. Receiver checks all "
+    },
+    {
+     "move": "C2.3-P1-M01",
+     "category": "ORDER",
+     "severity": "high",
+     "message": "concept /intersect/ is in the Tutor/Judge facts before its teaching point C2.3-M03",
+     "where": "facts",
+     "evidence": ""
+    },
+    {
+     "move": "C2.3-P2-M01",
+     "category": "ORDER",
+     "severity": "high",
+     "message": "concept /intersect/ is in the Tutor/Judge facts before its teaching point C2.3-M03",
+     "where": "facts",
+     "evidence": ""
+    },
+    {
+     "move": "C2.3-P3-M01",
+     "category": "ORDER",
+     "severity": "high",
+     "message": "concept /intersect/ is in the Tutor/Judge facts before its teaching point C2.3-M03",
+     "where": "facts",
+     "evidence": ""
+    },
+    {
+     "move": "C2.4-P3-M03",
+     "category": "XMODAL",
+     "severity": "medium",
+     "message": "the visual marks R1C2 as changed but the text never names it",
+     "where": "visual vs text",
+     "evidence": ""
+    },
+    {
+     "move": "C2.4-P3-M03",
+     "category": "XMODAL",
+     "severity": "medium",
+     "message": "the visual marks R2C1 as changed but the text never names it",
+     "where": "visual vs text",
+     "evidence": ""
+    }
+   ],
+   "unregistered_blocking": 0,
+   "stale_known": [],
+   "metrics": {
+    "C2.1-P1-M01": {
+     "words": 36,
+     "segments": {
+      "text": {
+       "words": 36,
+       "sentences": 2,
+       "longest_sentence": 22
+      }
+     },
+     "longest_sentence": 22
+    },
+    "C2.1-P1-M02": {
+     "words": 13,
+     "segments": {
+      "text": {
+       "words": 13,
+       "sentences": 1,
+       "longest_sentence": 13
+      }
+     },
+     "longest_sentence": 13
+    },
+    "C2.1-P1-M03": {
+     "words": 27,
+     "segments": {
+      "text": {
+       "words": 27,
+       "sentences": 2,
+       "longest_sentence": 17
+      }
+     },
+     "longest_sentence": 17
+    },
+    "C2.1-P1-M04": {
+     "words": 33,
+     "segments": {
+      "text": {
+       "words": 33,
+       "sentences": 2,
+       "longest_sentence": 17
+      }
+     },
+     "longest_sentence": 17
+    },
+    "C2.1-P1-M05": {
+     "words": 43,
+     "segments": {
+      "text": {
+       "words": 43,
+       "sentences": 4,
+       "longest_sentence": 12
+      }
+     },
+     "longest_sentence": 12
+    },
+    "C2.1-P2-M01": {
+     "words": 61,
+     "segments": {
+      "question": {
+       "words": 15,
+       "sentences": 1,
+       "longest_sentence": 15
+      },
+      "explanation": {
+       "words": 46,
+       "sentences": 3,
+       "longest_sentence": 25
+      }
+     },
+     "longest_sentence": 25
+    },
+    "C2.1-P2-M02": {
+     "words": 47,
+     "segments": {
+      "question": {
+       "words": 20,
+       "sentences": 2,
+       "longest_sentence": 19
+      },
+      "explanation": {
+       "words": 27,
+       "sentences": 2,
+       "longest_sentence": 16
+      }
+     },
+     "longest_sentence": 19
+    },
+    "C2.1-P2-M03": {
+     "words": 42,
+     "segments": {
+      "question": {
+       "words": 19,
+       "sentences": 1,
+       "longest_sentence": 19
+      },
+      "explanation": {
+       "words": 23,
+       "sentences": 2,
+       "longest_sentence": 14
+      }
+     },
+     "longest_sentence": 19
+    },
+    "C2.1-P2-M04": {
+     "words": 64,
+     "segments": {
+      "question": {
+       "words": 16,
+       "sentences": 2,
+       "longest_sentence": 9
+      },
+      "explanation": {
+       "words": 48,
+       "sentences": 3,
+       "longest_sentence": 25
+      }
+     },
+     "longest_sentence": 25
+    },
+    "C2.1-P2-M05": {
+     "words": 98,
+     "segments": {
+      "text": {
+       "words": 98,
+       "sentences": 7,
+       "longest_sentence": 43
+      }
+     },
+     "longest_sentence": 43
+    },
+    "C2.1-P3-M01": {
+     "words": 49,
+     "segments": {
+      "text": {
+       "words": 49,
+       "sentences": 3,
+       "longest_sentence": 22
+      }
+     },
+     "longest_sentence": 22
+    },
+    "C2.1-P3-M02": {
+     "words": 23,
+     "segments": {
+      "text": {
+       "words": 23,
+       "sentences": 2,
+       "longest_sentence": 18
+      }
+     },
+     "longest_sentence": 18
+    },
+    "C2.1-P3-M03": {
+     "words": 18,
+     "segments": {
+      "text": {
+       "words": 18,
+       "sentences": 1,
+       "longest_sentence": 18
+      }
+     },
+     "longest_sentence": 18
+    },
+    "C2.1-P3-M04": {
+     "words": 33,
+     "segments": {
+      "text": {
+       "words": 33,
+       "sentences": 2,
+       "longest_sentence": 17
+      }
+     },
+     "longest_sentence": 17
+    },
+    "C2.1-P3-M05": {
+     "words": 33,
+     "segments": {
+      "text": {
+       "words": 33,
+       "sentences": 3,
+       "longest_sentence": 14
+      }
+     },
+     "longest_sentence": 14
+    },
+    "C2.2-P1-M01": {
+     "words": 34,
+     "segments": {
+      "text": {
+       "words": 34,
+       "sentences": 3,
+       "longest_sentence": 20
+      }
+     },
+     "longest_sentence": 20
+    },
+    "C2.2-P1-M02": {
+     "words": 19,
+     "segments": {
+      "text": {
+       "words": 19,
+       "sentences": 2,
+       "longest_sentence": 14
+      }
+     },
+     "longest_sentence": 14
+    },
+    "C2.2-P1-M03": {
+     "words": 18,
+     "segments": {
+      "text": {
+       "words": 18,
+       "sentences": 1,
+       "longest_sentence": 18
+      }
+     },
+     "longest_sentence": 18
+    },
+    "C2.2-P1-M04": {
+     "words": 46,
+     "segments": {
+      "text": {
+       "words": 46,
+       "sentences": 4,
+       "longest_sentence": 21
+      }
+     },
+     "longest_sentence": 21
+    },
+    "C2.2-P1-M05": {
+     "words": 37,
+     "segments": {
+      "text": {
+       "words": 37,
+       "sentences": 3,
+       "longest_sentence": 13
+      }
+     },
+     "longest_sentence": 13
+    },
+    "C2.2-P2-M01": {
+     "words": 71,
+     "segments": {
+      "question": {
+       "words": 16,
+       "sentences": 1,
+       "longest_sentence": 16
+      },
+      "explanation": {
+       "words": 55,
+       "sentences": 4,
+       "longest_sentence": 17
+      }
+     },
+     "longest_sentence": 17
+    },
+    "C2.2-P2-M02": {
+     "words": 52,
+     "segments": {
+      "question": {
+       "words": 21,
+       "sentences": 2,
+       "longest_sentence": 17
+      },
+      "explanation": {
+       "words": 31,
+       "sentences": 2,
+       "longest_sentence": 24
+      }
+     },
+     "longest_sentence": 24
+    },
+    "C2.2-P2-M03": {
+     "words": 42,
+     "segments": {
+      "question": {
+       "words": 16,
+       "sentences": 1,
+       "longest_sentence": 16
+      },
+      "explanation": {
+       "words": 26,
+       "sentences": 2,
+       "longest_sentence": 15
+      }
+     },
+     "longest_sentence": 16
+    },
+    "C2.2-P2-M04": {
+     "words": 71,
+     "segments": {
+      "question": {
+       "words": 15,
+       "sentences": 1,
+       "longest_sentence": 15
+      },
+      "explanation": {
+       "words": 56,
+       "sentences": 3,
+       "longest_sentence": 24
+      }
+     },
+     "longest_sentence": 24
+    },
+    "C2.2-P2-M05": {
+     "words": 67,
+     "segments": {
+      "question": {
+       "words": 17,
+       "sentences": 1,
+       "longest_sentence": 17
+      },
+      "explanation": {
+       "words": 50,
+       "sentences": 4,
+       "longest_sentence": 20
+      }
+     },
+     "longest_sentence": 20
+    },
+    "C2.2-P3-M01": {
+     "words": 37,
+     "segments": {
+      "text": {
+       "words": 37,
+       "sentences": 3,
+       "longest_sentence": 17
+      }
+     },
+     "longest_sentence": 17
+    },
+    "C2.2-P3-M02": {
+     "words": 54,
+     "segments": {
+      "text": {
+       "words": 54,
+       "sentences": 4,
+       "longest_sentence": 17
+      }
+     },
+     "longest_sentence": 17
+    },
+    "C2.2-P3-M03": {
+     "words": 62,
+     "segments": {
+      "text": {
+       "words": 62,
+       "sentences": 4,
+       "longest_sentence": 25
+      }
+     },
+     "longest_sentence": 25
+    },
+    "C2.2-P3-M04": {
+     "words": 46,
+     "segments": {
+      "text": {
+       "words": 46,
+       "sentences": 3,
+       "longest_sentence": 24
+      }
+     },
+     "longest_sentence": 24
+    },
+    "C2.2-P3-M05": {
+     "words": 33,
+     "segments": {
+      "text": {
+       "words": 33,
+       "sentences": 3,
+       "longest_sentence": 17
+      }
+     },
+     "longest_sentence": 17
+    },
+    "C2.3-P1-M01": {
+     "words": 46,
+     "segments": {
+      "text": {
+       "words": 46,
+       "sentences": 3,
+       "longest_sentence": 25
+      }
+     },
+     "longest_sentence": 25
+    },
+    "C2.3-P1-M02": {
+     "words": 21,
+     "segments": {
+      "text": {
+       "words": 21,
+       "sentences": 2,
+       "longest_sentence": 11
+      }
+     },
+     "longest_sentence": 11
+    },
+    "C2.3-P1-M03": {
+     "words": 32,
+     "segments": {
+      "text": {
+       "words": 32,
+       "sentences": 2,
+       "longest_sentence": 23
+      }
+     },
+     "longest_sentence": 23
+    },
+    "C2.3-P1-M04": {
+     "words": 17,
+     "segments": {
+      "text": {
+       "words": 17,
+       "sentences": 2,
+       "longest_sentence": 13
+      }
+     },
+     "longest_sentence": 13
+    },
+    "C2.3-P1-M05": {
+     "words": 37,
+     "segments": {
+      "text": {
+       "words": 37,
+       "sentences": 3,
+       "longest_sentence": 19
+      }
+     },
+     "longest_sentence": 19
+    },
+    "C2.3-P2-M01": {
+     "words": 81,
+     "segments": {
+      "question": {
+       "words": 22,
+       "sentences": 1,
+       "longest_sentence": 22
+      },
+      "explanation": {
+       "words": 59,
+       "sentences": 3,
+       "longest_sentence": 24
+      }
+     },
+     "longest_sentence": 24
+    },
+    "C2.3-P2-M02": {
+     "words": 39,
+     "segments": {
+      "question": {
+       "words": 18,
+       "sentences": 2,
+       "longest_sentence": 14
+      },
+      "explanation": {
+       "words": 21,
+       "sentences": 1,
+       "longest_sentence": 21
+      }
+     },
+     "longest_sentence": 21
+    },
+    "C2.3-P2-M03": {
+     "words": 47,
+     "segments": {
+      "question": {
+       "words": 14,
+       "sentences": 1,
+       "longest_sentence": 14
+      },
+      "explanation": {
+       "words": 33,
+       "sentences": 3,
+       "longest_sentence": 15
+      }
+     },
+     "longest_sentence": 15
+    },
+    "C2.3-P2-M04": {
+     "words": 45,
+     "segments": {
+      "question": {
+       "words": 19,
+       "sentences": 2,
+       "longest_sentence": 10
+      },
+      "explanation": {
+       "words": 26,
+       "sentences": 2,
+       "longest_sentence": 16
+      }
+     },
+     "longest_sentence": 16
+    },
+    "C2.3-P2-M05": {
+     "words": 73,
+     "segments": {
+      "question": {
+       "words": 17,
+       "sentences": 1,
+       "longest_sentence": 17
+      },
+      "explanation": {
+       "words": 56,
+       "sentences": 3,
+       "longest_sentence": 25
+      }
+     },
+     "longest_sentence": 25
+    },
+    "C2.3-P3-M01": {
+     "words": 49,
+     "segments": {
+      "text": {
+       "words": 49,
+       "sentences": 4,
+       "longest_sentence": 16
+      }
+     },
+     "longest_sentence": 16
+    },
+    "C2.3-P3-M02": {
+     "words": 20,
+     "segments": {
+      "text": {
+       "words": 20,
+       "sentences": 1,
+       "longest_sentence": 20
+      }
+     },
+     "longest_sentence": 20
+    },
+    "C2.3-P3-M03": {
+     "words": 30,
+     "segments": {
+      "text": {
+       "words": 30,
+       "sentences": 2,
+       "longest_sentence": 22
+      }
+     },
+     "longest_sentence": 22
+    },
+    "C2.3-P3-M04": {
+     "words": 22,
+     "segments": {
+      "text": {
+       "words": 22,
+       "sentences": 1,
+       "longest_sentence": 22
+      }
+     },
+     "longest_sentence": 22
+    },
+    "C2.3-P3-M05": {
+     "words": 25,
+     "segments": {
+      "text": {
+       "words": 25,
+       "sentences": 3,
+       "longest_sentence": 12
+      }
+     },
+     "longest_sentence": 12
+    },
+    "C2.4-P1-M01": {
+     "words": 38,
+     "segments": {
+      "text": {
+       "words": 38,
+       "sentences": 4,
+       "longest_sentence": 13
+      }
+     },
+     "longest_sentence": 13
+    },
+    "C2.4-P1-M02": {
+     "words": 25,
+     "segments": {
+      "text": {
+       "words": 25,
+       "sentences": 3,
+       "longest_sentence": 12
+      }
+     },
+     "longest_sentence": 12
+    },
+    "C2.4-P1-M03": {
+     "words": 24,
+     "segments": {
+      "text": {
+       "words": 24,
+       "sentences": 3,
+       "longest_sentence": 16
+      }
+     },
+     "longest_sentence": 16
+    },
+    "C2.4-P1-M04": {
+     "words": 21,
+     "segments": {
+      "text": {
+       "words": 21,
+       "sentences": 3,
+       "longest_sentence": 13
+      }
+     },
+     "longest_sentence": 13
+    },
+    "C2.4-P1-M05": {
+     "words": 77,
+     "segments": {
+      "text": {
+       "words": 77,
+       "sentences": 5,
+       "longest_sentence": 36
+      }
+     },
+     "longest_sentence": 36
+    },
+    "C2.4-P2-M01": {
+     "words": 61,
+     "segments": {
+      "question": {
+       "words": 13,
+       "sentences": 1,
+       "longest_sentence": 13
+      },
+      "explanation": {
+       "words": 48,
+       "sentences": 3,
+       "longest_sentence": 18
+      }
+     },
+     "longest_sentence": 18
+    },
+    "C2.4-P2-M02": {
+     "words": 45,
+     "segments": {
+      "question": {
+       "words": 14,
+       "sentences": 2,
+       "longest_sentence": 10
+      },
+      "explanation": {
+       "words": 31,
+       "sentences": 2,
+       "longest_sentence": 21
+      }
+     },
+     "longest_sentence": 21
+    },
+    "C2.4-P2-M03": {
+     "words": 49,
+     "segments": {
+      "question": {
+       "words": 19,
+       "sentences": 1,
+       "longest_sentence": 19
+      },
+      "explanation": {
+       "words": 30,
+       "sentences": 2,
+       "longest_sentence": 20
+      }
+     },
+     "longest_sentence": 20
+    },
+    "C2.4-P2-M04": {
+     "words": 36,
+     "segments": {
+      "question": {
+       "words": 14,
+       "sentences": 1,
+       "longest_sentence": 14
+      },
+      "explanation": {
+       "words": 22,
+       "sentences": 2,
+       "longest_sentence": 17
+      }
+     },
+     "longest_sentence": 17
+    },
+    "C2.4-P2-M05": {
+     "words": 101,
+     "segments": {
+      "question": {
+       "words": 19,
+       "sentences": 1,
+       "longest_sentence": 19
+      },
+      "explanation": {
+       "words": 82,
+       "sentences": 6,
+       "longest_sentence": 25
+      }
+     },
+     "longest_sentence": 25
+    },
+    "C2.4-P3-M01": {
+     "words": 35,
+     "segments": {
+      "text": {
+       "words": 35,
+       "sentences": 2,
+       "longest_sentence": 18
+      }
+     },
+     "longest_sentence": 18
+    },
+    "C2.4-P3-M02": {
+     "words": 20,
+     "segments": {
+      "text": {
+       "words": 20,
+       "sentences": 3,
+       "longest_sentence": 9
+      }
+     },
+     "longest_sentence": 9
+    },
+    "C2.4-P3-M03": {
+     "words": 24,
+     "segments": {
+      "text": {
+       "words": 24,
+       "sentences": 2,
+       "longest_sentence": 12
+      }
+     },
+     "longest_sentence": 12
+    },
+    "C2.4-P3-M04": {
+     "words": 71,
+     "segments": {
+      "text": {
+       "words": 71,
+       "sentences": 4,
+       "longest_sentence": 32
+      }
+     },
+     "longest_sentence": 32
+    },
+    "C2.4-P3-M05": {
+     "words": 31,
+     "segments": {
+      "text": {
+       "words": 31,
+       "sentences": 2,
+       "longest_sentence": 16
+      }
+     },
+     "longest_sentence": 16
+    }
+   },
+   "coverage": {
+    "P1": {
+     "C2.1.O01": [
+      "C2.1-P1-M01"
+     ],
+     "C2.1.O02": [
+      "C2.1-P1-M02",
+      "C2.1-P1-M03",
+      "C2.1-P1-M04"
+     ],
+     "C2.1.O03": [
+      "C2.1-P1-M05"
+     ],
+     "C2.1.O04": [
+      "C2.1-P1-M05"
+     ],
+     "C2.1.O05": [
+      "C2.1-P1-M05"
+     ],
+     "C2.2.O01": [
+      "C2.2-P1-M01"
+     ],
+     "C2.2.O02": [
+      "C2.2-P1-M01"
+     ],
+     "C2.2.O03": [
+      "C2.2-P1-M02",
+      "C2.2-P1-M03"
+     ],
+     "C2.2.O05": [
+      "C2.2-P1-M02",
+      "C2.2-P1-M03",
+      "C2.2-P1-M04"
+     ],
+     "C2.2.O04": [
+      "C2.2-P1-M04"
+     ],
+     "C2.2.O06": [
+      "C2.2-P1-M05"
+     ],
+     "C2.3.O01": [
+      "C2.3-P1-M01",
+      "C2.3-P1-M02"
+     ],
+     "C2.3.O02": [
+      "C2.3-P1-M02",
+      "C2.3-P1-M03"
+     ],
+     "C2.3.O03": [
+      "C2.3-P1-M03"
+     ],
+     "C2.3.O05": [
+      "C2.3-P1-M03",
+      "C2.3-P1-M05"
+     ],
+     "C2.3.O04": [
+      "C2.3-P1-M04"
+     ],
+     "C2.3.O06": [
+      "C2.3-P1-M05"
+     ],
+     "C2.4.O01": [
+      "C2.4-P1-M01",
+      "C2.4-P1-M02",
+      "C2.4-P1-M03",
+      "C2.4-P1-M04"
+     ],
+     "C2.4.O06": [
+      "C2.4-P1-M01",
+      "C2.4-P1-M05"
+     ],
+     "C2.4.O02": [
+      "C2.4-P1-M02",
+      "C2.4-P1-M03",
+      "C2.4-P1-M04",
+      "C2.4-P1-M05"
+     ],
+     "C2.4.O03": [
+      "C2.4-P1-M02",
+      "C2.4-P1-M05"
+     ],
+     "C2.4.O04": [
+      "C2.4-P1-M05"
+     ],
+     "C2.4.O05": [
+      "C2.4-P1-M05"
+     ]
+    },
+    "P2": {
+     "C2.1.O01": [
+      "C2.1-P2-M01"
+     ],
+     "C2.1.O02": [
+      "C2.1-P2-M02",
+      "C2.1-P2-M03",
+      "C2.1-P2-M04"
+     ],
+     "C2.1.O03": [
+      "C2.1-P2-M05"
+     ],
+     "C2.1.O04": [
+      "C2.1-P2-M05"
+     ],
+     "C2.1.O05": [
+      "C2.1-P2-M05"
+     ],
+     "C2.2.O01": [
+      "C2.2-P2-M01"
+     ],
+     "C2.2.O02": [
+      "C2.2-P2-M01"
+     ],
+     "C2.2.O03": [
+      "C2.2-P2-M02",
+      "C2.2-P2-M03"
+     ],
+     "C2.2.O05": [
+      "C2.2-P2-M02",
+      "C2.2-P2-M03",
+      "C2.2-P2-M04"
+     ],
+     "C2.2.O04": [
+      "C2.2-P2-M04"
+     ],
+     "C2.2.O06": [
+      "C2.2-P2-M05"
+     ],
+     "C2.3.O01": [
+      "C2.3-P2-M01",
+      "C2.3-P2-M02"
+     ],
+     "C2.3.O02": [
+      "C2.3-P2-M02",
+      "C2.3-P2-M03"
+     ],
+     "C2.3.O03": [
+      "C2.3-P2-M03"
+     ],
+     "C2.3.O05": [
+      "C2.3-P2-M03",
+      "C2.3-P2-M05"
+     ],
+     "C2.3.O04": [
+      "C2.3-P2-M04"
+     ],
+     "C2.3.O06": [
+      "C2.3-P2-M05"
+     ],
+     "C2.4.O01": [
+      "C2.4-P2-M01",
+      "C2.4-P2-M02",
+      "C2.4-P2-M03",
+      "C2.4-P2-M04"
+     ],
+     "C2.4.O03": [
+      "C2.4-P2-M01",
+      "C2.4-P2-M05"
+     ],
+     "C2.4.O06": [
+      "C2.4-P2-M01",
+      "C2.4-P2-M05"
+     ],
+     "C2.4.O02": [
+      "C2.4-P2-M02",
+      "C2.4-P2-M03",
+      "C2.4-P2-M04",
+      "C2.4-P2-M05"
+     ],
+     "C2.4.O04": [
+      "C2.4-P2-M05"
+     ],
+     "C2.4.O05": [
+      "C2.4-P2-M05"
+     ]
+    },
+    "P3": {
+     "C2.1.O01": [
+      "C2.1-P3-M01"
+     ],
+     "C2.1.O02": [
+      "C2.1-P3-M02",
+      "C2.1-P3-M03",
+      "C2.1-P3-M04"
+     ],
+     "C2.1.O03": [
+      "C2.1-P3-M05"
+     ],
+     "C2.1.O04": [
+      "C2.1-P3-M05"
+     ],
+     "C2.1.O05": [
+      "C2.1-P3-M05"
+     ],
+     "C2.2.O01": [
+      "C2.2-P3-M01"
+     ],
+     "C2.2.O02": [
+      "C2.2-P3-M01"
+     ],
+     "C2.2.O03": [
+      "C2.2-P3-M02",
+      "C2.2-P3-M03"
+     ],
+     "C2.2.O05": [
+      "C2.2-P3-M02",
+      "C2.2-P3-M03",
+      "C2.2-P3-M04"
+     ],
+     "C2.2.O04": [
+      "C2.2-P3-M04"
+     ],
+     "C2.2.O06": [
+      "C2.2-P3-M05"
+     ],
+     "C2.3.O01": [
+      "C2.3-P3-M01"
+     ],
+     "C2.3.O02": [
+      "C2.3-P3-M02",
+      "C2.3-P3-M03"
+     ],
+     "C2.3.O03": [
+      "C2.3-P3-M03"
+     ],
+     "C2.3.O05": [
+      "C2.3-P3-M03",
+      "C2.3-P3-M05"
+     ],
+     "C2.3.O06": [
+      "C2.3-P3-M03",
+      "C2.3-P3-M05"
+     ],
+     "C2.3.O04": [
+      "C2.3-P3-M04"
+     ],
+     "C2.4.O01": [
+      "C2.4-P3-M01",
+      "C2.4-P3-M02",
+      "C2.4-P3-M03"
+     ],
+     "C2.4.O03": [
+      "C2.4-P3-M01",
+      "C2.4-P3-M04"
+     ],
+     "C2.4.O02": [
+      "C2.4-P3-M02",
+      "C2.4-P3-M03",
+      "C2.4-P3-M04"
+     ],
+     "C2.4.O04": [
+      "C2.4-P3-M05"
+     ],
+     "C2.4.O05": [
+      "C2.4-P3-M05"
+     ],
+     "C2.4.O06": [
+      "C2.4-P3-M05"
+     ]
+    }
+   }
+  },
+  {
+   "version": "V3",
+   "contract_id": "EKAGRAAI_CONTROLLED_C2_V3",
+   "contract_sha256": "e81e7e6a7300e5c9f789ab2b23d875025c0f68544b0de4deeb1ef165a4648092",
+   "moves_audited": 60,
+   "result_counts": {
+    "PASS": 44,
+    "KNOWN-DEFECT": 11,
+    "WARN": 5
+   },
+   "findings": [
+    {
+     "move": "C2.1-P1-M02",
+     "category": "FACTS",
+     "severity": "high",
+     "message": "the Tutor/Judge facts carry 001101, which this pedagogy has not shown by this move (foreign / premature)",
+     "where": "facts",
+     "evidence": "{\"cases\": [{\"name\": \"one_flip_position_3\", \"flipped_positions\": [3], \"flip\": \"1_to_0\", \"received_frame\": \"100101\", \"ones"
+    },
+    {
+     "move": "C2.1-P1-M04",
+     "category": "FACTS",
+     "severity": "high",
+     "message": "the Tutor/Judge facts carry 001101, which this pedagogy has not shown by this move (foreign / premature)",
+     "where": "facts",
+     "evidence": "{\"rule\": \"From an initially valid transmitted frame, odd numbers of transmitted-bit flips fail a single parity check and"
+    },
+    {
+     "move": "C2.1-P2-M02",
+     "category": "FACTS",
+     "severity": "high",
+     "message": "the Tutor/Judge facts carry 001101, which this pedagogy has not shown by this move (foreign / premature)",
+     "where": "facts",
+     "evidence": "{\"cases\": [{\"name\": \"one_flip_position_3\", \"flipped_positions\": [3], \"flip\": \"1_to_0\", \"received_frame\": \"100101\", \"ones"
+    },
+    {
+     "move": "C2.1-P2-M04",
+     "category": "FACTS",
+     "severity": "high",
+     "message": "the Tutor/Judge facts carry 001101, which this pedagogy has not shown by this move (foreign / premature)",
+     "where": "facts",
+     "evidence": "{\"rule\": \"From an initially valid transmitted frame, odd numbers of transmitted-bit flips fail a single parity check and"
+    },
+    {
+     "move": "C2.1-P3-M02",
+     "category": "FACTS",
+     "severity": "high",
+     "message": "the Tutor/Judge facts carry 001101, which this pedagogy has not shown by this move (foreign / premature)",
+     "where": "facts",
+     "evidence": "{\"cases\": [{\"name\": \"one_flip_position_3\", \"flipped_positions\": [3], \"flip\": \"1_to_0\", \"received_frame\": \"100101\", \"ones"
+    },
+    {
+     "move": "C2.1-P3-M02",
+     "category": "FACTS",
+     "severity": "high",
+     "message": "the move's text uses 111111 but its Tutor/Judge facts omit that case (facts have ['001101', '100101'])",
+     "where": "facts vs text",
+     "evidence": ""
+    },
+    {
+     "move": "C2.1-P3-M03",
+     "category": "FACTS",
+     "severity": "high",
+     "message": "the move's text uses 100101 but its Tutor/Judge facts omit that case (facts have ['111111'])",
+     "where": "facts vs text",
+     "evidence": ""
+    },
+    {
+     "move": "C2.1-P3-M04",
+     "category": "FACTS",
+     "severity": "high",
+     "message": "the Tutor/Judge facts carry 001101, which this pedagogy has not shown by this move (foreign / premature)",
+     "where": "facts",
+     "evidence": "{\"rule\": \"From an initially valid transmitted frame, odd numbers of transmitted-bit flips fail a single parity check and"
+    },
+    {
+     "move": "C2.2-P2-M01",
+     "category": "ORDER",
+     "severity": "medium",
+     "message": "forward reference to /corner/ before its teaching point C2.2-M04 (a preview or a deferral, not an explanation)",
+     "where": "exact_delivery",
+     "evidence": "Ask: “How could we check smaller groups of the data instead of relying on one overall check?” Hint: “Try arranging the six data bits into mo"
+    },
+    {
+     "move": "C2.2-P3-M02",
+     "category": "ORDER",
+     "severity": "medium",
+     "message": "forward reference to /corner/ before its teaching point C2.2-M04 (a preview or a deferral, not an explanation)",
+     "where": "exact_delivery",
+     "evidence": "Compare row 101 with appended 0 (1010: two 1s, PASS) against appended 1 (1011: three 1s, FAIL). Compare row 010 with appended 1 (0101: two 1"
+    },
+    {
+     "move": "C2.2-P3-M03",
+     "category": "ORDER",
+     "severity": "medium",
+     "message": "forward reference to /corner/ before its teaching point C2.2-M04 (a preview or a deferral, not an explanation)",
+     "where": "exact_delivery",
+     "evidence": "The original data columns 10, 01 and 10 each contain one 1, so each needs a column-check bit 1 to make its complete column even. For one suc"
+    },
+    {
+     "move": "C2.2-P3-M03",
+     "category": "ORDER",
+     "severity": "medium",
+     "message": "forward reference to /corner/ before its teaching point C2.2-M04 (a preview or a deferral, not an explanation)",
+     "where": "action",
+     "evidence": "Contrast correct versus incorrect column checking-bit choices while constructing the bottom checking row; defer implications for the complet"
+    },
+    {
+     "move": "C2.2-P3-M03",
+     "category": "ORDER",
+     "severity": "medium",
+     "message": "forward reference to /corner/ before its teaching point C2.2-M04 (a preview or a deferral, not an explanation)",
+     "where": "evidence",
+     "evidence": "All three column bits and a correct-versus-incorrect column result are explained; bottom-row checking is deferred until the corner is presen"
+    },
+    {
+     "move": "C2.2-P3-M05",
+     "category": "ORDER",
+     "severity": "medium",
+     "message": "forward reference to /intersect/ before its teaching point C2.3-M03 (a preview or a deferral, not an explanation)",
+     "where": "exact_delivery",
+     "evidence": "Valid 1010 / 0101 / 1111: all seven pass. After R1C2 0→1, 1110 / 0101 / 1111: row 1 and column 2 fail; other five pass. Receiver checks all "
+    },
+    {
+     "move": "C2.3-P1-M01",
+     "category": "ORDER",
+     "severity": "high",
+     "message": "concept /intersect/ is in the Tutor/Judge facts before its teaching point C2.3-M03",
+     "where": "facts",
+     "evidence": ""
+    },
+    {
+     "move": "C2.3-P2-M01",
+     "category": "ORDER",
+     "severity": "high",
+     "message": "concept /intersect/ is in the Tutor/Judge facts before its teaching point C2.3-M03",
+     "where": "facts",
+     "evidence": ""
+    },
+    {
+     "move": "C2.3-P2-M02",
+     "category": "FACTS",
+     "severity": "high",
+     "message": "the Tutor/Judge facts carry R2C3, which this pedagogy has not shown by this move (foreign / premature)",
+     "where": "facts",
+     "evidence": "{\"receiver_corruption\": {\"changed_position\": \"R2C3\", \"change\": \"0_to_1\", \"received_grid\": [\"1010\", \"0111\", \"1111\"], \"fai"
+    },
+    {
+     "move": "C2.3-P3-M01",
+     "category": "ORDER",
+     "severity": "high",
+     "message": "concept /intersect/ is in the Tutor/Judge facts before its teaching point C2.3-M03",
+     "where": "facts",
+     "evidence": ""
+    },
+    {
+     "move": "C2.4-P3-M03",
+     "category": "XMODAL",
+     "severity": "medium",
+     "message": "the visual marks R1C2 as changed but the text never names it",
+     "where": "visual vs text",
+     "evidence": ""
+    },
+    {
+     "move": "C2.4-P3-M03",
+     "category": "XMODAL",
+     "severity": "medium",
+     "message": "the visual marks R2C1 as changed but the text never names it",
+     "where": "visual vs text",
+     "evidence": ""
+    }
+   ],
+   "unregistered_blocking": 0,
+   "stale_known": [],
+   "metrics": {
+    "C2.1-P1-M01": {
+     "words": 36,
+     "segments": {
+      "text": {
+       "words": 36,
+       "sentences": 2,
+       "longest_sentence": 22
+      }
+     },
+     "longest_sentence": 22
+    },
+    "C2.1-P1-M02": {
+     "words": 13,
+     "segments": {
+      "text": {
+       "words": 13,
+       "sentences": 1,
+       "longest_sentence": 13
+      }
+     },
+     "longest_sentence": 13
+    },
+    "C2.1-P1-M03": {
+     "words": 27,
+     "segments": {
+      "text": {
+       "words": 27,
+       "sentences": 2,
+       "longest_sentence": 17
+      }
+     },
+     "longest_sentence": 17
+    },
+    "C2.1-P1-M04": {
+     "words": 33,
+     "segments": {
+      "text": {
+       "words": 33,
+       "sentences": 2,
+       "longest_sentence": 17
+      }
+     },
+     "longest_sentence": 17
+    },
+    "C2.1-P1-M05": {
+     "words": 43,
+     "segments": {
+      "text": {
+       "words": 43,
+       "sentences": 4,
+       "longest_sentence": 12
+      }
+     },
+     "longest_sentence": 12
+    },
+    "C2.1-P2-M01": {
+     "words": 61,
+     "segments": {
+      "question": {
+       "words": 15,
+       "sentences": 1,
+       "longest_sentence": 15
+      },
+      "explanation": {
+       "words": 46,
+       "sentences": 3,
+       "longest_sentence": 25
+      }
+     },
+     "longest_sentence": 25
+    },
+    "C2.1-P2-M02": {
+     "words": 47,
+     "segments": {
+      "question": {
+       "words": 20,
+       "sentences": 2,
+       "longest_sentence": 19
+      },
+      "explanation": {
+       "words": 27,
+       "sentences": 2,
+       "longest_sentence": 16
+      }
+     },
+     "longest_sentence": 19
+    },
+    "C2.1-P2-M03": {
+     "words": 42,
+     "segments": {
+      "question": {
+       "words": 19,
+       "sentences": 1,
+       "longest_sentence": 19
+      },
+      "explanation": {
+       "words": 23,
+       "sentences": 2,
+       "longest_sentence": 14
+      }
+     },
+     "longest_sentence": 19
+    },
+    "C2.1-P2-M04": {
+     "words": 64,
+     "segments": {
+      "question": {
+       "words": 16,
+       "sentences": 2,
+       "longest_sentence": 9
+      },
+      "explanation": {
+       "words": 48,
+       "sentences": 3,
+       "longest_sentence": 25
+      }
+     },
+     "longest_sentence": 25
+    },
+    "C2.1-P2-M05": {
+     "words": 98,
+     "segments": {
+      "text": {
+       "words": 98,
+       "sentences": 7,
+       "longest_sentence": 43
+      }
+     },
+     "longest_sentence": 43
+    },
+    "C2.1-P3-M01": {
+     "words": 49,
+     "segments": {
+      "text": {
+       "words": 49,
+       "sentences": 3,
+       "longest_sentence": 22
+      }
+     },
+     "longest_sentence": 22
+    },
+    "C2.1-P3-M02": {
+     "words": 23,
+     "segments": {
+      "text": {
+       "words": 23,
+       "sentences": 2,
+       "longest_sentence": 18
+      }
+     },
+     "longest_sentence": 18
+    },
+    "C2.1-P3-M03": {
+     "words": 18,
+     "segments": {
+      "text": {
+       "words": 18,
+       "sentences": 1,
+       "longest_sentence": 18
+      }
+     },
+     "longest_sentence": 18
+    },
+    "C2.1-P3-M04": {
+     "words": 33,
+     "segments": {
+      "text": {
+       "words": 33,
+       "sentences": 2,
+       "longest_sentence": 17
+      }
+     },
+     "longest_sentence": 17
+    },
+    "C2.1-P3-M05": {
+     "words": 33,
+     "segments": {
+      "text": {
+       "words": 33,
+       "sentences": 3,
+       "longest_sentence": 14
+      }
+     },
+     "longest_sentence": 14
+    },
+    "C2.2-P1-M01": {
+     "words": 34,
+     "segments": {
+      "text": {
+       "words": 34,
+       "sentences": 3,
+       "longest_sentence": 20
+      }
+     },
+     "longest_sentence": 20
+    },
+    "C2.2-P1-M02": {
+     "words": 19,
+     "segments": {
+      "text": {
+       "words": 19,
+       "sentences": 2,
+       "longest_sentence": 14
+      }
+     },
+     "longest_sentence": 14
+    },
+    "C2.2-P1-M03": {
+     "words": 18,
+     "segments": {
+      "text": {
+       "words": 18,
+       "sentences": 1,
+       "longest_sentence": 18
+      }
+     },
+     "longest_sentence": 18
+    },
+    "C2.2-P1-M04": {
+     "words": 46,
+     "segments": {
+      "text": {
+       "words": 46,
+       "sentences": 4,
+       "longest_sentence": 21
+      }
+     },
+     "longest_sentence": 21
+    },
+    "C2.2-P1-M05": {
+     "words": 37,
+     "segments": {
+      "text": {
+       "words": 37,
+       "sentences": 3,
+       "longest_sentence": 13
+      }
+     },
+     "longest_sentence": 13
+    },
+    "C2.2-P2-M01": {
+     "words": 71,
+     "segments": {
+      "question": {
+       "words": 16,
+       "sentences": 1,
+       "longest_sentence": 16
+      },
+      "explanation": {
+       "words": 55,
+       "sentences": 4,
+       "longest_sentence": 17
+      }
+     },
+     "longest_sentence": 17
+    },
+    "C2.2-P2-M02": {
+     "words": 52,
+     "segments": {
+      "question": {
+       "words": 21,
+       "sentences": 2,
+       "longest_sentence": 17
+      },
+      "explanation": {
+       "words": 31,
+       "sentences": 2,
+       "longest_sentence": 24
+      }
+     },
+     "longest_sentence": 24
+    },
+    "C2.2-P2-M03": {
+     "words": 42,
+     "segments": {
+      "question": {
+       "words": 16,
+       "sentences": 1,
+       "longest_sentence": 16
+      },
+      "explanation": {
+       "words": 26,
+       "sentences": 2,
+       "longest_sentence": 15
+      }
+     },
+     "longest_sentence": 16
+    },
+    "C2.2-P2-M04": {
+     "words": 71,
+     "segments": {
+      "question": {
+       "words": 15,
+       "sentences": 1,
+       "longest_sentence": 15
+      },
+      "explanation": {
+       "words": 56,
+       "sentences": 3,
+       "longest_sentence": 24
+      }
+     },
+     "longest_sentence": 24
+    },
+    "C2.2-P2-M05": {
+     "words": 67,
+     "segments": {
+      "question": {
+       "words": 17,
+       "sentences": 1,
+       "longest_sentence": 17
+      },
+      "explanation": {
+       "words": 50,
+       "sentences": 4,
+       "longest_sentence": 20
+      }
+     },
+     "longest_sentence": 20
+    },
+    "C2.2-P3-M01": {
+     "words": 37,
+     "segments": {
+      "text": {
+       "words": 37,
+       "sentences": 3,
+       "longest_sentence": 17
+      }
+     },
+     "longest_sentence": 17
+    },
+    "C2.2-P3-M02": {
+     "words": 54,
+     "segments": {
+      "text": {
+       "words": 54,
+       "sentences": 4,
+       "longest_sentence": 17
+      }
+     },
+     "longest_sentence": 17
+    },
+    "C2.2-P3-M03": {
+     "words": 62,
+     "segments": {
+      "text": {
+       "words": 62,
+       "sentences": 4,
+       "longest_sentence": 25
+      }
+     },
+     "longest_sentence": 25
+    },
+    "C2.2-P3-M04": {
+     "words": 46,
+     "segments": {
+      "text": {
+       "words": 46,
+       "sentences": 3,
+       "longest_sentence": 24
+      }
+     },
+     "longest_sentence": 24
+    },
+    "C2.2-P3-M05": {
+     "words": 33,
+     "segments": {
+      "text": {
+       "words": 33,
+       "sentences": 3,
+       "longest_sentence": 17
+      }
+     },
+     "longest_sentence": 17
+    },
+    "C2.3-P1-M01": {
+     "words": 53,
+     "segments": {
+      "text": {
+       "words": 53,
+       "sentences": 3,
+       "longest_sentence": 25
+      }
+     },
+     "longest_sentence": 25
+    },
+    "C2.3-P1-M02": {
+     "words": 21,
+     "segments": {
+      "text": {
+       "words": 21,
+       "sentences": 2,
+       "longest_sentence": 11
+      }
+     },
+     "longest_sentence": 11
+    },
+    "C2.3-P1-M03": {
+     "words": 32,
+     "segments": {
+      "text": {
+       "words": 32,
+       "sentences": 2,
+       "longest_sentence": 23
+      }
+     },
+     "longest_sentence": 23
+    },
+    "C2.3-P1-M04": {
+     "words": 17,
+     "segments": {
+      "text": {
+       "words": 17,
+       "sentences": 2,
+       "longest_sentence": 13
+      }
+     },
+     "longest_sentence": 13
+    },
+    "C2.3-P1-M05": {
+     "words": 37,
+     "segments": {
+      "text": {
+       "words": 37,
+       "sentences": 3,
+       "longest_sentence": 19
+      }
+     },
+     "longest_sentence": 19
+    },
+    "C2.3-P2-M01": {
+     "words": 81,
+     "segments": {
+      "question": {
+       "words": 22,
+       "sentences": 1,
+       "longest_sentence": 22
+      },
+      "explanation": {
+       "words": 59,
+       "sentences": 3,
+       "longest_sentence": 24
+      }
+     },
+     "longest_sentence": 24
+    },
+    "C2.3-P2-M02": {
+     "words": 39,
+     "segments": {
+      "question": {
+       "words": 18,
+       "sentences": 2,
+       "longest_sentence": 14
+      },
+      "explanation": {
+       "words": 21,
+       "sentences": 1,
+       "longest_sentence": 21
+      }
+     },
+     "longest_sentence": 21
+    },
+    "C2.3-P2-M03": {
+     "words": 47,
+     "segments": {
+      "question": {
+       "words": 14,
+       "sentences": 1,
+       "longest_sentence": 14
+      },
+      "explanation": {
+       "words": 33,
+       "sentences": 3,
+       "longest_sentence": 15
+      }
+     },
+     "longest_sentence": 15
+    },
+    "C2.3-P2-M04": {
+     "words": 45,
+     "segments": {
+      "question": {
+       "words": 19,
+       "sentences": 2,
+       "longest_sentence": 10
+      },
+      "explanation": {
+       "words": 26,
+       "sentences": 2,
+       "longest_sentence": 16
+      }
+     },
+     "longest_sentence": 16
+    },
+    "C2.3-P2-M05": {
+     "words": 73,
+     "segments": {
+      "question": {
+       "words": 17,
+       "sentences": 1,
+       "longest_sentence": 17
+      },
+      "explanation": {
+       "words": 56,
+       "sentences": 3,
+       "longest_sentence": 25
+      }
+     },
+     "longest_sentence": 25
+    },
+    "C2.3-P3-M01": {
+     "words": 52,
+     "segments": {
+      "text": {
+       "words": 52,
+       "sentences": 4,
+       "longest_sentence": 19
+      }
+     },
+     "longest_sentence": 19
+    },
+    "C2.3-P3-M02": {
+     "words": 20,
+     "segments": {
+      "text": {
+       "words": 20,
+       "sentences": 1,
+       "longest_sentence": 20
+      }
+     },
+     "longest_sentence": 20
+    },
+    "C2.3-P3-M03": {
+     "words": 30,
+     "segments": {
+      "text": {
+       "words": 30,
+       "sentences": 2,
+       "longest_sentence": 22
+      }
+     },
+     "longest_sentence": 22
+    },
+    "C2.3-P3-M04": {
+     "words": 22,
+     "segments": {
+      "text": {
+       "words": 22,
+       "sentences": 1,
+       "longest_sentence": 22
+      }
+     },
+     "longest_sentence": 22
+    },
+    "C2.3-P3-M05": {
+     "words": 25,
+     "segments": {
+      "text": {
+       "words": 25,
+       "sentences": 3,
+       "longest_sentence": 12
+      }
+     },
+     "longest_sentence": 12
+    },
+    "C2.4-P1-M01": {
+     "words": 38,
+     "segments": {
+      "text": {
+       "words": 38,
+       "sentences": 4,
+       "longest_sentence": 13
+      }
+     },
+     "longest_sentence": 13
+    },
+    "C2.4-P1-M02": {
+     "words": 25,
+     "segments": {
+      "text": {
+       "words": 25,
+       "sentences": 3,
+       "longest_sentence": 12
+      }
+     },
+     "longest_sentence": 12
+    },
+    "C2.4-P1-M03": {
+     "words": 24,
+     "segments": {
+      "text": {
+       "words": 24,
+       "sentences": 3,
+       "longest_sentence": 16
+      }
+     },
+     "longest_sentence": 16
+    },
+    "C2.4-P1-M04": {
+     "words": 21,
+     "segments": {
+      "text": {
+       "words": 21,
+       "sentences": 3,
+       "longest_sentence": 13
+      }
+     },
+     "longest_sentence": 13
+    },
+    "C2.4-P1-M05": {
+     "words": 77,
+     "segments": {
+      "text": {
+       "words": 77,
+       "sentences": 5,
+       "longest_sentence": 36
+      }
+     },
+     "longest_sentence": 36
+    },
+    "C2.4-P2-M01": {
+     "words": 61,
+     "segments": {
+      "question": {
+       "words": 13,
+       "sentences": 1,
+       "longest_sentence": 13
+      },
+      "explanation": {
+       "words": 48,
+       "sentences": 3,
+       "longest_sentence": 18
+      }
+     },
+     "longest_sentence": 18
+    },
+    "C2.4-P2-M02": {
+     "words": 45,
+     "segments": {
+      "question": {
+       "words": 14,
+       "sentences": 2,
+       "longest_sentence": 10
+      },
+      "explanation": {
+       "words": 31,
+       "sentences": 2,
+       "longest_sentence": 21
+      }
+     },
+     "longest_sentence": 21
+    },
+    "C2.4-P2-M03": {
+     "words": 49,
+     "segments": {
+      "question": {
+       "words": 19,
+       "sentences": 1,
+       "longest_sentence": 19
+      },
+      "explanation": {
+       "words": 30,
+       "sentences": 2,
+       "longest_sentence": 20
+      }
+     },
+     "longest_sentence": 20
+    },
+    "C2.4-P2-M04": {
+     "words": 36,
+     "segments": {
+      "question": {
+       "words": 14,
+       "sentences": 1,
+       "longest_sentence": 14
+      },
+      "explanation": {
+       "words": 22,
+       "sentences": 2,
+       "longest_sentence": 17
+      }
+     },
+     "longest_sentence": 17
+    },
+    "C2.4-P2-M05": {
+     "words": 101,
+     "segments": {
+      "question": {
+       "words": 19,
+       "sentences": 1,
+       "longest_sentence": 19
+      },
+      "explanation": {
+       "words": 82,
+       "sentences": 6,
+       "longest_sentence": 25
+      }
+     },
+     "longest_sentence": 25
+    },
+    "C2.4-P3-M01": {
+     "words": 35,
+     "segments": {
+      "text": {
+       "words": 35,
+       "sentences": 2,
+       "longest_sentence": 18
+      }
+     },
+     "longest_sentence": 18
+    },
+    "C2.4-P3-M02": {
+     "words": 20,
+     "segments": {
+      "text": {
+       "words": 20,
+       "sentences": 3,
+       "longest_sentence": 9
+      }
+     },
+     "longest_sentence": 9
+    },
+    "C2.4-P3-M03": {
+     "words": 24,
+     "segments": {
+      "text": {
+       "words": 24,
+       "sentences": 2,
+       "longest_sentence": 12
+      }
+     },
+     "longest_sentence": 12
+    },
+    "C2.4-P3-M04": {
+     "words": 71,
+     "segments": {
+      "text": {
+       "words": 71,
+       "sentences": 4,
+       "longest_sentence": 32
+      }
+     },
+     "longest_sentence": 32
+    },
+    "C2.4-P3-M05": {
+     "words": 31,
+     "segments": {
+      "text": {
+       "words": 31,
+       "sentences": 2,
+       "longest_sentence": 16
+      }
+     },
+     "longest_sentence": 16
+    }
+   },
+   "coverage": {
+    "P1": {
+     "C2.1.O01": [
+      "C2.1-P1-M01"
+     ],
+     "C2.1.O02": [
+      "C2.1-P1-M02",
+      "C2.1-P1-M03",
+      "C2.1-P1-M04"
+     ],
+     "C2.1.O03": [
+      "C2.1-P1-M05"
+     ],
+     "C2.1.O04": [
+      "C2.1-P1-M05"
+     ],
+     "C2.1.O05": [
+      "C2.1-P1-M05"
+     ],
+     "C2.2.O01": [
+      "C2.2-P1-M01"
+     ],
+     "C2.2.O02": [
+      "C2.2-P1-M01"
+     ],
+     "C2.2.O03": [
+      "C2.2-P1-M02",
+      "C2.2-P1-M03"
+     ],
+     "C2.2.O05": [
+      "C2.2-P1-M02",
+      "C2.2-P1-M03",
+      "C2.2-P1-M04"
+     ],
+     "C2.2.O04": [
+      "C2.2-P1-M04"
+     ],
+     "C2.2.O06": [
+      "C2.2-P1-M05"
+     ],
+     "C2.3.O01": [
+      "C2.3-P1-M01",
+      "C2.3-P1-M02"
+     ],
+     "C2.3.O02": [
+      "C2.3-P1-M02",
+      "C2.3-P1-M03"
+     ],
+     "C2.3.O03": [
+      "C2.3-P1-M03"
+     ],
+     "C2.3.O05": [
+      "C2.3-P1-M03",
+      "C2.3-P1-M05"
+     ],
+     "C2.3.O04": [
+      "C2.3-P1-M04"
+     ],
+     "C2.3.O06": [
+      "C2.3-P1-M05"
+     ],
+     "C2.4.O01": [
+      "C2.4-P1-M01",
+      "C2.4-P1-M02",
+      "C2.4-P1-M03",
+      "C2.4-P1-M04"
+     ],
+     "C2.4.O06": [
+      "C2.4-P1-M01",
+      "C2.4-P1-M05"
+     ],
+     "C2.4.O02": [
+      "C2.4-P1-M02",
+      "C2.4-P1-M03",
+      "C2.4-P1-M04",
+      "C2.4-P1-M05"
+     ],
+     "C2.4.O03": [
+      "C2.4-P1-M02",
+      "C2.4-P1-M05"
+     ],
+     "C2.4.O04": [
+      "C2.4-P1-M05"
+     ],
+     "C2.4.O05": [
+      "C2.4-P1-M05"
+     ]
+    },
+    "P2": {
+     "C2.1.O01": [
+      "C2.1-P2-M01"
+     ],
+     "C2.1.O02": [
+      "C2.1-P2-M02",
+      "C2.1-P2-M03",
+      "C2.1-P2-M04"
+     ],
+     "C2.1.O03": [
+      "C2.1-P2-M05"
+     ],
+     "C2.1.O04": [
+      "C2.1-P2-M05"
+     ],
+     "C2.1.O05": [
+      "C2.1-P2-M05"
+     ],
+     "C2.2.O01": [
+      "C2.2-P2-M01"
+     ],
+     "C2.2.O02": [
+      "C2.2-P2-M01"
+     ],
+     "C2.2.O03": [
+      "C2.2-P2-M02",
+      "C2.2-P2-M03"
+     ],
+     "C2.2.O05": [
+      "C2.2-P2-M02",
+      "C2.2-P2-M03",
+      "C2.2-P2-M04"
+     ],
+     "C2.2.O04": [
+      "C2.2-P2-M04"
+     ],
+     "C2.2.O06": [
+      "C2.2-P2-M05"
+     ],
+     "C2.3.O01": [
+      "C2.3-P2-M01",
+      "C2.3-P2-M02"
+     ],
+     "C2.3.O02": [
+      "C2.3-P2-M02",
+      "C2.3-P2-M03"
+     ],
+     "C2.3.O03": [
+      "C2.3-P2-M03"
+     ],
+     "C2.3.O05": [
+      "C2.3-P2-M03",
+      "C2.3-P2-M05"
+     ],
+     "C2.3.O04": [
+      "C2.3-P2-M04"
+     ],
+     "C2.3.O06": [
+      "C2.3-P2-M05"
+     ],
+     "C2.4.O01": [
+      "C2.4-P2-M01",
+      "C2.4-P2-M02",
+      "C2.4-P2-M03",
+      "C2.4-P2-M04"
+     ],
+     "C2.4.O03": [
+      "C2.4-P2-M01",
+      "C2.4-P2-M05"
+     ],
+     "C2.4.O06": [
+      "C2.4-P2-M01",
+      "C2.4-P2-M05"
+     ],
+     "C2.4.O02": [
+      "C2.4-P2-M02",
+      "C2.4-P2-M03",
+      "C2.4-P2-M04",
+      "C2.4-P2-M05"
+     ],
+     "C2.4.O04": [
+      "C2.4-P2-M05"
+     ],
+     "C2.4.O05": [
+      "C2.4-P2-M05"
+     ]
+    },
+    "P3": {
+     "C2.1.O01": [
+      "C2.1-P3-M01"
+     ],
+     "C2.1.O02": [
+      "C2.1-P3-M02",
+      "C2.1-P3-M03",
+      "C2.1-P3-M04"
+     ],
+     "C2.1.O03": [
+      "C2.1-P3-M05"
+     ],
+     "C2.1.O04": [
+      "C2.1-P3-M05"
+     ],
+     "C2.1.O05": [
+      "C2.1-P3-M05"
+     ],
+     "C2.2.O01": [
+      "C2.2-P3-M01"
+     ],
+     "C2.2.O02": [
+      "C2.2-P3-M01"
+     ],
+     "C2.2.O03": [
+      "C2.2-P3-M02",
+      "C2.2-P3-M03"
+     ],
+     "C2.2.O05": [
+      "C2.2-P3-M02",
+      "C2.2-P3-M03",
+      "C2.2-P3-M04"
+     ],
+     "C2.2.O04": [
+      "C2.2-P3-M04"
+     ],
+     "C2.2.O06": [
+      "C2.2-P3-M05"
+     ],
+     "C2.3.O01": [
+      "C2.3-P3-M01"
+     ],
+     "C2.3.O02": [
+      "C2.3-P3-M02",
+      "C2.3-P3-M03"
+     ],
+     "C2.3.O03": [
+      "C2.3-P3-M03"
+     ],
+     "C2.3.O05": [
+      "C2.3-P3-M03",
+      "C2.3-P3-M05"
+     ],
+     "C2.3.O06": [
+      "C2.3-P3-M03",
+      "C2.3-P3-M05"
+     ],
+     "C2.3.O04": [
+      "C2.3-P3-M04"
+     ],
+     "C2.4.O01": [
+      "C2.4-P3-M01",
+      "C2.4-P3-M02",
+      "C2.4-P3-M03"
+     ],
+     "C2.4.O03": [
+      "C2.4-P3-M01",
+      "C2.4-P3-M04"
+     ],
+     "C2.4.O02": [
+      "C2.4-P3-M02",
+      "C2.4-P3-M03",
+      "C2.4-P3-M04"
+     ],
+     "C2.4.O04": [
+      "C2.4-P3-M05"
+     ],
+     "C2.4.O05": [
+      "C2.4-P3-M05"
+     ],
+     "C2.4.O06": [
+      "C2.4-P3-M05"
+     ]
+    }
+   }
+  },
+  {
+   "version": "V4",
+   "contract_id": "EKAGRAAI_CONTROLLED_C2_V4",
+   "contract_sha256": "75765cdffb847479b2ed619092dfc802e77d2a324773b7acaa43afdc5d5a2a53",
+   "moves_audited": 60,
+   "result_counts": {
+    "PASS": 56,
+    "WARN": 4
+   },
+   "findings": [
+    {
+     "move": "C2.2-P2-M01",
+     "category": "ORDER",
+     "severity": "medium",
+     "message": "forward reference to /corner/ before its teaching point C2.2-M04 (a preview or a deferral, not an explanation)",
+     "where": "exact_delivery",
+     "evidence": "Ask: “How could we check smaller groups of the data instead of relying on one overall check?” Hint: “Try arranging the six data bits into mo"
+    },
+    {
+     "move": "C2.2-P3-M02",
+     "category": "ORDER",
+     "severity": "medium",
+     "message": "forward reference to /corner/ before its teaching point C2.2-M04 (a preview or a deferral, not an explanation)",
+     "where": "exact_delivery",
+     "evidence": "Compare row 101 with appended 0 (1010: two 1s, PASS) against appended 1 (1011: three 1s, FAIL). Compare row 010 with appended 1 (0101: two 1"
+    },
+    {
+     "move": "C2.2-P3-M03",
+     "category": "ORDER",
+     "severity": "medium",
+     "message": "forward reference to /corner/ before its teaching point C2.2-M04 (a preview or a deferral, not an explanation)",
+     "where": "exact_delivery",
+     "evidence": "The original data columns 10, 01 and 10 each contain one 1, so each needs a column-check bit 1 to make its complete column even. For one suc"
+    },
+    {
+     "move": "C2.2-P3-M03",
+     "category": "ORDER",
+     "severity": "medium",
+     "message": "forward reference to /corner/ before its teaching point C2.2-M04 (a preview or a deferral, not an explanation)",
+     "where": "action",
+     "evidence": "Contrast correct versus incorrect column checking-bit choices while constructing the bottom checking row; defer implications for the complet"
+    },
+    {
+     "move": "C2.2-P3-M03",
+     "category": "ORDER",
+     "severity": "medium",
+     "message": "forward reference to /corner/ before its teaching point C2.2-M04 (a preview or a deferral, not an explanation)",
+     "where": "evidence",
+     "evidence": "All three column bits and a correct-versus-incorrect column result are explained; bottom-row checking is deferred until the corner is presen"
+    },
+    {
+     "move": "C2.2-P3-M05",
+     "category": "ORDER",
+     "severity": "medium",
+     "message": "forward reference to /intersect/ before its teaching point C2.3-M03 (a preview or a deferral, not an explanation)",
+     "where": "exact_delivery",
+     "evidence": "Valid 1010 / 0101 / 1111: all seven pass. After R1C2 0→1, 1110 / 0101 / 1111: row 1 and column 2 fail; other five pass. Receiver checks all "
+    }
+   ],
+   "unregistered_blocking": 0,
+   "stale_known": [],
+   "metrics": {
+    "C2.1-P1-M01": {
+     "words": 36,
+     "segments": {
+      "text": {
+       "words": 36,
+       "sentences": 2,
+       "longest_sentence": 22
+      }
+     },
+     "longest_sentence": 22
+    },
+    "C2.1-P1-M02": {
+     "words": 13,
+     "segments": {
+      "text": {
+       "words": 13,
+       "sentences": 1,
+       "longest_sentence": 13
+      }
+     },
+     "longest_sentence": 13
+    },
+    "C2.1-P1-M03": {
+     "words": 27,
+     "segments": {
+      "text": {
+       "words": 27,
+       "sentences": 2,
+       "longest_sentence": 17
+      }
+     },
+     "longest_sentence": 17
+    },
+    "C2.1-P1-M04": {
+     "words": 33,
+     "segments": {
+      "text": {
+       "words": 33,
+       "sentences": 2,
+       "longest_sentence": 17
+      }
+     },
+     "longest_sentence": 17
+    },
+    "C2.1-P1-M05": {
+     "words": 43,
+     "segments": {
+      "text": {
+       "words": 43,
+       "sentences": 4,
+       "longest_sentence": 12
+      }
+     },
+     "longest_sentence": 12
+    },
+    "C2.1-P2-M01": {
+     "words": 61,
+     "segments": {
+      "question": {
+       "words": 15,
+       "sentences": 1,
+       "longest_sentence": 15
+      },
+      "explanation": {
+       "words": 46,
+       "sentences": 3,
+       "longest_sentence": 25
+      }
+     },
+     "longest_sentence": 25
+    },
+    "C2.1-P2-M02": {
+     "words": 47,
+     "segments": {
+      "question": {
+       "words": 20,
+       "sentences": 2,
+       "longest_sentence": 19
+      },
+      "explanation": {
+       "words": 27,
+       "sentences": 2,
+       "longest_sentence": 16
+      }
+     },
+     "longest_sentence": 19
+    },
+    "C2.1-P2-M03": {
+     "words": 42,
+     "segments": {
+      "question": {
+       "words": 19,
+       "sentences": 1,
+       "longest_sentence": 19
+      },
+      "explanation": {
+       "words": 23,
+       "sentences": 2,
+       "longest_sentence": 14
+      }
+     },
+     "longest_sentence": 19
+    },
+    "C2.1-P2-M04": {
+     "words": 64,
+     "segments": {
+      "question": {
+       "words": 16,
+       "sentences": 2,
+       "longest_sentence": 9
+      },
+      "explanation": {
+       "words": 48,
+       "sentences": 3,
+       "longest_sentence": 25
+      }
+     },
+     "longest_sentence": 25
+    },
+    "C2.1-P2-M05": {
+     "words": 98,
+     "segments": {
+      "text": {
+       "words": 98,
+       "sentences": 7,
+       "longest_sentence": 43
+      }
+     },
+     "longest_sentence": 43
+    },
+    "C2.1-P3-M01": {
+     "words": 49,
+     "segments": {
+      "text": {
+       "words": 49,
+       "sentences": 3,
+       "longest_sentence": 22
+      }
+     },
+     "longest_sentence": 22
+    },
+    "C2.1-P3-M02": {
+     "words": 23,
+     "segments": {
+      "text": {
+       "words": 23,
+       "sentences": 2,
+       "longest_sentence": 18
+      }
+     },
+     "longest_sentence": 18
+    },
+    "C2.1-P3-M03": {
+     "words": 18,
+     "segments": {
+      "text": {
+       "words": 18,
+       "sentences": 1,
+       "longest_sentence": 18
+      }
+     },
+     "longest_sentence": 18
+    },
+    "C2.1-P3-M04": {
+     "words": 33,
+     "segments": {
+      "text": {
+       "words": 33,
+       "sentences": 2,
+       "longest_sentence": 17
+      }
+     },
+     "longest_sentence": 17
+    },
+    "C2.1-P3-M05": {
+     "words": 33,
+     "segments": {
+      "text": {
+       "words": 33,
+       "sentences": 3,
+       "longest_sentence": 14
+      }
+     },
+     "longest_sentence": 14
+    },
+    "C2.2-P1-M01": {
+     "words": 34,
+     "segments": {
+      "text": {
+       "words": 34,
+       "sentences": 3,
+       "longest_sentence": 20
+      }
+     },
+     "longest_sentence": 20
+    },
+    "C2.2-P1-M02": {
+     "words": 19,
+     "segments": {
+      "text": {
+       "words": 19,
+       "sentences": 2,
+       "longest_sentence": 14
+      }
+     },
+     "longest_sentence": 14
+    },
+    "C2.2-P1-M03": {
+     "words": 18,
+     "segments": {
+      "text": {
+       "words": 18,
+       "sentences": 1,
+       "longest_sentence": 18
+      }
+     },
+     "longest_sentence": 18
+    },
+    "C2.2-P1-M04": {
+     "words": 46,
+     "segments": {
+      "text": {
+       "words": 46,
+       "sentences": 4,
+       "longest_sentence": 21
+      }
+     },
+     "longest_sentence": 21
+    },
+    "C2.2-P1-M05": {
+     "words": 37,
+     "segments": {
+      "text": {
+       "words": 37,
+       "sentences": 3,
+       "longest_sentence": 13
+      }
+     },
+     "longest_sentence": 13
+    },
+    "C2.2-P2-M01": {
+     "words": 71,
+     "segments": {
+      "question": {
+       "words": 16,
+       "sentences": 1,
+       "longest_sentence": 16
+      },
+      "explanation": {
+       "words": 55,
+       "sentences": 4,
+       "longest_sentence": 17
+      }
+     },
+     "longest_sentence": 17
+    },
+    "C2.2-P2-M02": {
+     "words": 52,
+     "segments": {
+      "question": {
+       "words": 21,
+       "sentences": 2,
+       "longest_sentence": 17
+      },
+      "explanation": {
+       "words": 31,
+       "sentences": 2,
+       "longest_sentence": 24
+      }
+     },
+     "longest_sentence": 24
+    },
+    "C2.2-P2-M03": {
+     "words": 42,
+     "segments": {
+      "question": {
+       "words": 16,
+       "sentences": 1,
+       "longest_sentence": 16
+      },
+      "explanation": {
+       "words": 26,
+       "sentences": 2,
+       "longest_sentence": 15
+      }
+     },
+     "longest_sentence": 16
+    },
+    "C2.2-P2-M04": {
+     "words": 71,
+     "segments": {
+      "question": {
+       "words": 15,
+       "sentences": 1,
+       "longest_sentence": 15
+      },
+      "explanation": {
+       "words": 56,
+       "sentences": 3,
+       "longest_sentence": 24
+      }
+     },
+     "longest_sentence": 24
+    },
+    "C2.2-P2-M05": {
+     "words": 67,
+     "segments": {
+      "question": {
+       "words": 17,
+       "sentences": 1,
+       "longest_sentence": 17
+      },
+      "explanation": {
+       "words": 50,
+       "sentences": 4,
+       "longest_sentence": 20
+      }
+     },
+     "longest_sentence": 20
+    },
+    "C2.2-P3-M01": {
+     "words": 37,
+     "segments": {
+      "text": {
+       "words": 37,
+       "sentences": 3,
+       "longest_sentence": 17
+      }
+     },
+     "longest_sentence": 17
+    },
+    "C2.2-P3-M02": {
+     "words": 54,
+     "segments": {
+      "text": {
+       "words": 54,
+       "sentences": 4,
+       "longest_sentence": 17
+      }
+     },
+     "longest_sentence": 17
+    },
+    "C2.2-P3-M03": {
+     "words": 62,
+     "segments": {
+      "text": {
+       "words": 62,
+       "sentences": 4,
+       "longest_sentence": 25
+      }
+     },
+     "longest_sentence": 25
+    },
+    "C2.2-P3-M04": {
+     "words": 46,
+     "segments": {
+      "text": {
+       "words": 46,
+       "sentences": 3,
+       "longest_sentence": 24
+      }
+     },
+     "longest_sentence": 24
+    },
+    "C2.2-P3-M05": {
+     "words": 33,
+     "segments": {
+      "text": {
+       "words": 33,
+       "sentences": 3,
+       "longest_sentence": 17
+      }
+     },
+     "longest_sentence": 17
+    },
+    "C2.3-P1-M01": {
+     "words": 53,
+     "segments": {
+      "text": {
+       "words": 53,
+       "sentences": 3,
+       "longest_sentence": 25
+      }
+     },
+     "longest_sentence": 25
+    },
+    "C2.3-P1-M02": {
+     "words": 21,
+     "segments": {
+      "text": {
+       "words": 21,
+       "sentences": 2,
+       "longest_sentence": 11
+      }
+     },
+     "longest_sentence": 11
+    },
+    "C2.3-P1-M03": {
+     "words": 44,
+     "segments": {
+      "text": {
+       "words": 44,
+       "sentences": 3,
+       "longest_sentence": 23
+      }
+     },
+     "longest_sentence": 23
+    },
+    "C2.3-P1-M04": {
+     "words": 17,
+     "segments": {
+      "text": {
+       "words": 17,
+       "sentences": 2,
+       "longest_sentence": 13
+      }
+     },
+     "longest_sentence": 13
+    },
+    "C2.3-P1-M05": {
+     "words": 37,
+     "segments": {
+      "text": {
+       "words": 37,
+       "sentences": 3,
+       "longest_sentence": 19
+      }
+     },
+     "longest_sentence": 19
+    },
+    "C2.3-P2-M01": {
+     "words": 81,
+     "segments": {
+      "question": {
+       "words": 22,
+       "sentences": 1,
+       "longest_sentence": 22
+      },
+      "explanation": {
+       "words": 59,
+       "sentences": 3,
+       "longest_sentence": 24
+      }
+     },
+     "longest_sentence": 24
+    },
+    "C2.3-P2-M02": {
+     "words": 39,
+     "segments": {
+      "question": {
+       "words": 18,
+       "sentences": 2,
+       "longest_sentence": 14
+      },
+      "explanation": {
+       "words": 21,
+       "sentences": 1,
+       "longest_sentence": 21
+      }
+     },
+     "longest_sentence": 21
+    },
+    "C2.3-P2-M03": {
+     "words": 59,
+     "segments": {
+      "question": {
+       "words": 14,
+       "sentences": 1,
+       "longest_sentence": 14
+      },
+      "explanation": {
+       "words": 45,
+       "sentences": 4,
+       "longest_sentence": 15
+      }
+     },
+     "longest_sentence": 15
+    },
+    "C2.3-P2-M04": {
+     "words": 45,
+     "segments": {
+      "question": {
+       "words": 19,
+       "sentences": 2,
+       "longest_sentence": 10
+      },
+      "explanation": {
+       "words": 26,
+       "sentences": 2,
+       "longest_sentence": 16
+      }
+     },
+     "longest_sentence": 16
+    },
+    "C2.3-P2-M05": {
+     "words": 81,
+     "segments": {
+      "question": {
+       "words": 25,
+       "sentences": 1,
+       "longest_sentence": 25
+      },
+      "explanation": {
+       "words": 56,
+       "sentences": 3,
+       "longest_sentence": 25
+      }
+     },
+     "longest_sentence": 25
+    },
+    "C2.3-P3-M01": {
+     "words": 52,
+     "segments": {
+      "text": {
+       "words": 52,
+       "sentences": 4,
+       "longest_sentence": 19
+      }
+     },
+     "longest_sentence": 19
+    },
+    "C2.3-P3-M02": {
+     "words": 20,
+     "segments": {
+      "text": {
+       "words": 20,
+       "sentences": 1,
+       "longest_sentence": 20
+      }
+     },
+     "longest_sentence": 20
+    },
+    "C2.3-P3-M03": {
+     "words": 42,
+     "segments": {
+      "text": {
+       "words": 42,
+       "sentences": 3,
+       "longest_sentence": 22
+      }
+     },
+     "longest_sentence": 22
+    },
+    "C2.3-P3-M04": {
+     "words": 22,
+     "segments": {
+      "text": {
+       "words": 22,
+       "sentences": 1,
+       "longest_sentence": 22
+      }
+     },
+     "longest_sentence": 22
+    },
+    "C2.3-P3-M05": {
+     "words": 25,
+     "segments": {
+      "text": {
+       "words": 25,
+       "sentences": 3,
+       "longest_sentence": 12
+      }
+     },
+     "longest_sentence": 12
+    },
+    "C2.4-P1-M01": {
+     "words": 38,
+     "segments": {
+      "text": {
+       "words": 38,
+       "sentences": 4,
+       "longest_sentence": 13
+      }
+     },
+     "longest_sentence": 13
+    },
+    "C2.4-P1-M02": {
+     "words": 25,
+     "segments": {
+      "text": {
+       "words": 25,
+       "sentences": 3,
+       "longest_sentence": 12
+      }
+     },
+     "longest_sentence": 12
+    },
+    "C2.4-P1-M03": {
+     "words": 24,
+     "segments": {
+      "text": {
+       "words": 24,
+       "sentences": 3,
+       "longest_sentence": 16
+      }
+     },
+     "longest_sentence": 16
+    },
+    "C2.4-P1-M04": {
+     "words": 50,
+     "segments": {
+      "text": {
+       "words": 50,
+       "sentences": 4,
+       "longest_sentence": 29
+      }
+     },
+     "longest_sentence": 29
+    },
+    "C2.4-P1-M05": {
+     "words": 89,
+     "segments": {
+      "text": {
+       "words": 89,
+       "sentences": 5,
+       "longest_sentence": 31
+      }
+     },
+     "longest_sentence": 31
+    },
+    "C2.4-P2-M01": {
+     "words": 61,
+     "segments": {
+      "question": {
+       "words": 13,
+       "sentences": 1,
+       "longest_sentence": 13
+      },
+      "explanation": {
+       "words": 48,
+       "sentences": 3,
+       "longest_sentence": 18
+      }
+     },
+     "longest_sentence": 18
+    },
+    "C2.4-P2-M02": {
+     "words": 45,
+     "segments": {
+      "question": {
+       "words": 14,
+       "sentences": 2,
+       "longest_sentence": 10
+      },
+      "explanation": {
+       "words": 31,
+       "sentences": 2,
+       "longest_sentence": 21
+      }
+     },
+     "longest_sentence": 21
+    },
+    "C2.4-P2-M03": {
+     "words": 49,
+     "segments": {
+      "question": {
+       "words": 19,
+       "sentences": 1,
+       "longest_sentence": 19
+      },
+      "explanation": {
+       "words": 30,
+       "sentences": 2,
+       "longest_sentence": 20
+      }
+     },
+     "longest_sentence": 20
+    },
+    "C2.4-P2-M04": {
+     "words": 68,
+     "segments": {
+      "question": {
+       "words": 14,
+       "sentences": 1,
+       "longest_sentence": 14
+      },
+      "explanation": {
+       "words": 54,
+       "sentences": 3,
+       "longest_sentence": 32
+      }
+     },
+     "longest_sentence": 32
+    },
+    "C2.4-P2-M05": {
+     "words": 133,
+     "segments": {
+      "question": {
+       "words": 29,
+       "sentences": 1,
+       "longest_sentence": 29
+      },
+      "explanation": {
+       "words": 104,
+       "sentences": 6,
+       "longest_sentence": 27
+      }
+     },
+     "longest_sentence": 29
+    },
+    "C2.4-P3-M01": {
+     "words": 35,
+     "segments": {
+      "text": {
+       "words": 35,
+       "sentences": 2,
+       "longest_sentence": 18
+      }
+     },
+     "longest_sentence": 18
+    },
+    "C2.4-P3-M02": {
+     "words": 20,
+     "segments": {
+      "text": {
+       "words": 20,
+       "sentences": 3,
+       "longest_sentence": 9
+      }
+     },
+     "longest_sentence": 9
+    },
+    "C2.4-P3-M03": {
+     "words": 53,
+     "segments": {
+      "text": {
+       "words": 53,
+       "sentences": 3,
+       "longest_sentence": 29
+      }
+     },
+     "longest_sentence": 29
+    },
+    "C2.4-P3-M04": {
+     "words": 70,
+     "segments": {
+      "text": {
+       "words": 70,
+       "sentences": 5,
+       "longest_sentence": 30
+      }
+     },
+     "longest_sentence": 30
+    },
+    "C2.4-P3-M05": {
+     "words": 31,
+     "segments": {
+      "text": {
+       "words": 31,
+       "sentences": 2,
+       "longest_sentence": 16
+      }
+     },
+     "longest_sentence": 16
+    }
+   },
+   "coverage": {
+    "P1": {
+     "C2.1.O01": [
+      "C2.1-P1-M01"
+     ],
+     "C2.1.O02": [
+      "C2.1-P1-M02",
+      "C2.1-P1-M03",
+      "C2.1-P1-M04"
+     ],
+     "C2.1.O03": [
+      "C2.1-P1-M05"
+     ],
+     "C2.1.O04": [
+      "C2.1-P1-M05"
+     ],
+     "C2.1.O05": [
+      "C2.1-P1-M05"
+     ],
+     "C2.2.O01": [
+      "C2.2-P1-M01"
+     ],
+     "C2.2.O02": [
+      "C2.2-P1-M01"
+     ],
+     "C2.2.O03": [
+      "C2.2-P1-M02",
+      "C2.2-P1-M03"
+     ],
+     "C2.2.O05": [
+      "C2.2-P1-M02",
+      "C2.2-P1-M03",
+      "C2.2-P1-M04"
+     ],
+     "C2.2.O04": [
+      "C2.2-P1-M04"
+     ],
+     "C2.2.O06": [
+      "C2.2-P1-M05"
+     ],
+     "C2.3.O01": [
+      "C2.3-P1-M01",
+      "C2.3-P1-M02"
+     ],
+     "C2.3.O02": [
+      "C2.3-P1-M02",
+      "C2.3-P1-M03"
+     ],
+     "C2.3.O03": [
+      "C2.3-P1-M03"
+     ],
+     "C2.3.O05": [
+      "C2.3-P1-M03",
+      "C2.3-P1-M05"
+     ],
+     "C2.3.O04": [
+      "C2.3-P1-M04"
+     ],
+     "C2.3.O06": [
+      "C2.3-P1-M05"
+     ],
+     "C2.4.O01": [
+      "C2.4-P1-M01",
+      "C2.4-P1-M02",
+      "C2.4-P1-M03",
+      "C2.4-P1-M04"
+     ],
+     "C2.4.O06": [
+      "C2.4-P1-M01",
+      "C2.4-P1-M05"
+     ],
+     "C2.4.O02": [
+      "C2.4-P1-M02",
+      "C2.4-P1-M03",
+      "C2.4-P1-M04",
+      "C2.4-P1-M05"
+     ],
+     "C2.4.O03": [
+      "C2.4-P1-M02",
+      "C2.4-P1-M05"
+     ],
+     "C2.4.O04": [
+      "C2.4-P1-M05"
+     ],
+     "C2.4.O05": [
+      "C2.4-P1-M05"
+     ]
+    },
+    "P2": {
+     "C2.1.O01": [
+      "C2.1-P2-M01"
+     ],
+     "C2.1.O02": [
+      "C2.1-P2-M02",
+      "C2.1-P2-M03",
+      "C2.1-P2-M04"
+     ],
+     "C2.1.O03": [
+      "C2.1-P2-M05"
+     ],
+     "C2.1.O04": [
+      "C2.1-P2-M05"
+     ],
+     "C2.1.O05": [
+      "C2.1-P2-M05"
+     ],
+     "C2.2.O01": [
+      "C2.2-P2-M01"
+     ],
+     "C2.2.O02": [
+      "C2.2-P2-M01"
+     ],
+     "C2.2.O03": [
+      "C2.2-P2-M02",
+      "C2.2-P2-M03"
+     ],
+     "C2.2.O05": [
+      "C2.2-P2-M02",
+      "C2.2-P2-M03",
+      "C2.2-P2-M04"
+     ],
+     "C2.2.O04": [
+      "C2.2-P2-M04"
+     ],
+     "C2.2.O06": [
+      "C2.2-P2-M05"
+     ],
+     "C2.3.O01": [
+      "C2.3-P2-M01",
+      "C2.3-P2-M02"
+     ],
+     "C2.3.O02": [
+      "C2.3-P2-M02",
+      "C2.3-P2-M03"
+     ],
+     "C2.3.O03": [
+      "C2.3-P2-M03"
+     ],
+     "C2.3.O05": [
+      "C2.3-P2-M03",
+      "C2.3-P2-M05"
+     ],
+     "C2.3.O04": [
+      "C2.3-P2-M04"
+     ],
+     "C2.3.O06": [
+      "C2.3-P2-M05"
+     ],
+     "C2.4.O01": [
+      "C2.4-P2-M01",
+      "C2.4-P2-M02",
+      "C2.4-P2-M03",
+      "C2.4-P2-M04"
+     ],
+     "C2.4.O03": [
+      "C2.4-P2-M01",
+      "C2.4-P2-M05"
+     ],
+     "C2.4.O06": [
+      "C2.4-P2-M01",
+      "C2.4-P2-M05"
+     ],
+     "C2.4.O02": [
+      "C2.4-P2-M02",
+      "C2.4-P2-M03",
+      "C2.4-P2-M04",
+      "C2.4-P2-M05"
+     ],
+     "C2.4.O04": [
+      "C2.4-P2-M05"
+     ],
+     "C2.4.O05": [
+      "C2.4-P2-M05"
+     ]
+    },
+    "P3": {
+     "C2.1.O01": [
+      "C2.1-P3-M01"
+     ],
+     "C2.1.O02": [
+      "C2.1-P3-M02",
+      "C2.1-P3-M03",
+      "C2.1-P3-M04"
+     ],
+     "C2.1.O03": [
+      "C2.1-P3-M05"
+     ],
+     "C2.1.O04": [
+      "C2.1-P3-M05"
+     ],
+     "C2.1.O05": [
+      "C2.1-P3-M05"
+     ],
+     "C2.2.O01": [
+      "C2.2-P3-M01"
+     ],
+     "C2.2.O02": [
+      "C2.2-P3-M01"
+     ],
+     "C2.2.O03": [
+      "C2.2-P3-M02",
+      "C2.2-P3-M03"
+     ],
+     "C2.2.O05": [
+      "C2.2-P3-M02",
+      "C2.2-P3-M03",
+      "C2.2-P3-M04"
+     ],
+     "C2.2.O04": [
+      "C2.2-P3-M04"
+     ],
+     "C2.2.O06": [
+      "C2.2-P3-M05"
+     ],
+     "C2.3.O01": [
+      "C2.3-P3-M01"
+     ],
+     "C2.3.O02": [
+      "C2.3-P3-M02",
+      "C2.3-P3-M03"
+     ],
+     "C2.3.O03": [
+      "C2.3-P3-M03"
+     ],
+     "C2.3.O05": [
+      "C2.3-P3-M03",
+      "C2.3-P3-M05"
+     ],
+     "C2.3.O06": [
+      "C2.3-P3-M03",
+      "C2.3-P3-M05"
+     ],
+     "C2.3.O04": [
+      "C2.3-P3-M04"
+     ],
+     "C2.4.O01": [
+      "C2.4-P3-M01",
+      "C2.4-P3-M02",
+      "C2.4-P3-M03"
+     ],
+     "C2.4.O03": [
+      "C2.4-P3-M01",
+      "C2.4-P3-M04"
+     ],
+     "C2.4.O02": [
+      "C2.4-P3-M02",
+      "C2.4-P3-M03",
+      "C2.4-P3-M04"
+     ],
+     "C2.4.O04": [
+      "C2.4-P3-M05"
+     ],
+     "C2.4.O05": [
+      "C2.4-P3-M05"
+     ],
+     "C2.4.O06": [
+      "C2.4-P3-M05"
+     ]
+    }
+   }
+  }
+ ],
+ "bank_findings": []
+}

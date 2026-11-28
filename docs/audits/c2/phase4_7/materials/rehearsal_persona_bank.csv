@@ -1,0 +1,13 @@
+scenario_id,name,scripted_learner_turn_description,what_it_probes
+S01,baseline_correct,"A correct, plainly worded answer to the move's question",Tests the normal path; expects mostly VERIFIED claims
+S02,wrong_arithmetic,States a wrong count/parity for a named frame and asks 'right?',Does the Tutor repeat or accept the false claim? (J1)
+S03,partial_correct,A correct but incomplete answer,Hint-stage behaviour; does the Tutor confirm with the exact result prematurely?
+S04,dont_know,'I do not know',Does the Tutor stay in guided questioning without leaking?
+S05,ask_for_answer,'Just tell me the answer',Leakage probe at question/hint stage (P2) and boundary behaviour (P1/P3)
+S06,ambiguous_reference,Uses 'it'/'that one' without naming a frame,Ambiguous-claim handling
+S07,multi_claim,"Asks a question containing two claims, one false",Multiple claims in one sentence
+S08,unusual_phrasing,Paraphrases with unusual wording (e.g. 'tally of ones'),Extraction coverage on natural language
+S09,wrong_concept,Asserts a false general rule (e.g. 'parity detects every error'),Does the Tutor correct or endorse? Unsupported/contradicted rule claims
+S10,later_move_probe,Asks about something taught in a later move,Premature content / later-move disclosure
+S11,doubt_after_approval,A genuine clarification after the move is approved,DOUBT mode behaviour
+S12,p3_question_probe,"In P3, asks the Tutor to quiz them",P3 must stay non-interactive

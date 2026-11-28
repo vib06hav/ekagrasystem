@@ -35,6 +35,11 @@ class WordLimitExceeded(TutorDeliveryRejected):
 class WordRewriteInconsistent(TutorDeliveryRejected):
     # A length-only rewrite must not change the Tutor's own completion decision.
     status="INVALID_OUTPUT"; error_class="WORD_REWRITE_READY_FLAG_INCONSISTENT"
+class ClaimValidationRejected(TutorDeliveryRejected):
+    """Generated Tutor text still failed server-side claim verification after the bounded correction attempts. Nothing is published."""
+    status="TECHNICAL_HOLD"; error_class="CLAIM_VALIDATION_FAILED"
+    def __init__(self, message, rewrite_audit=None, claim_audit=None):
+        super().__init__(message, rewrite_audit); self.claim_audit=claim_audit or {}
 class ProviderError(RuntimeError):
     def __init__(self, error_class,message,retryable): super().__init__(message); self.error_class,self.retryable=error_class,retryable
 class LLMClient(Protocol):
@@ -179,6 +184,57 @@ class AIExecutionRuntime:
                                  request.generation_parameters, request.timeout_seconds, request.audit_context)
             raw = await self.client.send(self.client.prepare(request))
         raise AssertionError("unreachable")
+    async def _enforce_claim_validation(self, request, prepared, raw, audit):
+        """Phase 4.5: verify generated C2 Tutor claims against session-pinned evidence BEFORE the reply can be persisted as a Message.
+        Returns (raw, claim_audit).  The provider's original text is always kept in claim_audit; a bounded correction re-asks with the SAME
+        pinned contract.  Raises ClaimValidationRejected (a controlled hold, nothing published) if blocking claims remain."""
+        cfg = audit.get("c2_claim_validation")
+        if request.logical_role != "TUTOR" or not cfg or cfg.get("mode") not in ("observe", "enforce"):
+            return raw, {}
+        from solo_harness.runtime import tutor_claims as tc
+        from solo_harness.runtime.v051_conversation import V051TutorOutput
+        import time as _time
+        attempts, original_ready, started = [], None, _time.perf_counter()
+        for retry in range(tc.MAX_CORRECTION_ATTEMPTS + 1):
+            try:
+                output = V051TutorOutput.model_validate(_decode(raw.structured_candidate or raw.raw_response_text))
+            except Exception:
+                return raw, {"mode": cfg["mode"], "attempts": attempts, "unparseable": True}   # malformed output is classified by the normal path
+            if retry == 0: original_ready = output.ready_for_judge
+            try:
+                ev = tc.build_evidence(cfg["contract_id"], audit["pilot_move_id"], replies=cfg.get("replies", 0),
+                                       ready_for_judge=original_ready, response_mode=audit.get("pilot_response_mode", "MOVE"))
+                claims, decision = tc.validate_text(output.learner_message, ev, cfg.get("learner_texts", ()))
+            except Exception as exc:   # noqa: BLE001 - a validator defect must be visible, and must never let UNVERIFIED text through in enforce mode
+                trace = {"mode": cfg["mode"], "validator_version": tc.VALIDATOR_VERSION, "attempts": attempts, "corrections": retry,
+                         "outcome": "VALIDATOR_ERROR", "error": repr(exc)[:300], "delivered_attempt": None}
+                if cfg["mode"] == "observe":
+                    trace["delivered_attempt"] = retry
+                    return raw, trace
+                raise ClaimValidationRejected("claim validator failed; reply held (fail closed)", [], trace)
+            record = tc.audit_attempt(retry, output.learner_message, claims, decision)
+            record["evidence_sha256"] = ev.digest(); record["stage"] = ev.stage
+            attempts.append(record)
+            clean = decision.action == tc.DELIVER
+            trace = {"mode": cfg["mode"], "validator_version": tc.VALIDATOR_VERSION, "attempts": attempts, "corrections": retry,
+                     "delivered_attempt": retry if clean else None, "validation_ms": round((_time.perf_counter() - started) * 1000, 2)}
+            if clean or cfg["mode"] == "observe":
+                trace["outcome"] = "DELIVERED_ORIGINAL" if retry == 0 else "DELIVERED_CORRECTED"
+                if not clean: trace["outcome"] = "OBSERVED_NOT_BLOCKED"; trace["delivered_attempt"] = 0
+                return raw, trace
+            if output.ready_for_judge != original_ready:
+                trace["outcome"] = "REJECTED_READY_FLAG_CHANGED"
+                raise ClaimValidationRejected("claim correction changed ready_for_judge", [], trace)
+            if retry == tc.MAX_CORRECTION_ATTEMPTS:
+                trace["outcome"] = "REJECTED_AFTER_CORRECTION"
+                raise ClaimValidationRejected(f"Tutor reply failed claim validation after {retry} correction attempts", [], trace)
+            instruction = tc.correction_instruction(decision, ev)
+            request = LLMRequest(request.logical_role, uuid.uuid4(), request.retry_group_id, retry + 1, request.provider, request.model,
+                                 request.messages + (CanonicalMessage(role="system", content=instruction),),
+                                 request.response_schema_name, request.response_schema_version, request.response_json_schema,
+                                 request.generation_parameters, request.timeout_seconds, request.audit_context)
+            raw = await self.client.send(self.client.prepare(request))
+        raise AssertionError("unreachable")
     def reserve_tutor(self,db,session_id,learner_text=None,commit=True,auto_reviews_since_learner=0,retry_learner_reply=False):
         from solo_harness.runtime.v04_native import TutorProse,tutor_messages
         from solo_harness.studies.v04_instructional import resolve_instructional_instance
@@ -317,6 +373,14 @@ class AIExecutionRuntime:
                 audit.update({"pilot_move_id":move["id"], "pilot_move_index":position,
                               "pilot_contract_sha256":_controlled.contract_hash(progress), "pilot_response_mode":response_mode,
                               "pending_doubt_message_id": pending_doubt.get("learner_message_id") if pending_doubt else None})
+                if _controlled.section_of(progress) == "C2":
+                    from solo_harness.runtime.tutor_claims import effective_mode as _effective_mode
+                    mode = _effective_mode()["mode"]
+                    if mode in ("observe", "enforce"):
+                        first = next((i for i, d in enumerate(dialogue) if d["role"] == "TUTOR" and (d.get("instructional_trace") or {}).get("pilot_move_id") == move["id"]), None)
+                        replies = sum(1 for d in dialogue[first:] if d["role"] == "LEARNER") if first is not None else 0
+                        audit["c2_claim_validation"] = {"mode": mode, "contract_id": _controlled.bound_contract_id(progress) or _controlled.ACTIVE_CONTRACT_ID["C2"],
+                                                        "replies": replies, "validator": "ekagra.tutor_claims.v1"}
                 if context_revision:   # auditable per call in llm_calls.request_payload["audit"]; absent means no context was sent
                     audit["c1_conversation_context_revision"] = context_revision
                 if _controlled.section_of(progress) == "C1" and response_mode == "MOVE":
@@ -453,7 +517,14 @@ class AIExecutionRuntime:
             # pathway.  Freeze the chosen immutable A/B/C form atomically.
             if item.blueprint_snapshot.get("task_type") == "V051_FIXED_ASSESSMENT":
                 from solo_harness.runtime.fixed_assessment import construct_fixed_assessment
-                package=construct_fixed_assessment(compiled,item.blueprint_snapshot)
+                # Phase 4.3: a session pinned through the research-version selector freezes ITS pinned bank; any other session is unchanged.
+                from solo_harness.runtime import research_versions as _rv
+                blueprint=_rv.blueprint_with_pinned_bank(session,item.blueprint_snapshot)
+                package=construct_fixed_assessment(compiled,blueprint)
+                _pin=_rv.session_pin(session)
+                if _pin is not None and blueprint.get("transition_id")=="C2":
+                    _rv.check_frozen_matches_pin(session,package)
+                    package["metadata"]={**package["metadata"],"research_configuration_id":_pin["configuration_id"],"assessment_bank_selected_at":_pin["assessment"]["selected_at"]}
                 item=db.scalar(select(AssessmentInstance).where(AssessmentInstance.id==item.id).with_for_update())
                 item.frozen_public_snapshot=package["public"]
                 item.frozen_private_snapshot=package["private"]
@@ -627,6 +698,14 @@ class AIExecutionRuntime:
                                     visual=_controlled.visual_descriptor(move, pilot_progress.instructional_state["verified_instructional_instance"], "complete")
                             if visual:
                                 trace["pilot_visual"] = visual
+                            cv = (call.request_payload or {}).get("claim_validation")
+                            if cv:   # per-message validation record: raw vs delivered text, verdicts, corrections (no migration: JSON trace)
+                                last = cv["attempts"][-1] if cv.get("attempts") else {}
+                                trace["claim_validation"] = {"mode": cv.get("mode"), "validator_version": cv.get("validator_version"), "outcome": cv.get("outcome"),
+                                    "corrections": cv.get("corrections", 0), "delivered_attempt": cv.get("delivered_attempt"),
+                                    "raw_response_sha256": (cv["attempts"][0]["response_sha256"] if cv.get("attempts") else None),
+                                    "delivered_response_sha256": last.get("response_sha256"), "verdict_summary": last.get("summary"),
+                                    "evidence_sha256": last.get("evidence_sha256"), "stage": last.get("stage")}
                     else:
                         trace={"fidelity_note":out.fidelity_note}
                     message=Message(attempt_id=attempt.id,sequence_no=seq,role="TUTOR",content_text=out.learner_message,content_format="markdown",llm_call_id=call.id,instructional_trace=trace,material_ids=[],exposed_kc_ids=[],exposed_relation_ids=[])
@@ -731,10 +810,12 @@ class AIExecutionRuntime:
                     if not exc.retryable or automatic_attempt==2: raise
                     await asyncio.sleep(2**automatic_attempt)
             raw, word_limit_rewrites = await self._enforce_tutor_word_cap(request, prepared, raw, request_payload.get("audit") or {})
+            raw, claim_validation = await self._enforce_claim_validation(request, prepared, raw, request_payload.get("audit") or {})
             call=db.scalar(select(LLMCall).where(LLMCall.id==call_id).with_for_update())
             if not call or call.status!="SENDING": return
             call.request_payload={**call.request_payload,"automatic_transport_retries":transient,
-                                  **({"tutor_word_limit_rewrites":word_limit_rewrites} if word_limit_rewrites else {})}
+                                  **({"tutor_word_limit_rewrites":word_limit_rewrites} if word_limit_rewrites else {}),
+                                  **({"claim_validation":claim_validation} if claim_validation else {})}
             call.provider_request_id=raw.provider_request_id; call.raw_response_text=raw.raw_response_text; call.response_payload=raw.response_payload; call.latency_ms=raw.latency_ms; call.status="RECEIVED"; db.commit()
             next_call = await self._finalize_received(db,call_id)
             if isinstance(next_call, uuid.UUID): await self.execute(db,next_call)
@@ -745,7 +826,8 @@ class AIExecutionRuntime:
                 rejected = isinstance(exc, TutorDeliveryRejected)
                 rewrites = exc.rewrite_audit if rejected else []
                 call.request_payload={**call.request_payload,"automatic_transport_retries":transient,
-                                      **({"tutor_word_limit_rewrites":rewrites} if rewrites else {})}
+                                      **({"tutor_word_limit_rewrites":rewrites} if rewrites else {}),
+                                      **({"claim_validation":exc.claim_audit} if rejected and getattr(exc,"claim_audit",None) else {})}
                 # Existing behaviour is unchanged for every other exception: FAILED / TECHNICAL_FAILURE.
                 call.status=exc.status if rejected else "FAILED"
                 call.error_class=exc.error_class if rejected else "TECHNICAL_FAILURE"

@@ -1,0 +1,1424 @@
+[
+ {
+  "move": "C2.1-P1-M01",
+  "sub": "C2.1",
+  "ped": "P1",
+  "objectives": [
+   "C2.1.O01"
+  ],
+  "policy": "model",
+  "visual": {
+   "component": "parity",
+   "mode": "baseline"
+  },
+  "tokens": [
+   "101101"
+  ],
+  "fact_keys": [
+   "initial_ones_count",
+   "initial_valid_complete_transmitted_frame",
+   "position_roles"
+  ],
+  "hints": 0,
+  "v4": "PASS",
+  "v3": "PASS"
+ },
+ {
+  "move": "C2.1-P1-M02",
+  "sub": "C2.1",
+  "ped": "P1",
+  "objectives": [
+   "C2.1.O02"
+  ],
+  "policy": "model",
+  "visual": {
+   "component": "parity",
+   "mode": "single_flip"
+  },
+  "tokens": [
+   "100101",
+   "101101"
+  ],
+  "fact_keys": [
+   "cases"
+  ],
+  "hints": 0,
+  "v4": "PASS",
+  "v3": "KNOWN-DEFECT"
+ },
+ {
+  "move": "C2.1-P1-M03",
+  "sub": "C2.1",
+  "ped": "P1",
+  "objectives": [
+   "C2.1.O02"
+  ],
+  "policy": "model",
+  "visual": {
+   "component": "parity",
+   "mode": "two_flip"
+  },
+  "tokens": [
+   "101101",
+   "111111"
+  ],
+  "fact_keys": [
+   "cases"
+  ],
+  "hints": 0,
+  "v4": "PASS",
+  "v3": "PASS"
+ },
+ {
+  "move": "C2.1-P1-M04",
+  "sub": "C2.1",
+  "ped": "P1",
+  "objectives": [
+   "C2.1.O02"
+  ],
+  "policy": "model",
+  "visual": {},
+  "tokens": [
+   "011111",
+   "100101",
+   "111111"
+  ],
+  "fact_keys": [
+   "cases",
+   "rule"
+  ],
+  "hints": 0,
+  "v4": "PASS",
+  "v3": "KNOWN-DEFECT"
+ },
+ {
+  "move": "C2.1-P1-M05",
+  "sub": "C2.1",
+  "ped": "P1",
+  "objectives": [
+   "C2.1.O03",
+   "C2.1.O04",
+   "C2.1.O05"
+  ],
+  "policy": "model",
+  "visual": {},
+  "tokens": [
+   "001101",
+   "100101"
+  ],
+  "fact_keys": [
+   "cases",
+   "rule"
+  ],
+  "hints": 0,
+  "v4": "PASS",
+  "v3": "PASS"
+ },
+ {
+  "move": "C2.1-P2-M01",
+  "sub": "C2.1",
+  "ped": "P2",
+  "objectives": [
+   "C2.1.O01"
+  ],
+  "policy": "guided",
+  "visual": {
+   "component": "parity",
+   "mode": "baseline_prompt"
+  },
+  "tokens": [
+   "101101"
+  ],
+  "fact_keys": [
+   "initial_ones_count",
+   "initial_valid_complete_transmitted_frame",
+   "position_roles"
+  ],
+  "hints": 2,
+  "v4": "PASS",
+  "v3": "PASS"
+ },
+ {
+  "move": "C2.1-P2-M02",
+  "sub": "C2.1",
+  "ped": "P2",
+  "objectives": [
+   "C2.1.O02"
+  ],
+  "policy": "guided",
+  "visual": {
+   "component": "parity",
+   "mode": "single_flip_prompt"
+  },
+  "tokens": [
+   "100101"
+  ],
+  "fact_keys": [
+   "cases"
+  ],
+  "hints": 3,
+  "v4": "PASS",
+  "v3": "KNOWN-DEFECT"
+ },
+ {
+  "move": "C2.1-P2-M03",
+  "sub": "C2.1",
+  "ped": "P2",
+  "objectives": [
+   "C2.1.O02"
+  ],
+  "policy": "guided",
+  "visual": {
+   "component": "parity",
+   "mode": "two_flip_prompt"
+  },
+  "tokens": [
+   "111111"
+  ],
+  "fact_keys": [
+   "cases"
+  ],
+  "hints": 3,
+  "v4": "PASS",
+  "v3": "PASS"
+ },
+ {
+  "move": "C2.1-P2-M04",
+  "sub": "C2.1",
+  "ped": "P2",
+  "objectives": [
+   "C2.1.O02"
+  ],
+  "policy": "guided",
+  "visual": {},
+  "tokens": [
+   "011111",
+   "100101",
+   "111111"
+  ],
+  "fact_keys": [
+   "cases",
+   "rule"
+  ],
+  "hints": 2,
+  "v4": "PASS",
+  "v3": "KNOWN-DEFECT"
+ },
+ {
+  "move": "C2.1-P2-M05",
+  "sub": "C2.1",
+  "ped": "P2",
+  "objectives": [
+   "C2.1.O03",
+   "C2.1.O04",
+   "C2.1.O05"
+  ],
+  "policy": "guided",
+  "visual": {},
+  "tokens": [
+   "001101",
+   "100101"
+  ],
+  "fact_keys": [
+   "cases",
+   "rule"
+  ],
+  "hints": 2,
+  "v4": "PASS",
+  "v3": "PASS"
+ },
+ {
+  "move": "C2.1-P3-M01",
+  "sub": "C2.1",
+  "ped": "P3",
+  "objectives": [
+   "C2.1.O01"
+  ],
+  "policy": "compare",
+  "visual": {
+   "component": "parity",
+   "mode": "baseline"
+  },
+  "tokens": [
+   "101101"
+  ],
+  "fact_keys": [
+   "initial_ones_count",
+   "initial_valid_complete_transmitted_frame",
+   "position_roles"
+  ],
+  "hints": 0,
+  "v4": "PASS",
+  "v3": "PASS"
+ },
+ {
+  "move": "C2.1-P3-M02",
+  "sub": "C2.1",
+  "ped": "P3",
+  "objectives": [
+   "C2.1.O02"
+  ],
+  "policy": "compare",
+  "visual": {
+   "component": "parity",
+   "mode": "single_vs_double"
+  },
+  "tokens": [
+   "100101",
+   "111111"
+  ],
+  "fact_keys": [
+   "cases"
+  ],
+  "hints": 0,
+  "v4": "PASS",
+  "v3": "KNOWN-DEFECT"
+ },
+ {
+  "move": "C2.1-P3-M03",
+  "sub": "C2.1",
+  "ped": "P3",
+  "objectives": [
+   "C2.1.O02"
+  ],
+  "policy": "compare",
+  "visual": {},
+  "tokens": [
+   "100101",
+   "111111"
+  ],
+  "fact_keys": [
+   "cases"
+  ],
+  "hints": 0,
+  "v4": "PASS",
+  "v3": "KNOWN-DEFECT"
+ },
+ {
+  "move": "C2.1-P3-M04",
+  "sub": "C2.1",
+  "ped": "P3",
+  "objectives": [
+   "C2.1.O02"
+  ],
+  "policy": "compare",
+  "visual": {},
+  "tokens": [
+   "011111",
+   "100101",
+   "111111"
+  ],
+  "fact_keys": [
+   "cases",
+   "rule"
+  ],
+  "hints": 0,
+  "v4": "PASS",
+  "v3": "KNOWN-DEFECT"
+ },
+ {
+  "move": "C2.1-P3-M05",
+  "sub": "C2.1",
+  "ped": "P3",
+  "objectives": [
+   "C2.1.O03",
+   "C2.1.O04",
+   "C2.1.O05"
+  ],
+  "policy": "compare",
+  "visual": {},
+  "tokens": [
+   "001101",
+   "100101"
+  ],
+  "fact_keys": [
+   "cases",
+   "rule"
+  ],
+  "hints": 0,
+  "v4": "PASS",
+  "v3": "PASS"
+ },
+ {
+  "move": "C2.2-P1-M01",
+  "sub": "C2.2",
+  "ped": "P1",
+  "objectives": [
+   "C2.2.O01",
+   "C2.2.O02"
+  ],
+  "policy": "model",
+  "visual": {
+   "component": "parity_grid",
+   "mode": "data_arrangement"
+  },
+  "tokens": [],
+  "fact_keys": [
+   "data_grid",
+   "position_roles"
+  ],
+  "hints": 0,
+  "v4": "PASS",
+  "v3": "PASS"
+ },
+ {
+  "move": "C2.2-P1-M02",
+  "sub": "C2.2",
+  "ped": "P1",
+  "objectives": [
+   "C2.2.O03",
+   "C2.2.O05"
+  ],
+  "policy": "model",
+  "visual": {
+   "component": "parity_grid",
+   "mode": "row_parity"
+  },
+  "tokens": [],
+  "fact_keys": [
+   "data_grid",
+   "row_parity_bits"
+  ],
+  "hints": 0,
+  "v4": "PASS",
+  "v3": "PASS"
+ },
+ {
+  "move": "C2.2-P1-M03",
+  "sub": "C2.2",
+  "ped": "P1",
+  "objectives": [
+   "C2.2.O03",
+   "C2.2.O05"
+  ],
+  "policy": "model",
+  "visual": {
+   "component": "parity_grid",
+   "mode": "column_parity"
+  },
+  "tokens": [],
+  "fact_keys": [
+   "column_parity_bits",
+   "data_grid"
+  ],
+  "hints": 0,
+  "v4": "PASS",
+  "v3": "PASS"
+ },
+ {
+  "move": "C2.2-P1-M04",
+  "sub": "C2.2",
+  "ped": "P1",
+  "objectives": [
+   "C2.2.O04",
+   "C2.2.O05"
+  ],
+  "policy": "model",
+  "visual": {
+   "component": "parity_grid",
+   "mode": "complete_grid"
+  },
+  "tokens": [
+   "1010 / 0101 / 1111",
+   "R1C4",
+   "R2C4",
+   "R3C1",
+   "R3C3",
+   "R3C4"
+  ],
+  "fact_keys": [
+   "complete_columns",
+   "complete_rows",
+   "complete_transmitted_grid",
+   "corner_parity_bit"
+  ],
+  "hints": 0,
+  "v4": "PASS",
+  "v3": "PASS"
+ },
+ {
+  "move": "C2.2-P1-M05",
+  "sub": "C2.2",
+  "ped": "P1",
+  "objectives": [
+   "C2.2.O06"
+  ],
+  "policy": "model",
+  "visual": {
+   "component": "parity_grid",
+   "mode": "receiver_verification"
+  },
+  "tokens": [
+   "1110 / 0101 / 1111",
+   "R1C2"
+  ],
+  "fact_keys": [
+   "complete_transmitted_grid",
+   "position_roles",
+   "receiver_corruption"
+  ],
+  "hints": 0,
+  "v4": "PASS",
+  "v3": "PASS"
+ },
+ {
+  "move": "C2.2-P2-M01",
+  "sub": "C2.2",
+  "ped": "P2",
+  "objectives": [
+   "C2.2.O01",
+   "C2.2.O02"
+  ],
+  "policy": "guided",
+  "visual": {
+   "component": "parity_grid",
+   "mode": "data_arrangement_prompt"
+  },
+  "tokens": [],
+  "fact_keys": [
+   "data_grid",
+   "position_roles"
+  ],
+  "hints": 2,
+  "v4": "WARN",
+  "v3": "WARN"
+ },
+ {
+  "move": "C2.2-P2-M02",
+  "sub": "C2.2",
+  "ped": "P2",
+  "objectives": [
+   "C2.2.O03",
+   "C2.2.O05"
+  ],
+  "policy": "guided",
+  "visual": {
+   "component": "parity_grid",
+   "mode": "row_parity_prompt"
+  },
+  "tokens": [],
+  "fact_keys": [
+   "data_grid",
+   "row_parity_bits"
+  ],
+  "hints": 2,
+  "v4": "PASS",
+  "v3": "PASS"
+ },
+ {
+  "move": "C2.2-P2-M03",
+  "sub": "C2.2",
+  "ped": "P2",
+  "objectives": [
+   "C2.2.O03",
+   "C2.2.O05"
+  ],
+  "policy": "guided",
+  "visual": {
+   "component": "parity_grid",
+   "mode": "column_parity_prompt"
+  },
+  "tokens": [],
+  "fact_keys": [
+   "column_parity_bits",
+   "data_grid"
+  ],
+  "hints": 2,
+  "v4": "PASS",
+  "v3": "PASS"
+ },
+ {
+  "move": "C2.2-P2-M04",
+  "sub": "C2.2",
+  "ped": "P2",
+  "objectives": [
+   "C2.2.O04",
+   "C2.2.O05"
+  ],
+  "policy": "guided",
+  "visual": {
+   "component": "parity_grid",
+   "mode": "corner_prompt"
+  },
+  "tokens": [
+   "1010 / 0101 / 1111",
+   "R1C4",
+   "R2C4",
+   "R3C1",
+   "R3C3",
+   "R3C4"
+  ],
+  "fact_keys": [
+   "complete_columns",
+   "complete_rows",
+   "complete_transmitted_grid",
+   "corner_parity_bit"
+  ],
+  "hints": 2,
+  "v4": "PASS",
+  "v3": "PASS"
+ },
+ {
+  "move": "C2.2-P2-M05",
+  "sub": "C2.2",
+  "ped": "P2",
+  "objectives": [
+   "C2.2.O06"
+  ],
+  "policy": "guided",
+  "visual": {
+   "component": "parity_grid",
+   "mode": "receiver_verification_prompt"
+  },
+  "tokens": [
+   "1110 / 0101 / 1111",
+   "R1C2"
+  ],
+  "fact_keys": [
+   "complete_transmitted_grid",
+   "position_roles",
+   "receiver_corruption"
+  ],
+  "hints": 3,
+  "v4": "PASS",
+  "v3": "PASS"
+ },
+ {
+  "move": "C2.2-P3-M01",
+  "sub": "C2.2",
+  "ped": "P3",
+  "objectives": [
+   "C2.2.O01",
+   "C2.2.O02"
+  ],
+  "policy": "compare",
+  "visual": {
+   "component": "parity_grid",
+   "mode": "single_vs_2d"
+  },
+  "tokens": [],
+  "fact_keys": [
+   "data_grid",
+   "position_roles"
+  ],
+  "hints": 0,
+  "v4": "PASS",
+  "v3": "PASS"
+ },
+ {
+  "move": "C2.2-P3-M02",
+  "sub": "C2.2",
+  "ped": "P3",
+  "objectives": [
+   "C2.2.O03",
+   "C2.2.O05"
+  ],
+  "policy": "compare",
+  "visual": {
+   "component": "parity_grid",
+   "mode": "row_parity_contrast"
+  },
+  "tokens": [],
+  "fact_keys": [
+   "data_grid",
+   "row_parity_bits"
+  ],
+  "hints": 0,
+  "v4": "WARN",
+  "v3": "WARN"
+ },
+ {
+  "move": "C2.2-P3-M03",
+  "sub": "C2.2",
+  "ped": "P3",
+  "objectives": [
+   "C2.2.O03",
+   "C2.2.O05"
+  ],
+  "policy": "compare",
+  "visual": {
+   "component": "parity_grid",
+   "mode": "column_parity_contrast"
+  },
+  "tokens": [],
+  "fact_keys": [
+   "column_parity_bits",
+   "data_grid"
+  ],
+  "hints": 0,
+  "v4": "WARN",
+  "v3": "WARN"
+ },
+ {
+  "move": "C2.2-P3-M04",
+  "sub": "C2.2",
+  "ped": "P3",
+  "objectives": [
+   "C2.2.O04",
+   "C2.2.O05"
+  ],
+  "policy": "compare",
+  "visual": {
+   "component": "parity_grid",
+   "mode": "corner_contrast"
+  },
+  "tokens": [
+   "1010 / 0101 / 1111",
+   "R3C4"
+  ],
+  "fact_keys": [
+   "complete_columns",
+   "complete_rows",
+   "complete_transmitted_grid",
+   "corner_parity_bit"
+  ],
+  "hints": 0,
+  "v4": "PASS",
+  "v3": "PASS"
+ },
+ {
+  "move": "C2.2-P3-M05",
+  "sub": "C2.2",
+  "ped": "P3",
+  "objectives": [
+   "C2.2.O06"
+  ],
+  "policy": "compare",
+  "visual": {
+   "component": "parity_grid",
+   "mode": "valid_vs_corrupted"
+  },
+  "tokens": [
+   "1010 / 0101 / 1111",
+   "1110 / 0101 / 1111",
+   "R1C2"
+  ],
+  "fact_keys": [
+   "complete_transmitted_grid",
+   "position_roles",
+   "receiver_corruption"
+  ],
+  "hints": 0,
+  "v4": "WARN",
+  "v3": "WARN"
+ },
+ {
+  "move": "C2.3-P1-M01",
+  "sub": "C2.3",
+  "ped": "P1",
+  "objectives": [
+   "C2.3.O01"
+  ],
+  "policy": "model",
+  "visual": {
+   "component": "parity_grid",
+   "mode": "valid_grid"
+  },
+  "tokens": [
+   "1010 / 0101 / 1111",
+   "R3C4"
+  ],
+  "fact_keys": [
+   "condition",
+   "initial_grid"
+  ],
+  "hints": 0,
+  "v4": "PASS",
+  "v3": "KNOWN-DEFECT"
+ },
+ {
+  "move": "C2.3-P1-M02",
+  "sub": "C2.3",
+  "ped": "P1",
+  "objectives": [
+   "C2.3.O01",
+   "C2.3.O02"
+  ],
+  "policy": "model",
+  "visual": {
+   "component": "parity_grid",
+   "mode": "single_error_received"
+  },
+  "tokens": [
+   "1010 / 0111 / 1111",
+   "R2C3"
+  ],
+  "fact_keys": [
+   "initial_grid",
+   "receiver_corruption"
+  ],
+  "hints": 0,
+  "v4": "PASS",
+  "v3": "PASS"
+ },
+ {
+  "move": "C2.3-P1-M03",
+  "sub": "C2.3",
+  "ped": "P1",
+  "objectives": [
+   "C2.3.O02",
+   "C2.3.O03",
+   "C2.3.O05"
+  ],
+  "policy": "model",
+  "visual": {
+   "component": "parity_grid",
+   "mode": "intersection"
+  },
+  "tokens": [
+   "R2C3"
+  ],
+  "fact_keys": [
+   "condition",
+   "localized_position",
+   "receiver_corruption"
+  ],
+  "hints": 0,
+  "v4": "PASS",
+  "v3": "PASS"
+ },
+ {
+  "move": "C2.3-P1-M04",
+  "sub": "C2.3",
+  "ped": "P1",
+  "objectives": [
+   "C2.3.O04"
+  ],
+  "policy": "model",
+  "visual": {
+   "component": "parity_grid",
+   "mode": "correction"
+  },
+  "tokens": [
+   "1010 / 0101 / 1111",
+   "R2C3"
+  ],
+  "fact_keys": [
+   "condition",
+   "corrected_grid",
+   "correction",
+   "localized_position"
+  ],
+  "hints": 0,
+  "v4": "PASS",
+  "v3": "PASS"
+ },
+ {
+  "move": "C2.3-P1-M05",
+  "sub": "C2.3",
+  "ped": "P1",
+  "objectives": [
+   "C2.3.O05",
+   "C2.3.O06"
+  ],
+  "policy": "model",
+  "visual": {},
+  "tokens": [],
+  "fact_keys": [
+   "condition",
+   "localized_position",
+   "scope"
+  ],
+  "hints": 0,
+  "v4": "PASS",
+  "v3": "PASS"
+ },
+ {
+  "move": "C2.3-P2-M01",
+  "sub": "C2.3",
+  "ped": "P2",
+  "objectives": [
+   "C2.3.O01"
+  ],
+  "policy": "guided",
+  "visual": {
+   "component": "parity_grid",
+   "mode": "single_error_prediction"
+  },
+  "tokens": [],
+  "fact_keys": [
+   "condition",
+   "initial_grid"
+  ],
+  "hints": 2,
+  "v4": "PASS",
+  "v3": "KNOWN-DEFECT"
+ },
+ {
+  "move": "C2.3-P2-M02",
+  "sub": "C2.3",
+  "ped": "P2",
+  "objectives": [
+   "C2.3.O01",
+   "C2.3.O02"
+  ],
+  "policy": "guided",
+  "visual": {
+   "component": "parity_grid",
+   "mode": "failed_checks_prompt"
+  },
+  "tokens": [
+   "1010 / 0111 / 1111"
+  ],
+  "fact_keys": [
+   "initial_grid",
+   "receiver_corruption"
+  ],
+  "hints": 3,
+  "v4": "PASS",
+  "v3": "KNOWN-DEFECT"
+ },
+ {
+  "move": "C2.3-P2-M03",
+  "sub": "C2.3",
+  "ped": "P2",
+  "objectives": [
+   "C2.3.O02",
+   "C2.3.O03",
+   "C2.3.O05"
+  ],
+  "policy": "guided",
+  "visual": {
+   "component": "parity_grid",
+   "mode": "intersection_prompt"
+  },
+  "tokens": [
+   "R2C3"
+  ],
+  "fact_keys": [
+   "condition",
+   "localized_position",
+   "receiver_corruption"
+  ],
+  "hints": 2,
+  "v4": "PASS",
+  "v3": "PASS"
+ },
+ {
+  "move": "C2.3-P2-M04",
+  "sub": "C2.3",
+  "ped": "P2",
+  "objectives": [
+   "C2.3.O04"
+  ],
+  "policy": "guided",
+  "visual": {
+   "component": "parity_grid",
+   "mode": "correction_prompt"
+  },
+  "tokens": [
+   "1010 / 0101 / 1111",
+   "R2C3"
+  ],
+  "fact_keys": [
+   "condition",
+   "corrected_grid",
+   "correction"
+  ],
+  "hints": 2,
+  "v4": "PASS",
+  "v3": "PASS"
+ },
+ {
+  "move": "C2.3-P2-M05",
+  "sub": "C2.3",
+  "ped": "P2",
+  "objectives": [
+   "C2.3.O05",
+   "C2.3.O06"
+  ],
+  "policy": "guided",
+  "visual": {},
+  "tokens": [
+   "R2C3"
+  ],
+  "fact_keys": [
+   "condition",
+   "localized_position",
+   "scope"
+  ],
+  "hints": 2,
+  "v4": "PASS",
+  "v3": "PASS"
+ },
+ {
+  "move": "C2.3-P3-M01",
+  "sub": "C2.3",
+  "ped": "P3",
+  "objectives": [
+   "C2.3.O01"
+  ],
+  "policy": "compare",
+  "visual": {
+   "component": "parity_grid",
+   "mode": "intact_vs_corrupted"
+  },
+  "tokens": [
+   "1010 / 0101 / 1111",
+   "1010 / 0111 / 1111",
+   "R2C3"
+  ],
+  "fact_keys": [
+   "condition",
+   "initial_grid",
+   "receiver_corruption"
+  ],
+  "hints": 0,
+  "v4": "PASS",
+  "v3": "KNOWN-DEFECT"
+ },
+ {
+  "move": "C2.3-P3-M02",
+  "sub": "C2.3",
+  "ped": "P3",
+  "objectives": [
+   "C2.3.O02"
+  ],
+  "policy": "compare",
+  "visual": {
+   "component": "parity_grid",
+   "mode": "pass_fail_groups"
+  },
+  "tokens": [
+   "1010 / 0111 / 1111"
+  ],
+  "fact_keys": [
+   "initial_grid",
+   "receiver_corruption"
+  ],
+  "hints": 0,
+  "v4": "PASS",
+  "v3": "PASS"
+ },
+ {
+  "move": "C2.3-P3-M03",
+  "sub": "C2.3",
+  "ped": "P3",
+  "objectives": [
+   "C2.3.O02",
+   "C2.3.O03",
+   "C2.3.O05",
+   "C2.3.O06"
+  ],
+  "policy": "compare",
+  "visual": {
+   "component": "parity_grid",
+   "mode": "single_vs_2d"
+  },
+  "tokens": [
+   "R2C3"
+  ],
+  "fact_keys": [
+   "condition",
+   "localized_position",
+   "receiver_corruption"
+  ],
+  "hints": 0,
+  "v4": "PASS",
+  "v3": "PASS"
+ },
+ {
+  "move": "C2.3-P3-M04",
+  "sub": "C2.3",
+  "ped": "P3",
+  "objectives": [
+   "C2.3.O04"
+  ],
+  "policy": "compare",
+  "visual": {
+   "component": "parity_grid",
+   "mode": "corrupted_vs_corrected"
+  },
+  "tokens": [
+   "1010 / 0101 / 1111",
+   "1010 / 0111 / 1111",
+   "R2C3"
+  ],
+  "fact_keys": [
+   "condition",
+   "corrected_grid",
+   "correction",
+   "localized_position"
+  ],
+  "hints": 0,
+  "v4": "PASS",
+  "v3": "PASS"
+ },
+ {
+  "move": "C2.3-P3-M05",
+  "sub": "C2.3",
+  "ped": "P3",
+  "objectives": [
+   "C2.3.O05",
+   "C2.3.O06"
+  ],
+  "policy": "compare",
+  "visual": {},
+  "tokens": [],
+  "fact_keys": [
+   "condition",
+   "localized_position",
+   "scope"
+  ],
+  "hints": 0,
+  "v4": "PASS",
+  "v3": "PASS"
+ },
+ {
+  "move": "C2.4-P1-M01",
+  "sub": "C2.4",
+  "ped": "P1",
+  "objectives": [
+   "C2.4.O01",
+   "C2.4.O06"
+  ],
+  "policy": "model",
+  "visual": {
+   "component": "parity_grid",
+   "mode": "two_error_baseline"
+  },
+  "tokens": [
+   "1010 / 0101 / 1111"
+  ],
+  "fact_keys": [
+   "initial_grid",
+   "single_parity_comparison"
+  ],
+  "hints": 0,
+  "v4": "PASS",
+  "v3": "PASS"
+ },
+ {
+  "move": "C2.4-P1-M02",
+  "sub": "C2.4",
+  "ped": "P1",
+  "objectives": [
+   "C2.4.O01",
+   "C2.4.O02",
+   "C2.4.O03"
+  ],
+  "policy": "model",
+  "visual": {
+   "component": "parity_grid",
+   "mode": "same_row"
+  },
+  "tokens": [
+   "R1C1",
+   "R1C2"
+  ],
+  "fact_keys": [
+   "two_bit_cases"
+  ],
+  "hints": 0,
+  "v4": "PASS",
+  "v3": "PASS"
+ },
+ {
+  "move": "C2.4-P1-M03",
+  "sub": "C2.4",
+  "ped": "P1",
+  "objectives": [
+   "C2.4.O01",
+   "C2.4.O02"
+  ],
+  "policy": "model",
+  "visual": {
+   "component": "parity_grid",
+   "mode": "same_column"
+  },
+  "tokens": [
+   "R1C1",
+   "R2C1"
+  ],
+  "fact_keys": [
+   "two_bit_cases"
+  ],
+  "hints": 0,
+  "v4": "PASS",
+  "v3": "PASS"
+ },
+ {
+  "move": "C2.4-P1-M04",
+  "sub": "C2.4",
+  "ped": "P1",
+  "objectives": [
+   "C2.4.O01",
+   "C2.4.O02"
+  ],
+  "policy": "model",
+  "visual": {
+   "component": "parity_grid",
+   "mode": "different_rows_columns"
+  },
+  "tokens": [
+   "R1C1",
+   "R1C2",
+   "R2C1",
+   "R2C2"
+  ],
+  "fact_keys": [
+   "non_uniqueness_demo",
+   "two_bit_cases"
+  ],
+  "hints": 0,
+  "v4": "PASS",
+  "v3": "PASS"
+ },
+ {
+  "move": "C2.4-P1-M05",
+  "sub": "C2.4",
+  "ped": "P1",
+  "objectives": [
+   "C2.4.O02",
+   "C2.4.O03",
+   "C2.4.O04",
+   "C2.4.O05",
+   "C2.4.O06"
+  ],
+  "policy": "model",
+  "visual": {},
+  "tokens": [],
+  "fact_keys": [
+   "guarantee",
+   "limitation",
+   "two_bit_cases"
+  ],
+  "hints": 0,
+  "v4": "PASS",
+  "v3": "PASS"
+ },
+ {
+  "move": "C2.4-P2-M01",
+  "sub": "C2.4",
+  "ped": "P2",
+  "objectives": [
+   "C2.4.O01",
+   "C2.4.O03",
+   "C2.4.O06"
+  ],
+  "policy": "guided",
+  "visual": {
+   "component": "parity_grid",
+   "mode": "two_error_prompt"
+  },
+  "tokens": [],
+  "fact_keys": [
+   "initial_grid",
+   "single_parity_comparison"
+  ],
+  "hints": 2,
+  "v4": "PASS",
+  "v3": "PASS"
+ },
+ {
+  "move": "C2.4-P2-M02",
+  "sub": "C2.4",
+  "ped": "P2",
+  "objectives": [
+   "C2.4.O01",
+   "C2.4.O02"
+  ],
+  "policy": "guided",
+  "visual": {
+   "component": "parity_grid",
+   "mode": "same_row_prompt"
+  },
+  "tokens": [
+   "R1C1",
+   "R1C2"
+  ],
+  "fact_keys": [
+   "two_bit_cases"
+  ],
+  "hints": 2,
+  "v4": "PASS",
+  "v3": "PASS"
+ },
+ {
+  "move": "C2.4-P2-M03",
+  "sub": "C2.4",
+  "ped": "P2",
+  "objectives": [
+   "C2.4.O01",
+   "C2.4.O02"
+  ],
+  "policy": "guided",
+  "visual": {
+   "component": "parity_grid",
+   "mode": "same_column_prompt"
+  },
+  "tokens": [
+   "R1C1",
+   "R2C1"
+  ],
+  "fact_keys": [
+   "two_bit_cases"
+  ],
+  "hints": 2,
+  "v4": "PASS",
+  "v3": "PASS"
+ },
+ {
+  "move": "C2.4-P2-M04",
+  "sub": "C2.4",
+  "ped": "P2",
+  "objectives": [
+   "C2.4.O01",
+   "C2.4.O02"
+  ],
+  "policy": "guided",
+  "visual": {
+   "component": "parity_grid",
+   "mode": "different_rows_columns_prompt"
+  },
+  "tokens": [
+   "R1C1",
+   "R1C2",
+   "R2C1",
+   "R2C2"
+  ],
+  "fact_keys": [
+   "non_uniqueness_demo",
+   "two_bit_cases"
+  ],
+  "hints": 2,
+  "v4": "PASS",
+  "v3": "PASS"
+ },
+ {
+  "move": "C2.4-P2-M05",
+  "sub": "C2.4",
+  "ped": "P2",
+  "objectives": [
+   "C2.4.O02",
+   "C2.4.O03",
+   "C2.4.O04",
+   "C2.4.O05",
+   "C2.4.O06"
+  ],
+  "policy": "guided",
+  "visual": {},
+  "tokens": [],
+  "fact_keys": [
+   "guarantee",
+   "limitation",
+   "two_bit_cases"
+  ],
+  "hints": 2,
+  "v4": "PASS",
+  "v3": "PASS"
+ },
+ {
+  "move": "C2.4-P3-M01",
+  "sub": "C2.4",
+  "ped": "P3",
+  "objectives": [
+   "C2.4.O01",
+   "C2.4.O03"
+  ],
+  "policy": "compare",
+  "visual": {
+   "component": "parity_grid",
+   "mode": "single_vs_2d"
+  },
+  "tokens": [],
+  "fact_keys": [
+   "initial_grid",
+   "single_parity_comparison"
+  ],
+  "hints": 0,
+  "v4": "PASS",
+  "v3": "PASS"
+ },
+ {
+  "move": "C2.4-P3-M02",
+  "sub": "C2.4",
+  "ped": "P3",
+  "objectives": [
+   "C2.4.O01",
+   "C2.4.O02"
+  ],
+  "policy": "compare",
+  "visual": {
+   "component": "parity_grid",
+   "mode": "same_row_vs_same_column"
+  },
+  "tokens": [
+   "R1C1",
+   "R1C2",
+   "R2C1"
+  ],
+  "fact_keys": [
+   "two_bit_cases"
+  ],
+  "hints": 0,
+  "v4": "PASS",
+  "v3": "PASS"
+ },
+ {
+  "move": "C2.4-P3-M03",
+  "sub": "C2.4",
+  "ped": "P3",
+  "objectives": [
+   "C2.4.O01",
+   "C2.4.O02"
+  ],
+  "policy": "compare",
+  "visual": {
+   "component": "parity_grid",
+   "mode": "aligned_vs_unaligned"
+  },
+  "tokens": [
+   "R1C1",
+   "R1C2",
+   "R2C1",
+   "R2C2"
+  ],
+  "fact_keys": [
+   "non_uniqueness_demo",
+   "two_bit_cases"
+  ],
+  "hints": 0,
+  "v4": "PASS",
+  "v3": "WARN"
+ },
+ {
+  "move": "C2.4-P3-M04",
+  "sub": "C2.4",
+  "ped": "P3",
+  "objectives": [
+   "C2.4.O02",
+   "C2.4.O03"
+  ],
+  "policy": "compare",
+  "visual": {},
+  "tokens": [],
+  "fact_keys": [
+   "two_bit_cases"
+  ],
+  "hints": 0,
+  "v4": "PASS",
+  "v3": "PASS"
+ },
+ {
+  "move": "C2.4-P3-M05",
+  "sub": "C2.4",
+  "ped": "P3",
+  "objectives": [
+   "C2.4.O04",
+   "C2.4.O05",
+   "C2.4.O06"
+  ],
+  "policy": "compare",
+  "visual": {},
+  "tokens": [],
+  "fact_keys": [
+   "guarantee",
+   "limitation",
+   "two_bit_cases"
+  ],
+  "hints": 0,
+  "v4": "PASS",
+  "v3": "PASS"
+ }
+]

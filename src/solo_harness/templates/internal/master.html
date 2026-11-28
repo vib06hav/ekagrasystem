@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>EkagraAI · Master Testing Console</title>
+  <link rel="stylesheet" href="{{ asset_url('css/master_console.css') }}">
+</head>
+<body>
+<main class="console">
+  <header class="masthead">
+    <span class="eyebrow">INTERNAL · DEVELOPMENT ONLY</span>
+    <h1>EkagraAI Master Console</h1>
+    <p>Launch an isolated test session using real Tutor and Assessment Judge behavior.</p>
+  </header>
+  <section class="panel" aria-labelledby="launch-title">
+    <div class="panel-heading">
+      <h2 id="launch-title">Create a test session</h2>
+      <span class="status">DEV SESSION</span>
+    </div>
+    <form method="post" action="/internal/master/launch">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <fieldset>
+        <legend>Section</legend>
+        <div class="radio-row">
+          {% for section in sections %}
+          <label><input type="radio" name="section" value="{{ section }}" {% if section == 'C1' %}checked{% endif %}> {{ section }}</label>
+          {% endfor %}
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Pedagogy</legend>
+        <div class="radio-row">
+          <label><input type="radio" name="pedagogy" value="random" checked> Random</label>
+          <label><input type="radio" name="pedagogy" value="P1"> P1 — Worked Examples</label>
+          <label><input type="radio" name="pedagogy" value="P2"> P2 — Guided Questioning</label>
+          <label><input type="radio" name="pedagogy" value="P3"> P3 — Contrasting Cases</label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Starting point</legend>
+        <div class="radio-row">
+          <label><input type="radio" name="mode" value="teaching" checked> Start section teaching</label>
+          <label><input type="radio" name="mode" value="assessment"> Direct assessment</label>
+        </div>
+      </fieldset>
+      {% if research %}
+      <fieldset class="research-selector" data-research-selector aria-describedby="research-note">
+        <legend>Research versions (new sessions only)</legend>
+        <p id="research-note" class="hint">Teaching contract and assessment bank are chosen independently. The default is <strong>V3 + original bank</strong>. Experimental versions need the explicit server setting and are recorded in an audit log. Changing this never affects a session that already exists.</p>
+        <div class="selector-group" role="radiogroup" aria-labelledby="teaching-legend">
+          <span id="teaching-legend" class="selector-title">Teaching contract</span>
+          <div class="radio-row">
+            {% for option in research.options.teaching %}
+            <label {% if option.status != 'available' %}class="is-disabled"{% endif %}>
+              <input type="radio" name="teaching_version" value="{{ option.value }}" data-kind="teaching" data-label="{{ option.label }}"
+                     {% if option.value == research.default_teaching %}checked{% endif %} {% if option.status != 'available' %}disabled{% endif %}>
+              {{ option.label }} — {% if option.experimental %}EXPERIMENTAL{% else %}DEFAULT{% endif %}
+              {% if option.status == 'locked' %}<span class="state">(locked: {{ option.detail }})</span>{% elif option.status == 'unavailable' %}<span class="state">(UNAVAILABLE: {{ option.detail }})</span>{% endif %}
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+        <div class="selector-group" role="radiogroup" aria-labelledby="bank-legend">
+          <span id="bank-legend" class="selector-title">Assessment bank</span>
+          <div class="radio-row">
+            {% for option in research.options.assessment %}
+            <label {% if option.status != 'available' %}class="is-disabled"{% endif %}>
+              <input type="radio" name="assessment_bank" value="{{ option.value }}" data-kind="bank" data-label="{{ option.label }}"
+                     {% if option.value == research.default_bank %}checked{% endif %} {% if option.status != 'available' %}disabled{% endif %}>
+              {{ option.label }} — {% if option.experimental %}EXPERIMENTAL{% else %}DEFAULT{% endif %}
+              {% if option.status == 'locked' %}<span class="state">(locked: {{ option.detail }})</span>{% elif option.status == 'unavailable' %}<span class="state">(UNAVAILABLE: {{ option.detail }})</span>{% endif %}
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+        <p class="config-summary" data-config-summary aria-live="polite">Teaching: {{ research.default_teaching }} | Assessment: Original bank — DEFAULT configuration</p>
+      </fieldset>
+      <script>
+        (function () {
+          var box = document.querySelector('[data-research-selector]'); if (!box) { return; }
+          var out = box.querySelector('[data-config-summary]');
+          function pick(kind) { var el = box.querySelector('input[data-kind="' + kind + '"]:checked'); return el ? el.getAttribute('data-label') : '?'; }
+          function refresh() {
+            var t = pick('teaching'), b = pick('bank'), isDefault = (t === 'V3' && b === 'Original bank');
+            out.textContent = 'Teaching: ' + t + ' | Assessment: ' + b + (isDefault ? ' — DEFAULT configuration' : ' — EXPERIMENTAL configuration (audited)');
+          }
+          box.addEventListener('change', refresh); refresh();
+        })();
+      </script>
+      {% endif %}
+      <label for="assessment-set">Assessment set (direct assessment only)</label>
+      <select id="assessment-set" name="assessment_set">
+        <option value="random">Random set</option>
+        <option value="A">Set A</option>
+        <option value="B">Set B</option>
+        <option value="C">Set C</option>
+      </select>
+      <p class="hint">For teaching, leave the assessment set on Random. Direct assessment skips teaching and PAAS only in this synthetic session.</p>
+      <button type="submit">Launch in learner interface</button>
+    </form>
+  </section>
+  <section class="panel small-panel" aria-label="Trace and capture">
+    <h2>Trace and capture</h2>
+    <p><strong>Host recorder:</strong> {{ capture_status or 'No verified active capture manifest' }}</p>
+    <p>Recorder readiness is informational here; developer launches do not claim participant capture compliance.</p>
+    {% if latest %}
+    <p><strong>Last test session:</strong> {{ latest.section }} · {{ latest.phase }}</p>
+    {% if latest.configuration %}<p data-latest-configuration><strong>Pinned configuration:</strong> {{ latest.configuration }}</p>{% endif %}
+    <p class="session-id">{{ latest.id }}</p>
+    <a class="download" href="/internal/master/trace/{{ latest.id }}">Download this session’s trace ZIP</a>
+    {% else %}
+    <p class="hint">Launch a session to enable a trace ZIP download.</p>
+    {% endif %}
+  </section>
+  <p class="disclaimer">This console is available only when APP_ENV=development. Developer sessions use generated IDs and synthetic demographics. They do not represent consented research participants and must be excluded from participant analysis.</p>
+</main>
+</body>
+</html>

@@ -15,4 +15,8 @@
   .assessment-subjective-prompt.is-structured .assessment-subjective-text{margin:0 0 .75rem;white-space:pre-wrap}
   .assessment-subjective-prompt.is-structured .assessment-subjective-text:last-child{margin-bottom:0}
   .assessment-subjective-prompt.is-structured .assessment-bit-grid{margin:.25rem 0 .9rem}
+  /* Phase 4.2: an MCQ option that is a multi-row bit grid (C2_BANK_V2 MCQ3).  One monospace row per line so columns stay aligned; the block
+     is inline-block so the radio and the letter stay on the first line and a narrow screen never needs horizontal scrolling. */
+  .assessment-option-grid{display:inline-block;vertical-align:top;max-width:100%;margin:.15rem 0;padding:.35rem .7rem;background:var(--soft);border:1px solid var(--line);border-radius:8px;font:600 1rem/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--ink)}
+  .assessment-option-grid-row{display:block;letter-spacing:.35em;white-space:pre}
 </style>

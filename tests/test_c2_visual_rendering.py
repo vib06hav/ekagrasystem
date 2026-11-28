@@ -139,12 +139,15 @@ def test_legend_lists_only_states_that_are_used():
 
 
 # ------------------------------------------------------------------------------------- other sections / older records
-def test_older_c2_descriptors_without_a_grid_model_still_use_the_previous_card():
+def test_older_c2_descriptors_without_a_grid_model_are_rejected_not_rendered():
+    # Phase 4.5 (supersedes the Phase 2 compatibility rule): the facts-driven "Checking groups" card is the source of the reported
+    # stale-visual mismatch, so a C2 descriptor without the version-aware model renders nothing visible and leaves an integrity marker.
     move = {k: x for k, x in MOVES["C2.2-P1-M04"].items() if k != "exact_delivery"}
     from solo_harness.runtime.controlled_unified_prompts import _selected_facts
     legacy = {"component": "parity_grid", "mode": "complete_grid", "stage": "complete", "subsection_id": "C2.2", "fixed_cases": _selected_facts(move)}
     html = ENV.get_template("partials/session/controlled_c11_visual.html").render(item={"visual": legacy})
-    assert "pg-figure" not in html and "unified-check-visual" in html and "Complete grid" in html
+    assert "Checking groups" not in html and "unified-check-visual" not in html and "pg-figure" not in html
+    assert 'data-visual-integrity="obsolete-c2-fallback-rejected"' in html
 
 
 @pytest.mark.parametrize("section", ["C3", "C4"])

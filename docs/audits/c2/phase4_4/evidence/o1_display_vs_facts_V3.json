@@ -1,0 +1,1207 @@
+[
+ {
+  "move": "C2.1-P1-M01",
+  "displayed_grids": [],
+  "flagged": [],
+  "note_tokens": [
+   "10110"
+  ],
+  "fact_keys": [
+   "initial_ones_count",
+   "initial_valid_complete_transmitted_frame",
+   "position_roles"
+  ],
+  "missing_from_facts": [
+   "10110"
+  ],
+  "invisible_to_tutor": [
+   "10110"
+  ]
+ },
+ {
+  "move": "C2.1-P1-M02",
+  "displayed_grids": [],
+  "flagged": [],
+  "note_tokens": [],
+  "fact_keys": [
+   "cases"
+  ],
+  "missing_from_facts": [],
+  "invisible_to_tutor": []
+ },
+ {
+  "move": "C2.1-P1-M03",
+  "displayed_grids": [],
+  "flagged": [],
+  "note_tokens": [],
+  "fact_keys": [
+   "cases"
+  ],
+  "missing_from_facts": [],
+  "invisible_to_tutor": []
+ },
+ {
+  "move": "C2.1-P1-M04",
+  "displayed_grids": [],
+  "flagged": [],
+  "note_tokens": [],
+  "fact_keys": [
+   "cases",
+   "rule"
+  ],
+  "missing_from_facts": [],
+  "invisible_to_tutor": []
+ },
+ {
+  "move": "C2.1-P1-M05",
+  "displayed_grids": [],
+  "flagged": [],
+  "note_tokens": [],
+  "fact_keys": [
+   "cases",
+   "rule"
+  ],
+  "missing_from_facts": [],
+  "invisible_to_tutor": []
+ },
+ {
+  "move": "C2.2-P1-M01",
+  "displayed_grids": [
+   "010",
+   "101"
+  ],
+  "flagged": [],
+  "note_tokens": [],
+  "fact_keys": [
+   "data_grid",
+   "position_roles"
+  ],
+  "missing_from_facts": [],
+  "invisible_to_tutor": []
+ },
+ {
+  "move": "C2.2-P1-M02",
+  "displayed_grids": [
+   "0101",
+   "1010"
+  ],
+  "flagged": [],
+  "note_tokens": [
+   "010",
+   "101"
+  ],
+  "fact_keys": [
+   "data_grid",
+   "row_parity_bits"
+  ],
+  "missing_from_facts": [
+   "0101",
+   "1010"
+  ],
+  "invisible_to_tutor": [
+   "0101",
+   "1010"
+  ]
+ },
+ {
+  "move": "C2.2-P1-M03",
+  "displayed_grids": [
+   "0101",
+   "1010",
+   "111"
+  ],
+  "flagged": [],
+  "note_tokens": [],
+  "fact_keys": [
+   "column_parity_bits",
+   "data_grid"
+  ],
+  "missing_from_facts": [
+   "0101",
+   "1010",
+   "111"
+  ],
+  "invisible_to_tutor": [
+   "0101",
+   "1010",
+   "111"
+  ]
+ },
+ {
+  "move": "C2.2-P1-M04",
+  "displayed_grids": [
+   "0101",
+   "1010",
+   "1111"
+  ],
+  "flagged": [],
+  "note_tokens": [],
+  "fact_keys": [
+   "complete_columns",
+   "complete_rows",
+   "complete_transmitted_grid",
+   "corner_parity_bit"
+  ],
+  "missing_from_facts": [],
+  "invisible_to_tutor": []
+ },
+ {
+  "move": "C2.2-P1-M05",
+  "displayed_grids": [
+   "0101",
+   "1110",
+   "1111"
+  ],
+  "flagged": [
+   "R1C2"
+  ],
+  "note_tokens": [],
+  "fact_keys": [
+   "complete_transmitted_grid",
+   "position_roles",
+   "receiver_corruption"
+  ],
+  "missing_from_facts": [],
+  "invisible_to_tutor": []
+ },
+ {
+  "move": "C2.3-P1-M01",
+  "displayed_grids": [
+   "0101",
+   "1010",
+   "1111"
+  ],
+  "flagged": [],
+  "note_tokens": [],
+  "fact_keys": [
+   "condition",
+   "initial_grid"
+  ],
+  "missing_from_facts": [],
+  "invisible_to_tutor": []
+ },
+ {
+  "move": "C2.3-P1-M02",
+  "displayed_grids": [
+   "0111",
+   "1010",
+   "1111"
+  ],
+  "flagged": [],
+  "note_tokens": [],
+  "fact_keys": [
+   "initial_grid",
+   "receiver_corruption"
+  ],
+  "missing_from_facts": [],
+  "invisible_to_tutor": []
+ },
+ {
+  "move": "C2.3-P1-M03",
+  "displayed_grids": [
+   "0111",
+   "1010",
+   "1111"
+  ],
+  "flagged": [
+   "R2C3"
+  ],
+  "note_tokens": [
+   "R2C3"
+  ],
+  "fact_keys": [
+   "condition",
+   "localized_position",
+   "receiver_corruption"
+  ],
+  "missing_from_facts": [],
+  "invisible_to_tutor": []
+ },
+ {
+  "move": "C2.3-P1-M04",
+  "displayed_grids": [
+   "0101",
+   "0111",
+   "1010",
+   "1111"
+  ],
+  "flagged": [
+   "R2C3"
+  ],
+  "note_tokens": [
+   "R2C3"
+  ],
+  "fact_keys": [
+   "condition",
+   "corrected_grid",
+   "correction"
+  ],
+  "missing_from_facts": [
+   "0111",
+   "R2C3"
+  ],
+  "invisible_to_tutor": [
+   "0111",
+   "R2C3"
+  ]
+ },
+ {
+  "move": "C2.3-P1-M05",
+  "displayed_grids": [
+   "0111",
+   "1010",
+   "1111"
+  ],
+  "flagged": [],
+  "note_tokens": [],
+  "fact_keys": [
+   "condition",
+   "localized_position",
+   "scope"
+  ],
+  "missing_from_facts": [
+   "0111",
+   "1010",
+   "1111"
+  ],
+  "invisible_to_tutor": [
+   "0111",
+   "1010",
+   "1111"
+  ]
+ },
+ {
+  "move": "C2.4-P1-M01",
+  "displayed_grids": [
+   "0101",
+   "1010",
+   "1111"
+  ],
+  "flagged": [],
+  "note_tokens": [],
+  "fact_keys": [
+   "initial_grid",
+   "single_parity_comparison"
+  ],
+  "missing_from_facts": [],
+  "invisible_to_tutor": []
+ },
+ {
+  "move": "C2.4-P1-M02",
+  "displayed_grids": [
+   "0101",
+   "0110",
+   "1010",
+   "1111"
+  ],
+  "flagged": [
+   "R1C1",
+   "R1C2"
+  ],
+  "note_tokens": [],
+  "fact_keys": [
+   "two_bit_cases"
+  ],
+  "missing_from_facts": [
+   "0101",
+   "0110",
+   "1010",
+   "1111"
+  ],
+  "invisible_to_tutor": [
+   "0101",
+   "0110",
+   "1010",
+   "1111"
+  ]
+ },
+ {
+  "move": "C2.4-P1-M03",
+  "displayed_grids": [
+   "0010",
+   "0101",
+   "1010",
+   "1101",
+   "1111"
+  ],
+  "flagged": [
+   "R1C1",
+   "R2C1"
+  ],
+  "note_tokens": [],
+  "fact_keys": [
+   "two_bit_cases"
+  ],
+  "missing_from_facts": [
+   "0010",
+   "0101",
+   "1010",
+   "1101",
+   "1111"
+  ],
+  "invisible_to_tutor": [
+   "0010",
+   "0101",
+   "1010",
+   "1101",
+   "1111"
+  ]
+ },
+ {
+  "move": "C2.4-P1-M04",
+  "displayed_grids": [
+   "0001",
+   "0010",
+   "0101",
+   "1010",
+   "1111"
+  ],
+  "flagged": [
+   "R1C1",
+   "R2C2"
+  ],
+  "note_tokens": [],
+  "fact_keys": [
+   "two_bit_cases"
+  ],
+  "missing_from_facts": [
+   "0001",
+   "0010",
+   "0101",
+   "1010",
+   "1111"
+  ],
+  "invisible_to_tutor": [
+   "0001",
+   "0010",
+   "0101",
+   "1010",
+   "1111"
+  ]
+ },
+ {
+  "move": "C2.4-P1-M05",
+  "displayed_grids": [],
+  "flagged": [],
+  "note_tokens": [],
+  "fact_keys": [
+   "guarantee",
+   "limitation",
+   "two_bit_cases"
+  ],
+  "missing_from_facts": [],
+  "invisible_to_tutor": []
+ },
+ {
+  "move": "C2.1-P2-M01",
+  "displayed_grids": [],
+  "flagged": [],
+  "note_tokens": [
+   "10110"
+  ],
+  "fact_keys": [
+   "initial_ones_count",
+   "initial_valid_complete_transmitted_frame",
+   "position_roles"
+  ],
+  "missing_from_facts": [
+   "10110"
+  ],
+  "invisible_to_tutor": [
+   "10110"
+  ]
+ },
+ {
+  "move": "C2.1-P2-M02",
+  "displayed_grids": [],
+  "flagged": [],
+  "note_tokens": [],
+  "fact_keys": [
+   "cases"
+  ],
+  "missing_from_facts": [],
+  "invisible_to_tutor": []
+ },
+ {
+  "move": "C2.1-P2-M03",
+  "displayed_grids": [],
+  "flagged": [],
+  "note_tokens": [],
+  "fact_keys": [
+   "cases"
+  ],
+  "missing_from_facts": [],
+  "invisible_to_tutor": []
+ },
+ {
+  "move": "C2.1-P2-M04",
+  "displayed_grids": [],
+  "flagged": [],
+  "note_tokens": [],
+  "fact_keys": [
+   "cases",
+   "rule"
+  ],
+  "missing_from_facts": [],
+  "invisible_to_tutor": []
+ },
+ {
+  "move": "C2.1-P2-M05",
+  "displayed_grids": [],
+  "flagged": [],
+  "note_tokens": [],
+  "fact_keys": [
+   "cases",
+   "rule"
+  ],
+  "missing_from_facts": [],
+  "invisible_to_tutor": []
+ },
+ {
+  "move": "C2.2-P2-M01",
+  "displayed_grids": [
+   "010",
+   "101"
+  ],
+  "flagged": [],
+  "note_tokens": [],
+  "fact_keys": [
+   "data_grid",
+   "position_roles"
+  ],
+  "missing_from_facts": [],
+  "invisible_to_tutor": []
+ },
+ {
+  "move": "C2.2-P2-M02",
+  "displayed_grids": [
+   "0101",
+   "1010"
+  ],
+  "flagged": [],
+  "note_tokens": [
+   "010",
+   "101"
+  ],
+  "fact_keys": [
+   "data_grid",
+   "row_parity_bits"
+  ],
+  "missing_from_facts": [
+   "0101",
+   "1010"
+  ],
+  "invisible_to_tutor": [
+   "0101",
+   "1010"
+  ]
+ },
+ {
+  "move": "C2.2-P2-M03",
+  "displayed_grids": [
+   "0101",
+   "1010",
+   "111"
+  ],
+  "flagged": [],
+  "note_tokens": [],
+  "fact_keys": [
+   "column_parity_bits",
+   "data_grid"
+  ],
+  "missing_from_facts": [
+   "0101",
+   "1010",
+   "111"
+  ],
+  "invisible_to_tutor": [
+   "0101",
+   "1010",
+   "111"
+  ]
+ },
+ {
+  "move": "C2.2-P2-M04",
+  "displayed_grids": [
+   "0101",
+   "1010",
+   "1111"
+  ],
+  "flagged": [],
+  "note_tokens": [],
+  "fact_keys": [
+   "complete_columns",
+   "complete_rows",
+   "complete_transmitted_grid",
+   "corner_parity_bit"
+  ],
+  "missing_from_facts": [],
+  "invisible_to_tutor": []
+ },
+ {
+  "move": "C2.2-P2-M05",
+  "displayed_grids": [
+   "0101",
+   "1110",
+   "1111"
+  ],
+  "flagged": [
+   "R1C2"
+  ],
+  "note_tokens": [],
+  "fact_keys": [
+   "complete_transmitted_grid",
+   "position_roles",
+   "receiver_corruption"
+  ],
+  "missing_from_facts": [],
+  "invisible_to_tutor": []
+ },
+ {
+  "move": "C2.3-P2-M01",
+  "displayed_grids": [
+   "0101",
+   "1010",
+   "1111"
+  ],
+  "flagged": [],
+  "note_tokens": [],
+  "fact_keys": [
+   "condition",
+   "initial_grid"
+  ],
+  "missing_from_facts": [],
+  "invisible_to_tutor": []
+ },
+ {
+  "move": "C2.3-P2-M02",
+  "displayed_grids": [
+   "0111",
+   "1010",
+   "1111"
+  ],
+  "flagged": [],
+  "note_tokens": [],
+  "fact_keys": [
+   "initial_grid",
+   "receiver_corruption"
+  ],
+  "missing_from_facts": [],
+  "invisible_to_tutor": []
+ },
+ {
+  "move": "C2.3-P2-M03",
+  "displayed_grids": [
+   "0111",
+   "1010",
+   "1111"
+  ],
+  "flagged": [
+   "R2C3"
+  ],
+  "note_tokens": [
+   "R2C3"
+  ],
+  "fact_keys": [
+   "condition",
+   "localized_position",
+   "receiver_corruption"
+  ],
+  "missing_from_facts": [],
+  "invisible_to_tutor": []
+ },
+ {
+  "move": "C2.3-P2-M04",
+  "displayed_grids": [
+   "0101",
+   "0111",
+   "1010",
+   "1111"
+  ],
+  "flagged": [
+   "R2C3"
+  ],
+  "note_tokens": [
+   "R2C3"
+  ],
+  "fact_keys": [
+   "condition",
+   "corrected_grid",
+   "correction"
+  ],
+  "missing_from_facts": [
+   "0111",
+   "R2C3"
+  ],
+  "invisible_to_tutor": [
+   "0111",
+   "R2C3"
+  ]
+ },
+ {
+  "move": "C2.3-P2-M05",
+  "displayed_grids": [
+   "0111",
+   "1010",
+   "1111"
+  ],
+  "flagged": [],
+  "note_tokens": [],
+  "fact_keys": [
+   "condition",
+   "localized_position",
+   "scope"
+  ],
+  "missing_from_facts": [
+   "0111",
+   "1010",
+   "1111"
+  ],
+  "invisible_to_tutor": [
+   "0111",
+   "1010",
+   "1111"
+  ]
+ },
+ {
+  "move": "C2.4-P2-M01",
+  "displayed_grids": [
+   "0101",
+   "1010",
+   "1111"
+  ],
+  "flagged": [],
+  "note_tokens": [],
+  "fact_keys": [
+   "initial_grid",
+   "single_parity_comparison"
+  ],
+  "missing_from_facts": [],
+  "invisible_to_tutor": []
+ },
+ {
+  "move": "C2.4-P2-M02",
+  "displayed_grids": [
+   "0101",
+   "0110",
+   "1010",
+   "1111"
+  ],
+  "flagged": [
+   "R1C1",
+   "R1C2"
+  ],
+  "note_tokens": [],
+  "fact_keys": [
+   "two_bit_cases"
+  ],
+  "missing_from_facts": [
+   "0101",
+   "0110",
+   "1010",
+   "1111"
+  ],
+  "invisible_to_tutor": [
+   "0101",
+   "0110",
+   "1010",
+   "1111"
+  ]
+ },
+ {
+  "move": "C2.4-P2-M03",
+  "displayed_grids": [
+   "0010",
+   "0101",
+   "1010",
+   "1101",
+   "1111"
+  ],
+  "flagged": [
+   "R1C1",
+   "R2C1"
+  ],
+  "note_tokens": [],
+  "fact_keys": [
+   "two_bit_cases"
+  ],
+  "missing_from_facts": [
+   "0010",
+   "0101",
+   "1010",
+   "1101",
+   "1111"
+  ],
+  "invisible_to_tutor": [
+   "0010",
+   "0101",
+   "1010",
+   "1101",
+   "1111"
+  ]
+ },
+ {
+  "move": "C2.4-P2-M04",
+  "displayed_grids": [
+   "0001",
+   "0010",
+   "0101",
+   "1010",
+   "1111"
+  ],
+  "flagged": [
+   "R1C1",
+   "R2C2"
+  ],
+  "note_tokens": [],
+  "fact_keys": [
+   "two_bit_cases"
+  ],
+  "missing_from_facts": [
+   "0001",
+   "0010",
+   "0101",
+   "1010",
+   "1111"
+  ],
+  "invisible_to_tutor": [
+   "0001",
+   "0010",
+   "0101",
+   "1010",
+   "1111"
+  ]
+ },
+ {
+  "move": "C2.4-P2-M05",
+  "displayed_grids": [],
+  "flagged": [],
+  "note_tokens": [],
+  "fact_keys": [
+   "guarantee",
+   "limitation",
+   "two_bit_cases"
+  ],
+  "missing_from_facts": [],
+  "invisible_to_tutor": []
+ },
+ {
+  "move": "C2.1-P3-M01",
+  "displayed_grids": [],
+  "flagged": [],
+  "note_tokens": [
+   "10110"
+  ],
+  "fact_keys": [
+   "initial_ones_count",
+   "initial_valid_complete_transmitted_frame",
+   "position_roles"
+  ],
+  "missing_from_facts": [
+   "10110"
+  ],
+  "invisible_to_tutor": [
+   "10110"
+  ]
+ },
+ {
+  "move": "C2.1-P3-M02",
+  "displayed_grids": [],
+  "flagged": [],
+  "note_tokens": [],
+  "fact_keys": [
+   "cases"
+  ],
+  "missing_from_facts": [],
+  "invisible_to_tutor": []
+ },
+ {
+  "move": "C2.1-P3-M03",
+  "displayed_grids": [],
+  "flagged": [],
+  "note_tokens": [],
+  "fact_keys": [
+   "cases"
+  ],
+  "missing_from_facts": [],
+  "invisible_to_tutor": []
+ },
+ {
+  "move": "C2.1-P3-M04",
+  "displayed_grids": [],
+  "flagged": [],
+  "note_tokens": [],
+  "fact_keys": [
+   "cases",
+   "rule"
+  ],
+  "missing_from_facts": [],
+  "invisible_to_tutor": []
+ },
+ {
+  "move": "C2.1-P3-M05",
+  "displayed_grids": [],
+  "flagged": [],
+  "note_tokens": [],
+  "fact_keys": [
+   "cases",
+   "rule"
+  ],
+  "missing_from_facts": [],
+  "invisible_to_tutor": []
+ },
+ {
+  "move": "C2.2-P3-M01",
+  "displayed_grids": [
+   "010",
+   "010?",
+   "101",
+   "101?",
+   "???"
+  ],
+  "flagged": [],
+  "note_tokens": [],
+  "fact_keys": [
+   "data_grid",
+   "position_roles"
+  ],
+  "missing_from_facts": [
+   "010?",
+   "101?",
+   "???"
+  ],
+  "invisible_to_tutor": [
+   "010?",
+   "101?",
+   "???"
+  ]
+ },
+ {
+  "move": "C2.2-P3-M02",
+  "displayed_grids": [
+   "0100",
+   "0101",
+   "1010",
+   "1011"
+  ],
+  "flagged": [],
+  "note_tokens": [
+   "010",
+   "101"
+  ],
+  "fact_keys": [
+   "data_grid",
+   "row_parity_bits"
+  ],
+  "missing_from_facts": [
+   "0100",
+   "0101",
+   "1010",
+   "1011"
+  ],
+  "invisible_to_tutor": [
+   "0100",
+   "0101",
+   "1010",
+   "1011"
+  ]
+ },
+ {
+  "move": "C2.2-P3-M03",
+  "displayed_grids": [
+   "0",
+   "1"
+  ],
+  "flagged": [],
+  "note_tokens": [],
+  "fact_keys": [
+   "column_parity_bits",
+   "data_grid"
+  ],
+  "missing_from_facts": [
+   "0",
+   "1"
+  ],
+  "invisible_to_tutor": [
+   "0",
+   "1"
+  ]
+ },
+ {
+  "move": "C2.2-P3-M04",
+  "displayed_grids": [
+   "0101",
+   "1010",
+   "1110",
+   "1111"
+  ],
+  "flagged": [],
+  "note_tokens": [
+   "010",
+   "011",
+   "1110",
+   "1111"
+  ],
+  "fact_keys": [
+   "complete_columns",
+   "complete_rows",
+   "complete_transmitted_grid",
+   "corner_parity_bit"
+  ],
+  "missing_from_facts": [
+   "010",
+   "1110"
+  ],
+  "invisible_to_tutor": [
+   "010",
+   "1110"
+  ]
+ },
+ {
+  "move": "C2.2-P3-M05",
+  "displayed_grids": [
+   "0101",
+   "1010",
+   "1110",
+   "1111"
+  ],
+  "flagged": [
+   "R1C2"
+  ],
+  "note_tokens": [
+   "R1C2"
+  ],
+  "fact_keys": [
+   "complete_transmitted_grid",
+   "position_roles",
+   "receiver_corruption"
+  ],
+  "missing_from_facts": [],
+  "invisible_to_tutor": []
+ },
+ {
+  "move": "C2.3-P3-M01",
+  "displayed_grids": [
+   "0101",
+   "0111",
+   "1010",
+   "1111"
+  ],
+  "flagged": [],
+  "note_tokens": [],
+  "fact_keys": [
+   "condition",
+   "initial_grid"
+  ],
+  "missing_from_facts": [
+   "0111"
+  ],
+  "invisible_to_tutor": [
+   "0111"
+  ]
+ },
+ {
+  "move": "C2.3-P3-M02",
+  "displayed_grids": [
+   "0111",
+   "1010",
+   "1111"
+  ],
+  "flagged": [],
+  "note_tokens": [],
+  "fact_keys": [
+   "initial_grid",
+   "receiver_corruption"
+  ],
+  "missing_from_facts": [],
+  "invisible_to_tutor": []
+ },
+ {
+  "move": "C2.3-P3-M03",
+  "displayed_grids": [
+   "0111",
+   "1010",
+   "1111"
+  ],
+  "flagged": [
+   "R2C3"
+  ],
+  "note_tokens": [],
+  "fact_keys": [
+   "condition",
+   "localized_position",
+   "receiver_corruption"
+  ],
+  "missing_from_facts": [],
+  "invisible_to_tutor": []
+ },
+ {
+  "move": "C2.3-P3-M04",
+  "displayed_grids": [
+   "0101",
+   "0111",
+   "1010",
+   "1111"
+  ],
+  "flagged": [
+   "R2C3"
+  ],
+  "note_tokens": [
+   "R2C3"
+  ],
+  "fact_keys": [
+   "condition",
+   "corrected_grid",
+   "correction"
+  ],
+  "missing_from_facts": [
+   "0111",
+   "R2C3"
+  ],
+  "invisible_to_tutor": [
+   "0111",
+   "R2C3"
+  ]
+ },
+ {
+  "move": "C2.3-P3-M05",
+  "displayed_grids": [
+   "0111",
+   "1010",
+   "1111"
+  ],
+  "flagged": [],
+  "note_tokens": [],
+  "fact_keys": [
+   "condition",
+   "localized_position",
+   "scope"
+  ],
+  "missing_from_facts": [
+   "0111",
+   "1010",
+   "1111"
+  ],
+  "invisible_to_tutor": [
+   "0111",
+   "1010",
+   "1111"
+  ]
+ },
+ {
+  "move": "C2.4-P3-M01",
+  "displayed_grids": [
+   "0101",
+   "1010",
+   "1111"
+  ],
+  "flagged": [],
+  "note_tokens": [],
+  "fact_keys": [
+   "initial_grid",
+   "single_parity_comparison"
+  ],
+  "missing_from_facts": [],
+  "invisible_to_tutor": []
+ },
+ {
+  "move": "C2.4-P3-M02",
+  "displayed_grids": [
+   "0010",
+   "0101",
+   "0110",
+   "1101",
+   "1111"
+  ],
+  "flagged": [
+   "R1C1",
+   "R1C2",
+   "R2C1"
+  ],
+  "note_tokens": [],
+  "fact_keys": [
+   "two_bit_cases"
+  ],
+  "missing_from_facts": [
+   "0010",
+   "0101",
+   "0110",
+   "1101",
+   "1111",
+   "R2C1"
+  ],
+  "invisible_to_tutor": [
+   "0010",
+   "0101",
+   "0110",
+   "1101",
+   "1111",
+   "R2C1"
+  ]
+ },
+ {
+  "move": "C2.4-P3-M03",
+  "displayed_grids": [
+   "0001",
+   "0010",
+   "0101",
+   "0110",
+   "1101",
+   "1111"
+  ],
+  "flagged": [
+   "R1C1",
+   "R1C2",
+   "R2C1",
+   "R2C2"
+  ],
+  "note_tokens": [],
+  "fact_keys": [
+   "two_bit_cases"
+  ],
+  "missing_from_facts": [
+   "0001",
+   "0010",
+   "0101",
+   "0110",
+   "1101",
+   "1111",
+   "R1C2",
+   "R2C2"
+  ],
+  "invisible_to_tutor": [
+   "0001",
+   "0010",
+   "0101",
+   "0110",
+   "1101",
+   "1111",
+   "R1C2",
+   "R2C2"
+  ]
+ },
+ {
+  "move": "C2.4-P3-M04",
+  "displayed_grids": [],
+  "flagged": [],
+  "note_tokens": [],
+  "fact_keys": [
+   "two_bit_cases"
+  ],
+  "missing_from_facts": [],
+  "invisible_to_tutor": []
+ },
+ {
+  "move": "C2.4-P3-M05",
+  "displayed_grids": [],
+  "flagged": [],
+  "note_tokens": [],
+  "fact_keys": [
+   "guarantee",
+   "limitation",
+   "two_bit_cases"
+  ],
+  "missing_from_facts": [],
+  "invisible_to_tutor": []
+ }
+]

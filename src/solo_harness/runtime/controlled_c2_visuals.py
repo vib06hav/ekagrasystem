@@ -448,6 +448,21 @@ def _arrangement_note(key, cells) -> str:
     return (f"Rows {r1 + 1} and {r2 + 1} and columns {c1 + 1} and {c2 + 1} each contain exactly one flip, so four groups fail. The corruption is detected.")
 
 
+def _demonstrates_non_uniqueness() -> bool:
+    """Contract V4 (prerequisite_demonstrations): the different-rows case also shows that the same failed groups fit another pair, BEFORE the
+    consolidation move asks about it.  Older versions are unchanged."""
+    from solo_harness.runtime import controlled_executor as executor
+    return bool(executor.contract("C2", _CONTRACT_ID.get()).get("prompt_policy", {}).get("prerequisite_demonstrations"))
+
+
+def _other_pair_note(full, cells) -> str:
+    target = pg.syndrome(pg.flip(full, cells), CONVENTION)
+    others = [pair for pair in pg.two_flip_analysis(full)["patterns"][target] if set(pair) != set(cells)]
+    pair = others[0]
+    return (f"The same failed groups would also appear if {pg.label(pair[0])} and {pg.label(pair[1])} had flipped instead, so the checks show that "
+            "corruption happened but not which two cells changed.")
+
+
 def _flip_panel(full, cells, title, *, pending=False):
     return grid_panel(pg.flip(full, cells), title=title, flags=_flag(*cells, flag="changed"), pending_checks=pending)
 
@@ -472,7 +487,10 @@ def _c24(ped, idx, stage):
             return _model("side", panels, ["Same row: the row passes and the two columns fail. Same column: the column passes and the two rows fail. Both are detected, in different ways."], stage=stage)
         if ped == "P3" and idx == 3:
             panels = [_flip_panel(full, c, n) for _, n, c in _arrangements()]
-            return _model("side", panels, ["Every arrangement fails at least one group, so all three are detected. Different rows and columns fail two rows and two columns."], stage=stage)
+            notes = ["Every arrangement fails at least one group, so all three are detected. Different rows and columns fail two rows and two columns."]
+            if _demonstrates_non_uniqueness():
+                notes.append(_other_pair_note(full, _arrangements()[2][2]))
+            return _model("side", panels, notes, stage=stage)
         if ped == "P3" and idx == 4:
             return _model("single", [_arrangement_table(full, with_pairs=False)], [
                 f"Two distinct cells are in the same row, the same column, or neither, so every pair is one of these three. Each fails at least one group: "
@@ -480,7 +498,10 @@ def _c24(ped, idx, stage):
         original = grid_panel(full, title="Original (valid) grid", flags=_flag(*cells, flag="selected"), checks="none")
         if prompt:
             return _model("single", [original], (), stage=stage)
-        return _model("side", [original, _flip_panel(full, cells, f"Received: {name.lower()}")], [_arrangement_note(key, cells)], stage=stage)
+        notes = [_arrangement_note(key, cells)]
+        if idx == 4 and _demonstrates_non_uniqueness():
+            notes.append(_other_pair_note(full, cells))
+        return _model("side", [original, _flip_panel(full, cells, f"Received: {name.lower()}")], notes, stage=stage)
     # idx == 5
     table = _arrangement_table(full, with_pairs=not prompt, with_verdict=not prompt, single_row=True)
     notes = [] if prompt else [

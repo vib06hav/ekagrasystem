@@ -1,0 +1,83 @@
+{
+ "basis": "byte-for-byte comparison of public item JSON, original bank vs C2_BANK_V2",
+ "rows": [
+  {
+   "set": "A",
+   "slot": "MCQ1",
+   "identical_public_item": false,
+   "orig_stem": "A valid complete even-parity frame is transmitted. During transmission, the bits at positi",
+   "v2_stem": "A valid complete even-parity frame is transmitted. During transmission, the bits at positi"
+  },
+  {
+   "set": "A",
+   "slot": "MCQ2",
+   "identical_public_item": false,
+   "orig_stem": "The receiver checks every complete row and every complete column of the received grid belo",
+   "v2_stem": "The receiver checks every complete row and every complete column of the received grid belo"
+  },
+  {
+   "set": "A",
+   "slot": "MCQ3",
+   "identical_public_item": false,
+   "orig_stem": "In a full 2D even-parity grid, two distinct cells in the same row (R1C1 and R1C2) flip. Wh",
+   "v2_stem": "A sender writes the data bits in two rows (110 / 011), adds a row-checking bit to the end "
+  },
+  {
+   "set": "A",
+   "slot": "SUB1",
+   "identical_public_item": true
+  },
+  {
+   "set": "B",
+   "slot": "MCQ1",
+   "identical_public_item": true,
+   "orig_stem": "A valid complete even-parity frame is transmitted. During transmission, the bits at positi",
+   "v2_stem": "A valid complete even-parity frame is transmitted. During transmission, the bits at positi"
+  },
+  {
+   "set": "B",
+   "slot": "MCQ2",
+   "identical_public_item": false,
+   "orig_stem": "The receiver checks every complete row and every complete column of the received grid belo",
+   "v2_stem": "The receiver checks every complete row and every complete column of the received grid belo"
+  },
+  {
+   "set": "B",
+   "slot": "MCQ3",
+   "identical_public_item": false,
+   "orig_stem": "In a full 2D even-parity grid, two distinct cells in the same row (R2C1 and R2C2) flip. Wh",
+   "v2_stem": "A sender writes the data bits in two rows (100 / 111), adds a row-checking bit to the end "
+  },
+  {
+   "set": "B",
+   "slot": "SUB1",
+   "identical_public_item": true
+  },
+  {
+   "set": "C",
+   "slot": "MCQ1",
+   "identical_public_item": true,
+   "orig_stem": "A valid complete even-parity frame is transmitted. During transmission, the bits at positi",
+   "v2_stem": "A valid complete even-parity frame is transmitted. During transmission, the bits at positi"
+  },
+  {
+   "set": "C",
+   "slot": "MCQ2",
+   "identical_public_item": false,
+   "orig_stem": "The receiver checks every complete row and every complete column of the received grid belo",
+   "v2_stem": "The receiver checks every complete row and every complete column of the received grid belo"
+  },
+  {
+   "set": "C",
+   "slot": "MCQ3",
+   "identical_public_item": false,
+   "orig_stem": "In a full 2D even-parity grid, two distinct cells in the same row (R1C2 and R1C3) flip. Wh",
+   "v2_stem": "A sender writes the data bits in two rows (111 / 001), adds a row-checking bit to the end "
+  },
+  {
+   "set": "C",
+   "slot": "SUB1",
+   "identical_public_item": true
+  }
+ ]
+}

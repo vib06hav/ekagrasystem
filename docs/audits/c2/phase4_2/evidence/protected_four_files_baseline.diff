@@ -1,0 +1,306 @@
+diff --git a/src/solo_harness/config.py b/src/solo_harness/config.py
+index 0eb347e..a61a711 100644
+--- a/src/solo_harness/config.py
++++ b/src/solo_harness/config.py
+@@ -38,6 +38,9 @@ class Settings(BaseSettings):
+     required_capture_streams: Literal["screen", "screen_and_webcam"] = "screen_and_webcam"
+     enable_f1_v04_development: bool = False
+     enable_v051_internal_testing: bool = False
++    app_environment: Literal["development", "production"] = Field(
++        default="production", validation_alias="APP_ENV"
++    )
+     enable_v051_unified_study: bool = False  # CHANGED: explicit opt-in for real C1--C4 execution
+     enable_controlled_c11_pilot: bool = False  # internal v0.5 sessions only; default off
+     enable_controlled_c1_full_pilot: bool = False  # explicit internal C1.1--C1.4 overlay; default off
+diff --git a/src/solo_harness/runtime/engine.py b/src/solo_harness/runtime/engine.py
+index 4250634..dabcac0 100644
+--- a/src/solo_harness/runtime/engine.py
++++ b/src/solo_harness/runtime/engine.py
+@@ -522,7 +522,9 @@ class SessionRuntime:
+                                           controlled_c11_pilot=False, controlled_c1_full_pilot=False,
+                                           initial_pedagogy_id: str | None = None, unified_controlled_study=False,
+                                           c1_conversation_context=False,
+-                                          c1_tutor_word_caps=None):  # CHANGED
++                                          c1_tutor_word_caps=None,
++                                          starting_transition_id: str | None = None,
++                                          direct_assessment: bool = False):  # CHANGED
+         """Create an explicitly marked candidate session; never used by participant enrollment."""
+         compiled = self.catalog.load(db, study_version_id)
+         if not self._v051(compiled):
+@@ -530,8 +532,13 @@ class SessionRuntime:
+         allowed_pedagogies = tuple(compiled.protocol["pedagogy_ids"])
+         if initial_pedagogy_id is not None and initial_pedagogy_id not in allowed_pedagogies:
+             raise ValueError("internal test pedagogy is not configured for this study")
++        transitions = tuple(compiled.protocol["transition_ids"])
++        start = starting_transition_id or transitions[0]
++        if start not in transitions:
++            raise ValueError("internal test transition is not configured for this study")
++        from_state = compiled.knowledge_slices[start]["transition"]["from_state_id"]
+         session = Session(study_version_id=study_version_id, status="ACTIVE", phase="TRANSITION_READY",
+-            formal_state_id=compiled.protocol["initial_state_id"], current_attempt_number=0,
++            formal_state_id=from_state, current_attempt_number=0,
+             application_build_id=build_id, runtime_config_snapshot={
+                 "internal_v051_testing": True,
+                 "controlled_c11_pilot": bool(controlled_c11_pilot or unified_controlled_study),
+@@ -543,11 +550,13 @@ class SessionRuntime:
+             })
+         db.add(session); db.flush()
+         self._event(db, session, "V051_INTERNAL_TEST_SESSION_CREATED", {"study_version_id": str(study_version_id)})
+-        self._create_attempt(db, session, compiled, compiled.protocol["transition_ids"][0],
+-                             forced_pedagogy_id=initial_pedagogy_id)
++        self._create_attempt(db, session, compiled, start,
++                             forced_pedagogy_id=initial_pedagogy_id,
++                             initialize_v051_progress=not direct_assessment)
+         if commit: db.commit()
+         return session
+-    def _create_attempt(self, db, session, compiled, transition_id, forced_pedagogy_id: str | None = None):
++    def _create_attempt(self, db, session, compiled, transition_id, forced_pedagogy_id: str | None = None,
++                        initialize_v051_progress: bool = True):
+         used = db.scalars(select(Attempt.pedagogy_id).where(Attempt.session_id == session.id, Attempt.transition_id == transition_id)).all()
+         eligible = [p for p in compiled.protocol["pedagogy_ids"] if p not in used]
+         # CHANGED: preserve the initially assigned pedagogy across C1--C4.
+@@ -570,7 +579,8 @@ class SessionRuntime:
+         db.add(attempt); db.flush(); session.current_transition_id=transition_id; session.current_attempt_id=attempt.id; session.current_attempt_number=ordinal; session.phase="INTERVENTION_ACTIVE"
+         self._event(db, session, "PEDAGOGY_SELECTED", {"eligible_candidate_ids": decision.eligible_candidate_ids, "excluded_used_ids": decision.excluded_candidate_ids, "selected_id": decision.selected_id, "selection_method": decision.selection_method, "timestamp": decision.selected_at.isoformat()}, attempt.id)
+         self._event(db, session, "ATTEMPT_CREATED", {"transition_id": transition_id, "pedagogy_id": decision.selected_id}, attempt.id)
+-        if self._v051(compiled): self.initialize_v051_subsections(db, session.id, commit=False)
++        if self._v051(compiled) and initialize_v051_progress:
++            self.initialize_v051_subsections(db, session.id, commit=False)
+         if ordinal > 1:
+             history = self.history_builder.build(db, session.id, transition_id, attempt.id)
+             db.add(LearnerHistorySnapshot(session_id=session.id, target_attempt_id=attempt.id, transition_id=transition_id, source_attempt_ids=[uuid.UUID(entry["source_attempt_id"]) for entry in history["attempts"]], summary=history, generation_method="DETERMINISTIC"))
+diff --git a/src/solo_harness/templates/session.html b/src/solo_harness/templates/session.html
+index 2b69552..49fc9a6 100644
+--- a/src/solo_harness/templates/session.html
++++ b/src/solo_harness/templates/session.html
+@@ -80,7 +80,7 @@
+     .section-link.current{color:var(--indigo);background:var(--indigo-soft);font-weight:650}
+     a.section-link.current:hover{background:var(--indigo-soft);color:var(--indigo)}
+     .section-link.completed:after{content:'\2713';margin-left:auto;color:var(--faint);font-size:.85rem}
+-    .section-link.locked,.section-link.disabled{color:#b3b3b3;cursor:not-allowed}
++    .section-link.locked,.section-link.skipped,.section-link.disabled{color:#b3b3b3;cursor:not-allowed}
+     .section-link.selected:not(.current){background:#ececef;color:var(--ink)}
+     .nav-sub{list-style:none;margin:.15rem 0 .35rem 1.35rem;padding:0 0 0 .75rem;border-left:1px solid var(--line);display:grid;gap:.1rem}
+     .nav-sub li{font-size:.82rem;color:var(--muted);padding:.2rem .5rem;border-radius:8px}
+@@ -341,7 +341,7 @@
+       :root:not([data-theme=light]) .shell{--indigo:#a5a0ff;--indigo-soft:#25254a}
+       :root:not([data-theme=light]) .brand-mark{color:#121212}
+       :root:not([data-theme=light]) .nav-toggle:hover:not(:disabled),:root:not([data-theme=light]) a.section-link:hover,:root:not([data-theme=light]) .section-link.selected:not(.current){background:#262626}
+-      :root:not([data-theme=light]) .section-link.locked,:root:not([data-theme=light]) .section-link.disabled{color:#7d7d7d}
++      :root:not([data-theme=light]) .section-link.locked,:root:not([data-theme=light]) .section-link.skipped,:root:not([data-theme=light]) .section-link.disabled{color:#7d7d7d}
+       :root:not([data-theme=light]) .shell::before{border-right-color:#2e2e2e}
+       :root:not([data-theme=light]) .panel,:root:not([data-theme=light]) .composer,:root:not([data-theme=light]) #tutor-composer .composer,:root:not([data-theme=light]) #tutor-composer .composer-row{background:#161616}
+       :root:not([data-theme=light]) .panel{box-shadow:0 1px 2px rgba(0,0,0,.4),0 8px 28px rgba(0,0,0,.35)}
+@@ -367,7 +367,7 @@
+       :root[data-theme=dark] .shell{--indigo:#a5a0ff;--indigo-soft:#25254a}
+       :root[data-theme=dark] .brand-mark{color:#121212}
+       :root[data-theme=dark] .nav-toggle:hover:not(:disabled),:root[data-theme=dark] a.section-link:hover,:root[data-theme=dark] .section-link.selected:not(.current){background:#262626}
+-      :root[data-theme=dark] .section-link.locked,:root[data-theme=dark] .section-link.disabled{color:#7d7d7d}
++      :root[data-theme=dark] .section-link.locked,:root[data-theme=dark] .section-link.skipped,:root[data-theme=dark] .section-link.disabled{color:#7d7d7d}
+       :root[data-theme=dark] .shell::before{border-right-color:#2e2e2e}
+       :root[data-theme=dark] .panel,:root[data-theme=dark] .composer,:root[data-theme=dark] #tutor-composer .composer,:root[data-theme=dark] #tutor-composer .composer-row{background:#161616}
+       :root[data-theme=dark] .panel{box-shadow:0 1px 2px rgba(0,0,0,.4),0 8px 28px rgba(0,0,0,.35)}
+diff --git a/src/solo_harness/web.py b/src/solo_harness/web.py
+index 09be988..d22802f 100644
+--- a/src/solo_harness/web.py
++++ b/src/solo_harness/web.py
+@@ -2,6 +2,8 @@
+ from __future__ import annotations
+ 
+ import hashlib
++import io
++import zipfile
+ import json
+ import logging
+ import secrets
+@@ -11,7 +13,7 @@ from datetime import datetime, timedelta, timezone
+ from pathlib import Path
+ 
+ from fastapi import APIRouter, BackgroundTasks, Form, Header, HTTPException, Request
+-from fastapi.responses import HTMLResponse, RedirectResponse, Response
++from fastapi.responses import HTMLResponse, RedirectResponse, Response, StreamingResponse
+ from fastapi.templating import Jinja2Templates
+ from sqlalchemy import select
+ from sqlalchemy.exc import IntegrityError
+@@ -33,6 +35,9 @@ from solo_harness.db.models import (
+ )
+ from solo_harness.runtime.ai import AIExecutionRuntime, OpenAICompatibleClient
+ from solo_harness.runtime.engine import SessionRuntime
++from solo_harness.runtime.master_console import (
++    PEDAGOGIES, SECTIONS, SETS, create_master_session, is_master_session,
++)
+ from solo_harness.transition_summaries import post_pass_transition_summary
+ from solo_harness.teaching_render import render_tutor_markdown
+ from solo_harness.runtime.paas import instrument_snapshot
+@@ -113,6 +118,25 @@ def _operation_refresh_required(pending, client_subsection_id, active_subsection
+     return not pending or client_subsection_id != active_subsection_id
+ 
+ 
++def _master_console_enabled(settings) -> bool:
++    """Expose local developer controls only in the explicit development environment."""
++    return getattr(settings, "app_environment", "production") == "development"
++
++
++def _master_console_csrf(request: Request) -> str:
++    token = request.session.get("master_console_csrf")
++    if not isinstance(token, str):
++        token = secrets.token_urlsafe(24)
++        request.session["master_console_csrf"] = token
++    return token
++
++
++def _master_console_csrf_valid(browser_session, value: str) -> bool:
++    candidate = browser_session.get("master_console_csrf")
++    return bool(isinstance(candidate, str) and isinstance(value, str)
++                and secrets.compare_digest(candidate, value))
++
++
+ def _internal_v051_access_enabled(settings, presented_token):
+     configured = getattr(settings, "v051_internal_testing_token", None)
+     return bool(getattr(settings, "enable_v051_internal_testing", False) and configured and presented_token
+@@ -277,7 +301,11 @@ class ParticipantApplication:
+             else:
+                 current_index = 0
+             requested_index = current_index if selected_section is None else selected_section - 1
+-            if requested_index < 0 or requested_index >= len(transition_ids) or requested_index > current_index:
++            master_entry = (session.runtime_config_snapshot or {}).get("master_console_entry_section") \
++                if is_master_session(session) else None
++            master_start = transition_ids.index(master_entry) if master_entry in transition_ids else 0
++            if (requested_index < master_start or requested_index < 0
++                    or requested_index >= len(transition_ids) or requested_index > current_index):
+                 requested_index = current_index
+             selected_transition_id = transition_ids[requested_index]
+             is_current = requested_index == current_index
+@@ -288,11 +316,14 @@ class ParticipantApplication:
+                     state = "unresolved" if completed_outcomes.get(transition_id) == "UNRESOLVED" else "completed"
+                 elif index == current_index and session.phase != "TERMINAL":
+                     state = "current"
++                elif index < master_start:
++                    state = "skipped"
+                 elif index < current_index:
+                     state = "completed"
+                 else:
+                     state = "locked"
+-                sections.append({"number": index + 1, "state": state, "enabled": index <= current_index})
++                sections.append({"number": index + 1, "state": state,
++                                 "enabled": index <= current_index and state != "skipped"})
+ 
+             current_attempt = db.get(Attempt, session.current_attempt_id) if session.current_attempt_id else None
+             section_titles = {item["id"]: item["title"] for item in compiled.authored.get("v051", {}).get("scientific", {}).get("curriculum.yaml", {}).get("sections", [])}
+@@ -566,6 +597,116 @@ def participant_router(application: ParticipantApplication) -> APIRouter:
+         request.session["participant_session_id"] = str(session_id)
+         return RedirectResponse("/session", status_code=303)
+ 
++    @router.get("/internal/master", response_class=HTMLResponse)
++    async def master_console_page(request: Request):
++        if not _master_console_enabled(application.settings):
++            raise HTTPException(status_code=404)
++        csrf = _master_console_csrf(request)
++        latest = None
++        _, capture_reason = inspect_active_capture(
++            application.settings.research_data_dir,
++            required_streams=application.settings.required_capture_streams,
++            heartbeat_max_age_seconds=application.settings.active_capture_max_age_seconds,
++        )
++        raw = request.session.get("master_console_latest_session_id")
++        if raw:
++            try:
++                with application.factory() as db:
++                    latest_candidate = db.get(Session, uuid.UUID(raw))
++                    if is_master_session(latest_candidate):
++                        latest = {"id": str(latest_candidate.id),
++                                  "section": latest_candidate.current_transition_id,
++                                  "phase": latest_candidate.phase}
++            except (ValueError, TypeError):
++                pass
++        return templates.TemplateResponse(request, "internal/master.html", {
++            "csrf": csrf,
++            "sections": SECTIONS, "pedagogies": PEDAGOGIES, "sets": SETS,
++            "capture_status": capture_reason, "latest": latest,
++        }, headers={"Cache-Control": "no-store"})
++
++    @router.post("/internal/master/launch")
++    async def master_console_launch(request: Request):
++        if not _master_console_enabled(application.settings):
++            raise HTTPException(status_code=404)
++        form = await request.form()
++        section, pedagogy, mode = (form.get(key) for key in ("section", "pedagogy", "mode"))
++        assessment_set = form.get("assessment_set", "random")
++        csrf = form.get("csrf", "")
++        if not all(isinstance(value, str) and len(value) <= 40
++                   for value in (section, pedagogy, mode, assessment_set, csrf)):
++            raise HTTPException(status_code=422, detail="invalid console form")
++        if not _master_console_csrf_valid(request.session, csrf):
++            raise HTTPException(status_code=403, detail="invalid console form token")
++        try:
++            with application.factory() as db:
++                version = _internal_v051_candidate(db, application.settings)
++                if version is None:
++                    raise ValueError("the configured immutable study revision is not registered")
++                created = create_master_session(
++                    db, application.execution.runtime, version.id, section=section,
++                    pedagogy=pedagogy, mode=mode, assessment_set=assessment_set,
++                    build_id=application.settings.app_build_id,
++                )
++                created_id = str(created.id)
++        except ValueError as exc:
++            raise HTTPException(status_code=422, detail=str(exc)) from exc
++        request.session["participant_session_id"] = created_id
++        request.session["master_console_latest_session_id"] = created_id
++        return RedirectResponse("/session", status_code=303,
++                                headers={"Cache-Control": "no-store"})
++
++    @router.get("/internal/master/trace/{session_id}")
++    async def master_console_trace(request: Request, session_id: uuid.UUID):
++        if not _master_console_enabled(application.settings):
++            raise HTTPException(status_code=404)
++        with application.factory() as db:
++            record = db.get(Session, session_id)
++            if not is_master_session(record):
++                raise HTTPException(status_code=404)
++        from solo_harness.research_export import build_session_export
++        document = build_session_export(
++            application.settings.database_url, session_id,
++            research_data_root=application.settings.research_data_dir,
++        )
++        # Include session-local telemetry when present. Never traverse outside
++        # the authorized session directory or pull in other participants' data.
++        output = io.BytesIO()
++        included = []
++        omitted = []
++        limit_bytes = 64 * 1024 * 1024
++        total = 0
++        with zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED) as bundle:
++            export_bytes = json.dumps(document, indent=2, ensure_ascii=False, sort_keys=True).encode("utf-8")
++            bundle.writestr("session_export.json", export_bytes)
++            included.append({"path": "session_export.json", "sha256": hashlib.sha256(export_bytes).hexdigest()})
++            base = (application.settings.research_data_dir / str(session_id)).resolve()
++            if base.is_dir():
++                for file in sorted(base.rglob("*")):
++                    if not file.is_file() or file.is_symlink() or not file.resolve().is_relative_to(base):
++                        continue
++                    relative = file.relative_to(base).as_posix()
++                    size = file.stat().st_size
++                    if total + size > limit_bytes:
++                        omitted.append({"path": relative, "reason": "64 MiB artifact limit"})
++                        continue
++                    body = file.read_bytes()
++                    path = f"session_artifacts/{relative}"
++                    bundle.writestr(path, body)
++                    included.append({"path": path, "sha256": hashlib.sha256(body).hexdigest()})
++                    total += len(body)
++            bundle.writestr("manifest.json", json.dumps({
++                "schema": "ekagra.master_console_trace.v1",
++                "session_id": str(session_id), "synthetic_dev_session": True,
++                "artifacts_included": included, "artifacts_omitted": omitted,
++                "note": "Capture-run files outside this session directory are referenced by the session export, not embedded.",
++            }, indent=2, sort_keys=True))
++        output.seek(0)
++        return StreamingResponse(output, media_type="application/zip", headers={
++            "Content-Disposition": f'attachment; filename="EKAGRAAI_DEV_TRACE_{session_id}.zip"',
++            "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff",
++        })
++
+     @router.post("/internal/v051/session")
+     async def internal_v051_session(request: Request, x_ekagra_internal_test_token: str | None = Header(None),
+                                     x_ekagra_internal_pedagogy: str | None = Header(None),
