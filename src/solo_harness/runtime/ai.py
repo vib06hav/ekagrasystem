@@ -34,6 +34,10 @@ class C3WordRewriteInconsistent(RuntimeError):
     def __init__(self, message, rewrite_audit):
         super().__init__(message)
         self.rewrite_audit = rewrite_audit
+class C1WordRewriteInconsistent(RuntimeError):
+    def __init__(self, message, rewrite_audit):
+        super().__init__(message)
+        self.rewrite_audit = rewrite_audit
 class LLMClient(Protocol):
     def prepare(self, request:LLMRequest)->PreparedLLMRequest: ...
     async def send(self, prepared:PreparedLLMRequest)->RawLLMResponse: ...
@@ -131,8 +135,51 @@ class AIExecutionRuntime:
                                  request.timeout_seconds, request.audit_context)
             raw = await self.client.send(self.client.prepare(request))
         raise AssertionError("unreachable")
+    async def _enforce_c1_word_cap(self, request, raw, audit):
+        if (request.logical_role != "TUTOR" or not audit.get("c1_isolated_pilot_version")
+                or audit.get("pilot_response_mode") != "MOVE"):
+            return raw, []
+        from solo_harness.runtime.controlled_c1_isolated_pilot import (
+            guided_delivery_stage, learner_message_word_cap, learner_message_word_count,
+            word_limit_rewrite_instruction,
+        )
+        from solo_harness.runtime.v051_conversation import V051TutorOutput
+        move = _controlled.contract("C1")["subsections"][audit["subsection_id"]]["moves_by_pedagogy"][audit["pedagogy_id"]][audit["pilot_move_index"]]
+        stage = audit.get("c1_guided_stage")
+        original_ready = None
+        rewrites = []
+        for retry in range(3):
+            output = V051TutorOutput.model_validate(_decode(raw.structured_candidate or raw.raw_response_text))
+            if retry == 0:
+                original_ready = output.ready_for_judge
+                if stage:
+                    stage = guided_delivery_stage(stage, int(audit["c1_guided_hint_count"]),
+                                                  bool(audit.get("c1_guided_has_learner_reply")), original_ready)
+                cap = learner_message_word_cap(move, stage)
+            count = learner_message_word_count(output.learner_message)
+            consistent = stage is None or output.ready_for_judge == original_ready
+            rewrites.append({"attempt": retry, "word_count": count, "cap": cap,
+                             "ready_for_judge": output.ready_for_judge,
+                             "expected_ready_for_judge": original_ready, "accepted": count <= cap and consistent})
+            if not consistent:
+                raise C1WordRewriteInconsistent("C1 rewrite changed ready_for_judge", rewrites)
+            if count <= cap:
+                return raw, rewrites
+            if retry == 2:
+                exc = WordLimitExceeded(f"C1 Tutor exceeded the {cap}-word cap after two rewrites")
+                exc.rewrite_audit = rewrites
+                raise exc
+            rewrite = word_limit_rewrite_instruction(count, cap, output.model_dump(mode="json"), stage)
+            request = LLMRequest(request.logical_role, uuid.uuid4(), request.retry_group_id, retry + 1,
+                                 request.provider, request.model,
+                                 request.messages + (CanonicalMessage(role="system", content=rewrite),),
+                                 request.response_schema_name, request.response_schema_version,
+                                 request.response_json_schema, request.generation_parameters,
+                                 request.timeout_seconds, request.audit_context)
+            raw = await self.client.send(self.client.prepare(request))
+        raise AssertionError("unreachable")
     def reserve_tutor(self,db,session_id,learner_text=None,commit=True,auto_reviews_since_learner=0,
-                      retry_c3_guided_reply=False):
+                      retry_c3_guided_reply=False, retry_c1_guided_reply=False):
         from solo_harness.runtime.v04_native import TutorProse,tutor_messages
         from solo_harness.studies.v04_instructional import resolve_instructional_instance
         # The session lock is the stage lease: distinct HTTP idempotency keys may
@@ -192,7 +239,7 @@ class AIExecutionRuntime:
                 status = controlled.get("status", "TEACHING")
                 response_mode, pending_doubt = "MOVE", None
                 learner = None
-                if learner_text is not None or retry_c3_guided_reply:
+                if learner_text is not None or retry_c3_guided_reply or retry_c1_guided_reply:
                     learner = next((item for item in reversed(dialogue) if item["role"] == "LEARNER"), None)
                     if status == "APPROVED_AWAITING_NEXT":
                         if learner is None:
@@ -221,11 +268,29 @@ class AIExecutionRuntime:
                 elif status != "TEACHING":
                     raise ValueError("controlled C1.1 is waiting for the learner or continuation")
                 from solo_harness.studies.controlled_c1 import unambiguous_reply_feedback
-                verified_reply = _controlled.unambiguous_reply_feedback(move, learner_text, instructional)
+                from solo_harness.runtime.controlled_c1_isolated_pilot import pilot_enabled as c1_pilot_enabled
+                verified_reply = (None if c1_pilot_enabled(session, progress) else
+                                  _controlled.unambiguous_reply_feedback(move, learner_text, instructional))
                 # CHANGED: preserve mature C1 V3.2 prompt verbatim; C2--C4 get
                 # the equivalent move-scoped, schema-identical prompt adapter.
                 from solo_harness.runtime.controlled_c3_pilot_prompts import pilot_enabled as c3_pilot_enabled
-                if c3_pilot_enabled(session, progress):
+                from solo_harness.runtime.controlled_c1_isolated_pilot import pilot_enabled as c1_pilot_enabled
+                if c1_pilot_enabled(session, progress):
+                    from solo_harness.runtime.controlled_c1_isolated_pilot import new_guided_state, tutor_prompt as c1_tutor_prompt
+                    c1_stage, c1_hint_count, c1_has_learner_reply = None, 0, False
+                    if move["learner_response_policy"] == "guided" and response_mode == "MOVE":
+                        guided = controlled.get("c1_guided")
+                        if not isinstance(guided, dict) or guided.get("move_id") != move["id"]:
+                            guided = new_guided_state(move["id"])
+                        controlled["c1_guided"] = guided
+                        progress.instructional_state = {**(progress.instructional_state or {}), _controlled.state_key(progress): controlled}
+                        c1_stage, c1_hint_count = guided["stage"], int(guided["hint_count"])
+                        c1_has_learner_reply = learner is not None
+                    prompt = c1_tutor_prompt(compiled, context, dialogue, guidance, instructional, move, position,
+                                             response_mode=response_mode, pending_doubt=pending_doubt,
+                                             p2_stage=c1_stage, p2_hint_count=c1_hint_count,
+                                             has_learner_reply=c1_has_learner_reply)
+                elif c3_pilot_enabled(session, progress):
                     from solo_harness.runtime.controlled_c3_pilot_prompts import (
                         new_guided_state, tutor_prompt as c3_tutor_prompt,
                     )
@@ -261,6 +326,10 @@ class AIExecutionRuntime:
                                   "c3_guided_stage": c3_stage,
                                   "c3_guided_hint_count": c3_hint_count,
                                   "c3_guided_has_learner_reply": c3_has_learner_reply})
+                if c1_pilot_enabled(session, progress):
+                    audit.update({"c1_isolated_pilot_version": "C1_ISOLATED_PROMPT_SEPARATION_V1",
+                                  "c1_guided_stage": c1_stage, "c1_guided_hint_count": c1_hint_count,
+                                  "c1_guided_has_learner_reply": c1_has_learner_reply})
             else:
                 prompt = v051_tutor_prompt(compiled,progress,context,dialogue,guidance,instructional)
             messages=(CanonicalMessage(role="system",content=prompt),)
@@ -316,7 +385,14 @@ class AIExecutionRuntime:
             all_moves=_controlled.moves(progress)
             # CHANGED: the audit/decision machinery is common; prompt science is section-specific.
             from solo_harness.runtime.controlled_c3_pilot_prompts import pilot_enabled as c3_pilot_enabled
-            if c3_pilot_enabled(session, progress):
+            from solo_harness.runtime.controlled_c1_isolated_pilot import pilot_enabled as c1_pilot_enabled
+            if c1_pilot_enabled(session, progress):
+                from solo_harness.runtime.controlled_c1_isolated_pilot import judge_prompt as c1_judge_prompt
+                prompt = c1_judge_prompt(compiled, context, dialogue,
+                    (progress.instructional_state or {}).get("verified_instructional_instance"),
+                    move, position, position == len(all_moves)-1, progress.move_evidence or {},
+                    review_mode=review_mode, pending_doubt=pending_doubt)
+            elif c3_pilot_enabled(session, progress):
                 from solo_harness.runtime.controlled_c3_pilot_prompts import judge_prompt as c3_judge_prompt
                 prompt = c3_judge_prompt(compiled, context, dialogue,
                     (progress.instructional_state or {}).get("verified_instructional_instance"),
@@ -339,6 +415,9 @@ class AIExecutionRuntime:
             if c3_pilot_enabled(session, progress):
                 from solo_harness.runtime.controlled_c3_pilot_prompts import PILOT_VERSION
                 audit["c3_isolated_pilot_version"] = PILOT_VERSION
+            if c1_pilot_enabled(session, progress):
+                from solo_harness.runtime.controlled_c1_isolated_pilot import PILOT_VERSION as C1_PILOT_VERSION
+                audit["c1_isolated_pilot_version"] = C1_PILOT_VERSION
         else:
             prompt=conversation_judge_prompt(compiled,progress,context,dialogue,(progress.instructional_state or {}).get("verified_instructional_instance"))
         call=self._reserve(db,session,attempt,None,"CONVERSATION_JUDGE",(CanonicalMessage(role="system",content=prompt),),ConversationJudgeOutput,audit)
@@ -525,7 +604,7 @@ class AIExecutionRuntime:
                 call.parsed_response=out.model_dump(mode="json"); call.status="SUCCEEDED"; call.completed_at=datetime.now(timezone.utc)
                 next_call = None
                 pilot_review = bool(audit.get("pilot_move_id"))
-                c3_pilot_review = bool(audit.get("c3_isolated_pilot_version"))
+                c3_pilot_review = bool(audit.get("c3_isolated_pilot_version") or audit.get("c1_isolated_pilot_version"))
                 if (decision.action == "CONTINUE" and session.phase == "INTERVENTION_ACTIVE") or (
                         not pilot_review and decision.action != "HOLD" and session.phase == "INTERVENTION_ACTIVE"):
                     # The Judge is a real controller: its stored guidance is
@@ -535,7 +614,7 @@ class AIExecutionRuntime:
                     if c3_pilot_review and reviewed >= _MAX_AUTONOMOUS_REVIEWS:
                         self.runtime.record_v051_delivery_exception(
                             db, session.id, audit["subsection_id"],
-                            {"reason": "C3 move Judge repair limit exhausted"}, commit=False)
+                            {"reason": "C1 move Judge repair limit exhausted" if audit.get("c1_isolated_pilot_version") else "C3 move Judge repair limit exhausted"}, commit=False)
                     else:
                         next_call = self.reserve_tutor(db, session.id, commit=False,
                             auto_reviews_since_learner=(reviewed if pilot_review else (0 if decision.action == "ADVANCE" else reviewed)))
@@ -554,6 +633,13 @@ class AIExecutionRuntime:
                         c3_guided_stage, int(audit["c3_guided_hint_count"]),
                         bool(audit.get("c3_guided_has_learner_reply")), out.ready_for_judge,
                     )
+                c1_guided_stage = audit.get("c1_guided_stage")
+                is_c1_guided = bool(audit.get("c1_isolated_pilot_version") and c1_guided_stage)
+                c1_delivery_stage = None
+                if is_c1_guided:
+                    from solo_harness.runtime.controlled_c1_isolated_pilot import guided_delivery_stage as c1_delivery
+                    c1_delivery_stage = c1_delivery(c1_guided_stage, int(audit["c1_guided_hint_count"]),
+                                                    bool(audit.get("c1_guided_has_learner_reply")), out.ready_for_judge)
                 if not db.scalar(select(Message.id).where(Message.llm_call_id==call.id)):
                     seq=(db.scalar(select(Message.sequence_no).where(Message.attempt_id==attempt.id).order_by(Message.sequence_no.desc())) or 0)+1
                     if self.runtime._v051(self.runtime._compiled(db,session)):
@@ -567,15 +653,28 @@ class AIExecutionRuntime:
                                 raise ValueError("stale controlled C1.1 Tutor response")
                             trace.update({"pilot_move_id":move["id"], "pilot_contract_sha256":audit["pilot_contract_sha256"],
                                           "pilot_response_mode":audit.get("pilot_response_mode", "MOVE")})
+                            if audit.get("c1_isolated_pilot_version"):
+                                trace["c1_isolated_pilot_version"] = audit["c1_isolated_pilot_version"]
                             if is_c3_guided:
                                 trace.update({"c3_guided_stage": c3_delivery_stage,
                                               "ready_for_judge": c3_delivery_stage == "FINAL"})
+                            if is_c1_guided:
+                                trace.update({"c1_guided_stage": c1_delivery_stage,
+                                              "ready_for_judge": c1_delivery_stage == "FINAL"})
                             earlier=db.scalars(select(Message).where(Message.attempt_id==attempt.id, Message.role=="TUTOR").order_by(Message.sequence_no)).all()
                             prior_current=[m for m in earlier if (m.instructional_trace or {}).get("pilot_move_id")==move["id"]]
                             # A visual appears once at the first message, with an optional
                             # verified resolution after the actual guided response.
                             visual=None
-                            if not prior_current:
+                            if audit.get("c1_isolated_pilot_version"):
+                                from solo_harness.runtime.controlled_c1_isolated_pilot import visual_descriptor as c1_visual
+                                c1_state = _controlled.state(pilot_progress).get("c1_guided") or {}
+                                if not prior_current and audit.get("pilot_response_mode") == "MOVE":
+                                    visual = c1_visual(move, pilot_progress.instructional_state["verified_instructional_instance"],
+                                                       "prompt" if is_c1_guided else "complete")
+                                elif is_c1_guided and c1_delivery_stage == "FINAL" and not c1_state.get("complete_visual_message_id"):
+                                    visual = c1_visual(move, pilot_progress.instructional_state["verified_instructional_instance"], "complete")
+                            elif not prior_current:
                                 visual=_controlled.visual_descriptor(move, pilot_progress.instructional_state["verified_instructional_instance"], "prompt" if move["learner_response_policy"] == "guided" else "complete")  # CHANGED
                             elif is_c3_guided and c3_delivery_stage == "FINAL":
                                 current_state = dict(_controlled.state(pilot_progress))
@@ -595,6 +694,24 @@ class AIExecutionRuntime:
                         trace={"fidelity_note":out.fidelity_note}
                     message=Message(attempt_id=attempt.id,sequence_no=seq,role="TUTOR",content_text=out.learner_message,content_format="markdown",llm_call_id=call.id,instructional_trace=trace,material_ids=[],exposed_kc_ids=[],exposed_relation_ids=[])
                     db.add(message); db.flush()
+                    if is_c1_guided:
+                        _, pilot_progress = self.runtime._active_v051_progress(db, session)
+                        controlled = dict(_controlled.state(pilot_progress))
+                        guided = controlled.get("c1_guided")
+                        if isinstance(guided, dict) and guided.get("move_id") == audit.get("pilot_move_id"):
+                            guided = {**guided, "stage": c1_delivery_stage}
+                            if c1_delivery_stage in ("HINT_1", "HINT_2"):
+                                guided["hint_count"] = 1 if c1_delivery_stage == "HINT_1" else 2
+                            visual_stage = trace.get("pilot_visual", {}).get("stage")
+                            if visual_stage == "prompt" and not guided.get("question_visual_message_id"):
+                                guided["question_visual_message_id"] = str(message.id)
+                            if visual_stage == "complete":
+                                guided["complete_visual_message_id"] = str(message.id)
+                            controlled["c1_guided"] = guided
+                            pilot_progress.instructional_state = {**(pilot_progress.instructional_state or {}), _controlled.state_key(pilot_progress): controlled}
+                            self.runtime._event(db, session, "C1_GUIDED_TURN_PERSISTED", {
+                                "move_id": audit["pilot_move_id"], "stage": c1_delivery_stage,
+                                "visual_stage": visual_stage, "message_id": str(message.id)}, attempt.id)
                     if is_c3_guided:
                         _, pilot_progress = self.runtime._active_v051_progress(db, session)
                         controlled = dict(_controlled.state(pilot_progress))
@@ -629,15 +746,17 @@ class AIExecutionRuntime:
                         _, pilot_progress=self.runtime._active_v051_progress(db,session)
                         current, _=_controlled.active_move(self.runtime._compiled(db,session),pilot_progress)
                         response_mode = audit.get("pilot_response_mode", "MOVE")
-                        c3_normal_move = bool(audit.get("c3_isolated_pilot_version")
+                        c3_normal_move = bool((audit.get("c3_isolated_pilot_version") or audit.get("c1_isolated_pilot_version"))
                                               and response_mode == "MOVE"
                                               and current["learner_response_policy"] != "guided")
-                        c3_bounded_review = c3_normal_move or (is_c3_guided and response_mode == "MOVE")
+                        c3_bounded_review = c3_normal_move or ((is_c3_guided or is_c1_guided) and response_mode == "MOVE")
                         review_exhausted = c3_bounded_review and reviewed >= _MAX_AUTONOMOUS_REVIEWS
                         if c3_normal_move:
                             # C3 P1/P3 completion is Judge-owned; Tutor readiness is advisory only.
                             wants_review = not review_exhausted
-                        if is_c3_guided and response_mode == "MOVE":
+                        if is_c1_guided and response_mode == "MOVE":
+                            wants_review = c1_delivery_stage == "FINAL" and not review_exhausted
+                        elif is_c3_guided and response_mode == "MOVE":
                             # The Tutor's existing schema flag decides adequacy; the backend only enforces the hint bound.
                             wants_review = c3_delivery_stage == "FINAL" and not review_exhausted
                         elif response_mode == "MOVE" and current["learner_response_policy"] == "guided":
@@ -653,7 +772,7 @@ class AIExecutionRuntime:
                         if review_exhausted:
                             self.runtime.record_v051_delivery_exception(
                                 db, session.id, pilot_progress.subsection_id,
-                                {"reason": "C3 move Judge repair limit exhausted",
+                                {"reason": "C1 move Judge repair limit exhausted" if audit.get("c1_isolated_pilot_version") else "C3 move Judge repair limit exhausted",
                                  "move_id": current["id"]}, commit=False)
                         elif wants_review:
                             controlled["status"] = "REVIEWING_DOUBT" if response_mode == "DOUBT" else "REVIEWING_MOVE"
@@ -724,10 +843,16 @@ class AIExecutionRuntime:
                     await asyncio.sleep(2**automatic_attempt)
             raw, word_limit_rewrites = await self._enforce_c3_word_cap(
                 request, prepared, raw, request_payload.get("audit") or {})
+            c1_word_limit_rewrites = []
+            if (request_payload.get("audit") or {}).get("c1_isolated_pilot_version"):
+                raw, c1_word_limit_rewrites = await self._enforce_c1_word_cap(
+                    request, raw, request_payload.get("audit") or {})
             call=db.scalar(select(LLMCall).where(LLMCall.id==call_id).with_for_update())
             if not call or call.status!="SENDING": return
             call.request_payload={**call.request_payload,"automatic_transport_retries":transient,
                                   "c3_word_limit_rewrites":word_limit_rewrites}
+            if (request_payload.get("audit") or {}).get("c1_isolated_pilot_version"):
+                call.request_payload={**call.request_payload, "c1_word_limit_rewrites": c1_word_limit_rewrites}
             call.provider_request_id=raw.provider_request_id; call.raw_response_text=raw.raw_response_text; call.response_payload=raw.response_payload; call.latency_ms=raw.latency_ms; call.status="RECEIVED"; db.commit()
             next_call = await self._finalize_received(db,call_id)
             if isinstance(next_call, uuid.UUID): await self.execute(db,next_call)
@@ -737,14 +862,19 @@ class AIExecutionRuntime:
             call=db.scalar(select(LLMCall).where(LLMCall.id==call_id).with_for_update())
             if call and call.status=="SENDING":
                 call.request_payload={**call.request_payload,"automatic_transport_retries":transient,
-                                      "c3_word_limit_rewrites":word_limit_rewrites}
+                                      "c3_word_limit_rewrites":([] if (request_payload.get("audit") or {}).get("c1_isolated_pilot_version") else word_limit_rewrites)}
                 from solo_harness.runtime.controlled_c3_pilot_prompts import C3GuidedFinalInconsistent
+                from solo_harness.runtime.controlled_c1_isolated_pilot import C1GuidedFinalInconsistent
+                if (request_payload.get("audit") or {}).get("c1_isolated_pilot_version"):
+                    call.request_payload={**call.request_payload, "c1_word_limit_rewrites": word_limit_rewrites}
                 call.status=("TECHNICAL_HOLD" if isinstance(exc, WordLimitExceeded)
-                             else "INVALID_OUTPUT" if isinstance(exc, (C3GuidedFinalInconsistent, C3WordRewriteInconsistent))  # CHANGED
+                             else "INVALID_OUTPUT" if isinstance(exc, (C3GuidedFinalInconsistent, C3WordRewriteInconsistent, C1GuidedFinalInconsistent, C1WordRewriteInconsistent))
                              else "FAILED")
                 call.error_class=("WORD_LIMIT_EXHAUSTED" if isinstance(exc, WordLimitExceeded)
                                   else "C3_REWRITE_READY_FLAG_INCONSISTENT" if isinstance(exc, C3WordRewriteInconsistent)  # CHANGED
                                   else "C3_FINAL_READY_FLAG_INCONSISTENT" if isinstance(exc, C3GuidedFinalInconsistent)
+                                  else "C1_REWRITE_READY_FLAG_INCONSISTENT" if isinstance(exc, C1WordRewriteInconsistent)
+                                  else "C1_FINAL_READY_FLAG_INCONSISTENT" if isinstance(exc, C1GuidedFinalInconsistent)
                                   else "TECHNICAL_FAILURE")
                 call.error_message=str(exc)[:4000]; call.completed_at=datetime.now(timezone.utc); db.commit()
     def reserve_manual_retry(self,db,session_id,commit=True,authorized_requeue=False):
@@ -802,6 +932,10 @@ class AIExecutionRuntime:
                     and audit.get("c3_guided_stage") in ("QUESTION", "HINT_1", "HINT_2", "FINAL")
                     and bool(audit.get("c3_guided_has_learner_reply"))
                 ),
+                retry_c1_guided_reply=(previous.purpose == "TUTOR" and bool(audit.get("c1_isolated_pilot_version"))
+                    and audit.get("pilot_response_mode") == "MOVE"
+                    and audit.get("c1_guided_stage") in ("QUESTION", "HINT_1", "HINT_2", "FINAL")
+                    and bool(audit.get("c1_guided_has_learner_reply"))),
             )
         elif session.phase=="ASSESSMENT_GENERATING":
             call=self.reserve_assessment(db,session_id,item.id,commit=False)

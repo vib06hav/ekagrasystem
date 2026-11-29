@@ -12,7 +12,10 @@
         "C3.1.O05"
       ],
       "tutor_goal": "Use the starting grid to show the six data cells and six checking cells, including the corner. Explain that each complete row and column has its own even-parity check; all seven pass. Point out how the row and column checks overlap, so one bit change can affect both.",
-      "normal_delivery_word_cap": 90
+      "normal_delivery_word_cap": 90,
+      "learner_visible_visual_context": {
+        "complete": "Even parity. Rows 1–3 and columns 1–4 are numbered; data cells occupy rows 1–2, columns 1–3; row checking cells are at column 4 of rows 1–2, column checking cells at row 3 of columns 1–3, and the shared corner at row 3, column 4. A complete valid grid: row 1 = 1010, row 2 = 0101, row 3 = 1111. Highlighted row 1, column 2; row 3, column 4. Displayed results: Row 1: PASS; Row 2: PASS; Row 3: PASS; Column 1: PASS; Column 2: PASS; Column 3: PASS; Column 4: PASS."
+      }
     },
     {
       "move_id": "C3.1-P1-M02",
@@ -24,7 +27,10 @@
         "C3.1.O06"
       ],
       "tutor_goal": "Work through the data-bit change in row 1, column 2 and the corner-bit change in row 3, column 4. Name the two checks that fail in each example and explain why. Both examples involve just one changed bit; do not infer an actual error history from check results.",
-      "normal_delivery_word_cap": 85
+      "normal_delivery_word_cap": 85,
+      "learner_visible_visual_context": {
+        "complete": "Even parity. Rows 1–3 and columns 1–4 are numbered; data cells occupy rows 1–2, columns 1–3; row checking cells are at column 4 of rows 1–2, column checking cells at row 3 of columns 1–3, and the shared corner at row 3, column 4. One data bit changes: row 1 = 1110, row 2 = 0101, row 3 = 1111. Outlined known changes: row 1, column 2. Displayed results: Row 1: FAIL; Column 2: FAIL; All other checks pass. The corner checking bit changes: row 1 = 1010, row 2 = 0101, row 3 = 1110. Outlined known changes: row 3, column 4. Displayed results: Row 3: FAIL; Column 4: FAIL; All other checks pass."
+      }
     },
     {
       "move_id": "C3.1-P1-M03",
@@ -36,7 +42,10 @@
         "C3.1.O06"
       ],
       "tutor_goal": "Show the two changes in row 1, columns 1 and 2. Explain that row 1 still passes because it has two changes, while columns 1 and 2 fail because each has one. Count changes within each check, not across the entire grid.",
-      "normal_delivery_word_cap": 70
+      "normal_delivery_word_cap": 70,
+      "learner_visible_visual_context": {
+        "complete": "Even parity. Rows 1–3 and columns 1–4 are numbered; data cells occupy rows 1–2, columns 1–3; row checking cells are at column 4 of rows 1–2, column checking cells at row 3 of columns 1–3, and the shared corner at row 3, column 4. Two changes in the same row: row 1 = 0110, row 2 = 0101, row 3 = 1111. Outlined known changes: row 1, column 1; row 1, column 2. Displayed results: Row 1: PASS; Column 1: FAIL; Column 2: FAIL; All other checks pass."
+      }
     },
     {
       "move_id": "C3.1-P1-M04",
@@ -48,7 +57,10 @@
         "C3.1.O06"
       ],
       "tutor_goal": "Compare the two grids. Two changes in column 1 leave that column passing while rows 1 and 2 fail. Two changes in different rows and columns make rows 1 and 2 and columns 1 and 2 fail. Explain why the positions matter even though both grids have two changes.",
-      "normal_delivery_word_cap": 95
+      "normal_delivery_word_cap": 95,
+      "learner_visible_visual_context": {
+        "complete": "Even parity. Rows 1–3 and columns 1–4 are numbered; data cells occupy rows 1–2, columns 1–3; row checking cells are at column 4 of rows 1–2, column checking cells at row 3 of columns 1–3, and the shared corner at row 3, column 4. Two changes in the same column: row 1 = 0010, row 2 = 1101, row 3 = 1111. Outlined known changes: row 1, column 1; row 2, column 1. Displayed results: Row 1: FAIL; Row 2: FAIL; Column 1: PASS; All other checks pass. Two changes in different rows and columns: row 1 = 0010, row 2 = 0001, row 3 = 1111. Outlined known changes: row 1, column 1; row 2, column 2. Displayed results: Row 1: FAIL; Row 2: FAIL; Column 1: FAIL; Column 2: FAIL; All other checks pass."
+      }
     },
     {
       "move_id": "C3.1-P1-M05",
@@ -83,6 +95,10 @@
         "hint_1": 35,
         "hint_2": 35,
         "final_explanation": 70
+      },
+      "learner_visible_visual_context": {
+        "prompt": "Even parity. Rows 1–3 and columns 1–4 are numbered; data cells occupy rows 1–2, columns 1–3; row checking cells are at column 4 of rows 1–2, column checking cells at row 3 of columns 1–3, and the shared corner at row 3, column 4. Which row and column?: row 1 = 1010, row 2 = 0101, row 3 = 1111. Highlighted row 1, column 2. No check results displayed in this panel. Only this panel is displayed; no check outcomes are shown.",
+        "complete": "Even parity. Rows 1–3 and columns 1–4 are numbered; data cells occupy rows 1–2, columns 1–3; row checking cells are at column 4 of rows 1–2, column checking cells at row 3 of columns 1–3, and the shared corner at row 3, column 4. Highlighted bit: row 1, column 2: row 1 = 1010, row 2 = 0101, row 3 = 1111. Highlighted row 1, column 2. Displayed results: Row 1: PASS; Row 2: PASS; Row 3: PASS; Column 1: PASS; Column 2: PASS; Column 3: PASS; Column 4: PASS."
       }
     },
     {
@@ -104,6 +120,10 @@
         "hint_1": 35,
         "hint_2": 35,
         "final_explanation": 80
+      },
+      "learner_visible_visual_context": {
+        "prompt": "Even parity. Rows 1–3 and columns 1–4 are numbered; data cells occupy rows 1–2, columns 1–3; row checking cells are at column 4 of rows 1–2, column checking cells at row 3 of columns 1–3, and the shared corner at row 3, column 4. One bit changes — what fails?: row 1 = 1110, row 2 = 0101, row 3 = 1111. Outlined known changes: row 1, column 2. No check results displayed in this panel. Only this panel is displayed; no check outcomes are shown.",
+        "complete": "Even parity. Rows 1–3 and columns 1–4 are numbered; data cells occupy rows 1–2, columns 1–3; row checking cells are at column 4 of rows 1–2, column checking cells at row 3 of columns 1–3, and the shared corner at row 3, column 4. One data bit changes: row 1 = 1110, row 2 = 0101, row 3 = 1111. Outlined known changes: row 1, column 2. Displayed results: Row 1: FAIL; Column 2: FAIL; All other checks pass. The corner checking bit changes: row 1 = 1010, row 2 = 0101, row 3 = 1110. Outlined known changes: row 3, column 4. Displayed results: Row 3: FAIL; Column 4: FAIL; All other checks pass."
       }
     },
     {
@@ -125,6 +145,10 @@
         "hint_1": 35,
         "hint_2": 35,
         "final_explanation": 65
+      },
+      "learner_visible_visual_context": {
+        "prompt": "Even parity. Rows 1–3 and columns 1–4 are numbered; data cells occupy rows 1–2, columns 1–3; row checking cells are at column 4 of rows 1–2, column checking cells at row 3 of columns 1–3, and the shared corner at row 3, column 4. Two bits change in one row: row 1 = 0110, row 2 = 0101, row 3 = 1111. Outlined known changes: row 1, column 1; row 1, column 2. No check results displayed in this panel. Only this panel is displayed; no check outcomes are shown.",
+        "complete": "Even parity. Rows 1–3 and columns 1–4 are numbered; data cells occupy rows 1–2, columns 1–3; row checking cells are at column 4 of rows 1–2, column checking cells at row 3 of columns 1–3, and the shared corner at row 3, column 4. Two bits change in one row: row 1 = 0110, row 2 = 0101, row 3 = 1111. Outlined known changes: row 1, column 1; row 1, column 2. Displayed results: Row 1: PASS; Column 1: FAIL; Column 2: FAIL; All other checks pass."
       }
     },
     {
@@ -146,6 +170,10 @@
         "hint_1": 35,
         "hint_2": 35,
         "final_explanation": 90
+      },
+      "learner_visible_visual_context": {
+        "prompt": "Even parity. Rows 1–3 and columns 1–4 are numbered; data cells occupy rows 1–2, columns 1–3; row checking cells are at column 4 of rows 1–2, column checking cells at row 3 of columns 1–3, and the shared corner at row 3, column 4. Two bits change in column 1: row 1 = 0010, row 2 = 1101, row 3 = 1111. Outlined known changes: row 1, column 1; row 2, column 1. No check results displayed in this panel. Only this panel is displayed; no check outcomes are shown.",
+        "complete": "Even parity. Rows 1–3 and columns 1–4 are numbered; data cells occupy rows 1–2, columns 1–3; row checking cells are at column 4 of rows 1–2, column checking cells at row 3 of columns 1–3, and the shared corner at row 3, column 4. Two changes in the same column: row 1 = 0010, row 2 = 1101, row 3 = 1111. Outlined known changes: row 1, column 1; row 2, column 1. Displayed results: Row 1: FAIL; Row 2: FAIL; Column 1: PASS; All other checks pass. Two changes in different rows and columns: row 1 = 0010, row 2 = 0001, row 3 = 1111. Outlined known changes: row 1, column 1; row 2, column 2. Displayed results: Row 1: FAIL; Row 2: FAIL; Column 1: FAIL; Column 2: FAIL; All other checks pass."
       }
     },
     {
@@ -182,7 +210,10 @@
         "C3.1.O05"
       ],
       "tutor_goal": "Compare the valid grid with the grid where the bit in row 1, column 2 changes. The parity rule stays the same. Explain why all checks pass first, but only row 1 and column 2 fail in the second grid.",
-      "normal_delivery_word_cap": 80
+      "normal_delivery_word_cap": 80,
+      "learner_visible_visual_context": {
+        "complete": "Even parity. Rows 1–3 and columns 1–4 are numbered; data cells occupy rows 1–2, columns 1–3; row checking cells are at column 4 of rows 1–2, column checking cells at row 3 of columns 1–3, and the shared corner at row 3, column 4. A complete valid grid: row 1 = 1010, row 2 = 0101, row 3 = 1111. Displayed results: Row 1: PASS; Column 2: PASS; All other checks pass. One data bit changes: row 1 = 1110, row 2 = 0101, row 3 = 1111. Outlined known changes: row 1, column 2. Displayed results: Row 1: FAIL; Column 2: FAIL; All other checks pass."
+      }
     },
     {
       "move_id": "C3.1-P3-M02",
@@ -194,7 +225,10 @@
         "C3.1.O06"
       ],
       "tutor_goal": "Compare a single changed data bit with a single changed corner checking bit. Both use the same rule and have one change. Explain why the first fails row 1 and column 2, but the second fails row 3 and column 4.",
-      "normal_delivery_word_cap": 90
+      "normal_delivery_word_cap": 90,
+      "learner_visible_visual_context": {
+        "complete": "Even parity. Rows 1–3 and columns 1–4 are numbered; data cells occupy rows 1–2, columns 1–3; row checking cells are at column 4 of rows 1–2, column checking cells at row 3 of columns 1–3, and the shared corner at row 3, column 4. One data bit changes: row 1 = 1110, row 2 = 0101, row 3 = 1111. Outlined known changes: row 1, column 2. Displayed results: Row 1: FAIL; Column 2: FAIL; All other checks pass. The corner checking bit changes: row 1 = 1010, row 2 = 0101, row 3 = 1110. Outlined known changes: row 3, column 4. Displayed results: Row 3: FAIL; Column 4: FAIL; All other checks pass."
+      }
     },
     {
       "move_id": "C3.1-P3-M03",
@@ -206,7 +240,10 @@
         "C3.1.O04"
       ],
       "tutor_goal": "Compare two changes in one row with two changes in one column. The number of changes stays at two. Explain why the shared row passes in the first grid and the shared column passes in the second, while the checks crossing each changed bit fail.",
-      "normal_delivery_word_cap": 85
+      "normal_delivery_word_cap": 85,
+      "learner_visible_visual_context": {
+        "complete": "Even parity. Rows 1–3 and columns 1–4 are numbered; data cells occupy rows 1–2, columns 1–3; row checking cells are at column 4 of rows 1–2, column checking cells at row 3 of columns 1–3, and the shared corner at row 3, column 4. Two changes in the same row: row 1 = 0110, row 2 = 0101, row 3 = 1111. Outlined known changes: row 1, column 1; row 1, column 2. Displayed results: Row 1: PASS; Column 1: FAIL; Column 2: FAIL; All other checks pass. Two changes in the same column: row 1 = 0010, row 2 = 1101, row 3 = 1111. Outlined known changes: row 1, column 1; row 2, column 1. Displayed results: Row 1: FAIL; Row 2: FAIL; Column 1: PASS; All other checks pass."
+      }
     },
     {
       "move_id": "C3.1-P3-M04",
@@ -219,7 +256,10 @@
         "C3.1.O06"
       ],
       "tutor_goal": "Compare two changes in the same row with two changes in different rows and columns. Both grids start valid and have two changes. Explain why the first has two failed column checks while the second has four failed checks.",
-      "normal_delivery_word_cap": 90
+      "normal_delivery_word_cap": 90,
+      "learner_visible_visual_context": {
+        "complete": "Even parity. Rows 1–3 and columns 1–4 are numbered; data cells occupy rows 1–2, columns 1–3; row checking cells are at column 4 of rows 1–2, column checking cells at row 3 of columns 1–3, and the shared corner at row 3, column 4. Two changes in the same row: row 1 = 0110, row 2 = 0101, row 3 = 1111. Outlined known changes: row 1, column 1; row 1, column 2. Displayed results: Row 1: PASS; Column 1: FAIL; Column 2: FAIL; All other checks pass. Two changes in different rows and columns: row 1 = 0010, row 2 = 0001, row 3 = 1111. Outlined known changes: row 1, column 1; row 2, column 2. Displayed results: Row 1: FAIL; Row 2: FAIL; Column 1: FAIL; Column 2: FAIL; All other checks pass."
+      }
     },
     {
       "move_id": "C3.1-P3-M05",
@@ -244,7 +284,10 @@
         "C3.2.O01"
       ],
       "tutor_goal": "Show the received grid. Explain that the receiver sees the twelve received bits and can run the agreed row and column checks, but cannot see what was originally sent. A failed check means a parity rule is broken; a passing check does not prove nothing changed.",
-      "normal_delivery_word_cap": 80
+      "normal_delivery_word_cap": 80,
+      "learner_visible_visual_context": {
+        "complete": "Rows 1–3 and columns 1–4 are numbered; data cells occupy rows 1–2, columns 1–3; row checking cells are at column 4 of rows 1–2, column checking cells at row 3 of columns 1–3, and the shared corner at row 3, column 4. Received grid: row 1 = 1010, row 2 = 0101, row 3 = 1111. Displayed results: All seven checks: PASS. Evidence card: What we can check | The received bits and which checks pass or fail. | What we cannot know from this alone | The original is not available to the receiver."
+      }
     },
     {
       "move_id": "C3.2-P1-M02",
@@ -255,7 +298,10 @@
         "C3.2.O06"
       ],
       "tutor_goal": "Start with two different sets of observed check results. For the first, show how two changes in row 1 could explain columns 1 and 2 failing while rows pass. For the second, show how changes in row 1, column 1 and row 2, column 2 could explain four failed checks. Neither cause is proved.",
-      "normal_delivery_word_cap": 85
+      "normal_delivery_word_cap": 85,
+      "learner_visible_visual_context": {
+        "complete": "Rows 1–3 and columns 1–4 are numbered; data cells occupy rows 1–2, columns 1–3; row checking cells are at column 4 of rows 1–2, column checking cells at row 3 of columns 1–3, and the shared corner at row 3, column 4. Example 1 — Columns 1 and 2 fail: row 1 = 0110, row 2 = 0101, row 3 = 1111. Outlined one possible set of changes: row 1, column 1; row 1, column 2. Displayed results: Column 1: FAIL; Column 2: FAIL; All other checks pass. Example 2 — Rows 1 and 2, columns 1 and 2 fail: row 1 = 0010, row 2 = 0001, row 3 = 1111. Outlined one possible set of changes: row 1, column 1; row 2, column 2. Displayed results: Row 1: FAIL; Row 2: FAIL; Column 1: FAIL; Column 2: FAIL; All other checks pass."
+      }
     },
     {
       "move_id": "C3.2-P1-M03",
@@ -268,7 +314,10 @@
         "C3.2.O05"
       ],
       "tutor_goal": "Show that two different valid starting grids can produce exactly the same received grid. One possible history changes row 2, column 1; the other changes three specified bits. Both leave only row 2 and column 1 failing. Explain why the receiver cannot know which happened and why correction requires an exactly-one-error assumption.",
-      "normal_delivery_word_cap": 100
+      "normal_delivery_word_cap": 100,
+      "learner_visible_visual_context": {
+        "complete": "Rows 1–3 and columns 1–4 are numbered; data cells occupy rows 1–2, columns 1–3; row checking cells are at column 4 of rows 1–2, column checking cells at row 3 of columns 1–3, and the shared corner at row 3, column 4. Received grid — same in both examples: row 1 = 0110, row 2 = 0001, row 3 = 1111. Displayed results: Row 2: FAIL; Column 1: FAIL; All other checks pass. Possible starting grid A — one change: row 1 = 0110, row 2 = 1001, row 3 = 1111. Outlined one possible set of changes: row 2, column 1. No check results displayed in this panel. Possible starting grid B — three changes: row 1 = 1010, row 2 = 0101, row 3 = 1111. Outlined one possible set of changes: row 1, column 1; row 1, column 2; row 2, column 2. No check results displayed in this panel. Evidence card: Different starting grids. Same received bits and checks."
+      }
     },
     {
       "move_id": "C3.2-P1-M04",
@@ -279,7 +328,10 @@
         "C3.2.O06"
       ],
       "tutor_goal": "Show the four changes forming a rectangle across rows 1 and 2 and columns 1 and 2. Explain that each affected row and column has two changes, so all seven checks pass. The receiver sees no failed checks, but the bits have changed.",
-      "normal_delivery_word_cap": 75
+      "normal_delivery_word_cap": 75,
+      "learner_visible_visual_context": {
+        "complete": "Rows 1–3 and columns 1–4 are numbered; data cells occupy rows 1–2, columns 1–3; row checking cells are at column 4 of rows 1–2, column checking cells at row 3 of columns 1–3, and the shared corner at row 3, column 4. Received grid — all checks pass: row 1 = 0110, row 2 = 1001, row 3 = 1111. Displayed results: All seven checks: PASS. One possible starting grid: row 1 = 1010, row 2 = 0101, row 3 = 1111. Outlined one possible set of changes: row 1, column 1; row 1, column 2; row 2, column 1; row 2, column 2. No check results displayed in this panel. Evidence card: Four changes, but no check fails."
+      }
     },
     {
       "move_id": "C3.2-P1-M05",
@@ -294,7 +346,10 @@
         "C3.2.O06"
       ],
       "tutor_goal": "Separate three conclusions. A failed check reveals a broken parity rule. One failed row and column suggest a possible location only if exactly one error is assumed. Even all passing checks do not prove the data is unchanged. Link these limits to the one-versus-three histories and the rectangle.",
-      "normal_delivery_word_cap": 80
+      "normal_delivery_word_cap": 80,
+      "learner_visible_visual_context": {
+        "complete": "Evidence card: What the receiver can conclude | A failed check shows a broken parity rule. One failed row and one failed column make their intersection a possible error location, not a proven change. Correcting that bit uniquely requires assuming exactly one error. Passing all checks does not prove unchanged transmission."
+      }
     },
     {
       "move_id": "C3.2-P2-M01",
@@ -313,6 +368,10 @@
         "hint_1": 35,
         "hint_2": 35,
         "final_explanation": 65
+      },
+      "learner_visible_visual_context": {
+        "prompt": "Rows 1–3 and columns 1–4 are numbered; data cells occupy rows 1–2, columns 1–3; row checking cells are at column 4 of rows 1–2, column checking cells at row 3 of columns 1–3, and the shared corner at row 3, column 4. Received grid: row 1 = 1010, row 2 = 0101, row 3 = 1111. Displayed results: All seven checks: PASS. Evidence card: What we can check | The received bits and which checks pass or fail. Only the received grid and stated evidence are displayed; no original grid or change history is shown.",
+        "complete": "Rows 1–3 and columns 1–4 are numbered; data cells occupy rows 1–2, columns 1–3; row checking cells are at column 4 of rows 1–2, column checking cells at row 3 of columns 1–3, and the shared corner at row 3, column 4. Received grid: row 1 = 1010, row 2 = 0101, row 3 = 1111. Displayed results: All seven checks: PASS. Evidence card: What we can check | The received bits and which checks pass or fail. | What we cannot know from this alone | The original is not available to the receiver."
       }
     },
     {
@@ -333,6 +392,10 @@
         "hint_1": 35,
         "hint_2": 35,
         "final_explanation": 80
+      },
+      "learner_visible_visual_context": {
+        "prompt": "Rows 1–3 and columns 1–4 are numbered; data cells occupy rows 1–2, columns 1–3; row checking cells are at column 4 of rows 1–2, column checking cells at row 3 of columns 1–3, and the shared corner at row 3, column 4. Columns 1 and 2 fail: row 1 = 0110, row 2 = 0101, row 3 = 1111. Displayed results: Column 1: FAIL; Column 2: FAIL; All other checks pass. Only the received grid and stated evidence are displayed; no original grid or change history is shown.",
+        "complete": "Rows 1–3 and columns 1–4 are numbered; data cells occupy rows 1–2, columns 1–3; row checking cells are at column 4 of rows 1–2, column checking cells at row 3 of columns 1–3, and the shared corner at row 3, column 4. Example 1 — Columns 1 and 2 fail: row 1 = 0110, row 2 = 0101, row 3 = 1111. Outlined one possible set of changes: row 1, column 1; row 1, column 2. Displayed results: Column 1: FAIL; Column 2: FAIL; All other checks pass. Example 2 — Rows 1 and 2, columns 1 and 2 fail: row 1 = 0010, row 2 = 0001, row 3 = 1111. Outlined one possible set of changes: row 1, column 1; row 2, column 2. Displayed results: Row 1: FAIL; Row 2: FAIL; Column 1: FAIL; Column 2: FAIL; All other checks pass."
       }
     },
     {
@@ -355,6 +418,10 @@
         "hint_1": 35,
         "hint_2": 35,
         "final_explanation": 100
+      },
+      "learner_visible_visual_context": {
+        "prompt": "Rows 1–3 and columns 1–4 are numbered; data cells occupy rows 1–2, columns 1–3; row checking cells are at column 4 of rows 1–2, column checking cells at row 3 of columns 1–3, and the shared corner at row 3, column 4. Received grid — row 2 and column 1 fail: row 1 = 0110, row 2 = 0001, row 3 = 1111. Displayed results: Row 2: FAIL; Column 1: FAIL; All other checks pass. Only the received grid and stated evidence are displayed; no original grid or change history is shown.",
+        "complete": "Rows 1–3 and columns 1–4 are numbered; data cells occupy rows 1–2, columns 1–3; row checking cells are at column 4 of rows 1–2, column checking cells at row 3 of columns 1–3, and the shared corner at row 3, column 4. Received grid — same in both examples: row 1 = 0110, row 2 = 0001, row 3 = 1111. Displayed results: Row 2: FAIL; Column 1: FAIL; All other checks pass. Possible starting grid A — one change: row 1 = 0110, row 2 = 1001, row 3 = 1111. Outlined one possible set of changes: row 2, column 1. No check results displayed in this panel. Possible starting grid B — three changes: row 1 = 1010, row 2 = 0101, row 3 = 1111. Outlined one possible set of changes: row 1, column 1; row 1, column 2; row 2, column 2. No check results displayed in this panel. Evidence card: Different starting grids. Same received bits and checks."
       }
     },
     {
@@ -375,6 +442,10 @@
         "hint_1": 35,
         "hint_2": 35,
         "final_explanation": 75
+      },
+      "learner_visible_visual_context": {
+        "prompt": "Rows 1–3 and columns 1–4 are numbered; data cells occupy rows 1–2, columns 1–3; row checking cells are at column 4 of rows 1–2, column checking cells at row 3 of columns 1–3, and the shared corner at row 3, column 4. Received grid — all checks pass: row 1 = 0110, row 2 = 1001, row 3 = 1111. Displayed results: All seven checks: PASS. Only the received grid and stated evidence are displayed; no original grid or change history is shown.",
+        "complete": "Rows 1–3 and columns 1–4 are numbered; data cells occupy rows 1–2, columns 1–3; row checking cells are at column 4 of rows 1–2, column checking cells at row 3 of columns 1–3, and the shared corner at row 3, column 4. Received grid — all checks pass: row 1 = 0110, row 2 = 1001, row 3 = 1111. Displayed results: All seven checks: PASS. One possible starting grid: row 1 = 1010, row 2 = 0101, row 3 = 1111. Outlined one possible set of changes: row 1, column 1; row 1, column 2; row 2, column 1; row 2, column 2. No check results displayed in this panel. Evidence card: Four changes, but no check fails."
       }
     },
     {
@@ -399,6 +470,10 @@
         "hint_1": 35,
         "hint_2": 35,
         "final_explanation": 85
+      },
+      "learner_visible_visual_context": {
+        "prompt": "Rows 1–3 and columns 1–4 are numbered; data cells occupy rows 1–2, columns 1–3; row checking cells are at column 4 of rows 1–2, column checking cells at row 3 of columns 1–3, and the shared corner at row 3, column 4. Row 2 and column 1 fail: row 1 = 0110, row 2 = 0001, row 3 = 1111. Displayed results: Row 2: FAIL; Column 1: FAIL; All other checks pass. Evidence card: What the checks can show | Use the shown failed checks to consider what would require an assumption. Only the received grid and stated evidence are displayed; no original grid or change history is shown.",
+        "complete": "Rows 1–3 and columns 1–4 are numbered; data cells occupy rows 1–2, columns 1–3; row checking cells are at column 4 of rows 1–2, column checking cells at row 3 of columns 1–3, and the shared corner at row 3, column 4. Row 2 and column 1 fail: row 1 = 0110, row 2 = 0001, row 3 = 1111. Displayed results: Row 2: FAIL; Column 1: FAIL; All other checks pass. Evidence card: What the checks cannot prove | Their intersection is a possible error location, not proof a change occurred there. Correcting that bit uniquely requires assuming exactly one error. Passing all checks does not prove unchanged transmission."
       }
     },
     {
@@ -409,7 +484,10 @@
         "C3.2.O01"
       ],
       "tutor_goal": "Contrast what a teaching example can show with what a receiver actually knows. An example can display a starting grid and specified changes; the receiver sees only the arrived grid and check results. Explain why those are different kinds of information.",
-      "normal_delivery_word_cap": 75
+      "normal_delivery_word_cap": 75,
+      "learner_visible_visual_context": {
+        "complete": "Rows 1–3 and columns 1–4 are numbered; data cells occupy rows 1–2, columns 1–3; row checking cells are at column 4 of rows 1–2, column checking cells at row 3 of columns 1–3, and the shared corner at row 3, column 4. Received grid: row 1 = 1010, row 2 = 0101, row 3 = 1111. Displayed results: All seven checks: PASS. Evidence card: What we can check | The received bits and which checks pass or fail. | What we cannot know from this alone | The original is not available to the receiver."
+      }
     },
     {
       "move_id": "C3.2-P3-M02",
@@ -420,7 +498,10 @@
         "C3.2.O06"
       ],
       "tutor_goal": "Compare two different received checking patterns: only columns 1 and 2 fail in one, while rows 1 and 2 and columns 1 and 2 fail in the other. Explain one possible two-bit cause for each, but do not present either cause as proven.",
-      "normal_delivery_word_cap": 90
+      "normal_delivery_word_cap": 90,
+      "learner_visible_visual_context": {
+        "complete": "Rows 1–3 and columns 1–4 are numbered; data cells occupy rows 1–2, columns 1–3; row checking cells are at column 4 of rows 1–2, column checking cells at row 3 of columns 1–3, and the shared corner at row 3, column 4. Example 1 — Columns 1 and 2 fail: row 1 = 0110, row 2 = 0101, row 3 = 1111. Outlined one possible set of changes: row 1, column 1; row 1, column 2. Displayed results: Column 1: FAIL; Column 2: FAIL; All other checks pass. Example 2 — Rows 1 and 2, columns 1 and 2 fail: row 1 = 0010, row 2 = 0001, row 3 = 1111. Outlined one possible set of changes: row 1, column 1; row 2, column 2. Displayed results: Row 1: FAIL; Row 2: FAIL; Column 1: FAIL; Column 2: FAIL; All other checks pass."
+      }
     },
     {
       "move_id": "C3.2-P3-M03",
@@ -433,7 +514,10 @@
         "C3.2.O05"
       ],
       "tutor_goal": "Compare the two different valid starting grids and the one-change versus three-change histories. Both lead to exactly the same received grid, with row 2 and column 1 failing. Explain why the receiver cannot choose between the histories and why correction depends on an assumption.",
-      "normal_delivery_word_cap": 100
+      "normal_delivery_word_cap": 100,
+      "learner_visible_visual_context": {
+        "complete": "Rows 1–3 and columns 1–4 are numbered; data cells occupy rows 1–2, columns 1–3; row checking cells are at column 4 of rows 1–2, column checking cells at row 3 of columns 1–3, and the shared corner at row 3, column 4. Received grid — same in both examples: row 1 = 0110, row 2 = 0001, row 3 = 1111. Displayed results: Row 2: FAIL; Column 1: FAIL; All other checks pass. Possible starting grid A — one change: row 1 = 0110, row 2 = 1001, row 3 = 1111. Outlined one possible set of changes: row 2, column 1. No check results displayed in this panel. Possible starting grid B — three changes: row 1 = 1010, row 2 = 0101, row 3 = 1111. Outlined one possible set of changes: row 1, column 1; row 1, column 2; row 2, column 2. No check results displayed in this panel. Evidence card: Different starting grids. Same received bits and checks."
+      }
     },
     {
       "move_id": "C3.2-P3-M04",
@@ -444,7 +528,10 @@
         "C3.2.O06"
       ],
       "tutor_goal": "Compare the detected three-change example with the undetected four-corner rectangle. The first leaves row 2 and column 1 failing; the second leaves every check passing. Explain the different numbers of changes within the affected rows and columns, not just the total errors.",
-      "normal_delivery_word_cap": 85
+      "normal_delivery_word_cap": 85,
+      "learner_visible_visual_context": {
+        "complete": "Rows 1–3 and columns 1–4 are numbered; data cells occupy rows 1–2, columns 1–3; row checking cells are at column 4 of rows 1–2, column checking cells at row 3 of columns 1–3, and the shared corner at row 3, column 4. Detected — row 2 and column 1 fail: row 1 = 0110, row 2 = 0001, row 3 = 1111. Displayed results: Row 2: FAIL; Column 1: FAIL; All other checks pass. Undetected — all checks pass: row 1 = 0110, row 2 = 1001, row 3 = 1111. Displayed results: All seven checks: PASS."
+      }
     },
     {
       "move_id": "C3.2-P3-M05",
@@ -459,7 +546,10 @@
         "C3.2.O06"
       ],
       "tutor_goal": "Contrast justified and unjustified conclusions. A failed check means a rule was broken, not that an exact bit was found. A failed row and column suggest an intersection only under a single-error assumption. All checks passing does not prove unchanged data. Keep detection, possible location, and correction separate.",
-      "normal_delivery_word_cap": 90
+      "normal_delivery_word_cap": 90,
+      "learner_visible_visual_context": {
+        "complete": "Evidence card: What the receiver can conclude | A failed check shows a broken parity rule. One failed row and one failed column make their intersection a possible error location, not a proven change. Correcting that bit uniquely requires assuming exactly one error. Passing all checks does not prove unchanged transmission."
+      }
     }
   ]
 }

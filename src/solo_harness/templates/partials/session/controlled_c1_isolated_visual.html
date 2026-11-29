@@ -1,0 +1,142 @@
+{# Passive isolated C1 visuals: verified server cases only. #}
+{% macro cells(bits, label='', focus_ones=false, changed=0, checking=false, neutral_split=false, split_labels=false, data_tone=false, checking_label='Parity bit', slots=0) -%}
+<div class="c1v-case">
+  {% if label %}<h3>{{ label }}</h3>{% endif %}
+  <div class="c1v-bits" style="--c1v-count:{{ slots or bits|length }}">
+    {% for bit in bits %}
+    <div class="c1v-bit{% if (checking or neutral_split) and loop.last %} c1v-separated{% endif %}">
+      <span class="c1v-position">{{ checking_label if checking and loop.last and not split_labels else loop.index }}</span>
+      <span class="c1v-cell{% if checking and loop.last %} c1v-check{% elif data_tone %} c1v-data{% endif %}{% if changed == loop.index %} c1v-changed{% endif %}{% if focus_ones and bit == '1' %} c1v-focused{% endif %}" aria-label="Position {{ loop.index }}, {{ 'unknown value' if bit == '?' else 'value ' ~ bit }}{% if checking and loop.last %}, {{ checking_label|lower }}{% endif %}{% if changed == loop.index %}, changed bit{% endif %}{% if focus_ones and bit == '1' %}, counted one{% endif %}">{{ bit }}</span>
+    </div>
+    {% endfor %}
+    {% if split_labels %}<span class="c1v-group c1v-original">Original data</span><span class="c1v-group c1v-extra">Extra bit</span>{% endif %}
+  </div>
+</div>
+{%- endmacro %}
+{% macro receiver(bits, rule) -%}
+  {% set count = bits.count('1') %}
+  {% set passed = count % 2 == (0 if rule == 'Even parity' else 1) %}
+  <section class="c1v-panel">
+    {{ cells(bits, rule, checking=true, data_tone=true) }}
+    <div class="c1v-result"><span>{{ count }} {{ 'one' if count == 1 else 'ones' }}</span><strong class="{{ 'result-pass' if passed else 'result-fail' }}">{{ 'PASS' if passed else 'FAIL' }}</strong></div>
+  </section>
+{%- endmacro %}
+{% macro construction(f, odd) -%}
+  {% set bit = f.odd_parity_bit if odd else f.even_parity_bit %}
+  {% set complete = f.odd_frame if odd else f.even_frame %}
+  {% set count = f.odd_complete_ones if odd else f.even_complete_ones %}
+  <section class="c1v-panel">
+    {{ cells(complete, 'Odd parity' if odd else 'Even parity', checking=true, data_tone=true) }}
+    <div class="c1v-result"><span>{{ f.data_ones }} + {{ bit }} = {{ count }} ones</span><strong class="result-pass">Rule satisfied</strong></div>
+  </section>
+{%- endmacro %}
+{% set prompt = visual.stage == 'prompt' %}
+{% set titles = {
+'C1.1-P1-M02': ('Writing Yes and No as bits', 'Writing Yes and No as bits'),
+'C1.1-P1-M03': ('Counting the 1s', 'Counting the 1s'),
+'C1.1-P2-M02': ('Compare these two examples', 'One bit and several bits in order'),
+'C1.1-P2-M03': ('Writing Yes and No as bits', 'Writing Yes and No as bits'),
+'C1.1-P2-M04': ('Count the 1s', 'Number of bits and number of 1s'),
+'C1.1-P3-M01': ('One bit and several bits in order', 'One bit and several bits in order'),
+'C1.1-P3-M02': ('Same rule, different answers', 'Same rule, different answers'),
+'C1.1-P3-M03': ('Same length, different numbers of 1s', 'Same length, different numbers of 1s'),
+'C1.2-P1-M02': ('Compare the sent and received bits', 'A bit changes during transmission'),
+'C1.2-P2-M01': ('Sending bits through a channel', 'Sending bits through a channel'),
+'C1.2-P2-M02': ('Compare the sent and received bits', 'A bit changes during transmission'),
+'C1.2-P3-M01': ('Transmission with and without a change', 'Transmission with and without a change'),
+'C1.3-P1-M02': ('Adding one extra bit', 'Adding one extra bit'),
+'C1.3-P2-M02': ('Look at these six positions', 'Original data and the extra bit'),
+'C1.3-P3-M01': ('Data with and without an extra bit', 'Data with and without an extra bit'),
+'C1.4-P1-M02': ('Choosing the parity bit', 'Choosing the parity bit'),
+'C1.4-P1-M03': ('Checking received bits', 'Checking received bits'),
+'C1.4-P2-M02': ('Choose the bit for even parity', 'Adding a bit for even parity'),
+'C1.4-P2-M03': ('Choose the bit for odd parity', 'Adding a bit for odd parity'),
+'C1.4-P2-M04': ('Check the received bits', 'Checking received bits'),
+'C1.4-P3-M02': ('Same data, different parity rules', 'Same data, different parity rules'),
+'C1.4-P3-M03': ('Passing and failing parity checks', 'Passing and failing parity checks')
+} %}
+<figure class="controlled-c11-visual c1v" data-controlled-c1-visual="{{ visual.component }}" data-visual-mode="{{ visual.mode }}" data-visual-stage="{{ visual.stage }}">
+  <figcaption>{{ titles[visual.move_id][0 if prompt else 1] }}</figcaption>
+  {% if visual.component == 'mapping' %}
+    <div class="c1v-legend">Yes = {{ visual.rule.Yes }} · No = {{ visual.rule.No }}</div>
+    {% for case in visual.cases %}
+    <section class="c1v-panel">
+      {% if visual.cases|length > 1 %}<h3>Example {{ loop.index }}</h3>{% endif %}
+      <div class="c1v-bits" style="--c1v-count:{{ case.answers|length }}">
+      {% for answer in case.answers %}
+        {% set differs = visual.mode == 'matched' and not prompt and visual.cases[0].bit_sequence[loop.index0] != visual.cases[1].bit_sequence[loop.index0] %}
+        <div class="c1v-bit"><span class="c1v-position">{{ loop.index }}</span><span class="c1v-answer">{{ answer }}</span><span class="c1v-arrow" aria-hidden="true">↓</span><span class="c1v-cell{% if differs %} c1v-focused{% endif %}">{{ '?' if prompt else case.bit_sequence[loop.index0] }}</span></div>
+      {% endfor %}
+      </div>
+      {% if not prompt %}<div class="c1v-legend">Bit sequence: <strong>{{ case.bit_sequence }}</strong></div>{% endif %}
+    </section>
+    {% endfor %}
+    {% if visual.mode == 'matched' and not prompt %}<div class="c1v-legend">Same mapping rule and length. Outlined bits show where the answers differ.</div>{% endif %}
+  {% elif visual.component == 'sequence' %}
+    {% if visual.mode == 'single_vs_sequence' %}
+      {% if visual.move_id == 'C1.1-P3-M01' %}<div class="c1v-legend">Yes = {{ visual.rule.Yes }} · No = {{ visual.rule.No }}</div>{% endif %}
+      <div class="c1v-pair">
+        {{ cells(visual.cases[0].bit_sequence[0], 'Example A' if prompt else 'One bit') }}
+        {{ cells(visual.cases[0].bit_sequence, 'Example B' if prompt else 'Bits in order') }}
+      </div>
+    {% else %}
+      {% for case in visual.cases %}
+      <section class="c1v-panel">
+        {{ cells(case.bit_sequence, 'Example ' ~ loop.index if visual.cases|length > 1 else '', focus_ones=not prompt) }}
+        {% if not prompt %}<div class="c1v-result"><span>Total bits: {{ case.bit_sequence|length }}</span><strong>Number of 1s: {{ case.number_of_ones }}</strong></div>{% endif %}
+      </section>
+      {% endfor %}
+      {% if not prompt %}<div class="c1v-legend">Outlined bits are counted.</div>{% endif %}
+    {% endif %}
+  {% elif visual.component == 'transmission' %}
+    {% set f = visual.fixed_cases %}{% set changed = f.flip_position_1_based %}
+    {% if visual.mode == 'basic' %}
+      <div class="c1v-flow">
+        <div class="c1v-device">Sender</div><div class="c1v-channel"><span>{{ f.sent }}</span><span aria-hidden="true">⟶</span><small>Channel</small></div><div class="c1v-device">Receiver</div>
+      </div>
+    {% else %}
+      {% if visual.mode == 'matched' %}<section class="c1v-panel"><h3>Without a change</h3>{{ cells(f.sent, 'Sent bits') }}<div class="c1v-flow-label">↓ Channel</div>{{ cells(f.intact_received, 'Received bits') }}</section>{% endif %}
+      <section class="c1v-panel">
+        {% if visual.mode == 'matched' %}<h3>With a change</h3>{% endif %}
+        {{ cells(f.sent, 'Sent bits', changed=0 if prompt else changed) }}
+        <div class="c1v-flow-label">↓ Channel</div>
+        {{ cells(f.corrupted_received, 'Received bits', changed=0 if prompt else changed) }}
+        {% if not prompt %}<div class="c1v-legend">Position {{ changed }}: {{ f.sent[changed-1] }} → {{ f.corrupted_received[changed-1] }}</div>{% endif %}
+      </section>
+    {% endif %}
+  {% elif visual.component == 'checking' %}
+    {% set f = visual.fixed_cases %}
+    {% if visual.mode == 'payload_contrast' %}<section class="c1v-panel">{{ cells(f.payload_bits, 'Original data alone', data_tone=true, slots=(f.payload_bits|length + 1)) }}</section>{% endif %}
+    <section class="c1v-panel">
+      {{ cells(f.payload_bits ~ f.checking_position, 'With an extra bit' if visual.mode == 'payload_contrast' else '', checking=not prompt, neutral_split=true, split_labels=not prompt, data_tone=not prompt, checking_label='Extra bit') }}
+      {% if not prompt %}<div class="c1v-legend">{{ f.checking_position }} marks the added bit. Its actual value has not been chosen yet.</div>{% endif %}
+    </section>
+  {% elif visual.component == 'parity' %}
+    {% set f = visual.fixed_cases %}
+    {% if visual.mode in ('receiver_examples', 'receiver_prompt') %}
+      {% if prompt %}
+        {{ cells(f.even_fail_received, 'Received bits · Even parity', checking=true, data_tone=true) }}
+        <div class="c1v-legend">Count all received 1s, including the parity bit.</div>
+      {% else %}
+        {% if visual.mode == 'receiver_prompt' %}
+          {{ receiver(f.even_fail_received, 'Even parity') }}
+          <h3 class="c1v-comparison-title">Compare with these received sequences</h3>
+          {{ receiver(f.even_pass_received, 'Even parity') }}
+        {% else %}
+          {{ receiver(f.even_pass_received, 'Even parity') }}
+          {{ receiver(f.even_fail_received, 'Even parity') }}
+        {% endif %}
+        {{ receiver(f.odd_pass_received, 'Odd parity') }}
+        <div class="c1v-legend">Count all received 1s, including the parity bit.{% if visual.move_id == 'C1.4-P3-M03' %} A pass means the rule is satisfied, not that transmission was certainly unchanged.{% endif %}</div>
+      {% endif %}
+    {% elif prompt %}
+      {{ cells(f.payload_bits ~ '?', 'Odd parity' if visual.mode == 'sender_odd_prompt' else 'Even parity', checking=true, data_tone=true) }}
+      {% if visual.mode == 'sender_even_prompt' %}<div class="c1v-legend">Original data contains {{ f.data_ones }} 1s.</div>{% endif %}
+    {% else %}
+      {% if visual.mode == 'sender_both' %}<div class="c1v-legend">Original data: {{ f.payload_bits }} · {{ f.data_ones }} ones</div>{% endif %}
+      {% if visual.mode != 'sender_odd_prompt' %}{{ construction(f, false) }}{% endif %}
+      {% if visual.mode in ('sender_both', 'sender_odd_prompt') %}{{ construction(f, true) }}{% endif %}
+      {% if visual.move_id == 'C1.4-P3-M02' %}<div class="c1v-legend">Same original data. Different rule and parity bit.</div>{% endif %}
+    {% endif %}
+  {% endif %}
+</figure>

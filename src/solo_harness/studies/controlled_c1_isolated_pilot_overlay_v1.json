@@ -1,0 +1,2174 @@
+{
+  "status": "DESIGN_APPROVED_NOT_RUNTIME_IMPLEMENTED",
+  "pilot_version": "C1_ISOLATED_PROMPT_SEPARATION_V1",
+  "source": "c1-c3-inspection.zip: c3-current-repository.zip and friend-frontend-work.zip; identical C1 scientific contract and execution overlay",
+  "source_contract_id": "EKAGRAAI_CONTROLLED_C1_V1",
+  "source_contract_sha256": "82fbfd73c038249e48c1f145abf30ffd0adddf78ed2c0ea0876b083df7d9614e",
+  "source_execution_overlay_sha256": "b7c515cc0ed7076de944c9c2ef9575658d19119cb2ca960092c57ef5695d7dc5",
+  "scope": "C1.1–C1.4 only; 52 moves, 11 guided moves, 22 hints; separate C1 boundary. Approved design compiled from conversation; not an installed runtime overlay.",
+  "implementation_notes": [
+    "Use C3 isolated pilot as behavioral reference, not as a generic shared instructional engine. Preserve C3 behavior and names.",
+    "Guided orchestration only for learner_response_policy == guided; direct and conditional P2 use normal_delivery_word_cap.",
+    "source_delivery_controls preserves original fact selectors, avoid guidance and word targets as provenance; new hard caps supersede target_words. First-turn fact selectors need phase-appropriate use; answer facts may be available to Tutor during learner evaluation but never leaked in hints.",
+    "Judge requirements preserve existing completion evidence/action/critical checks; review actual dialogue and C3 sequence fidelity. Do not inject exact_delivery or deterministic learner grading.",
+    "Use the pilot-specific visual override without mutating the locked source contract. Visual_delivery describes required display, not HTML. Keep QUESTION and FINAL visuals on their original messages.",
+    "The conditional M04 exchange is the only previous-move dialogue exception in ordinary delivery.",
+    "Tutor goals are approved-design paraphrases, not verbatim scripts. Preserve the original guided questions verbatim; adapt hints to actual learner replies."
+  ],
+  "moves": [
+    {
+      "move_id": "C1.1-P1-M01",
+      "pedagogy": "P1",
+      "learner_response_policy": "explain",
+      "visual_mode": null,
+      "visual_component": null,
+      "required_content_refs": [
+        "C1.1.O01",
+        "C1.1.O02",
+        "C1.1.O03"
+      ],
+      "tutor_goal": "Directly introduce information as meaningful content, data as its representation, and digital bits. Each bit is one binary-valued unit, 0 or 1. No mapping or question yet.",
+      "normal_delivery_word_cap": 35,
+      "judge_requirements": {
+        "completion_evidence": "The Tutor clearly distinguishes information from data and defines one bit as 0 or 1. No mapping demonstration or learner check yet.",
+        "source_instructional_action": "Introduce information as meaningful content and data as its representation for communication; explain that digital systems exchange such data as individual bits with the two possible binary values labeled 0 and 1 (a bit is one binary-valued unit).",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor delivery against the verified facts, approved Tutor goal and existing completion requirements; never require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Give the beginner definitions directly.",
+        "avoid": "Do not teach the Yes/No mapping, positions, counting or ask if the learner understands.",
+        "target_words": 32,
+        "verified_fact_keys": [
+          "information_data",
+          "bits"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      }
+    },
+    {
+      "move_id": "C1.1-P1-M02",
+      "pedagogy": "P1",
+      "learner_response_policy": "model",
+      "visual_mode": "worked",
+      "visual_component": "mapping",
+      "required_content_refs": [
+        "C1.1.O04",
+        "C1.1.O05"
+      ],
+      "tutor_goal": "Model Yes=1 and No=0 for Yes, Yes, No in order, giving 110. Explain one bit per answer, the ordered sequence and positions 1–3. Do not count ones yet.",
+      "normal_delivery_word_cap": 45,
+      "judge_requirements": {
+        "completion_evidence": "The agreed mapping is explicitly modeled in order, with the bit-versus-sequence distinction and the three positions. No count of 1s required in this move.",
+        "source_instructional_action": "Model a short 0/1 sequence as transmitted digital data, distinguish a bit from the sequence, and explicitly name the bit positions.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor delivery against the verified facts, approved Tutor goal and existing completion requirements; never require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Model the fixed mapping step-by-step, briefly; the passive mapping visual supplies position labels.",
+        "avoid": "Do not count the 1s yet or ask a correctness question.",
+        "target_words": 38,
+        "verified_fact_keys": [
+          "rule",
+          "primary_mapping",
+          "primary_positions",
+          "single_sequence"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "visual_delivery": {
+        "prompt": null,
+        "complete": "Mapping rule, Yes/Yes/No, ordered bit cells 110 with positions 1–3; no ones count."
+      },
+      "learner_visible_visual_context": {
+        "prompt": null,
+        "complete": "Writing Yes and No as bits: Yes = 1, No = 0. Positions 1–3 show Yes→1, Yes→1, No→0. Bit sequence: 110."
+      }
+    },
+    {
+      "move_id": "C1.1-P1-M03",
+      "pedagogy": "P1",
+      "learner_response_policy": "model",
+      "visual_mode": "counted",
+      "visual_component": "sequence",
+      "required_content_refs": [
+        "C1.1.O05"
+      ],
+      "tutor_goal": "Use 110 to distinguish its length of three bits from its two ones; briefly connect counting to later checking.",
+      "normal_delivery_word_cap": 25,
+      "judge_requirements": {
+        "completion_evidence": "Correctly distinguishes length 3 from number of 1s 2 in one short explanation. No elaborate position-by-position recounting.",
+        "source_instructional_action": "Demonstrate counting the 1s in that same short sequence, clearly distinguishing number of 1s from sequence length; briefly motivate later checking.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor delivery against the verified facts, approved Tutor goal and existing completion requirements; never require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "A brief prerequisite, not a new major concept.",
+        "avoid": "Do not recount every position already shown, repeat the mapping, or start parity rules.",
+        "target_words": 25,
+        "micro_move": true,
+        "verified_fact_keys": [
+          "primary_count",
+          "count_purpose"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "visual_delivery": {
+        "prompt": null,
+        "complete": "110, individual positions, highlight ones, length 3 and count 2."
+      },
+      "learner_visible_visual_context": {
+        "prompt": null,
+        "complete": "Counting the 1s: positions 1–3 show 110; positions 1 and 2 are outlined. Total bits: 3. Number of 1s: 2."
+      }
+    },
+    {
+      "move_id": "C1.1-P1-M04",
+      "pedagogy": "P1",
+      "learner_response_policy": "explain",
+      "visual_mode": null,
+      "visual_component": null,
+      "required_content_refs": [
+        "C1.1.O01",
+        "C1.1.O02",
+        "C1.1.O03",
+        "C1.1.O04"
+      ],
+      "tutor_goal": "Consolidate information, data, digital bits (0 or 1), and ordered sequences. The Yes/No convention is illustrative, not universal. No new content or repeated counting.",
+      "normal_delivery_word_cap": 35,
+      "judge_requirements": {
+        "completion_evidence": "One concise synthesis of information, data, bits, ordered sequences and the non-universal illustration. No new teaching or repeated counting.",
+        "source_instructional_action": "Consolidate the relationship information → bits (0/1) → ordered sequence; reinforce position and counting only as prerequisites, with no binary arithmetic or encoding.",
+        "critical_checks": [
+          "States the Yes/No convention is illustrative, not universal."
+        ],
+        "review_goal": "Review actual Tutor delivery against the verified facts, approved Tutor goal and existing completion requirements; never require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "One subsection-level synthesis; do not list every earlier step.",
+        "avoid": "Do not restate positions or 1-count, introduce encoding or begin the next subsection.",
+        "target_words": 30,
+        "final_consolidation": true,
+        "verified_fact_keys": [
+          "information_data",
+          "bits",
+          "ordered_representation",
+          "rule"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": [
+          "States the Yes/No convention is illustrative, not universal."
+        ]
+      }
+    },
+    {
+      "move_id": "C1.1-P2-M01",
+      "pedagogy": "P2",
+      "learner_response_policy": "explain",
+      "visual_mode": null,
+      "visual_component": null,
+      "required_content_refs": [
+        "C1.1.O01",
+        "C1.1.O02",
+        "C1.1.O03"
+      ],
+      "tutor_goal": "Directly supply information/data, digital representation, the bit definition and both values. Introduce Yes=1, No=0, without showing the full mapping or asking the learner to guess.",
+      "normal_delivery_word_cap": 40,
+      "judge_requirements": {
+        "completion_evidence": "Information/data distinction, bit definition and both values are clearly supplied; example convention introduced. No learner reply is needed for this explain-policy move.",
+        "source_instructional_action": "Directly supply the novice prerequisites: information/data to be communicated, digital representation as bits, and the meaning of a bit as one two-valued (binary) unit labeled 0 or 1; do not make the learner guess unfamiliar terms.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor delivery against the verified facts, approved Tutor goal and existing completion requirements; never require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Direct prerequisites so the learner can answer later questions.",
+        "avoid": "Never ask if the learner understands or has questions just to complete this move; do not reveal the full mapping result.",
+        "target_words": 36,
+        "verified_fact_keys": [
+          "information_data",
+          "bits",
+          "rule"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      }
+    },
+    {
+      "move_id": "C1.1-P2-M02",
+      "pedagogy": "P2",
+      "learner_response_policy": "guided",
+      "visual_mode": "single_vs_sequence",
+      "visual_component": "sequence",
+      "required_content_refs": [
+        "C1.1.O04"
+      ],
+      "tutor_goal": "Ask the stored question. In FINAL explain that 1 is one bit, while 110 contains three bits in order. A correct identification alone is sufficient.",
+      "normal_delivery_word_cap": null,
+      "judge_requirements": {
+        "completion_evidence": "The Tutor asks the specified bit-versus-sequence question, receives a real learner reply and then gives a contingent, correct distinction without a mastery gate.",
+        "source_instructional_action": "Use a small guided prompt to distinguish one bit from an ordered sequence representing digital data; then state the correct distinction regardless of the response.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor delivery against the verified facts, approved Tutor goal and existing completion requirements; never require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Guide one direct observation; do not ask a vague question about understanding.",
+        "guided_question": "Which has several bits: 1 or 110?",
+        "after_reply": "Respond to the actual answer first. In the existing single-versus-sequence visual, Example A is 1 and Example B is 110. If the learner says \"Example B\", acknowledge that B is 110 and contains several bits. Then explain that 1 is one bit, while 110 is three bits in order. If the learner needs help, explain without a mastery gate.",
+        "avoid": "No “Do you understand?”, “Can you tell the difference?” or premature full explanation before the question.",
+        "target_words": 28,
+        "verified_fact_keys": [
+          "bits",
+          "single_sequence"
+        ],
+        "first_guided_fact_keys": [
+          "bits"
+        ],
+        "critical_checks": []
+      },
+      "guided_question": "Which has several bits: 1 or 110?",
+      "hint_1": "Remember that each individual 0 or 1 is a bit. Look at both examples.",
+      "hint_2": "Count the individual symbols in each example. Which contains more than one?",
+      "stage_word_caps": {
+        "question": 20,
+        "hint_1": 20,
+        "hint_2": 20,
+        "final_explanation": 30
+      },
+      "visual_delivery": {
+        "prompt": "Neutral examples A: 1 and B: 110; no single/multiple labels or answer caption.",
+        "complete": "Label one bit versus three ordered bits."
+      },
+      "learner_visible_visual_context": {
+        "prompt": "Compare these two examples: Example A displays 1 at position 1; Example B displays 110 at positions 1–3. No answer label is displayed.",
+        "complete": "One bit displays 1; Bits in order displays 110."
+      }
+    },
+    {
+      "move_id": "C1.1-P2-M03",
+      "pedagogy": "P2",
+      "learner_response_policy": "guided",
+      "visual_mode": "guided",
+      "visual_component": "mapping",
+      "required_content_refs": [
+        "C1.1.O05"
+      ],
+      "tutor_goal": "Ask the stored mapping question before revealing 110. In FINAL explain each mapping in order and positions 1–3. Accept equivalent or tentative correct sequences; target any actual mapping gap.",
+      "normal_delivery_word_cap": null,
+      "judge_requirements": {
+        "completion_evidence": "A concrete mapping question comes before revealing 110; after a real learner reply the Tutor correctly explains the 110 mapping and its positions without requiring learner correctness.",
+        "source_instructional_action": "Guide identification of individual bit positions and their 0/1 values in a short sequence; explicitly confirm the correct positions.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor delivery against the verified facts, approved Tutor goal and existing completion requirements; never require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Guide the mapping, not merely reading an answer already given.",
+        "guided_question": "Using Yes=1 and No=0, how would you write Yes, Yes, No as bits?",
+        "after_reply": "Confirm Yes→1, Yes→1, No→0, so the sequence is 110 at positions 1, 2 and 3. Handle mistakes or “I don’t know” with a short hint or explanation.",
+        "avoid": "Do not give the completed sequence 110 in the initial question or treat a yes/no acknowledgement as a completed mapping.",
+        "target_words": 35,
+        "verified_fact_keys": [
+          "rule",
+          "primary_mapping",
+          "primary_positions"
+        ],
+        "first_guided_fact_keys": [
+          "rule"
+        ],
+        "critical_checks": []
+      },
+      "guided_question": "Using Yes=1 and No=0, how would you write Yes, Yes, No as bits?",
+      "hint_1": "Apply the Yes/No rule to each answer separately, keeping the same order.",
+      "hint_2": "The two Yes answers should have matching bit values. Use the given rule to decide their value and the value for No.",
+      "stage_word_caps": {
+        "question": 30,
+        "hint_1": 25,
+        "hint_2": 25,
+        "final_explanation": 40
+      },
+      "visual_delivery": {
+        "prompt": "Rule Yes=1, No=0 and Yes/Yes/No in order, three unknown bit cells.",
+        "complete": "Reveal 110 and mapping at positions 1–3."
+      },
+      "learner_visible_visual_context": {
+        "prompt": "Writing Yes and No as bits: Yes = 1, No = 0. Positions 1–3 show Yes, Yes, No above three ? cells.",
+        "complete": "Writing Yes and No as bits: Yes = 1, No = 0. Positions 1–3 show Yes→1, Yes→1, No→0. Bit sequence: 110."
+      }
+    },
+    {
+      "move_id": "C1.1-P2-M04",
+      "pedagogy": "P2",
+      "learner_response_policy": "guided",
+      "visual_mode": "guided_count",
+      "visual_component": "sequence",
+      "required_content_refs": [
+        "C1.1.O05"
+      ],
+      "tutor_goal": "Ask the stored count question. In FINAL distinguish two ones from three bits in 110. A correct count alone is sufficient. Do not consolidate the subsection here.",
+      "normal_delivery_word_cap": null,
+      "judge_requirements": {
+        "completion_evidence": "One bounded guided count and correct 2-ones versus 3-positions explanation; no broader subsection summary in this move.",
+        "source_instructional_action": "Guide counting 1s with a bounded, hintable prompt and explicitly show the correct count if the learner is blocked.",
+        "critical_checks": [
+          "If learner asks why we count ones, answers that the count will help check bits later; merely defining counting is insufficient."
+        ],
+        "review_goal": "Review actual Tutor delivery against the verified facts, approved Tutor goal and existing completion requirements; never require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Tiny checking prerequisite only.",
+        "guided_question": "How many 1s are in 110?",
+        "after_reply": "Answer in one sentence: 110 has two 1s and three bit positions. No additional quiz.",
+        "avoid": "No second question, no lengthy counting tutorial and NO subsection-level consolidation here.",
+        "target_words": 22,
+        "micro_move": true,
+        "verified_fact_keys": [
+          "primary_mapping",
+          "primary_count",
+          "count_purpose"
+        ],
+        "first_guided_fact_keys": [
+          "primary_mapping"
+        ],
+        "critical_checks": [
+          "If learner asks why we count ones, answers that the count will help check bits later; merely defining counting is insufficient."
+        ]
+      },
+      "guided_question": "How many 1s are in 110?",
+      "hint_1": "Count only the symbols that are 1, not every bit.",
+      "hint_2": "Go from left to right. Add one to your count whenever you see a 1, and skip any 0.",
+      "stage_word_caps": {
+        "question": 15,
+        "hint_1": 20,
+        "hint_2": 25,
+        "final_explanation": 25
+      },
+      "visual_delivery": {
+        "prompt": "110 in neutral numbered cells, no count or highlighting.",
+        "complete": "Highlight ones; 2 ones, 3 total bits."
+      },
+      "learner_visible_visual_context": {
+        "prompt": "Count the 1s: numbered positions 1–3 show 110. No count or focus outline is displayed.",
+        "complete": "Number of bits and number of 1s: 110, positions 1 and 2 outlined; Total bits: 3; Number of 1s: 2."
+      }
+    },
+    {
+      "move_id": "C1.1-P2-M05",
+      "pedagogy": "P2",
+      "learner_response_policy": "explain",
+      "visual_mode": null,
+      "visual_component": null,
+      "required_content_refs": [
+        "C1.1.O01",
+        "C1.1.O02",
+        "C1.1.O03",
+        "C1.1.O04"
+      ],
+      "tutor_goal": "Directly consolidate information, data, bits (0 or 1), ordered sequences and the illustrative Yes/No convention. Do not ask another question or infer mastery.",
+      "normal_delivery_word_cap": 35,
+      "judge_requirements": {
+        "completion_evidence": "One concise, correct synthesis of information/data, bits, sequences and example-rule limits, with no mastery inference or repeated counting.",
+        "source_instructional_action": "Consolidate information/data, binary-valued bits, and sequences as the digital representation; do not infer mastery from answers.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor delivery against the verified facts, approved Tutor goal and existing completion requirements; never require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Only the formal subsection synthesis.",
+        "avoid": "Do not add another question, repeat the count exercise or start the next subsection.",
+        "target_words": 30,
+        "final_consolidation": true,
+        "verified_fact_keys": [
+          "information_data",
+          "bits",
+          "ordered_representation",
+          "rule"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      }
+    },
+    {
+      "move_id": "C1.1-P3-M01",
+      "pedagogy": "P3",
+      "learner_response_policy": "compare",
+      "visual_mode": "single_vs_sequence",
+      "visual_component": "sequence",
+      "required_content_refs": [
+        "C1.1.O01",
+        "C1.1.O02",
+        "C1.1.O03",
+        "C1.1.O04"
+      ],
+      "tutor_goal": "Explain information/data and bits (0 or 1), contrast one bit with 110 as an ordered sequence, and introduce the illustrative Yes=1, No=0 convention. Leave the matched pair and count comparison for later.",
+      "normal_delivery_word_cap": 45,
+      "judge_requirements": {
+        "completion_evidence": "The bit-versus-sequence distinction, correct 0/1 values, information/data relationship and example convention are explicit; the matched-pair comparison and counting are left to later moves.",
+        "source_instructional_action": "Establish that digital information is represented as bits, each one binary-valued unit taking exactly one of two symbols, 0 or 1; contrast one bit with a short multi-bit sequence to make data representation and the bit/sequence distinction explicit.",
+        "critical_checks": [
+          "Explicitly introduces information, data, 0/1 and the illustrative Yes=1, No=0 rule before or while making the one-bit/sequence contrast."
+        ],
+        "review_goal": "Review actual Tutor delivery against the verified facts, approved Tutor goal and existing completion requirements; never require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "First contrast: one bit versus several bits in order.",
+        "avoid": "Do not introduce the second matched case, compare two multi-bit cases, count 1s or require a learner response.",
+        "target_words": 38,
+        "verified_fact_keys": [
+          "information_data",
+          "bits",
+          "rule",
+          "single_sequence"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": [
+          "Explicitly introduces information, data, 0/1 and the illustrative Yes=1, No=0 rule before or while making the one-bit/sequence contrast."
+        ]
+      },
+      "visual_delivery": {
+        "prompt": null,
+        "complete": "One-bit versus ordered multi-bit example; illustrative mapping rule."
+      },
+      "learner_visible_visual_context": {
+        "prompt": null,
+        "complete": "One bit displays 1; Bits in order displays 110. Yes = 1, No = 0."
+      }
+    },
+    {
+      "move_id": "C1.1-P3-M02",
+      "pedagogy": "P3",
+      "learner_response_policy": "compare",
+      "visual_mode": "matched",
+      "visual_component": "mapping",
+      "required_content_refs": [
+        "C1.1.O04",
+        "C1.1.O05"
+      ],
+      "tutor_goal": "Compare Yes/Yes/No → 110 and Yes/No/No → 100. Explain same convention and length, differing second answer and second bit, and why order matters. These are representations, not corruption. No counting comparison yet.",
+      "normal_delivery_word_cap": 45,
+      "judge_requirements": {
+        "completion_evidence": "Both matched representations, same length/rule, changed position 2 and the meaning of order are explicitly compared. No counting comparison yet.",
+        "source_instructional_action": "Compare two equal-length 0/1 sequences differing at one named position to show how individual bits form ordered data sequences and how positions are recognized.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor delivery against the verified facts, approved Tutor goal and existing completion requirements; never require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Keep the shared rule and length fixed; highlight the single changed position and its meaning.",
+        "avoid": "Do not compare numbers of 1s yet or imply that the two valid cases prove transmission corruption.",
+        "target_words": 36,
+        "verified_fact_keys": [
+          "rule",
+          "primary_mapping",
+          "contrast_mapping",
+          "changed_position"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "visual_delivery": {
+        "prompt": null,
+        "complete": "Aligned Yes/Yes/No→110 and Yes/No/No→100; highlight difference at position 2; same rule/length, not transmission corruption."
+      },
+      "learner_visible_visual_context": {
+        "prompt": null,
+        "complete": "Same rule, different answers: Example 1 shows Yes, Yes, No → 110; Example 2 shows Yes, No, No → 100. Position 2 is outlined in both. Same mapping rule and length."
+      }
+    },
+    {
+      "move_id": "C1.1-P3-M03",
+      "pedagogy": "P3",
+      "learner_response_policy": "compare",
+      "visual_mode": "matched_count",
+      "visual_component": "sequence",
+      "required_content_refs": [
+        "C1.1.O05"
+      ],
+      "tutor_goal": "Contrast 110 with two ones and 100 with one, both length three. Do not compare numerical magnitudes.",
+      "normal_delivery_word_cap": 25,
+      "judge_requirements": {
+        "completion_evidence": "Two correct 1-counts and equal lengths are stated briefly, without binary arithmetic or an extended lesson.",
+        "source_instructional_action": "Contrast two short sequences with different numbers of 1s, explicitly counting them without introducing binary number conversion.",
+        "critical_checks": [
+          "Ones counts are 2 for 110 and 1 for 100; do NOT compare these as 'total numerical values' or binary-number magnitudes."
+        ],
+        "review_goal": "Review actual Tutor delivery against the verified facts, approved Tutor goal and existing completion requirements; never require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "One brief contrast of counts, as a later prerequisite.",
+        "avoid": "Do not re-explain the entire mapping or again teach the changed-position concept at length.",
+        "target_words": 22,
+        "micro_move": true,
+        "verified_fact_keys": [
+          "primary_count",
+          "contrast_count",
+          "count_purpose"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": [
+          "Ones counts are 2 for 110 and 1 for 100; do NOT compare these as 'total numerical values' or binary-number magnitudes."
+        ]
+      },
+      "visual_delivery": {
+        "prompt": null,
+        "complete": "110 and 100 with correct counts 2 and 1, both length 3."
+      },
+      "learner_visible_visual_context": {
+        "prompt": null,
+        "complete": "Same length, different numbers of 1s: Example 1 shows 110, outlined 1s at positions 1 and 2, Total bits: 3, Number of 1s: 2. Example 2 shows 100, outlined 1 at position 1, Total bits: 3, Number of 1s: 1."
+      }
+    },
+    {
+      "move_id": "C1.1-P3-M04",
+      "pedagogy": "P3",
+      "learner_response_policy": "explain",
+      "visual_mode": null,
+      "visual_component": null,
+      "required_content_refs": [
+        "C1.1.O01",
+        "C1.1.O02",
+        "C1.1.O03",
+        "C1.1.O04"
+      ],
+      "tutor_goal": "Draw the inference from the comparisons: information is represented as data using ordered bits, each 0 or 1. Same length and convention can represent different information, as position 2 showed. Yes/No is illustrative.",
+      "normal_delivery_word_cap": 40,
+      "judge_requirements": {
+        "completion_evidence": "One concise inference from the contrast, correct bit and data definitions, and non-universal Yes/No convention. No repetition of both full cases.",
+        "source_instructional_action": "Explain what the matched cases establish about information represented through binary-valued bits and ordered sequences; consolidate the correct definitions.",
+        "critical_checks": [
+          "Connects matched cases: same length and agreed rule, different answer at position 2; convention is illustrative."
+        ],
+        "review_goal": "Review actual Tutor delivery against the verified facts, approved Tutor goal and existing completion requirements; never require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "One takeaway from the comparisons; distinguish an illustrative mapping from a universal rule.",
+        "avoid": "Do not enumerate every bit position, recount 1s, ask a new guided question or start transmission errors.",
+        "target_words": 32,
+        "final_consolidation": true,
+        "verified_fact_keys": [
+          "information_data",
+          "bits",
+          "ordered_representation",
+          "rule",
+          "changed_position"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": [
+          "Connects matched cases: same length and agreed rule, different answer at position 2; convention is illustrative."
+        ]
+      }
+    },
+    {
+      "move_id": "C1.2-P1-M01",
+      "pedagogy": "P1",
+      "learner_response_policy": "model",
+      "visual_mode": null,
+      "visual_component": null,
+      "required_content_refs": [
+        "C1.2.O01",
+        "C1.2.O02"
+      ],
+      "tutor_goal": "Introduce sender, receiver and channel/medium, modeling transmission of 10110. Do not introduce corruption or checking yet.",
+      "normal_delivery_word_cap": 40,
+      "judge_requirements": {
+        "completion_evidence": "Transmission roles and sent/received sequence explained.",
+        "source_instructional_action": "Define sender, receiver and transmission channel/medium, and model a data sequence traveling from sender to receiver.",
+        "critical_checks": [
+          "Identifies sender, channel and receiver and the sent bits."
+        ],
+        "review_goal": "Review actual Tutor delivery against the verified facts, approved Tutor goal and existing completion requirements; never require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Introduce sender, channel and receiver while showing that a bit sequence travels between them.",
+        "verified_fact_keys": [
+          "roles",
+          "sent"
+        ],
+        "avoid": "",
+        "critical_checks": [
+          "Identifies sender, channel and receiver and the sent bits."
+        ],
+        "target_words": 32
+      }
+    },
+    {
+      "move_id": "C1.2-P1-M02",
+      "pedagogy": "P1",
+      "learner_response_policy": "model",
+      "visual_mode": "corrupted",
+      "visual_component": "transmission",
+      "required_content_refs": [
+        "C1.2.O03",
+        "C1.2.O04",
+        "C1.2.O05"
+      ],
+      "tutor_goal": "Work the sent 10110 and received 10010 example. Position 3 changed from 1 to 0 during transmission, causing a mismatch. Mention 0 to 1 is also possible.",
+      "normal_delivery_word_cap": 40,
+      "judge_requirements": {
+        "completion_evidence": "Correct bit-flip, position and during-transmission scope explained.",
+        "source_instructional_action": "Show sent and received bit sequences side by side, with a specific 0→1 or 1→0 change occurring during transmission; identify that mismatch as the corruption model.",
+        "critical_checks": [
+          "Identifies the change at 1-based position 3, from 1 to 0 during transmission.",
+          "Notes a bit flip can also be from 0 to 1."
+        ],
+        "review_goal": "Review actual Tutor delivery against the verified facts, approved Tutor goal and existing completion requirements; never require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Work one during-transmission bit flip with a clear sent/received comparison.",
+        "verified_fact_keys": [
+          "sent",
+          "corrupted",
+          "changed_position",
+          "flip_directions"
+        ],
+        "avoid": "",
+        "critical_checks": [
+          "Identifies the change at 1-based position 3, from 1 to 0 during transmission.",
+          "Notes a bit flip can also be from 0 to 1."
+        ],
+        "target_words": 32
+      },
+      "visual_delivery": {
+        "prompt": null,
+        "complete": "Sent 10110 and received 10010, highlight position 3 and 1→0 during transmission; instructor example."
+      },
+      "learner_visible_visual_context": {
+        "prompt": null,
+        "complete": "A bit changes during transmission: Sent bits 10110 above Channel above Received bits 10010. Both rows are numbered 1–5. Position 3 is outlined in both, caption Position 3: 1 → 0."
+      }
+    },
+    {
+      "move_id": "C1.2-P1-M03",
+      "pedagogy": "P1",
+      "learner_response_policy": "model",
+      "visual_mode": null,
+      "visual_component": null,
+      "required_content_refs": [
+        "C1.2.O06"
+      ],
+      "tutor_goal": "Contrast the instructor seeing both sequences with the receiver ordinarily having only the received 10010, not the clean original. Explain why direct comparison is unavailable.",
+      "normal_delivery_word_cap": 35,
+      "judge_requirements": {
+        "completion_evidence": "Receiver-original-copy limitation made explicit.",
+        "source_instructional_action": "Explain that the instructor can display both original and received strings for learning but the actual receiver normally possesses only its received string, so it cannot directly compare with the original.",
+        "critical_checks": [
+          "Does not imply the receiver ordinarily has the clean original."
+        ],
+        "review_goal": "Review actual Tutor delivery against the verified facts, approved Tutor goal and existing completion requirements; never require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Explain the difference between an instructor seeing two sequences and a real receiver seeing only what arrived.",
+        "verified_fact_keys": [
+          "corrupted",
+          "receiver_view",
+          "instructor_view"
+        ],
+        "avoid": "",
+        "critical_checks": [
+          "Does not imply the receiver ordinarily has the clean original."
+        ],
+        "target_words": 32
+      }
+    },
+    {
+      "move_id": "C1.2-P1-M04",
+      "pedagogy": "P1",
+      "learner_response_policy": "model",
+      "visual_mode": null,
+      "visual_component": null,
+      "required_content_refs": [
+        "C1.2.O07"
+      ],
+      "tutor_goal": "Connect the receiver lacking the original to the need for a way to detect possible corruption. Do not explain the checking mechanism yet.",
+      "normal_delivery_word_cap": 30,
+      "judge_requirements": {
+        "completion_evidence": "Need for detection follows from receiver limitation.",
+        "source_instructional_action": "Conclude why that receiver needs a means to detect possible transmission corruption even when the original sequence is unavailable.",
+        "critical_checks": [
+          "Connects the receiver limitation to the need for detection."
+        ],
+        "review_goal": "Review actual Tutor delivery against the verified facts, approved Tutor goal and existing completion requirements; never require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Conclude briefly why a receiver needs a way to check for possible changed bits.",
+        "verified_fact_keys": [
+          "receiver_view",
+          "detection_need"
+        ],
+        "avoid": "",
+        "critical_checks": [
+          "Connects the receiver limitation to the need for detection."
+        ],
+        "target_words": 32
+      }
+    },
+    {
+      "move_id": "C1.2-P2-M01",
+      "pedagogy": "P2",
+      "learner_response_policy": "explain",
+      "visual_mode": "basic",
+      "visual_component": "transmission",
+      "required_content_refs": [
+        "C1.2.O01",
+        "C1.2.O02"
+      ],
+      "tutor_goal": "Directly supply sender, channel/medium and receiver roles using 10110 before the guided questions. No corruption yet.",
+      "normal_delivery_word_cap": 40,
+      "judge_requirements": {
+        "completion_evidence": "Prerequisite communication terms supplied.",
+        "source_instructional_action": "Supply sender, channel/medium and receiver vocabulary with one simple sequence-sending diagram, rather than assuming networking knowledge.",
+        "critical_checks": [
+          "Supplies all three communication roles."
+        ],
+        "review_goal": "Review actual Tutor delivery against the verified facts, approved Tutor goal and existing completion requirements; never require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Supply sender/channel/receiver terms directly before guided comparisons.",
+        "verified_fact_keys": [
+          "roles",
+          "sent"
+        ],
+        "avoid": "No novice guessing or required question.",
+        "critical_checks": [
+          "Supplies all three communication roles."
+        ],
+        "target_words": 32
+      },
+      "visual_delivery": {
+        "prompt": null,
+        "complete": "Sender → channel → receiver with sent 10110; ordinary communication, no corrupted frame."
+      },
+      "learner_visible_visual_context": {
+        "prompt": null,
+        "complete": "Sending bits through a channel: Sender, then 10110 and rightward arrow labelled Channel, then Receiver. No received or changed sequence is shown."
+      }
+    },
+    {
+      "move_id": "C1.2-P2-M02",
+      "pedagogy": "P2",
+      "learner_response_policy": "guided",
+      "visual_mode": "corrupted",
+      "visual_component": "transmission",
+      "required_content_refs": [
+        "C1.2.O03",
+        "C1.2.O04",
+        "C1.2.O05"
+      ],
+      "tutor_goal": "Ask the stored question using both sequences. In FINAL identify position 3, explain the 1 to 0 flip during transmission and mention 0 to 1 is possible. Identifying the correct position is sufficient.",
+      "normal_delivery_word_cap": null,
+      "judge_requirements": {
+        "completion_evidence": "Guided mismatch explained with verified position.",
+        "source_instructional_action": "Guide attention to the sent and received sequences, then establish that a changed 0→1 or 1→0 bit at a named position is a mismatch caused during transmission.",
+        "critical_checks": [
+          "Question precedes revealing the changed position.",
+          "After a learner reply, verifies 1 to 0 at position 3 and mentions both flip directions."
+        ],
+        "review_goal": "Review actual Tutor delivery against the verified facts, approved Tutor goal and existing completion requirements; never require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Ask the learner to locate the different bit between sent and received sequences; then explain the flip.",
+        "verified_fact_keys": [
+          "sent",
+          "corrupted",
+          "changed_position",
+          "flip_directions"
+        ],
+        "avoid": "Do not reveal position 3 or the changed symbol before the learner replies.",
+        "critical_checks": [
+          "Question precedes revealing the changed position.",
+          "After a learner reply, verifies 1 to 0 at position 3 and mentions both flip directions."
+        ],
+        "target_words": 32,
+        "first_guided_fact_keys": [
+          "sent",
+          "corrupted"
+        ],
+        "guided_question": "Sent bits are `10110` and received bits are `10010`. Which position changed?"
+      },
+      "guided_question": "Sent bits are `10110` and received bits are `10010`. Which position changed?",
+      "hint_1": "Compare the bits at matching positions in the two sequences.",
+      "hint_2": "Start at position 1 and compare the bits one pair at a time. Look for a pair with different values.",
+      "stage_word_caps": {
+        "question": 30,
+        "hint_1": 20,
+        "hint_2": 25,
+        "final_explanation": 40
+      },
+      "visual_delivery": {
+        "prompt": "Show BOTH sent 10110 and received 10010 in aligned numbered cells, no highlight or changed-position label.",
+        "complete": "Highlight position 3 in both rows, 1→0 during transmission; instructor example."
+      },
+      "learner_visible_visual_context": {
+        "prompt": "Compare the sent and received bits: Sent bits 10110 above Channel above Received bits 10010. Both rows are numbered 1–5. No changed position is highlighted.",
+        "complete": "A bit changes during transmission: Sent bits 10110 above Channel above Received bits 10010. Position 3 is outlined in both, caption Position 3: 1 → 0."
+      }
+    },
+    {
+      "move_id": "C1.2-P2-M03",
+      "pedagogy": "P2",
+      "learner_response_policy": "guided",
+      "visual_mode": null,
+      "visual_component": null,
+      "required_content_refs": [
+        "C1.2.O06"
+      ],
+      "tutor_goal": "Ask the stored question about the receiver perspective. In FINAL explain that the receiver normally has only received 10010, not original 10110; an instructor can show both. Accept a sufficient identification of the received sequence.",
+      "normal_delivery_word_cap": null,
+      "judge_requirements": {
+        "completion_evidence": "Learner-contingent response and correct receiver perspective explained.",
+        "source_instructional_action": "Ask which sequence the receiver can inspect and explicitly clarify that only the outside instructor can ordinarily display the pristine original beside it.",
+        "critical_checks": [
+          "Question precedes answer.",
+          "Explains that receiver ordinarily has only the received bits, not the clean original."
+        ],
+        "review_goal": "Review actual Tutor delivery against the verified facts, approved Tutor goal and existing completion requirements; never require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Guide which sequence an actual receiver can inspect and contrast with the instructor view.",
+        "verified_fact_keys": [
+          "receiver_view",
+          "instructor_view",
+          "corrupted"
+        ],
+        "avoid": "Do not give away the receiver-only perspective before the learner replies.",
+        "critical_checks": [
+          "Question precedes answer.",
+          "Explains that receiver ordinarily has only the received bits, not the clean original."
+        ],
+        "target_words": 32,
+        "first_guided_fact_keys": [
+          "corrupted",
+          "roles"
+        ],
+        "guided_question": "We can see both sequences here. Which one would the receiver normally have?"
+      },
+      "guided_question": "We can see both sequences here. Which one would the receiver normally have?",
+      "hint_1": "Think about the receiver’s role in the communication process.",
+      "hint_2": "Consider the sequence before it travels through the channel and the sequence after it travels. Which would be available at the receiving end?",
+      "stage_word_caps": {
+        "question": 25,
+        "hint_1": 20,
+        "hint_2": 30,
+        "final_explanation": 40
+      },
+      "referenced_prior_visual_move": "C1.2-P2-M02"
+    },
+    {
+      "move_id": "C1.2-P2-M04",
+      "pedagogy": "P2",
+      "learner_response_policy": "conditional",
+      "visual_mode": null,
+      "visual_component": null,
+      "required_content_refs": [
+        "C1.2.O06"
+      ],
+      "tutor_goal": "Use only the narrowly scoped preceding M03 exchange. If the learner previously claimed the receiver has the original, correct that; otherwise briefly reaffirm that only received data is ordinarily available. Do not invent a misconception or ask another question.",
+      "normal_delivery_word_cap": 25,
+      "judge_requirements": {
+        "completion_evidence": "Misconception corrected if present; no invented additional question if absent.",
+        "source_instructional_action": "If the learner assumes that the receiver has the original, give a narrowed cue then explicitly state why it cannot simply compare against a clean copy.",
+        "critical_checks": [
+          "No extra guided question.",
+          "Corrects a receiver-has-original misconception if actually expressed."
+        ],
+        "review_goal": "Review actual Tutor delivery against the verified facts, approved Tutor goal and existing completion requirements; never require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "If a learner earlier claimed the receiver already knows the original, correct that; otherwise briefly reaffirm without another question.",
+        "verified_fact_keys": [
+          "receiver_view",
+          "instructor_view"
+        ],
+        "avoid": "Conditional move: do not invent a misconception or require a new learner response.",
+        "critical_checks": [
+          "No extra guided question.",
+          "Corrects a receiver-has-original misconception if actually expressed."
+        ],
+        "target_words": 22
+      },
+      "conditional_context": {
+        "prior_move_id": "C1.2-P2-M03",
+        "purpose": "Use existing conditional_prior_exchange helper only; no broad previous-move history."
+      }
+    },
+    {
+      "move_id": "C1.2-P2-M05",
+      "pedagogy": "P2",
+      "learner_response_policy": "explain",
+      "visual_mode": null,
+      "visual_component": null,
+      "required_content_refs": [
+        "C1.2.O03",
+        "C1.2.O05",
+        "C1.2.O07"
+      ],
+      "tutor_goal": "Consolidate sender, channel and receiver, possible bit flips during transmission, lack of original data at the receiver, and resulting need for detection. No new question.",
+      "normal_delivery_word_cap": 40,
+      "judge_requirements": {
+        "completion_evidence": "All requirements accurately consolidated.",
+        "source_instructional_action": "Consolidate the during-transmission bit-flip/mismatch model and why an error-detection method is needed; state the conclusion even if prompts were not answered.",
+        "critical_checks": [
+          "Connects transmission changes and receiver limitation to detection."
+        ],
+        "review_goal": "Review actual Tutor delivery against the verified facts, approved Tutor goal and existing completion requirements; never require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Finish the short chain: sender to receiver, flip during transmission, receiver lacks original, so checking helps.",
+        "verified_fact_keys": [
+          "roles",
+          "flip_directions",
+          "receiver_view",
+          "detection_need"
+        ],
+        "avoid": "Do not retell the full example or add a quiz.",
+        "critical_checks": [
+          "Connects transmission changes and receiver limitation to detection."
+        ],
+        "target_words": 32
+      }
+    },
+    {
+      "move_id": "C1.2-P3-M01",
+      "pedagogy": "P3",
+      "learner_response_policy": "compare",
+      "visual_mode": "matched",
+      "visual_component": "transmission",
+      "required_content_refs": [
+        "C1.2.O02",
+        "C1.2.O03",
+        "C1.2.O04",
+        "C1.2.O05"
+      ],
+      "tutor_goal": "Compare intact 10110 → 10110 with corrupted 10110 → 10010, holding sent bits fixed. Identify the position 3 mismatch as a during-transmission bit change.",
+      "normal_delivery_word_cap": 40,
+      "judge_requirements": {
+        "completion_evidence": "Intact and corrupted matched cases explicitly compared.",
+        "source_instructional_action": "Contrast an intact sent/received bit-sequence pair with a pair differing by exactly one 0↔1 flip during transmission; identify the mismatch as corruption.",
+        "critical_checks": [
+          "Compares same sent bits in intact and corrupted examples.",
+          "Names the changed bit at position 3 as transmission corruption."
+        ],
+        "review_goal": "Review actual Tutor delivery against the verified facts, approved Tutor goal and existing completion requirements; never require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Introduce a send/receive comparison with an unchanged case and a one-bit-changed case.",
+        "verified_fact_keys": [
+          "roles",
+          "intact_pair",
+          "corrupted",
+          "changed_position"
+        ],
+        "avoid": "",
+        "critical_checks": [
+          "Compares same sent bits in intact and corrupted examples.",
+          "Names the changed bit at position 3 as transmission corruption."
+        ],
+        "target_words": 32
+      },
+      "visual_delivery": {
+        "prompt": null,
+        "complete": "Aligned intact and corrupted transmissions: same sent 10110, received 10110 versus 10010; highlight difference in corrupted case."
+      },
+      "learner_visible_visual_context": {
+        "prompt": null,
+        "complete": "Transmission with and without a change: upper panel Without a change shows Sent bits 10110 above Received bits 10110; lower panel With a change shows Sent bits 10110 above Received bits 10010. Both rows in lower panel outline position 3, caption Position 3: 1 → 0."
+      }
+    },
+    {
+      "move_id": "C1.2-P3-M02",
+      "pedagogy": "P3",
+      "learner_response_policy": "compare",
+      "visual_mode": null,
+      "visual_component": null,
+      "required_content_refs": [
+        "C1.2.O01",
+        "C1.2.O02",
+        "C1.2.O03"
+      ],
+      "tutor_goal": "Compare invariant sender, channel/medium, receiver and sent sequence across cases. Explain that the received value at position 3 differs, 1 to 0, and that 0 to 1 is possible. Avoid repeating the entire example.",
+      "normal_delivery_word_cap": 45,
+      "judge_requirements": {
+        "completion_evidence": "Diagnostic difference and invariant roles stated.",
+        "source_instructional_action": "Hold the sender, channel and transmitted bit positions fixed across the matched cases, explicitly explaining the roles and what is sent versus received.",
+        "critical_checks": [
+          "Sender, channel and sent bits are held fixed; only received position 3 differs."
+        ],
+        "review_goal": "Review actual Tutor delivery against the verified facts, approved Tutor goal and existing completion requirements; never require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Compare what stays fixed across the cases and what the receiver gets.",
+        "verified_fact_keys": [
+          "roles",
+          "sent",
+          "intact_pair",
+          "corrupted",
+          "changed_position",
+          "flip_directions"
+        ],
+        "avoid": "No repeated full transmission introduction.",
+        "critical_checks": [
+          "Sender, channel and sent bits are held fixed; only received position 3 differs."
+        ],
+        "target_words": 32
+      }
+    },
+    {
+      "move_id": "C1.2-P3-M03",
+      "pedagogy": "P3",
+      "learner_response_policy": "compare",
+      "visual_mode": null,
+      "visual_component": null,
+      "required_content_refs": [
+        "C1.2.O06"
+      ],
+      "tutor_goal": "Contrast instructor access to both sequences with receiver access only to received bits, and explain why direct comparison is unavailable to the receiver.",
+      "normal_delivery_word_cap": 40,
+      "judge_requirements": {
+        "completion_evidence": "Instructor versus receiver information asymmetry explicit.",
+        "source_instructional_action": "Contrast the instructor view (original and received strings) with the receiver view (received string only); explain why the receiver cannot directly detect mismatch by comparing the original.",
+        "critical_checks": [
+          "Explains information difference and lack of direct original comparison."
+        ],
+        "review_goal": "Review actual Tutor delivery against the verified facts, approved Tutor goal and existing completion requirements; never require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Contrast an outside instructor who sees the original and the receiver who does not.",
+        "verified_fact_keys": [
+          "receiver_view",
+          "instructor_view",
+          "corrupted"
+        ],
+        "avoid": "",
+        "critical_checks": [
+          "Explains information difference and lack of direct original comparison."
+        ],
+        "target_words": 32
+      }
+    },
+    {
+      "move_id": "C1.2-P3-M04",
+      "pedagogy": "P3",
+      "learner_response_policy": "explain",
+      "visual_mode": null,
+      "visual_component": null,
+      "required_content_refs": [
+        "C1.2.O07"
+      ],
+      "tutor_goal": "Infer the need for a checking method from the instructor/receiver comparison: the receiver ordinarily lacks the original and needs another way to detect possible changes.",
+      "normal_delivery_word_cap": 30,
+      "judge_requirements": {
+        "completion_evidence": "Meaningful conclusion from comparison stated.",
+        "source_instructional_action": "Use the comparison to explain why a checking method is needed to detect possible corruption.",
+        "critical_checks": [
+          "Links no clean original to the reason for error detection."
+        ],
+        "review_goal": "Review actual Tutor delivery against the verified facts, approved Tutor goal and existing completion requirements; never require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Draw the need for a checking method from the receiver-perspective contrast.",
+        "verified_fact_keys": [
+          "receiver_view",
+          "detection_need"
+        ],
+        "avoid": "No new question or repeated case walkthrough.",
+        "critical_checks": [
+          "Links no clean original to the reason for error detection."
+        ],
+        "target_words": 32
+      }
+    },
+    {
+      "move_id": "C1.3-P1-M01",
+      "pedagogy": "P1",
+      "learner_response_policy": "model",
+      "visual_mode": null,
+      "visual_component": null,
+      "required_content_refs": [
+        "C1.3.O01"
+      ],
+      "tutor_goal": "Motivate sending additional checking information from the receiver’s lack of the original. Do not introduce the full parity-bit definition yet.",
+      "normal_delivery_word_cap": 35,
+      "judge_requirements": {
+        "completion_evidence": "Need for checking information accurately connected to C1.2.",
+        "source_instructional_action": "Explain why a receiver without the original data benefits from additional transmitted checking information.",
+        "critical_checks": [
+          "Connects no original to the usefulness of checking information."
+        ],
+        "review_goal": "Review actual Tutor delivery against the verified facts, approved Tutor goal and existing completion requirements; never require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Use the receiver limitation from the previous subsection to motivate extra checking information.",
+        "verified_fact_keys": [
+          "receiver_need",
+          "checking_purpose"
+        ],
+        "avoid": "",
+        "critical_checks": [
+          "Connects no original to the usefulness of checking information."
+        ],
+        "target_words": 32
+      }
+    },
+    {
+      "move_id": "C1.3-P1-M02",
+      "pedagogy": "P1",
+      "learner_response_policy": "model",
+      "visual_mode": "payload_plus_p",
+      "visual_component": "checking",
+      "required_content_refs": [
+        "C1.3.O02",
+        "C1.3.O03"
+      ],
+      "tutor_goal": "Show 10110 as original payload and p as a separate symbolic position. Define redundancy and a parity bit as one extra data-dependent checking bit. p is a placeholder, not a transmitted letter or a chosen value.",
+      "normal_delivery_word_cap": 45,
+      "judge_requirements": {
+        "completion_evidence": "Payload/redundancy distinction and parity-bit definition explained; no concrete bit value.",
+        "source_instructional_action": "Demonstrate a labeled payload alongside one separate extra transmitted checking position; define this extra information as redundancy and introduce the position as a parity bit whose value depends on the data, without calculating it yet.",
+        "critical_checks": [
+          "Identifies original payload separately from extra checking position.",
+          "Explains p is placeholder, not literal sent character or calculated bit."
+        ],
+        "review_goal": "Review actual Tutor delivery against the verified facts, approved Tutor goal and existing completion requirements; never require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Show the original payload and a separate symbolic position p, defining the added position as redundancy and parity-bit location.",
+        "verified_fact_keys": [
+          "payload",
+          "symbolic_p",
+          "redundancy",
+          "parity_definition"
+        ],
+        "avoid": "",
+        "critical_checks": [
+          "Identifies original payload separately from extra checking position.",
+          "Explains p is placeholder, not literal sent character or calculated bit."
+        ],
+        "target_words": 32
+      },
+      "visual_delivery": {
+        "prompt": null,
+        "complete": "Labeled 10110 payload and distinct symbolic p checking position; p is placeholder, no value."
+      },
+      "learner_visible_visual_context": {
+        "prompt": null,
+        "complete": "Adding one extra bit: numbered positions 1–6 display 10110 | p. Original data labels the first five positions; Extra bit labels the separated green sixth position. p marks the added bit; its actual value has not been chosen yet."
+      }
+    },
+    {
+      "move_id": "C1.3-P1-M03",
+      "pedagogy": "P1",
+      "learner_response_policy": "model",
+      "visual_mode": null,
+      "visual_component": null,
+      "required_content_refs": [
+        "C1.3.O02",
+        "C1.3.O03",
+        "C1.3.O04"
+      ],
+      "tutor_goal": "Explain that the parity bit is selected from the original data using an agreed rule, not arbitrarily. Do not calculate its value.",
+      "normal_delivery_word_cap": 35,
+      "judge_requirements": {
+        "completion_evidence": "Data dependence and nonarbitrary convention explained.",
+        "source_instructional_action": "Explain that redundancy is not payload data and that a parity bit is selected from the original data by an agreed deterministic checking rule, not arbitrary choice.",
+        "critical_checks": [
+          "Distinguishes rule-based choice from arbitrary choice without calculating p."
+        ],
+        "review_goal": "Review actual Tutor delivery against the verified facts, approved Tutor goal and existing completion requirements; never require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Explain why the extra parity-bit value is determined from the original data by an agreed rule.",
+        "verified_fact_keys": [
+          "payload",
+          "data_dependence",
+          "nonarbitrary"
+        ],
+        "avoid": "",
+        "critical_checks": [
+          "Distinguishes rule-based choice from arbitrary choice without calculating p."
+        ],
+        "target_words": 32
+      }
+    },
+    {
+      "move_id": "C1.3-P1-M04",
+      "pedagogy": "P1",
+      "learner_response_policy": "model",
+      "visual_mode": null,
+      "visual_component": null,
+      "required_content_refs": [
+        "C1.3.O04",
+        "C1.3.O05"
+      ],
+      "tutor_goal": "Explain why the sender selects the bit and the receiver checks using the same agreed rule; mismatched rules can mislead. No even/odd parity procedure yet.",
+      "normal_delivery_word_cap": 35,
+      "judge_requirements": {
+        "completion_evidence": "Shared-convention principle stated without parity computation.",
+        "source_instructional_action": "Explain why sender and receiver must use the same checking convention to make a received test meaningful; defer even/odd calculations to C1.4.",
+        "critical_checks": [
+          "Both sides must agree on the checking rule; no concrete parity-bit calculation."
+        ],
+        "review_goal": "Review actual Tutor delivery against the verified facts, approved Tutor goal and existing completion requirements; never require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Explain why sender and receiver must use the same rule; save even/odd calculations for later.",
+        "verified_fact_keys": [
+          "shared_rule",
+          "nonarbitrary"
+        ],
+        "avoid": "",
+        "critical_checks": [
+          "Both sides must agree on the checking rule; no concrete parity-bit calculation."
+        ],
+        "target_words": 32
+      }
+    },
+    {
+      "move_id": "C1.3-P2-M01",
+      "pedagogy": "P2",
+      "learner_response_policy": "explain",
+      "visual_mode": null,
+      "visual_component": null,
+      "required_content_refs": [
+        "C1.3.O01"
+      ],
+      "tutor_goal": "Directly motivate additional checking information for a receiver that ordinarily lacks the original. Do not require an answer.",
+      "normal_delivery_word_cap": 35,
+      "judge_requirements": {
+        "completion_evidence": "Need for redundancy explained.",
+        "source_instructional_action": "Reconnect to why a receiver without a pristine original needs additional checking information; explicitly supply the motivation.",
+        "critical_checks": [
+          "Explains receiver limitation and checking motivation."
+        ],
+        "review_goal": "Review actual Tutor delivery against the verified facts, approved Tutor goal and existing completion requirements; never require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Explain directly why extra checking information might help a receiver without the original.",
+        "verified_fact_keys": [
+          "receiver_need",
+          "checking_purpose"
+        ],
+        "avoid": "Supply prerequisite, no compulsory question.",
+        "critical_checks": [
+          "Explains receiver limitation and checking motivation."
+        ],
+        "target_words": 32
+      }
+    },
+    {
+      "move_id": "C1.3-P2-M02",
+      "pedagogy": "P2",
+      "learner_response_policy": "guided",
+      "visual_mode": "payload_plus_p",
+      "visual_component": "checking",
+      "required_content_refs": [
+        "C1.3.O02"
+      ],
+      "tutor_goal": "Ask the stored question. In FINAL identify 10110 as payload and p as the extra checking position; define redundancy and clarify the symbolic placeholder. Identifying both parts is sufficient without prior terminology.",
+      "normal_delivery_word_cap": null,
+      "judge_requirements": {
+        "completion_evidence": "Guided distinction followed by correct explanation.",
+        "source_instructional_action": "Guide identification of payload bits versus transmitted redundancy that is added for checking, then explicitly distinguish the two.",
+        "critical_checks": [
+          "Learner is asked to distinguish original payload from extra position.",
+          "After reply, explains extra checking information and symbolic p."
+        ],
+        "review_goal": "Review actual Tutor delivery against the verified facts, approved Tutor goal and existing completion requirements; never require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Ask the learner to identify original payload versus the extra symbolic checking position.",
+        "verified_fact_keys": [
+          "payload",
+          "symbolic_p",
+          "redundancy"
+        ],
+        "avoid": "Do not supply the payload-versus-redundancy answer before the question; p is a placeholder.",
+        "critical_checks": [
+          "Learner is asked to distinguish original payload from extra position.",
+          "After reply, explains extra checking information and symbolic p."
+        ],
+        "target_words": 32,
+        "first_guided_fact_keys": [
+          "diagram_only"
+        ],
+        "guided_question": "Look at `10110 | p`. Which part is the original data, and which is the added position?"
+      },
+      "guided_question": "Look at `10110 | p`. Which part is the original data, and which is the added position?",
+      "hint_1": "Think back to the bit sequence we were transmitting before introducing extra checking information.",
+      "hint_2": "Compare the five-bit sequence from our earlier transmission example with the six positions shown here. What has been added?",
+      "stage_word_caps": {
+        "question": 30,
+        "hint_1": 20,
+        "hint_2": 30,
+        "final_explanation": 45
+      },
+      "visual_delivery": {
+        "prompt": "10110 | p with numbered neutral cells and divider; no payload/checking role labels or differential coloring.",
+        "complete": "Label payload versus added checking position; p is symbolic."
+      },
+      "learner_visible_visual_context": {
+        "prompt": "Look at these six positions: positions 1–6 display 10110 | p, with a divider before the sixth position. No Original data or Extra bit labels are displayed.",
+        "complete": "Original data and the extra bit: 10110 | p. Original data labels first five positions; Extra bit labels separated green sixth position. p marks the added bit; its actual value has not been chosen yet."
+      }
+    },
+    {
+      "move_id": "C1.3-P2-M03",
+      "pedagogy": "P2",
+      "learner_response_policy": "guided",
+      "visual_mode": null,
+      "visual_component": null,
+      "required_content_refs": [
+        "C1.3.O03"
+      ],
+      "tutor_goal": "Introduce the parity bit as one extra checking bit, then ask the stored question without explaining the full relationship first. In FINAL explain why its value must depend on original data: an unrelated bit gives no defined relationship to check. Recognizing that it cannot meaningfully help is sufficient.",
+      "normal_delivery_word_cap": null,
+      "judge_requirements": {
+        "completion_evidence": "Correct relationship given regardless of learner answer.",
+        "source_instructional_action": "Introduce a parity bit as one extra checking bit and guide why its value must depend on the original payload; state the relation even if the learner cannot infer it.",
+        "critical_checks": [
+          "Question engages data dependence.",
+          "After reply, parity bit is defined as one data-dependent checking bit."
+        ],
+        "review_goal": "Review actual Tutor delivery against the verified facts, approved Tutor goal and existing completion requirements; never require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Introduce the parity bit briefly and guide why it needs to depend on the original data.",
+        "verified_fact_keys": [
+          "parity_definition",
+          "data_dependence"
+        ],
+        "avoid": "Do not reveal the complete data-dependence explanation before the reply; do not calculate p.",
+        "critical_checks": [
+          "Question engages data dependence.",
+          "After reply, parity bit is defined as one data-dependent checking bit."
+        ],
+        "target_words": 32,
+        "first_guided_fact_keys": [
+          "parity_bit_intro"
+        ],
+        "guided_question": "If the extra checking bit had nothing to do with the original data, how could it help us check that data?"
+      },
+      "guided_question": "If the extra checking bit had nothing to do with the original data, how could it help us check that data?",
+      "hint_1": "Consider what an unrelated extra bit could tell the receiver about the original data.",
+      "hint_2": "Imagine the original data changes, but the extra bit has no relationship to it. What information would that bit provide about the change?",
+      "stage_word_caps": {
+        "question": 40,
+        "hint_1": 25,
+        "hint_2": 30,
+        "final_explanation": 45
+      }
+    },
+    {
+      "move_id": "C1.3-P2-M04",
+      "pedagogy": "P2",
+      "learner_response_policy": "guided",
+      "visual_mode": null,
+      "visual_component": null,
+      "required_content_refs": [
+        "C1.3.O04"
+      ],
+      "tutor_goal": "Ask the stored question. In FINAL explain why arbitrary selection may violate the expected rule even without corruption. Use an agreed data-dependent rule. A random choice may satisfy the rule by coincidence; do not claim it always fails.",
+      "normal_delivery_word_cap": null,
+      "judge_requirements": {
+        "completion_evidence": "Nonarbitrariness and shared-rule reasoning explained.",
+        "source_instructional_action": "Guide why choosing the extra bit arbitrarily would not establish a shared checking rule; clarify that an agreed rule determines the parity bit.",
+        "critical_checks": [
+          "Contrasts random choice with a shared data-dependent rule after learner reply."
+        ],
+        "review_goal": "Review actual Tutor delivery against the verified facts, approved Tutor goal and existing completion requirements; never require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Ask what goes wrong with an arbitrary choice when sender and receiver must agree.",
+        "verified_fact_keys": [
+          "nonarbitrary",
+          "shared_rule"
+        ],
+        "avoid": "No binary parity calculation; no follow-up quiz.",
+        "critical_checks": [
+          "Contrasts random choice with a shared data-dependent rule after learner reply."
+        ],
+        "target_words": 32,
+        "first_guided_fact_keys": [
+          "symbolic_p"
+        ],
+        "guided_question": "What could go wrong if the sender picks the extra bit randomly but the receiver expects an agreed rule?"
+      },
+      "guided_question": "What could go wrong if the sender picks the extra bit randomly but the receiver expects an agreed rule?",
+      "hint_1": "Think about how the receiver decides whether the received information satisfies its checking rule.",
+      "hint_2": "Even if nothing changed during transmission, would a randomly chosen extra bit necessarily satisfy the receiver’s rule?",
+      "stage_word_caps": {
+        "question": 30,
+        "hint_1": 25,
+        "hint_2": 30,
+        "final_explanation": 45
+      }
+    },
+    {
+      "move_id": "C1.3-P2-M05",
+      "pedagogy": "P2",
+      "learner_response_policy": "explain",
+      "visual_mode": null,
+      "visual_component": null,
+      "required_content_refs": [
+        "C1.3.O04",
+        "C1.3.O05"
+      ],
+      "tutor_goal": "Directly consolidate redundancy, the parity-bit definition, data dependence, nonarbitrary selection and the shared sender/receiver convention. No concrete calculation or new question.",
+      "normal_delivery_word_cap": 45,
+      "judge_requirements": {
+        "completion_evidence": "Five requirements consolidated; no premature calculation.",
+        "source_instructional_action": "Consolidate that both sender and receiver must agree on and use the same checking convention; do not ask for parity-bit computation before C1.4.",
+        "critical_checks": [
+          "Data dependence and shared rule are explicit without assigning 0 or 1 to p."
+        ],
+        "review_goal": "Review actual Tutor delivery against the verified facts, approved Tutor goal and existing completion requirements; never require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Conclude that both sides use one agreed rule to select and check the extra bit.",
+        "verified_fact_keys": [
+          "checking_purpose",
+          "parity_definition",
+          "data_dependence",
+          "shared_rule"
+        ],
+        "avoid": "No repetition of all previous questions, no p calculation.",
+        "critical_checks": [
+          "Data dependence and shared rule are explicit without assigning 0 or 1 to p."
+        ],
+        "target_words": 32
+      }
+    },
+    {
+      "move_id": "C1.3-P3-M01",
+      "pedagogy": "P3",
+      "learner_response_policy": "compare",
+      "visual_mode": "payload_contrast",
+      "visual_component": "checking",
+      "required_content_refs": [
+        "C1.3.O01",
+        "C1.3.O02",
+        "C1.3.O03"
+      ],
+      "tutor_goal": "Compare 10110 alone with the same payload plus symbolic p. Explain the unchanged payload and added checking information for a receiver lacking the original. Define redundancy and the data-dependent parity bit; no concrete p value.",
+      "normal_delivery_word_cap": 50,
+      "judge_requirements": {
+        "completion_evidence": "Matched cases and distinction between payload and added information explained.",
+        "source_instructional_action": "Contrast a payload alone with the same payload plus a separately labeled extra transmitted parity-bit position; explain that redundancy is checking information and the parity-bit value depends on the payload.",
+        "critical_checks": [
+          "Payload alone versus payload with extra p position are contrasted.",
+          "p has no calculated numerical value here."
+        ],
+        "review_goal": "Review actual Tutor delivery against the verified facts, approved Tutor goal and existing completion requirements; never require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Compare the original payload alone with the same payload plus a symbolic checking position.",
+        "verified_fact_keys": [
+          "payload",
+          "symbolic_p",
+          "redundancy",
+          "parity_definition"
+        ],
+        "avoid": "",
+        "critical_checks": [
+          "Payload alone versus payload with extra p position are contrasted.",
+          "p has no calculated numerical value here."
+        ],
+        "target_words": 32
+      },
+      "visual_delivery": {
+        "prompt": null,
+        "complete": "Aligned payload-only 10110 and same payload plus symbolic p; distinguish added checking position."
+      },
+      "learner_visible_visual_context": {
+        "prompt": null,
+        "complete": "Data with and without an extra bit: upper panel Original data alone displays 10110; lower panel With an extra bit displays 10110 | p, first five positions labelled Original data, separated green sixth labelled Extra bit. p marks the added bit; its actual value has not been chosen yet."
+      }
+    },
+    {
+      "move_id": "C1.3-P3-M02",
+      "pedagogy": "P3",
+      "learner_response_policy": "compare",
+      "visual_mode": null,
+      "visual_component": null,
+      "required_content_refs": [
+        "C1.3.O03",
+        "C1.3.O04"
+      ],
+      "tutor_goal": "Contrast an arbitrary extra bit with one determined from the payload by a shared rule. Both add a bit, but only rule-based selection reliably establishes the relationship the receiver checks. No assigned values.",
+      "normal_delivery_word_cap": 40,
+      "judge_requirements": {
+        "completion_evidence": "Rule-determined versus arbitrary choice distinguished.",
+        "source_instructional_action": "Compare a claimed random check-bit choice with a choice governed by an agreed data-dependent checking rule; show why only the latter supplies a meaningful common convention.",
+        "critical_checks": [
+          "Only data-dependent agreed rule has meaningful checking purpose.",
+          "No concrete p value."
+        ],
+        "review_goal": "Review actual Tutor delivery against the verified facts, approved Tutor goal and existing completion requirements; never require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Contrast an arbitrary extra bit with one chosen from the payload using a shared rule.",
+        "verified_fact_keys": [
+          "nonarbitrary",
+          "data_dependence",
+          "shared_rule"
+        ],
+        "avoid": "",
+        "critical_checks": [
+          "Only data-dependent agreed rule has meaningful checking purpose.",
+          "No concrete p value."
+        ],
+        "target_words": 32
+      }
+    },
+    {
+      "move_id": "C1.3-P3-M03",
+      "pedagogy": "P3",
+      "learner_response_policy": "compare",
+      "visual_mode": null,
+      "visual_component": null,
+      "required_content_refs": [
+        "C1.3.O02",
+        "C1.3.O04",
+        "C1.3.O05"
+      ],
+      "tutor_goal": "Compare both systems using the same rule against different rules. Explain that mismatched rules can make valid transmissions appear incorrect. Keep the comparison conceptual.",
+      "normal_delivery_word_cap": 40,
+      "judge_requirements": {
+        "completion_evidence": "Need for consistent convention established.",
+        "source_instructional_action": "Highlight why sender and receiver must share the rule and how this additional information differs from the original payload.",
+        "critical_checks": [
+          "Explains the checking consequence of mismatched conventions."
+        ],
+        "review_goal": "Review actual Tutor delivery against the verified facts, approved Tutor goal and existing completion requirements; never require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Compare sender/receiver using the same rule against using different rules.",
+        "verified_fact_keys": [
+          "shared_rule",
+          "redundancy"
+        ],
+        "avoid": "",
+        "critical_checks": [
+          "Explains the checking consequence of mismatched conventions."
+        ],
+        "target_words": 32
+      }
+    },
+    {
+      "move_id": "C1.3-P3-M04",
+      "pedagogy": "P3",
+      "learner_response_policy": "explain",
+      "visual_mode": null,
+      "visual_component": null,
+      "required_content_refs": [
+        "C1.3.O01",
+        "C1.3.O03",
+        "C1.3.O04",
+        "C1.3.O05"
+      ],
+      "tutor_goal": "Draw the conclusion from the contrasts: merely adding a bit is insufficient; useful parity redundancy requires a data-dependent agreed rule used by both sides. No numerical calculation.",
+      "normal_delivery_word_cap": 45,
+      "judge_requirements": {
+        "completion_evidence": "Full conceptual inference without parity computation.",
+        "source_instructional_action": "Consolidate the purpose of redundancy, the data-dependent parity-bit definition and the agreed-rule requirement, without calculating a particular even/odd check bit yet.",
+        "critical_checks": [
+          "Summarizes extra checking bit and agreed rule, with no early calculation."
+        ],
+        "review_goal": "Review actual Tutor delivery against the verified facts, approved Tutor goal and existing completion requirements; never require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Briefly synthesize redundancy, data dependence and shared-rule agreement.",
+        "verified_fact_keys": [
+          "checking_purpose",
+          "parity_definition",
+          "data_dependence",
+          "shared_rule"
+        ],
+        "avoid": "No invented even/odd example or numerical p.",
+        "critical_checks": [
+          "Summarizes extra checking bit and agreed rule, with no early calculation."
+        ],
+        "target_words": 32
+      }
+    },
+    {
+      "move_id": "C1.4-P1-M01",
+      "pedagogy": "P1",
+      "learner_response_policy": "model",
+      "visual_mode": null,
+      "visual_component": null,
+      "required_content_refs": [
+        "C1.4.O01",
+        "C1.4.O02"
+      ],
+      "tutor_goal": "Define even and odd parity by the count of ones in the complete transmitted sequence including the appended parity bit. Save the calculation for the next move.",
+      "normal_delivery_word_cap": 40,
+      "judge_requirements": {
+        "completion_evidence": "Both full-frame conventions accurately stated.",
+        "source_instructional_action": "State the EVEN and ODD conventions explicitly: the full transmitted frame, including its parity bit, must have respectively an even or odd count of 1s.",
+        "critical_checks": [
+          "Both rules count the appended parity bit."
+        ],
+        "review_goal": "Review actual Tutor delivery against the verified facts, approved Tutor goal and existing completion requirements; never require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "State both parity conventions based on the count of ones in the complete frame, including parity bit.",
+        "verified_fact_keys": [
+          "even_rule",
+          "odd_rule"
+        ],
+        "avoid": "",
+        "critical_checks": [
+          "Both rules count the appended parity bit."
+        ],
+        "target_words": 32
+      }
+    },
+    {
+      "move_id": "C1.4-P1-M02",
+      "pedagogy": "P1",
+      "learner_response_policy": "model",
+      "visual_mode": "sender_both",
+      "visual_component": "parity",
+      "required_content_refs": [
+        "C1.4.O01",
+        "C1.4.O02",
+        "C1.4.O03"
+      ],
+      "tutor_goal": "Model the same payload 10110 with three ones: append 1 for even parity, 101101 with four ones; append 0 for odd parity, 101100 with three ones. Explain each choice using the complete count.",
+      "normal_delivery_word_cap": 60,
+      "judge_requirements": {
+        "completion_evidence": "Both sender calculations and complete-frame counts demonstrated.",
+        "source_instructional_action": "Work sender calculations for the SAME short payload under both conventions: count original 1s, select and append the correct check bit, and verify each complete frame.",
+        "critical_checks": [
+          "Even appends 1 to 10110 giving 101101 (4 ones).",
+          "Odd appends 0 giving 101100 (3 ones)."
+        ],
+        "review_goal": "Review actual Tutor delivery against the verified facts, approved Tutor goal and existing completion requirements; never require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Work even and odd sender constructions from the same payload, checking the complete-frame counts.",
+        "verified_fact_keys": [
+          "payload_count",
+          "even_sender",
+          "odd_sender"
+        ],
+        "avoid": "",
+        "critical_checks": [
+          "Even appends 1 to 10110 giving 101101 (4 ones).",
+          "Odd appends 0 giving 101100 (3 ones)."
+        ],
+        "target_words": 32
+      },
+      "visual_delivery": {
+        "prompt": null,
+        "complete": "Both sender constructions from 10110 with 3 ones; even append 1, 101101 with 4; odd append 0, 101100 with 3."
+      },
+      "learner_visible_visual_context": {
+        "prompt": null,
+        "complete": "Choosing the parity bit: Original data 10110, 3 ones. Even parity panel 101101, 3 + 1 = 4 ones, Rule satisfied. Odd parity panel 101100, 3 + 0 = 3 ones, Rule satisfied. Last green cell labelled Parity bit in both."
+      }
+    },
+    {
+      "move_id": "C1.4-P1-M03",
+      "pedagogy": "P1",
+      "learner_response_policy": "model",
+      "visual_mode": "receiver_examples",
+      "visual_component": "parity",
+      "required_content_refs": [
+        "C1.4.O04"
+      ],
+      "tutor_goal": "Model receiver verification on all received bits including the parity bit. Even 101101 has four ones and passes; even 100101 has three and fails; odd 101100 has three and passes. Do not imply access to the clean original.",
+      "normal_delivery_word_cap": 60,
+      "judge_requirements": {
+        "completion_evidence": "Complete receiver checks under both conventions including parity position.",
+        "source_instructional_action": "Work a receiver check using full received bit sequences including the check bit, showing a passing and a failing instance under the specified convention.",
+        "critical_checks": [
+          "Counts all received bits including parity bit.",
+          "Even 101101 passes and 100101 fails; odd 101100 passes."
+        ],
+        "review_goal": "Review actual Tutor delivery against the verified facts, approved Tutor goal and existing completion requirements; never require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Work full-frame receiver pass and fail checks for even parity, then briefly confirm the odd example.",
+        "verified_fact_keys": [
+          "even_rule",
+          "odd_rule",
+          "even_receive_pass",
+          "even_receive_fail",
+          "odd_receive_pass"
+        ],
+        "avoid": "",
+        "critical_checks": [
+          "Counts all received bits including parity bit.",
+          "Even 101101 passes and 100101 fails; odd 101100 passes."
+        ],
+        "target_words": 32
+      },
+      "visual_delivery": {
+        "prompt": null,
+        "complete": "Receiver-only examples: even 101101 (4, PASS), even 100101 (3, FAIL), odd 101100 (3, PASS). Distinguish parity position; no known changed-position highlight."
+      },
+      "learner_visible_visual_context": {
+        "prompt": null,
+        "complete": "Checking received bits: top Even parity 101101, 4 ones, PASS; middle Even parity 100101, 3 ones, FAIL; bottom Odd parity 101100, 3 ones, PASS. Last green cell labelled Parity bit in all. Caption: Count all received 1s, including the parity bit."
+      }
+    },
+    {
+      "move_id": "C1.4-P1-M04",
+      "pedagogy": "P1",
+      "learner_response_policy": "model",
+      "visual_mode": null,
+      "visual_component": null,
+      "required_content_refs": [
+        "C1.4.O05",
+        "C1.4.O06"
+      ],
+      "tutor_goal": "Interpret FAIL as a violated agreed rule, and PASS as satisfaction of the rule, not proof of no corruption. Distinguish detecting, locating and correcting errors. Do not teach the C2 flip-count theorem.",
+      "normal_delivery_word_cap": 50,
+      "judge_requirements": {
+        "completion_evidence": "Correct bounded interpretations and three actions distinguished.",
+        "source_instructional_action": "Explain fail as detected violation and pass as satisfied rule rather than proof of an uncorrupted message; distinguish detecting, locating and correcting without teaching C2 multi-flip laws.",
+        "critical_checks": [
+          "Pass is not proof of no corruption.",
+          "Detection is different from locating or correcting."
+        ],
+        "review_goal": "Review actual Tutor delivery against the verified facts, approved Tutor goal and existing completion requirements; never require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Explain what pass and fail mean and distinguish detecting, locating and correcting.",
+        "verified_fact_keys": [
+          "pass_meaning",
+          "fail_meaning",
+          "three_actions"
+        ],
+        "avoid": "No C2 theorem on odd/even numbers of flips.",
+        "critical_checks": [
+          "Pass is not proof of no corruption.",
+          "Detection is different from locating or correcting."
+        ],
+        "target_words": 32
+      }
+    },
+    {
+      "move_id": "C1.4-P2-M01",
+      "pedagogy": "P2",
+      "learner_response_policy": "explain",
+      "visual_mode": null,
+      "visual_component": null,
+      "required_content_refs": [
+        "C1.4.O01",
+        "C1.4.O02"
+      ],
+      "tutor_goal": "Directly explain both even and odd parity rules for the complete transmitted sequence including the parity bit, before any guided calculation.",
+      "normal_delivery_word_cap": 40,
+      "judge_requirements": {
+        "completion_evidence": "Both definitions including parity bit delivered.",
+        "source_instructional_action": "Supply the even- and odd-parity definitions on the COMPLETE transmitted frame, explicitly including the parity bit before asking the learner to calculate.",
+        "critical_checks": [
+          "Definitions refer to all bits including parity bit."
+        ],
+        "review_goal": "Review actual Tutor delivery against the verified facts, approved Tutor goal and existing completion requirements; never require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Supply even and odd whole-frame rules directly before asking for calculations.",
+        "verified_fact_keys": [
+          "even_rule",
+          "odd_rule"
+        ],
+        "avoid": "No quiz until the guided sender move.",
+        "critical_checks": [
+          "Definitions refer to all bits including parity bit."
+        ],
+        "target_words": 32
+      }
+    },
+    {
+      "move_id": "C1.4-P2-M02",
+      "pedagogy": "P2",
+      "learner_response_policy": "guided",
+      "visual_mode": "sender_even_prompt",
+      "visual_component": "parity",
+      "required_content_refs": [
+        "C1.4.O01",
+        "C1.4.O03"
+      ],
+      "tutor_goal": "Ask the stored even-parity question. In FINAL explain that appending 1 produces 101101 with four ones. Accept a correct bit alone, unless the learner explicitly gives contradictory reasoning.",
+      "normal_delivery_word_cap": null,
+      "judge_requirements": {
+        "completion_evidence": "Correct verified even construction after meaningful guided interaction.",
+        "source_instructional_action": "Guide a sender through counting data 1s and selecting/appending an EVEN check bit; use a hint then reveal a checked answer if necessary.",
+        "critical_checks": [
+          "Guided question precedes even parity-bit reveal.",
+          "After reply, checks 101101 with four ones."
+        ],
+        "review_goal": "Review actual Tutor delivery against the verified facts, approved Tutor goal and existing completion requirements; never require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Guide the sender through adding the correct even-parity bit to the fixed payload.",
+        "verified_fact_keys": [
+          "even_rule",
+          "payload_count",
+          "even_sender"
+        ],
+        "avoid": "Do not show the appended even bit or finished frame before the answer.",
+        "critical_checks": [
+          "Guided question precedes even parity-bit reveal.",
+          "After reply, checks 101101 with four ones."
+        ],
+        "target_words": 32,
+        "first_guided_fact_keys": [
+          "even_rule",
+          "payload_count"
+        ],
+        "guided_question": "The data `10110` has three `1`s. For even parity, should we add `0` or `1`?"
+      },
+      "guided_question": "The data `10110` has three `1`s. For even parity, should we add `0` or `1`?",
+      "hint_1": "Remember that the even-parity rule applies to the number of 1s in all six positions.",
+      "hint_2": "Adding 0 leaves the count unchanged; adding 1 increases it by one. Which choice makes the total even?",
+      "stage_word_caps": {
+        "question": 35,
+        "hint_1": 25,
+        "hint_2": 30,
+        "final_explanation": 40
+      },
+      "visual_delivery": {
+        "prompt": "10110, 3 ones, unknown last parity bit, even rule; no completed frame/result.",
+        "complete": "Reveal 101101, appended 1, 4 ones, rule satisfied."
+      },
+      "learner_visible_visual_context": {
+        "prompt": "Choose the bit for even parity: Even parity panel displays 10110 followed by a separated green ? cell labelled Parity bit. Caption: Original data contains 3 1s. No complete count or result.",
+        "complete": "Adding a bit for even parity: Even parity panel displays 101101, separated green last cell labelled Parity bit, 3 + 1 = 4 ones, Rule satisfied."
+      }
+    },
+    {
+      "move_id": "C1.4-P2-M03",
+      "pedagogy": "P2",
+      "learner_response_policy": "guided",
+      "visual_mode": "sender_odd_prompt",
+      "visual_component": "parity",
+      "required_content_refs": [
+        "C1.4.O02",
+        "C1.4.O03"
+      ],
+      "tutor_goal": "Ask the stored odd-parity question. In FINAL explain that three ones already satisfy odd parity, so append 0 to obtain 101100 with three ones. Briefly contrast even construction. Accept a correct bit alone unless reasoning is explicitly contradictory.",
+      "normal_delivery_word_cap": null,
+      "judge_requirements": {
+        "completion_evidence": "Correct verified odd construction after meaningful guided interaction.",
+        "source_instructional_action": "Guide the same operation under ODD parity, comparing the target number-of-1s condition; supply a verified completed frame if the learner cannot derive it.",
+        "critical_checks": [
+          "Learner gets one odd-parity construction question.",
+          "After reply, checks 101100 with three ones."
+        ],
+        "review_goal": "Review actual Tutor delivery against the verified facts, approved Tutor goal and existing completion requirements; never require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Guide odd parity for the same payload and briefly compare the rule.",
+        "verified_fact_keys": [
+          "odd_rule",
+          "payload_count",
+          "odd_sender"
+        ],
+        "avoid": "Do not show the odd parity bit or finished frame before the reply.",
+        "critical_checks": [
+          "Learner gets one odd-parity construction question.",
+          "After reply, checks 101100 with three ones."
+        ],
+        "target_words": 32,
+        "first_guided_fact_keys": [
+          "odd_rule",
+          "payload_count"
+        ],
+        "guided_question": "For the same `10110`, what bit should we add so the whole frame has an odd number of `1`s?"
+      },
+      "guided_question": "For the same `10110`, what bit should we add so the whole frame has an odd number of `1`s?",
+      "hint_1": "Start by counting the 1s already present in the original payload.",
+      "hint_2": "Consider the total count if you append 0 and if you append 1. Which total satisfies odd parity?",
+      "stage_word_caps": {
+        "question": 35,
+        "hint_1": 20,
+        "hint_2": 30,
+        "final_explanation": 45
+      },
+      "visual_delivery": {
+        "prompt": "10110 and unknown parity bit, odd rule; no completed frame/result.",
+        "complete": "Reveal 101100, appended 0, 3 ones, rule satisfied."
+      },
+      "learner_visible_visual_context": {
+        "prompt": "Choose the bit for odd parity: Odd parity panel displays 10110 followed by a separated green ? cell labelled Parity bit. No count or result is displayed.",
+        "complete": "Adding a bit for odd parity: Odd parity panel displays 101100, separated green last cell labelled Parity bit, 3 + 0 = 3 ones, Rule satisfied."
+      }
+    },
+    {
+      "move_id": "C1.4-P2-M04",
+      "pedagogy": "P2",
+      "learner_response_policy": "guided",
+      "visual_mode": "receiver_prompt",
+      "visual_component": "parity",
+      "required_content_refs": [
+        "C1.4.O04"
+      ],
+      "tutor_goal": "Ask the stored receiver question for 100101 under even parity. In FINAL count all bits including the last bit: three ones, FAIL. Compare even 101101 with four ones, PASS; odd 101100 with three ones, PASS. Do not ask another required question. Correct PASS/FAIL alone is sufficient unless explicit reasoning contradicts it.",
+      "normal_delivery_word_cap": null,
+      "judge_requirements": {
+        "completion_evidence": "Receiver checks include parity bit, correct results and one concise odd check.",
+        "source_instructional_action": "Guide receiver verification by counting every received bit including the parity bit, and explicitly establish the pass/fail outcome for a verified received frame.",
+        "critical_checks": [
+          "Explains even 100101 fails and 101101 passes; odd 101100 passes.",
+          "Counts parity-bit position too."
+        ],
+        "review_goal": "Review actual Tutor delivery against the verified facts, approved Tutor goal and existing completion requirements; never require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Guide a receiver to classify the even-rule check for a complete received frame, then give brief pass/odd comparisons.",
+        "verified_fact_keys": [
+          "even_rule",
+          "odd_rule",
+          "even_receive_pass",
+          "even_receive_fail",
+          "odd_receive_pass"
+        ],
+        "avoid": "Do not reveal FAIL before learner replies; avoid a second full question cycle for odd parity.",
+        "critical_checks": [
+          "Explains even 100101 fails and 101101 passes; odd 101100 passes.",
+          "Counts parity-bit position too."
+        ],
+        "target_words": 32,
+        "first_guided_fact_keys": [
+          "even_rule",
+          "received_check_bits"
+        ],
+        "guided_question": "Under even parity, does received `100101` pass or fail? Count its `1`s, including the last bit."
+      },
+      "guided_question": "Under even parity, does received `100101` pass or fail? Count its `1`s, including the last bit.",
+      "hint_1": "Count every 1 in the received sequence, including the last bit.",
+      "hint_2": "Is your total number of 1s even or odd? Compare that with the agreed rule.",
+      "stage_word_caps": {
+        "question": 35,
+        "hint_1": 25,
+        "hint_2": 25,
+        "final_explanation": 65
+      },
+      "visual_delivery": {
+        "prompt": "Actual received 100101, even rule, last bit identified; no count or outcome or comparison examples.",
+        "complete": "100101 (3, FAIL) under even; comparison even 101101 (4, PASS), odd 101100 (3, PASS). No actual-error-location assertion."
+      },
+      "learner_visible_visual_context": {
+        "prompt": "Check the received bits: Received bits · Even parity displays 100101, last green cell labelled Parity bit. Caption: Count all received 1s, including the parity bit. No count, outcome or comparison panel is displayed.",
+        "complete": "Checking received bits: first Even parity 100101, 3 ones, FAIL. Under Compare with these received sequences: Even parity 101101, 4 ones, PASS; Odd parity 101100, 3 ones, PASS. Last green cell labelled Parity bit in all."
+      }
+    },
+    {
+      "move_id": "C1.4-P2-M05",
+      "pedagogy": "P2",
+      "learner_response_policy": "explain",
+      "visual_mode": null,
+      "visual_component": null,
+      "required_content_refs": [
+        "C1.4.O05",
+        "C1.4.O06"
+      ],
+      "tutor_goal": "Directly explain bounded meanings of PASS and FAIL and distinguish detection, localization and correction. No flip-count theorem or further question.",
+      "normal_delivery_word_cap": 50,
+      "judge_requirements": {
+        "completion_evidence": "Bounded interpretation and three actions correctly distinguished.",
+        "source_instructional_action": "Consolidate what passing and failing checks mean (pass is not proof of no error) and distinguish detecting, locating and correcting, without teaching C2 flip-count laws.",
+        "critical_checks": [
+          "Pass does not guarantee no error.",
+          "Detection, location and correction are distinct."
+        ],
+        "review_goal": "Review actual Tutor delivery against the verified facts, approved Tutor goal and existing completion requirements; never require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Explain what pass/fail can and cannot show; distinguish detecting, locating and correcting.",
+        "verified_fact_keys": [
+          "pass_meaning",
+          "fail_meaning",
+          "three_actions"
+        ],
+        "avoid": "No mastery check or C2 flip-count theorem.",
+        "critical_checks": [
+          "Pass does not guarantee no error.",
+          "Detection, location and correction are distinct."
+        ],
+        "target_words": 32
+      }
+    },
+    {
+      "move_id": "C1.4-P3-M01",
+      "pedagogy": "P3",
+      "learner_response_policy": "compare",
+      "visual_mode": null,
+      "visual_component": null,
+      "required_content_refs": [
+        "C1.4.O01",
+        "C1.4.O02"
+      ],
+      "tutor_goal": "Introduce both complete-sequence rules for the same payload 10110. Contrast required even and odd counts including the parity bit. Save appended values and completed sequences for M02.",
+      "normal_delivery_word_cap": 40,
+      "judge_requirements": {
+        "completion_evidence": "Matched sender inputs and both conventions established.",
+        "source_instructional_action": "Present matched sender cases using the same original data under clearly stated EVEN and ODD conventions, both requiring the whole frame including the parity position to meet their respective count rules.",
+        "critical_checks": [
+          "States both complete-frame rules and identical payload."
+        ],
+        "review_goal": "Review actual Tutor delivery against the verified facts, approved Tutor goal and existing completion requirements; never require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Introduce even and odd whole-frame rules using the same original payload as the shared comparison.",
+        "verified_fact_keys": [
+          "even_rule",
+          "odd_rule",
+          "payload_bits"
+        ],
+        "avoid": "Save append-bit calculations and completed frames for next comparison.",
+        "critical_checks": [
+          "States both complete-frame rules and identical payload."
+        ],
+        "target_words": 32
+      },
+      "pilot_visual_override": {
+        "original": {
+          "component": "parity",
+          "mode": "sender_both"
+        },
+        "approved": null,
+        "reason": "Approved C1.4 P3 timing: keep construction results in M02, not M01; locked contract unchanged."
+      }
+    },
+    {
+      "move_id": "C1.4-P3-M02",
+      "pedagogy": "P3",
+      "learner_response_policy": "compare",
+      "visual_mode": "sender_both",
+      "visual_component": "parity",
+      "required_content_refs": [
+        "C1.4.O01",
+        "C1.4.O02",
+        "C1.4.O03"
+      ],
+      "tutor_goal": "Compare the same payload 10110 and its three ones under both conventions: append 1 for 101101 with four ones, append 0 for 101100 with three ones. Explain invariant payload and different rule, appended value and count.",
+      "normal_delivery_word_cap": 55,
+      "judge_requirements": {
+        "completion_evidence": "Both sender calculations and role of convention distinguished.",
+        "source_instructional_action": "Compare the two checked sender constructions explicitly: count payload 1s, determine and append each different check bit as required, and verify both complete frames.",
+        "critical_checks": [
+          "Contrasts append-1 even frame with append-0 odd frame and correct counts."
+        ],
+        "review_goal": "Review actual Tutor delivery against the verified facts, approved Tutor goal and existing completion requirements; never require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Compare both checked sender constructions for that same payload.",
+        "verified_fact_keys": [
+          "payload_count",
+          "even_sender",
+          "odd_sender"
+        ],
+        "avoid": "",
+        "critical_checks": [
+          "Contrasts append-1 even frame with append-0 odd frame and correct counts."
+        ],
+        "target_words": 32
+      },
+      "visual_delivery": {
+        "prompt": null,
+        "complete": "Compare both sender constructions; same 10110, different rules, appended bits and complete ones counts."
+      },
+      "pilot_visual_override": {
+        "original": null,
+        "approved": {
+          "component": "parity",
+          "mode": "sender_both"
+        },
+        "reason": "Approved C1.4 P3 timing: keep construction results in M02, not M01; locked contract unchanged."
+      },
+      "learner_visible_visual_context": {
+        "prompt": null,
+        "complete": "Same data, different parity rules: Original data 10110, 3 ones. Even parity 101101, 3 + 1 = 4 ones, Rule satisfied; Odd parity 101100, 3 + 0 = 3 ones, Rule satisfied. Last green cell labelled Parity bit in both. Caption: Same original data. Different rule and parity bit."
+      }
+    },
+    {
+      "move_id": "C1.4-P3-M03",
+      "pedagogy": "P3",
+      "learner_response_policy": "compare",
+      "visual_mode": "receiver_examples",
+      "visual_component": "parity",
+      "required_content_refs": [
+        "C1.4.O04",
+        "C1.4.O05"
+      ],
+      "tutor_goal": "Contrast even received 101101, four ones PASS, with 100101, three ones FAIL. Include the last bit in counting; briefly confirm odd 101100, three ones PASS. Explain that PASS does not prove no corruption. Receiver has no clean original.",
+      "normal_delivery_word_cap": 65,
+      "judge_requirements": {
+        "completion_evidence": "Matched receiver outcomes and correct interpretations explained.",
+        "source_instructional_action": "Contrast complete received frames that pass versus fail their stated rule, recounting 1s INCLUDING the received parity bit and noting why a pass does not prove error-free receipt.",
+        "critical_checks": [
+          "Full-frame even pass/fail results correct.",
+          "Pass does not prove no corruption."
+        ],
+        "review_goal": "Review actual Tutor delivery against the verified facts, approved Tutor goal and existing completion requirements; never require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Contrast full received frames passing and failing the agreed rule, noting what a pass does not prove.",
+        "verified_fact_keys": [
+          "even_rule",
+          "odd_rule",
+          "even_receive_pass",
+          "even_receive_fail",
+          "odd_receive_pass",
+          "pass_meaning"
+        ],
+        "avoid": "",
+        "critical_checks": [
+          "Full-frame even pass/fail results correct.",
+          "Pass does not prove no corruption."
+        ],
+        "target_words": 32
+      },
+      "visual_delivery": {
+        "prompt": null,
+        "complete": "Contrast even 101101 (4, PASS) and 100101 (3, FAIL); confirm odd 101100 (3, PASS). Receiver-only; PASS does not prove no corruption."
+      },
+      "learner_visible_visual_context": {
+        "prompt": null,
+        "complete": "Passing and failing parity checks: top Even parity 101101, 4 ones, PASS; middle Even parity 100101, 3 ones, FAIL; bottom Odd parity 101100, 3 ones, PASS. Last green cell labelled Parity bit in all. Caption: Count all received 1s, including the parity bit. A pass means the rule is satisfied, not that transmission was certainly unchanged."
+      }
+    },
+    {
+      "move_id": "C1.4-P3-M04",
+      "pedagogy": "P3",
+      "learner_response_policy": "explain",
+      "visual_mode": null,
+      "visual_component": null,
+      "required_content_refs": [
+        "C1.4.O05",
+        "C1.4.O06"
+      ],
+      "tutor_goal": "Synthesize from the contrasts: sender chooses a parity bit and receiver checks the complete received sequence under the same rule. Distinguish detecting a violation from locating and correcting errors. Stay within C1.",
+      "normal_delivery_word_cap": 55,
+      "judge_requirements": {
+        "completion_evidence": "Both sides, three actions, and C2 boundary respected.",
+        "source_instructional_action": "Explain the matched sender/receiver mechanism and distinguish detection from location and correction; do not introduce C2 multi-flip detection theorems.",
+        "critical_checks": [
+          "Both sides use agreed convention.",
+          "Three operations distinguished; no bit-flip count theorem."
+        ],
+        "review_goal": "Review actual Tutor delivery against the verified facts, approved Tutor goal and existing completion requirements; never require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Summarize how sender and receiver use the shared parity rule and how detection differs from location/correction.",
+        "verified_fact_keys": [
+          "even_rule",
+          "odd_rule",
+          "pass_meaning",
+          "fail_meaning",
+          "three_actions"
+        ],
+        "avoid": "Do not introduce C2 multi-flip theorem.",
+        "critical_checks": [
+          "Both sides use agreed convention.",
+          "Three operations distinguished; no bit-flip count theorem."
+        ],
+        "target_words": 32
+      }
+    }
+  ]
+}

@@ -40,9 +40,8 @@ def test_delivery_state_is_owned_by_tutor_flag_and_two_hint_bound():
         guided_delivery_stage("FINAL", 2, False, False)
 
 
-def test_actual_prompt_supplies_question_then_only_the_next_hint_or_final_instruction():
+def test_actual_prompt_supplies_question_then_adaptive_hint_or_final_instruction():  # CHANGED
     move = _move()
-    approved = _overlay()[move["id"]]
     question = _payload(tutor_prompt(None, {}, [], None, None, move, 2,
                                      p2_stage="QUESTION", p2_hint_count=0, has_learner_reply=False))
     hint_one = _payload(tutor_prompt(None, {}, [{"role": "LEARNER", "content": "answer"}], None, None, move, 2,
@@ -53,9 +52,50 @@ def test_actual_prompt_supplies_question_then_only_the_next_hint_or_final_instru
                                          p2_stage="HINT_2", p2_hint_count=2, has_learner_reply=True))
     assert question["active_move"]["learner_reply_pending_evaluation"] is False
     assert "authored_hint_if_needed" not in question["active_move"]
-    assert hint_one["active_move"]["authored_hint_if_needed"] == approved["hint_1"]
-    assert hint_two["active_move"]["authored_hint_if_needed"] == approved["hint_2"]
+    assert "authored_hint_if_needed" not in hint_one["active_move"]  # CHANGED
+    assert "authored_hint_if_needed" not in hint_two["active_move"]  # CHANGED
+    assert hint_one["active_move"]["hint_count_already_delivered"] == 0  # CHANGED
+    assert hint_two["active_move"]["hint_count_already_delivered"] == 1  # CHANGED
     assert forced_final["active_move"]["final_explanation_required"] is True
+
+
+# CHANGED: Check adaptive hint instructions and their isolation across all C3 moves.
+def test_adaptive_hint_policy_scope_across_c3():
+    from solo_harness.runtime import controlled_c3_pilot_prompts as pilot
+
+    for sub in executor.contract("C3")["subsections"].values():
+        for pedagogy, moves in sub["moves_by_pedagogy"].items():
+            for index, move in enumerate(moves):
+                guided = pedagogy == "P2"
+                args = (None, {}, [], None, None, move, index)
+                initial = tutor_prompt(*args)
+                assert pilot.TUTOR_RULES in initial
+                assert "Formulate the hint from the learner's response" not in initial
+                if guided:
+                    for stage, count in (("QUESTION", 0), ("HINT_1", 1)):
+                        reply = tutor_prompt(*args, p2_stage=stage, p2_hint_count=count,
+                                             has_learner_reply=True)
+                        assert pilot.P2_ADAPTIVE_TUTOR_RULES in reply
+                        assert "give the targeted authored hint" not in reply
+                        assert "authored_hint_if_needed" not in _payload(reply)["active_move"]
+                    final = tutor_prompt(*args, p2_stage="HINT_2", p2_hint_count=2,
+                                         has_learner_reply=True)
+                    assert pilot.TUTOR_RULES in final
+                    assert _payload(final)["active_move"]["final_explanation_required"] is True
+                doubt = {"text": "Explain this", "learner_message_id": "reply"}
+                answer = tutor_prompt(*args, response_mode="DOUBT", pending_doubt=doubt)
+                assert pilot.TUTOR_RULES in answer
+                assert "Formulate the hint from the learner's response" not in answer
+                judge_args = (None, {}, [], None, move, index, False, {})
+                review = pilot.judge_prompt(*judge_args)
+                assert pilot.JUDGE_P2_RULES in review
+                assert ("For each hint, identify the correct components" in review) == guided
+                assert ('"approved_hints"' in review) != guided
+                doubt_review = pilot.judge_prompt(*judge_args, review_mode="DOUBT_REVIEW",
+                                                  pending_doubt=doubt)
+                assert pilot.JUDGE_P2_RULES in doubt_review
+                assert "For each hint, identify the correct components" not in doubt_review
+                assert '"approved_hints"' in doubt_review
 
 
 def test_p1_and_p3_prompt_paths_do_not_receive_p2_state():

@@ -36,6 +36,23 @@ Use natural wording such as "row 1, column 2" instead of internal codes. Do not 
 
 The diagram shows verified facts. Your words must explain the relationship needed for the current move; do not assume a diagram alone counts as teaching."""
 
+# CHANGED: Preserve shared rules verbatim outside pending ordinary P2 replies.
+P2_ADAPTIVE_TUTOR_RULES = TUTOR_RULES.replace(
+    "Otherwise give the targeted authored hint and return ready_for_judge=false. "
+    "At a HINT stage, use the learner's actual statement to address its specific gap. "
+    "Use the authored hint as a guide, not as a reason to ignore the learner's actual answer.",
+    "Otherwise generate a targeted hint and return ready_for_judge=false. "
+    "At a HINT stage, identify what the learner has understood and what remains unresolved. "
+    "Acknowledge correct components and give scientifically accurate reasoning support for the actual difficulty. "
+    "Formulate the hint from the learner's response, not a predetermined sentence. "
+    "Hint 1 should help the learner reconsider their reasoning. "
+    "Hint 2 should use the latest reply and previous hint to provide more explicit or alternative support "
+    "for the remaining difficulty, not repeat the first hint. "
+    "Leave the unresolved answer for the learner to determine; the final teaching goal does not authorize "
+    "revealing it during a hint.",
+    1,
+)
+
 # CHANGED: Additional decision discipline is only appended to P2 MOVE Tutor prompts.
 P2_TUTOR_DECISION_CHECK = (
     "For Guided Questioning, decide response sufficiency BEFORE drafting learner_message. "
@@ -73,6 +90,13 @@ P2_JUDGE_SEQUENCE_CHECK = (
     "An answer containing the requested correct idea remains sufficient even when phrased as a guess "
     "or uncertainty; do not require an additional learner confirmation. "
     "A HINT must not say or directly entail the requested answer, even if it otherwise explains correct science. "
+    # CHANGED: Evaluate adaptive assistance, not conformity to authored sentences.
+    "For each hint, identify the correct components and unresolved difficulty in the preceding learner reply. "
+    "Check whether the hint targets that difficulty with scientifically accurate reasoning support, "
+    "without supplying the unresolved answer. Acknowledging a correct component is appropriate, "
+    "not redundant repetition; a hint must not focus on an already resolved component instead of the gap. "
+    "Check that a second hint responds to the latest reply and earlier assistance with more explicit or "
+    "alternative support, not merely repetition. An adequate reply requires FINAL, not another hint. "
     "Do not infer that a hint was appropriate simply because a final explanation followed. "
     "When a violation is present, do not ADVANCE solely because FINAL is scientifically correct; "
     "use CONTINUE with specific achievable repair guidance, without asking the learner another question. "
@@ -96,6 +120,11 @@ def _overlay() -> dict:
                 or item["visual_mode"] != (source.get("visual") or {}).get("mode")
                 or item["required_content_refs"] != source["required_content_refs"]):
             raise ValueError("C3 isolated-pilot overlay differs from the authored C3 contract: " + move_id)
+        # CHANGED: Each reference describes only an actual rendered phase.
+        expected_phases = ({"prompt", "complete"} if item["pedagogy"] == "P2" else {"complete"}) if source.get("visual") else set()
+        references = item.get("learner_visible_visual_context") or {}
+        if set(references) != expected_phases or any(not isinstance(text, str) or not text.strip() for text in references.values()):
+            raise ValueError("C3 visual reference phase mismatch: " + move_id)
         if item["pedagogy"] == "P2":
             if not all(item.get(key) for key in ("guided_question", "hint_1", "hint_2", "stage_word_caps")):
                 raise ValueError("C3 P2 overlay lacks approved guidance: " + move_id)
@@ -226,6 +255,56 @@ def _judge_requirements(move: dict, overlay: dict) -> dict:
     return requirements
 
 
+# CHANGED: Resolve only visual attachments persisted in the actual dialogue.
+# The locked renderer and case bank are unchanged; phase descriptions also work
+# for messages created before this patch. No learner-answer classification.
+def learner_visible_visual_context(dialogue, move_id, *, for_doubt=False):
+    items = _overlay()
+    current, earlier = [], []
+    for message in dialogue:
+        trace = message.get("instructional_trace") or {}
+        attached = trace.get("pilot_visual") or {}
+        visual_move = trace.get("pilot_move_id")
+        if (message.get("role") != "TUTOR" or visual_move not in items
+                or visual_move.split("-")[:2] != move_id.split("-")[:2]
+                or attached.get("subsection_id") != visual_move.split("-")[0]
+                or attached.get("component") != "parity_grid"
+                or attached.get("mode") != items[visual_move]["visual_mode"]):
+            continue
+        phase = attached.get("stage")
+        reference = (items[visual_move].get("learner_visible_visual_context") or {}).get(phase)
+        if not reference:
+            continue
+        record = {"tutor_message_id": message.get("id"), "move_id": visual_move,
+                  "phase": phase, "visible_content": reference}
+        if visual_move == move_id:
+            current.append(record)
+        elif visual_move < move_id:
+            earlier.append(record)
+    if for_doubt and not current and earlier:
+        return earlier[-1:]
+    return current
+
+
+# CHANGED: Reference descriptions are not additional teaching obligations.
+TUTOR_VISUAL_REFERENCE_RULE = (
+    "Use learner_visible_visual_context only to interpret references to displayed grids, "
+    "labels, cells, outlines, panels or results, or answer a visual doubt. Use only visuals "
+    "shown before the relevant learner reply. The reference describes what was displayed; "
+    "the verified fact bank and raw instructional traces may contain undisplayed cases or results. "
+    "Do not treat those hidden facts as learner-visible evidence. Preserve the existing question, "
+    "guided decision rules, scientific scope and word cap."
+)
+JUDGE_VISUAL_REFERENCE_RULE = (
+    "Use learner_visible_visual_context only to interpret learner references and review visual doubts. "
+    "Message IDs link current-move visuals to learner_visible_current_move; an earlier-move "
+    "reference describes a previously displayed visual. Use only visuals shown before the relevant "
+    "reply, not later completed visuals. Verified facts and raw instructional traces may contain "
+    "undisplayed cases or results; do not treat them as learner-visible evidence. Visual context "
+    "is not proof of Tutor teaching and adds no completion requirement or mastery condition."
+)
+
+
 def tutor_prompt(compiled, context, dialogue: list[dict], guidance, instance, move: dict, index: int,
                  verified_learner_reply=None, *, response_mode="MOVE", pending_doubt=None,
                  p2_stage: str | None = None, p2_hint_count: int = 0,
@@ -245,10 +324,24 @@ def tutor_prompt(compiled, context, dialogue: list[dict], guidance, instance, mo
                "runtime_rules": {"no_mastery_gate": True, "visuals_server_owned": True,
                                  "backend_enforces_ordinary_word_cap": True,
                                  "tutor_interprets_learner_reply": True}}
+    # CHANGED: Remove scripted hint input only where adaptive hints are available.
+    adaptive_hint = (overlay["pedagogy"] == "P2" and response_mode == "MOVE"
+                     and stage in ("QUESTION", "HINT_1", "HINT_2")
+                     and has_learner_reply and p2_hint_count < 2)
+    if adaptive_hint:
+        payload["active_move"].pop("authored_hint_if_needed", None)
+    tutor_rules = P2_ADAPTIVE_TUTOR_RULES if adaptive_hint else TUTOR_RULES
     # CHANGED: P1/P3 and P2 doubt prompts retain their existing Tutor rules exactly.
     p2_decision_check = ("\n\n" + P2_TUTOR_DECISION_CHECK
                          if overlay["pedagogy"] == "P2" and response_mode == "MOVE" else "")
-    return ("You are EkagraAI's isolated C3 pilot Tutor.\n" + TUTOR_RULES + p2_decision_check
+    # CHANGED: Same scope as C1 visual grounding: pending guided replies and doubts.
+    visual_rule = ""
+    if response_mode == "DOUBT" or (stage is not None and has_learner_reply and stage != "FINAL"):
+        visible = learner_visible_visual_context(dialogue, move["id"], for_doubt=response_mode == "DOUBT")
+        if visible:
+            payload["learner_visible_visual_context"] = visible
+            visual_rule = "\n\n" + TUTOR_VISUAL_REFERENCE_RULE
+    return ("You are EkagraAI's isolated C3 pilot Tutor.\n" + tutor_rules + p2_decision_check + visual_rule
             + "\n[ISOLATED_C3_TUTOR_CONTEXT]\n" + json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
             + "\n[OUTPUT_SCHEMA]\n" + json.dumps(V051TutorOutput.model_json_schema(), sort_keys=True, separators=(",", ":")))
 
@@ -265,10 +358,20 @@ def judge_prompt(compiled, context, dialogue: list[dict], instance, move: dict, 
                "last_move_of_subsection": last_move,
                "prior_approved_move_ids": sorted(prior_evidence) if last_move else []}
     rules = """You are EkagraAI's independent isolated C3 Conversation Judge. Review actual learner-visible Tutor delivery, not learner mastery. The verified facts are reference only, never proof of what the Tutor said. Check every detailed completion requirement and scientific claim against the active verified facts. Require concise repair when an obligation is missing or wrong; do not require a mastery check, filler, or verbatim authored wording. HOLD is only for genuine scientific or safety uncertainty."""
+    # CHANGED: Ordinary P2 review assesses actual hints without approved wording references.
+    if overlay["pedagogy"] == "P2" and review_mode == "MOVE_REVIEW":
+        payload["judge_requirements"].pop("approved_hints")
     # CHANGED: Add the sequence lens only for P2 move reviews, not P1/P3 or doubt review.
     sequence_check = ("\n\n" + P2_JUDGE_SEQUENCE_CHECK
                       if overlay["pedagogy"] == "P2" and review_mode == "MOVE_REVIEW" else "")
-    return (rules + "\n\n" + JUDGE_P2_RULES + sequence_check + "\n[ISOLATED_C3_JUDGE_CONTEXT]\n"
+    # CHANGED: Guided reviews and doubt reviews only; ordinary P1/P3 reviews unchanged.
+    visual_rule = ""
+    if overlay["pedagogy"] == "P2" or review_mode == "DOUBT_REVIEW":
+        visible = learner_visible_visual_context(dialogue, move["id"], for_doubt=review_mode == "DOUBT_REVIEW")
+        if visible:
+            payload["learner_visible_visual_context"] = visible
+            visual_rule = "\n\n" + JUDGE_VISUAL_REFERENCE_RULE
+    return (rules + "\n\n" + JUDGE_P2_RULES + sequence_check + visual_rule + "\n[ISOLATED_C3_JUDGE_CONTEXT]\n"
             + json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
             + "\n[OUTPUT_SCHEMA]\n" + json.dumps(ConversationJudgeOutput.model_json_schema(), sort_keys=True, separators=(",", ":")))
 

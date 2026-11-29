@@ -1,7 +1,8 @@
 {# Passive, frontend-owned C1.1 materials. Facts come only from the persisted
    server-generated instructional trace, never from model HTML/Markdown. #}
 {% set visual = item.visual %}
-{% if visual and (visual.subsection_id is not defined or visual.subsection_id[:2] == 'C1') and visual.component in ('mapping', 'sequence') %}
+{% if visual and visual.c1_isolated_pilot is defined %}{% include 'partials/session/controlled_c1_isolated_visual.html' %}{% endif %}
+{% if visual and visual.c1_isolated_pilot is not defined and (visual.subsection_id is not defined or visual.subsection_id[:2] == 'C1') and visual.component in ('mapping', 'sequence') %}
 <figure class="controlled-c11-visual" data-controlled-c11-visual="{{ visual.component }}" data-visual-mode="{{ visual.mode }}" data-visual-stage="{{ visual.stage }}">
   {% if visual.component == 'mapping' %}
     <figcaption>Representing information with bits · Yes = {{ visual.rule.Yes }}, No = {{ visual.rule.No }}</figcaption>
@@ -50,7 +51,7 @@
   {% endif %}
 </figure>
 {% endif %}
-{% if visual and (visual.subsection_id is not defined or visual.subsection_id[:2] == 'C1') and visual.component in ('transmission', 'checking', 'parity') %}
+{% if visual and visual.c1_isolated_pilot is not defined and (visual.subsection_id is not defined or visual.subsection_id[:2] == 'C1') and visual.component in ('transmission', 'checking', 'parity') %}
 {# Full-C1 passive materials: verified fixed data only. Prompt-stage guided
    visuals deliberately omit the answer-bearing comparison/result fields. #}
 <figure class="controlled-c11-visual" data-controlled-c1-visual="{{ visual.component }}" data-visual-mode="{{ visual.mode }}" data-visual-stage="{{ visual.stage }}">
