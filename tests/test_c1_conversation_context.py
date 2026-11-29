@@ -330,7 +330,11 @@ def test_judge_prompts_are_byte_identical_to_before_this_milestone():
 def test_c2_c3_c4_tutor_prompts_are_unchanged_and_carry_no_context():
     from solo_harness.runtime.controlled_executor import LEGACY_CONTRACT_ID, contract as unified, instance
     from solo_harness.runtime.controlled_unified_prompts import tutor_prompt
-    digest, count = hashlib.sha256(), 0
+    digest_c23, digest_c4_rules, c23, c4 = hashlib.sha256(), hashlib.sha256(), 0, 0
+        # Pin split (Prompt 1/8): C2/C3 stay pinned on their FULL prompt text (byte-identical to the pre-milestone/pre-merge HEAD digest dd14... minus C4).
+        # C4 is pinned on its RULES section only (the text before [ACTIVE_MOVE_CONTEXT]).  Its move payload embeds authored C4 content and
+        # source_contract_sha256 (the hash of the whole C4 contract), so a full-text pin would break on every legitimate C4 content edit.  The C4 rules
+        # digest below = HEAD's C4 rules (e0ff2011...) + the C4-only concise formatting override (Prompt 8; supersedes the verbose feature/vaibhav 6bf5701 block, previously pinned as cc56e000...). C1-C3 pins are unchanged.
     for section in ("C2", "C3", "C4"):
         # C2 is evaluated under its ORIGINAL contract version (V2), the one every persisted session is bound to: its prompts must stay
         # byte-identical to what they were before contract versioning existed.  (V3 has its own tests.)
@@ -342,10 +346,15 @@ def test_c2_c3_c4_tutor_prompts_are_unchanged_and_carry_no_context():
                         move = {**move, "contract_id": legacy}
                     text = tutor_prompt(SimpleNamespace(), {}, [], None, instance(sub, ped, legacy), move, i)
                     assert "conversation_context" not in text
-                    digest.update(text.encode())
-                    count += 1
-    assert count == 135
-    assert digest.hexdigest() == "dd14c33466e041303321a2aeac2c9cab983ec1d0482b59d27d0142a4547dc130"
+                    if section == "C4":
+                        digest_c4_rules.update(text.split("\n[ACTIVE_MOVE_CONTEXT]\n", 1)[0].encode())
+                        c4 += 1
+                    else:
+                        digest_c23.update(text.encode())
+                        c23 += 1
+    assert (c23, c4) == (90, 45)
+    assert digest_c23.hexdigest() == "3b502c00d301fd021c634aadc398f1e2658f4423dcada4febfbfca0189a41e5f"
+    assert digest_c4_rules.hexdigest() == "2959142ac61dfd15f1a4ae5e1762ccf3aad12432d7d81a49d832d0f73592983a"
 
 
 # ---------------------------------------------------------------- end to end (SQLite ORM, scripted LLM)

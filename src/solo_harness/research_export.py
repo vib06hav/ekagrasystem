@@ -32,8 +32,8 @@ from solo_harness.db.models import (
 )
 from solo_harness.research_time import RESEARCH_TIMEZONE_NAME, in_research_timezone
 
-# 1.5: additive only - adds subsection_progress and conversation_judge_decisions (numbering matches the C3 branch, where 1.4 is
-# the demographics revision that this branch does not carry). No existing key changed.
+# 1.5: additive only - adds subsection_progress and conversation_judge_decisions. The session row also carries the nullable
+# demographics columns (age, gender, educational_qualification; migration 0011) because _row() exports every session column.
 EXPORT_SCHEMA_VERSION = "1.5"
 
 
@@ -165,6 +165,12 @@ def build_session_export(database_url: str, session_id: uuid.UUID, research_data
                     },
                     "study_version": _row(version),
                     "attempts": [_row(item) for item in attempts],
+                    "subsection_progress": [_row(item) for item in _ordered(db, SubsectionProgress,
+                        SubsectionProgress.session_id == session_id,
+                        SubsectionProgress.attempt_id, SubsectionProgress.order_in_attempt)],
+                    "conversation_judge_decisions": [_row(item) for item in _ordered(db,
+                        ConversationJudgeDecision, ConversationJudgeDecision.session_id == session_id,
+                        ConversationJudgeDecision.created_at, ConversationJudgeDecision.id)],
                     "learner_history_snapshots": [_row(item) for item in _ordered(db, LearnerHistorySnapshot, LearnerHistorySnapshot.session_id == session_id, LearnerHistorySnapshot.created_at, LearnerHistorySnapshot.id)],
                     "messages": [_row(item) for item in _ordered(db, Message, Message.attempt_id.in_(attempt_ids), Message.created_at, Message.attempt_id, Message.sequence_no)] if attempt_ids else [],
                     "paas_responses": [_row(item) for item in _ordered(db, PaasResponse, PaasResponse.session_id == session_id, PaasResponse.recorded_at, PaasResponse.id)],

@@ -83,6 +83,27 @@ def _c1_repair_limit_reached(action, pilot_review, reviewed, audit) -> bool:
                 and str(audit.get("subsection_id") or "").startswith("C1."))
 
 
+def _c4_repair_limit_reached(action, pilot_review, reviewed, audit) -> bool:
+    """C4 delivery-quality safeguard: the same gate as C1, for controlled C4 MOVE reviews only (C2/C3 and doubt reviews never match).
+
+    After _MAX_AUTONOMOUS_REVIEWS consecutive CONTINUE decisions (Judge-requested or verifier-forced) the move is NOT approved and no further
+    Tutor turn is published unreviewed; a single delivery-review exception is recorded for staff."""
+    audit = audit or {}
+    return bool(action == "CONTINUE" and pilot_review and reviewed >= _MAX_AUTONOMOUS_REVIEWS
+                and audit.get("pilot_review_mode") == "MOVE_REVIEW"
+                and str(audit.get("subsection_id") or "").startswith("C4."))
+
+
+def _c4_review_move(audit):
+    """The controlled C4 move dict for a Judge review, or None when the review is not a C4 MOVE review."""
+    if not (str(audit.get("subsection_id") or "").startswith("C4.") and audit.get("pilot_review_mode") == "MOVE_REVIEW" and audit.get("pilot_move_id")):
+        return None
+    section, pedagogy, _ = audit["pilot_move_id"].split("-")
+    from solo_harness.runtime.controlled_executor import contract as _contract
+    moves = _contract("C4")["subsections"][audit["subsection_id"]]["moves_by_pedagogy"][pedagogy]
+    return next((m for m in moves if m["id"] == audit["pilot_move_id"]), None)
+
+
 def move_answer_reply_exists(rows, move_id, before_sequence) -> bool:
     """True when a learner message lies inside this move's own window.
 
@@ -131,8 +152,45 @@ class AIExecutionRuntime:
     def _science(self):
         from solo_harness.studies.scientific_v04 import load_scientific_v04
         return load_scientific_v04(self.settings.study_dir)
+    def _c4_verify_before_advance(self, db, session, attempt, audit, out):
+        """Hybrid Judge policy for controlled C4 MOVE reviews.
+
+        semantic ADVANCE + deterministic PASS/FLAG -> unchanged (FLAG is recorded for staff review);
+        semantic ADVANCE + deterministic FAIL      -> ADVANCE is NOT accepted: the decision becomes CONTINUE with specific correction guidance;
+        semantic CONTINUE/HOLD                     -> unchanged (the verifier never approves anything and never overrides a CONTINUE/HOLD).
+        Returns None when the review is not a C4 move review."""
+        move = _c4_review_move(audit)
+        if move is None:
+            return None
+        from solo_harness.runtime import c4_delivery_verifier as verifier
+        # A Tutor message whose ADVANCE was already refused for a verified error is superseded by the repair turn that follows it (the repair is judged on its
+        # own); every other message for the move stays in scope, so an uncorrected error can never be approved.
+        superseded = set()
+        for earlier in db.scalars(select(LLMCall).where(LLMCall.attempt_id == attempt.id, LLMCall.purpose == "CONVERSATION_JUDGE")).all():
+            audit_prev = (earlier.request_payload or {}).get("audit") or {}
+            summary_prev = (earlier.parsed_response or {}).get("c4_delivery_verification") or {}
+            if audit_prev.get("pilot_move_id") == move["id"] and summary_prev.get("outcome") == "ADVANCE_NOT_ACCEPTED":
+                superseded.add(audit_prev.get("reviewed_tutor_message_id"))
+        texts = [m.content_text for m in db.scalars(select(Message).where(Message.attempt_id == attempt.id, Message.role == "TUTOR").order_by(Message.sequence_no)).all()
+                 if (m.instructional_trace or {}).get("pilot_move_id") == move["id"] and str(m.id) not in superseded]
+        result = verifier.verify_move_delivery(move, texts)
+        summary = {"status": result["status"], "claims_checked": result["claims_checked"], "contradictions": result["contradictions"],
+                   "leaks": result["leaks"], "uncertain": result["uncertain"]}
+        semantic = out.decision
+        if semantic == "ADVANCE" and result["status"] == "FAIL":
+            kind = "C4_DELIVERY_VERIFICATION_CONTRADICTION" if result["contradictions"] else "C4_DELIVERY_VERIFICATION_LEAKAGE"
+            summary["outcome"] = "ADVANCE_NOT_ACCEPTED"; summary["failure"] = kind
+            out = type(out)(decision="CONTINUE", guidance=(result["guidance"] or "Delivery verification failed.")[:4000])
+            self.runtime._event(db, session, kind, {"move_id": move["id"], "contradictions": result["contradictions"][:3], "leaks": result["leaks"][:3]}, attempt.id)
+        elif semantic == "ADVANCE" and result["status"] == "FLAG":
+            summary["outcome"] = "ADVANCE_ACCEPTED_FLAGGED_FOR_REVIEW"
+            self.runtime._event(db, session, "C4_DELIVERY_VERIFICATION_UNCERTAIN", {"move_id": move["id"], "uncertain": result["uncertain"][:3]}, attempt.id)
+        else:
+            summary["outcome"] = "NO_OVERRIDE"
+        return {"summary": summary, "output": out, "semantic_decision": semantic}
+
     def _pause_after_repair_limit(self, db, session, audit, call, out, reviewed):
-        """Record one JUDGE_REPAIR_LIMIT_EXHAUSTED delivery exception for the active C1 subsection (idempotent).
+        """Record one delivery exception (JUDGE_REPAIR_LIMIT_EXHAUSTED for C1, C4_DELIVERY_REVIEW_REQUIRED for C4) for the active subsection (idempotent).
 
         Runs inside the Judge-application transaction (nothing is committed here). Learner answers, Tutor/Judge rows and the
         transcript are untouched; the subsection is not completed and no progression happens. If the subsection is no longer
@@ -144,11 +202,20 @@ class AIExecutionRuntime:
             SubsectionProgress.status == "ACTIVE"))
         if active is None:
             return False
-        self.runtime.record_v051_delivery_exception(db, session.id, audit["subsection_id"], {
-            "reason": "JUDGE_REPAIR_LIMIT_EXHAUSTED", "move_id": audit.get("pilot_move_id"),
+        detail = {"reason": "JUDGE_REPAIR_LIMIT_EXHAUSTED", "move_id": audit.get("pilot_move_id"),
             "review_mode": audit.get("pilot_review_mode"), "conversation_judge_call_id": str(call.id),
             "judge_guidance": out.guidance, "consecutive_continue_decisions": reviewed,
-            "limit": _MAX_AUTONOMOUS_REVIEWS}, commit=False)
+            "limit": _MAX_AUTONOMOUS_REVIEWS}
+        if str(audit["subsection_id"]).startswith("C4."):
+            move_id = audit.get("pilot_move_id")
+            tutor_ids = [str(m.id) for m in db.scalars(select(Message).where(Message.attempt_id == attempt.id, Message.role == "TUTOR").order_by(Message.sequence_no)).all()
+                         if (m.instructional_trace or {}).get("pilot_move_id") == move_id]
+            judge_ids = [str(c) for c in db.scalars(select(LLMCall.id).where(LLMCall.attempt_id == attempt.id, LLMCall.purpose == "CONVERSATION_JUDGE").order_by(LLMCall.started_at)).all()]
+            detail.update({"reason": "C4_DELIVERY_REVIEW_REQUIRED", "pedagogy_id": audit.get("pedagogy_id") or attempt.pedagogy_id,
+                           "tutor_message_ids": tutor_ids, "judge_call_ids": judge_ids[-_MAX_AUTONOMOUS_REVIEWS:],
+                           "verification": (getattr(out, "_c4_verification", None) or audit.get("c4_verification")),
+                           "note": "Delivery-quality safeguard: the move was NOT approved; no learner mastery judgement is involved."})
+        self.runtime.record_v051_delivery_exception(db, session.id, audit["subsection_id"], detail, commit=False)
         return True
     async def _enforce_tutor_word_cap(self, request, prepared, raw, audit):
         """Optional C1 length cap. Returns (raw, []) untouched unless the session stamped a cap for this MOVE reply."""
@@ -642,11 +709,17 @@ class AIExecutionRuntime:
             # Clear the marker only inside the successful transaction.
             call.error_class=None; call.error_message=None
             if call.purpose=="CONVERSATION_JUDGE":
+                verification = self._c4_verify_before_advance(db, session, attempt, audit, out)
+                if verification is not None:
+                    audit["c4_verification"] = verification["summary"]
+                    out = verification["output"]
                 try:
                     decision=self.runtime.apply_v051_conversation_judge(db,session.id,call.id,out,commit=False)
                 except ConversationJudgeRejected as exc:
                     self._reject_conversation_judge(db,call.id,out,exc); return
                 call.parsed_response=out.model_dump(mode="json"); call.status="SUCCEEDED"; call.completed_at=datetime.now(timezone.utc)
+                if verification is not None:
+                    call.parsed_response = {**call.parsed_response, "c4_delivery_verification": verification["summary"], "semantic_judge_decision": verification["semantic_decision"]}
                 next_call = None
                 pilot_review = bool(audit.get("pilot_move_id"))
                 if (decision.action == "CONTINUE" and session.phase == "INTERVENTION_ACTIVE") or (
@@ -655,7 +728,7 @@ class AIExecutionRuntime:
                     # compiled into the next Tutor request, rather than merely
                     # being displayed or left for an external caller to use.
                     reviewed = int(audit.get("auto_reviews_since_learner", 0))
-                    if _c1_repair_limit_reached(decision.action, pilot_review, reviewed, audit):
+                    if _c1_repair_limit_reached(decision.action, pilot_review, reviewed, audit) or _c4_repair_limit_reached(decision.action, pilot_review, reviewed, audit):
                         # C1 move reviews only (doubt reviews and C2-C4, which share this branch, keep their behaviour): the Judge has asked for a repair
                         # _MAX_AUTONOMOUS_REVIEWS times in a row. Stop generating Tutor turns and record an explicit,
                         # auditable staff-review state through the existing delivery-exception lifecycle, rather than

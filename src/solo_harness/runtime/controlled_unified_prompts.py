@@ -68,18 +68,21 @@ def _selected_facts(move):
                  2: ["case_B_same_row_two_bit", "case_C_different_rows_and_columns_two_bit"],
                  3: ["case_D_same_received_grid_one_flip_history", "case_E_same_received_grid_three_flip_history"],
                  4: ["case_F_four_corner_rectangle"], 5: ["interpretive_rules"]},
-        "C4.1": {1: ["parity_convention", "receiver_evidence"],
+        # M01 also carries the labels (positions only, no values or groups) that the grid_bridge illustration draws.
+        "C4.1": {1: ["parity_convention", "receiver_evidence", "position_order", "data_positions", "checking_bit_positions"],
                  2: ["data_sequence", "position_order", "initial_complete_sequence", "groups", "hypothetical_group_A_parity_contrast"],
                  3: ["groups", "position_order", "initial_complete_sequence"],
                  4: ["groups", "initial_complete_sequence", "receiver_evidence"],
                  5: ["groups", "receiver_evidence"]},
         "C4.2": {1: ["groups", "initial_complete_sequence"],
-                 2: ["error_cases", "groups"], 3: ["error_cases", "groups"],
-                 4: ["general_rule"], 5: ["general_rule", "error_cases"]},
+                 # M03-M05 quote the valid frame and cite group membership, so the Tutor and Judge must be given both (verified by tests/test_c4_unified_contract.py)
+                 2: ["error_cases", "groups"], 3: ["error_cases", "groups", "initial_complete_sequence"],
+                 4: ["general_rule", "error_cases", "groups", "initial_complete_sequence"],
+                 5: ["general_rule", "error_cases", "groups", "initial_complete_sequence"]},
         "C4.3": {1: ["groups", "specified_target", "initial_complete_sequence"],
                  2: ["additional_check_alternatives", "specified_target"],
                  3: ["additional_check_alternatives", "specified_target"],
-                 4: ["note", "additional_check_alternatives"],
+                 4: ["note", "additional_check_alternatives", "specified_target", "reverse_target"],
                  5: ["transfer_arrangement"]},
     }
     allowed = selections[subsection][index]
@@ -102,9 +105,11 @@ def _selected_facts(move):
         term = {2: "same_row", 3: "same_column", 4: "different"}[index]
         selected["two_bit_cases"] = [case for case in facts["two_bit_cases"] if term in case.get("name", "")]
     if subsection == "C4.2" and "error_cases" in selected:
+        # C4.2 case scoping: M03 adds the three-flip case F; M04 needs every case already taught (to tabulate per-group counts); M05 adds the caught three-flip case G.
         keys = {2: ("baseline", "case_A_D1", "case_B_D2", "case_C_P"),
-                3: ("case_D_D1_D2", "case_E_D2_D3"),
-                5: ("case_D_D1_D2", "case_E_D2_D3")}[index]
+                3: ("case_D_D1_D2", "case_E_D2_D3", "case_F_D1_D2_D4"),
+                4: ("case_A_D1", "case_B_D2", "case_C_P", "case_D_D1_D2", "case_E_D2_D3", "case_F_D1_D2_D4"),
+                5: ("case_D_D1_D2", "case_E_D2_D3", "case_F_D1_D2_D4", "case_G_D1_D2_D3")}[index]
         selected["error_cases"] = {k: v for k, v in facts["error_cases"].items() if k in keys}
     if subsection == "C4.3" and "additional_check_alternatives" in selected:
         alternatives = selected["additional_check_alternatives"]
@@ -190,6 +195,26 @@ def _card(move):
             "guided_question": guided_question(move), "visual_descriptor": move.get("visual")}
 
 
+C4_FORMAT_RULES = """
+
+INSTRUCTIONAL STRUCTURE AND FORMATTING RULES FOR SECTION C4 (concise delivery):
+1. Length and sentences: stay inside the word range given for this pedagogy below. Prefer sentences under 30 words. State each fact once.
+2. Begin with the substance of the active step. No separate hook, greeting or recap of earlier moves.
+3. Separate paragraphs, list items and the question with blank lines. Never place list markers or quote symbols inside running prose.
+4. Put bit strings in backticks. Bold selectively: only the verdict words (**PASS**, **FAIL**, **Detected**, **Undetected**) and the one position or group the learner must not miss. Do not bold every position, group name or number.
+5. Keep every calculation the move needs (group members, flip counts, readings, verdicts). Shorten the wording, never the mathematics.
+6. Do not add a Key Takeaway, summary or closing restatement unless this move's own script ends with a conclusion the learner needs."""
+
+C4_FORMAT_BY_PEDAGOGY = {
+    "P1": """
+7. P1 (worked example): about 120-180 words. Walk through the steps in order, one short line or sentence per step, showing the counts and verdicts.""",
+    "P2": """
+7. P2 (guided practice): about 60-120 words per message. Before the question: the minimal setup, then the single authored question on its own line. After the learner's reply: confirm or correct in a few sentences, with the verified numbers.""",
+    "P3": """
+7. P3 (contrasting cases): about 120-180 words. Put the compared cases on separate lines, each with its sequence in backticks, count and verdict. Then one short paragraph on what stays the same and what differs.""",
+}
+
+
 def tutor_prompt(compiled, context, dialogue, guidance, instance, move, index, verified_learner_reply=None,
                  *, response_mode="MOVE", pending_doubt=None):
     if response_mode not in ("MOVE", "DOUBT") or (response_mode == "DOUBT" and not pending_doubt):
@@ -206,6 +231,11 @@ def tutor_prompt(compiled, context, dialogue, guidance, instance, move, index, v
                                    isolation.question_stage_card(move, card, facts, profile), isolation.NOTICE)
         elif isolation.wording_only(move):          # facts are not answer-bearing; the authored requirement and objective wording are
             card = isolation.question_stage_card(move, card, facts, profile)
+    elif question_pending and _section_contract(move).get("c4_question_stage_isolation"):      # a top-level C4 flag (C4 deliberately carries no prompt_policy)
+        # C4 P2: the answer-bearing facts and the post-response requirement are withheld on the FIRST guided turn only (see c4_answer_isolation).
+        from solo_harness.runtime import c4_answer_isolation as isolation4
+        if isolation4.applies(move):
+            facts, card, notice = (isolation4.question_stage_facts(move, facts), isolation4.question_stage_card(move, card), isolation4.NOTICE)
     hint_policy = hint_state(move, scoped) if _policy(move).get("hint_ladder") and move["id"].split("-")[1] == "P2" and response_mode == "MOVE" else None
     payload = {"source_contract_sha256": contract_hash(_progress_for(move)),
                "active_move": card, "verified_facts_for_active_move_only": facts,
@@ -240,6 +270,11 @@ required learner-visible explanation (and guided response opportunity, where
 required) has occurred. Return only the Tutor JSON schema."""
     if hint_policy:
         rules += HINT_RULES
+
+    if move["id"].startswith("C4"):
+        # C4-ONLY formatting override (Prompt 8).  The shared C1-C3 block is not touched.  It replaces the earlier verbose C4 block that required a hook,
+        # blanket bolding and a Key Takeaway on every move, which produced long, heavily bolded messages (and clashed with the P2 no-summary premise rule).
+        rules += C4_FORMAT_RULES + C4_FORMAT_BY_PEDAGOGY[move["id"].split("-")[1]]
     return (rules + "\n[ACTIVE_MOVE_CONTEXT]\n" + json.dumps(payload, ensure_ascii=False,
             sort_keys=True, separators=(",", ":")) + "\n[OUTPUT_SCHEMA]\n" +
             json.dumps(V051TutorOutput.model_json_schema(), sort_keys=True, separators=(",", ":")))

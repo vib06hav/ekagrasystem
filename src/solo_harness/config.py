@@ -9,6 +9,9 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
+    app_environment: Literal["development", "production"] = Field(
+        default="production", validation_alias="APP_ENV"
+    )
     database_url: str
     study_dir: Path
     activate_study_on_bootstrap: bool = False

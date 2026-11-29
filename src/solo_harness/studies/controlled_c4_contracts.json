@@ -1,6 +1,6 @@
 {
   "contract_id": "EKAGRAAI_CONTROLLED_C4_V1",
-  "status": "DESIGN_REVIEWED_C4_1_TO_C4_3__RUNTIME_NOT_IMPLEMENTED",
+  "status": "CONTENT_CONTRACT_COMPLETE_C4_1_TO_C4_3__ALL_C4_VISUALS_RENDERED__NOT_BROWSER_OR_LEARNER_VALIDATED",
   "provenance": "Authored from EkagraAI Final Course Content Ground Truth (C1–C4), version 1.0, and the reviewed C4.1–C4.3 P1/P2/P3 design discussions. Shape follows the provided EKAGRAAI_C3_ALL_MOVE_CONTRACTS_V1_1 JSON, preserving its seven move-level keys. C4.x.Oxx identifiers are local references mapped to the ordered locked subsection content bullets; they are not official ground-truth IDs. This is an instructional-design contract, not a runtime implementation or evidence of assessed SOLO growth.",
   "control_boundary": {
     "backend": "Selects active section/subsection/pedagogy/move, fixed scientific material, approved passive visual and display phase, completion ledger and explicit Next progression; enforces section-end PAAS handoff.",
@@ -37,6 +37,7 @@
     "No claim of measured Extended Abstract mastery or learning outcomes based only on completion of moves.",
     "C4 has exactly three subsections in the locked syllabus and exactly one section-level PAAS handoff after C4.3, not one after each subsection."
   ],
+  "c4_question_stage_isolation": true,
   "fixed_cases": {
     "C4.1": {
       "parity_convention": "even",
@@ -234,6 +235,38 @@
           },
           "group_flip_counts": {
             "A": 2,
+            "B": 2
+          }
+        },
+        "case_F_D1_D2_D4": {
+          "flipped_positions": [
+            "D1",
+            "D2",
+            "D4"
+          ],
+          "received_sequence": "000101",
+          "group_results": {
+            "A": "PASS",
+            "B": "PASS"
+          },
+          "group_flip_counts": {
+            "A": 2,
+            "B": 2
+          }
+        },
+        "case_G_D1_D2_D3": {
+          "flipped_positions": [
+            "D1",
+            "D2",
+            "D3"
+          ],
+          "received_sequence": "001001",
+          "group_results": {
+            "A": "FAIL",
+            "B": "PASS"
+          },
+          "group_flip_counts": {
+            "A": 3,
             "B": 2
           }
         }
@@ -458,7 +491,42 @@
         },
         "note": "The before/after flip history is instructor-known; receiver observes only the received sequence and agreed checks."
       },
-      "note": "Alternative designs each add one checking bit. Candidate B is only ineffective for the specified target; no global uselessness or universal coverage inference is licensed."
+      "note": "Alternative designs each add one checking bit. Candidate B is only ineffective for the specified target; no global uselessness or universal coverage inference is licensed.",
+      "reverse_target": {
+        "purpose": "A second specified change used only to test the claim that one candidate is simply better. It flips only positions that exist in both designs, so the SAME pattern is applied to both.",
+        "flipped_positions": [
+          "D1",
+          "D2",
+          "Q"
+        ],
+        "candidate_A": {
+          "received_sequence": "0000000",
+          "group_results": {
+            "A": "PASS",
+            "B": "PASS",
+            "C": "PASS"
+          },
+          "group_flip_counts": {
+            "A": 2,
+            "B": 2,
+            "C": 2
+          }
+        },
+        "candidate_B": {
+          "received_sequence": "0000001",
+          "group_results": {
+            "A": "PASS",
+            "B": "PASS",
+            "C": "FAIL"
+          },
+          "group_flip_counts": {
+            "A": 2,
+            "B": 2,
+            "C": 1
+          }
+        },
+        "note": "Candidate A misses this change (every group holds two flips); Candidate B catches it (its new group holds one flip). Together with the D2+D3 target this shows neither design catches every change the other misses."
+      }
     }
   },
   "subsections": {
@@ -482,11 +550,14 @@
               "C4.1.O02",
               "C4.1.O05"
             ],
-            "source_instructional_action": "Revisit single parity and full two-dimensional parity, then define a selected checking group independently of any drawn grid.",
-            "exact_delivery": "In single parity, one agreed complete group is checked; in full two-dimensional parity, complete row and column groups are checked and overlap. Those are particular ways of choosing which transmitted positions participate in parity rules. Generalize the idea: a checking group is an explicitly specified set of transmitted bit positions, whose complete values must satisfy an agreed even- or odd-parity convention. The set does not have to be a complete message or a geometric row or column. Before doing any calculation with a new group, the sender and receiver must know exactly which positions belong to it. This is still parity checking, not a newly invented detection algorithm.",
-            "visual": null,
+            "source_instructional_action": "Motivate agreed selections of positions with a concrete inspectors-and-desks situation, connect it to single parity (one group) and 2D parity (each row and each column a group; a data bit at a crossing is in both), then define a checking group as an agreed list of positions independently of any drawn grid. State that defining a group does not by itself show that a choice of groups detects errors effectively; make no detection claim.",
+            "exact_delivery": "Picture two inspectors checking a line of desks. One covers the desks by the window, the other those near the door, and a desk can be on both lists. They agree who covers what, and everyone knows the lists. Parity checking can work the same way. Single parity is one inspector covering every position: one group, the data bits plus a checking bit. In 2D parity each row is a group and each column is a group; a data bit where a row meets a column is on both lists. Each time, a group is an agreed list of positions under the even-parity rule. We can define a checking group using any agreed selection of positions. Whether a particular choice of groups is effective at detecting errors is a separate question.",
+            "visual": {
+              "component": "checking_groups",
+              "mode": "grid_bridge"
+            },
             "learner_response_policy": "model",
-            "completion_evidence": "Familiar single/2D group structures, an explicit checking-group definition, and the non-geometric generalization delivered without demanding unfamiliar inference."
+            "completion_evidence": "Inspectors analogy delivered; single parity as one group; 2D rows and columns as groups with a crossing data bit in both; an explicit checking-group definition as an agreed list of positions; explicit statement that detection effectiveness of a choice of groups is a separate question; no detection claim and no unfamiliar inference demanded."
           },
           {
             "id": "C4.1-P1-M02",
@@ -494,14 +565,14 @@
               "C4.1.O02",
               "C4.1.O04"
             ],
-            "source_instructional_action": "Model creation of the first non-grid group using the given data and rule-determined checking bit.",
-            "exact_delivery": "Take original data D1=1, D2=1, D3=0, D4=0, in that order: 1100. Define Group A as D1, D2, D3 and additional transmitted checking bit P. D4 is present in the transmission but is not a member of A. The selected data bits 1,1,0 contain two ones, already even. To make the complete Group A satisfy even parity, the sender therefore sets P=0. Group A reads 1100 and contains two ones, so it passes. The full transmission will also contain other positions; we must not count them when checking A.",
+            "source_instructional_action": "Model creation of the first non-grid group using the given data and rule-determined checking bit, then contrast the invalid P=1 construction as a wrongly built group made before transmission, not a transmission error.",
+            "exact_delivery": "Now let's build a group. The original data are D1=1, D2=1, D3=0, D4=0. We agree on Group A: D1, D2, D3 and a checking bit P. D4 is part of the message but not on A's list, so it plays no part here. The sender must choose P so that the whole group holds an even number of ones. A's data bits are 1, 1, 0: two ones, already even. Adding P=0 keeps it at two, so A reads 1100: PASS. Would P=1 work? Then A reads 1101: three ones, FAIL. Notice what that FAIL means: the sender built the group wrongly, so it breaks the rule before anything is transmitted. It is a construction mistake, not a transmission error. Nothing has been sent or changed.",
             "visual": {
               "component": "checking_groups",
               "mode": "group_a_construction"
             },
             "learner_response_policy": "model",
-            "completion_evidence": "Original data positions, exact Group A membership, reason for P=0, exclusion of D4, and complete even-parity verification modeled."
+            "completion_evidence": "Original data positions, exact Group A membership, reason for P=0, exclusion of D4, complete even-parity verification modeled, and the P=1 case explained as a wrongly built group before transmission rather than a transmission error."
           },
           {
             "id": "C4.1-P1-M03",
@@ -511,7 +582,7 @@
               "C4.1.O04"
             ],
             "source_instructional_action": "Model a second valid overlapping checking group and contrast its membership with A.",
-            "exact_delivery": "Keep the same data 1100. Define Group B as D2,D3,D4 and a separate checking bit Q. Its selected data values 1,0,0 contain one one, so the sender sets Q=1 to make the complete Group B even: 1001 has two ones and passes. The complete transmission in position order D1,D2,D3,D4,P,Q is 110001. Group A checks D1,D2,D3,P; Group B checks D2,D3,D4,Q. D2 and D3 appear in both groups. D1 and P belong only to A; D4 and Q belong only to B. Overlap is permitted because groups are sets of positions, not separate exclusive packets.",
+            "exact_delivery": "Same data, second group. Group B is D2, D3, D4 and its own checking bit Q. B's data are 1, 0, 0: one one, so Q must be 1 for B to hold an even number of ones: B reads 1001, two ones, PASS. Sending all six positions in order D1, D2, D3, D4, P, Q gives 110001. Now look at the two lists together: D2 and D3 are on both A and B; D1 and P are only on A; D4 and Q only on B. That is fine. A group is just a list, so one position can appear on several lists, and each rule simply counts it. P is counted only in A, and Q only in B.",
             "visual": {
               "component": "checking_groups",
               "mode": "group_a_vs_b"
@@ -526,7 +597,7 @@
               "C4.1.O04"
             ],
             "source_instructional_action": "Work receiver verification from the complete received sequence with the agreed membership rules.",
-            "exact_delivery": "Suppose the receiver gets the six transmitted bits 110001 and knows the agreed even-parity group memberships. To verify A it extracts D1=1,D2=1,D3=0,P=0, counts two ones and finds PASS. To verify B it extracts D2=1,D3=0,D4=0,Q=1, counts two ones and finds PASS. It checks complete groups, including the respective transmitted check bit, rather than counting the six-bit message as though it were one check. The receiver does not need the pristine original sent bits to perform these consistency checks. Both checks passing means these agreed rules are satisfied, not that error-free delivery has been proved.",
+            "exact_delivery": "Now the receiver's side. It receives 110001. It knows the agreed lists and the even-parity rule, but it has no copy of the original. To test Group A it looks up A's list and picks out D1=1, D2=1, D3=0, P=0. Two ones, even: PASS. To test Group B it picks D2=1, D3=0, D4=0, Q=1. Two ones: PASS. Each test uses only its own list: A never looks at D4 or Q, and B never looks at D1 or P. Both rules are satisfied. Satisfied rules do not by themselves prove that nothing changed in transit, which is a question for the next part.",
             "visual": {
               "component": "checking_groups",
               "mode": "receiver_checks"
@@ -544,10 +615,13 @@
               "C4.1.O05"
             ],
             "source_instructional_action": "Model a concise generalization linking one whole-sequence group, multiple grid groups and non-grid selected overlapping groups.",
-            "exact_delivery": "Bring the three arrangements together. Single parity selects one complete checked group. Full two-dimensional parity selects several complete row and column groups that overlap. Our new arrangement selects Group A=D1,D2,D3,P and Group B=D2,D3,D4,Q, which overlap at D2 and D3 without needing rows or columns. In every case, the sender follows agreed group rules to determine its checking information; the receiver tests the complete received members of each specified group. The geometry and number of groups can change, while the underlying parity checking idea remains the same. This is our general checking-group representation; we have not yet derived which multi-bit error patterns it will detect.",
-            "visual": null,
+            "exact_delivery": "Let's pull this together. We began with single parity, moved to the grid, then to lists on a line. In single parity the one list is every position. In 2D parity the lists are the rows and columns, and a data bit at a crossing is on two lists. In our line the lists are A and B, and D2 and D3 are on both. Each time, the same things happened: sender and receiver agreed on the lists; the sender set each checking bit so its group held an even number of ones (as with P=0 and Q=1); and the receiver counted only each group's members. What changed was only how the lists were chosen. We now know what is being checked. We have not yet asked what these checks can miss.",
+            "visual": {
+              "component": "checking_groups",
+              "mode": "arrangements_summary"
+            },
             "learner_response_policy": "model",
-            "completion_evidence": "Explicit cross-system generalization of membership, checking information, receiver verification and scope boundary delivered."
+            "completion_evidence": "Explicit cross-system generalization of membership, checking information, receiver verification and scope boundary delivered, ending by noting that what the checks can miss has not yet been addressed."
           }
         ],
         "P2": [
@@ -558,11 +632,14 @@
               "C4.1.O02",
               "C4.1.O05"
             ],
-            "source_instructional_action": "Define checking group before one bounded guided question about the necessity of row/column geometry.",
-            "exact_delivery": "FIRST EXPLAIN: Single parity checked one complete group; full two-dimensional parity checked overlapping full rows and columns. A checking group means an explicitly agreed set of transmitted positions to be checked together under a parity convention. ASK ONCE: Must every checking group be a whole message, a row, or a column? HINT IF NEEDED: Those are examples of choosing positions; could the sender and receiver instead agree on a list of positions? EXPLAIN AFTER RESPONSE: No. Any specified group of transmitted bit positions can be checked, and multiple groups can overlap. This is still ordinary parity checking. Continue after the explanation regardless of whether the learner answered correctly.",
-            "visual": null,
+            "source_instructional_action": "Describe checks covering selected positions of a line of bits (single parity and 2D parity recalled as context), then ask one open question about what sender and receiver must settle in advance; after the response define a checking group as an agreed list of positions using the inspectors-and-desks situation, and state that whether a choice of groups detects errors effectively is a separate question. Make no detection claim.",
+            "exact_delivery": "FIRST EXPLAIN: Single parity checks every position as one group: the data bits plus a checking bit. 2D parity checks each row and each column of a grid as its own group. Now suppose several checks each cover only some positions in a line of bits, with different checks covering different selections and some positions covered by more than one. ASK ONCE: What would the sender and receiver need to settle before sending for such checks to work, and why does each thing matter? HINT IF NEEDED: The receiver has only the bits that arrive. What would it need to be told before it could count anything? EXPLAIN AFTER RESPONSE: They need to agree exactly which positions each check covers, which is its list, and the parity rule, counting the group's checking bit too. Like inspectors agreeing which desks each one covers, that agreed list is a checking group. We can define a checking group using any agreed selection of positions. Whether a particular choice of groups is effective at detecting errors is a separate question. Continue regardless of whether the learner answered correctly.",
+            "visual": {
+              "component": "checking_groups",
+              "mode": "grid_bridge"
+            },
             "learner_response_policy": "guided",
-            "completion_evidence": "Definition given before questioning, one genuine response opportunity, and the correct non-geometric generalization explained without mastery gating."
+            "completion_evidence": "One genuine open response opportunity about what sender and receiver must agree; the correct explanation (agreed list plus parity rule) given afterwards without mastery gating; checking group defined as an agreed selection of positions; explicit statement that detection effectiveness is a separate question; no detection claim."
           },
           {
             "id": "C4.1-P2-M02",
@@ -570,14 +647,14 @@
               "C4.1.O02",
               "C4.1.O04"
             ],
-            "source_instructional_action": "Guide the value of P in an explicitly provided non-grid Group A, with answer hidden before response.",
-            "exact_delivery": "FIRST DEFINE: Original data are D1=1,D2=1,D3=0,D4=0. Group A contains only D1,D2,D3 and checking bit P; D4 is not in A. Sender and receiver use even parity. ASK ONCE: What should P be so the complete Group A has an even number of ones? HINT IF NEEDED: The selected data bits 1,1,0 already contain two ones. EXPLAIN AFTER RESPONSE: P=0 keeps two ones in complete Group A=1100, so A passes. The full original data sequence is 1100, but that is not the same as the list of positions included in A. Continue regardless of response correctness.",
+            "source_instructional_action": "Guide the value of P in an explicitly provided non-grid Group A, with answer hidden before response; after the response explain P=0 and that P=1 would be a wrongly built group made before transmission, not a transmission error.",
+            "exact_delivery": "FIRST DEFINE: The original data are D1=1, D2=1, D3=0, D4=0. Group A is the list D1, D2, D3 plus a new checking bit P; D4 is not on it. Both sides use even parity. ASK ONCE: The sender must choose P before transmitting. What value would you give P, and what is your reasoning? HINT IF NEEDED: First decide which of the four data bits Group A actually covers. EXPLAIN AFTER RESPONSE: P=0. A's data 1, 1, 0 hold two ones, so with P=0 the group reads 1100 and two ones is even: PASS. Had the sender chosen P=1, the group would read 1101, three ones: FAIL. That FAIL is a mistake in building the group, not a transmission error, because nothing has been sent. D4 is not on A's list, so it has no effect on P. Continue regardless of response correctness.",
             "visual": {
               "component": "checking_groups",
               "mode": "group_a_prompt"
             },
             "learner_response_policy": "guided",
-            "completion_evidence": "One guided value-selection opportunity followed by P=0, even count of Group A and D4-exclusion explanation; no compulsory hint or correctness test."
+            "completion_evidence": "One guided value-selection opportunity followed by P=0, even count of Group A, D4-exclusion explanation and the statement that P=1 would be a construction mistake, not a transmission error; no compulsory hint or correctness test."
           },
           {
             "id": "C4.1-P2-M03",
@@ -587,7 +664,7 @@
               "C4.1.O04"
             ],
             "source_instructional_action": "Guide recognition of overlapping membership, then explain Group B construction in full.",
-            "exact_delivery": "FIRST DEFINE: Group A contains D1,D2,D3,P, with P=0. A second agreed even-parity Group B contains D2,D3,D4,Q. ASK ONCE: Which original data positions belong to both A and B? HINT IF NEEDED: Compare the two membership lists and identify repeated D-labels. EXPLAIN AFTER RESPONSE: D2 and D3 belong to both groups; D1 and P are A-only, D4 and Q are B-only. Group B selected data are 1,0,0, so Q=1 is needed for complete Group B=1001 to contain two ones. In position order D1,D2,D3,D4,P,Q, the valid transmission is 110001. Continue regardless of learner correctness.",
+            "exact_delivery": "FIRST DEFINE: A second agreed even-parity list, Group B, covers D2, D3, D4 and a new checking bit Q. Group A is D1, D2, D3, P, with P=0. ASK ONCE: Look at the two lists side by side. What do you notice about how they relate, and what does that mean for how the bits are used? HINT IF NEEDED: Compare which labels appear in both lists. EXPLAIN AFTER RESPONSE: D2 and D3 are on both lists, so each is counted by A's rule and by B's rule. D1 and P are only on A, and D4 and Q only on B. Overlap is fine because a group is a list, not a separate packet of bits. For B, the data 1, 0, 0 hold one one, so Q=1 and B reads 1001: PASS. The complete frame is 110001. Continue regardless of learner correctness.",
             "visual": {
               "component": "checking_groups",
               "mode": "group_a_vs_b_prompt"
@@ -602,7 +679,7 @@
               "C4.1.O04"
             ],
             "source_instructional_action": "Guide receiver membership selection for B, then demonstrate both complete receiver checks.",
-            "exact_delivery": "FIRST EXPLAIN: The receiver obtains complete sequence 110001 and knows the agreed even-parity memberships; it is not given a pristine original copy. ASK ONCE: When verifying Group B, which transmitted positions should the receiver count? HINT IF NEEDED: Refer to B=D2,D3,D4,Q, not every position in the frame. EXPLAIN AFTER RESPONSE: Group B uses D2=1,D3=0,D4=0,Q=1; its two ones satisfy even parity. Group A uses D1=1,D2=1,D3=0,P=0; it too contains two ones and passes. Q is transmitted checking information belonging to B, and P belongs to A. Passing both means the rules hold, not proof no bits changed. Continue regardless of correctness.",
+            "exact_delivery": "FIRST EXPLAIN: The receiver gets 110001. It knows the agreed lists (A: D1, D2, D3, P; B: D2, D3, D4, Q) and the even-parity rule, but it has no copy of the original message. ASK ONCE: How does the receiver decide whether Group B's rule holds, and what does it need, and not need, in order to do that? HINT IF NEEDED: Start from B's list, not from the whole frame. EXPLAIN AFTER RESPONSE: It looks up B's list, takes D2=1, D3=0, D4=0, Q=1, counts two ones and finds PASS. It ignores D1 and P. Group A works the same way: D1=1, D2=1, D3=0, P=0, two ones, PASS, ignoring D4 and Q. It needs only the received bits and the agreed lists, not the original. Both rules hold. That alone does not show that nothing changed in transit. Continue regardless of correctness.",
             "visual": {
               "component": "checking_groups",
               "mode": "receiver_checks_prompt"
@@ -619,11 +696,14 @@
               "C4.1.O04",
               "C4.1.O05"
             ],
-            "source_instructional_action": "Guide synthesis of the common principle and provide a complete explanation after the response.",
-            "exact_delivery": "ASK ONCE: What makes single parity, full two-dimensional parity and these two selected overlapping groups examples of the same checking idea? HINT IF NEEDED: In every example, ask who defines which transmitted positions belong to each group and which parity rule the receiver applies. EXPLAIN AFTER RESPONSE: All impose agreed parity conditions on explicitly defined complete groups of received transmitted bits, including their checking information. Single parity has one group; full 2D has multiple row/column groups; this arrangement has A and B overlapping at D2/D3. The arrangement of positions can change without changing the basic parity principle. Do not yet generalize a multi-bit detection theorem. Continue regardless of answer correctness.",
-            "visual": null,
+            "source_instructional_action": "Guide synthesis of what single parity, 2D parity and the A/B lists share and what changes between them with one open question, then provide a complete explanation after the response without any detection claim.",
+            "exact_delivery": "FIRST RECALL: Think back over single parity, 2D parity and our A/B lists. ASK ONCE: These three arrangements look very different. What do they share, and what really changes between them? HINT IF NEEDED: For each one, ask what sender and receiver must agree on, and what the receiver counts. EXPLAIN AFTER RESPONSE: What they share: sender and receiver agree on lists of positions; the sender sets each checking bit so its group has an even number of ones; the receiver counts only a group's members. What changes is how the lists are chosen: everything, rows and columns, or an agreed selection. We now know what is being checked. We have not yet asked what these checks can miss. Do not yet generalize a detection claim. Continue regardless of answer correctness.",
+            "visual": {
+              "component": "checking_groups",
+              "mode": "arrangements_summary"
+            },
             "learner_response_policy": "guided",
-            "completion_evidence": "One synthesis opportunity and an accurate general explanation of group membership, overlap, shared rule and verification delivered."
+            "completion_evidence": "One open synthesis opportunity and an accurate general explanation of group membership, overlap, shared rule and verification delivered, ending by noting that what the checks can miss has not yet been addressed."
           }
         ],
         "P3": [
@@ -634,11 +714,14 @@
               "C4.1.O02",
               "C4.1.O05"
             ],
-            "source_instructional_action": "Compare familiar single and full 2D arrangements with a selected-group rule, defining membership before calculations.",
-            "exact_delivery": "Contrast three kinds of agreed membership. In single parity the checked group may be the whole transmitted frame. In full two-dimensional parity, complete rows and columns form several overlapping groups. A new checking system may instead name any selected positions—no row/column shape is necessary. First establish the definition: a checking group is an explicitly specified set of transmitted positions governed by an agreed parity rule. The difference between the arrangements is which positions and how many groups are checked; the same parity concept underlies all three. Do not ask for inference about an undefined new group.",
-            "visual": null,
+            "source_instructional_action": "Compare single parity, 2D parity and agreed selections on a line (inspectors-and-desks situation) as ways of choosing group lists under one even-parity rule, stating what changes and what stays the same, and define a checking group before any calculation. State that whether a choice of groups detects errors effectively is a separate question. Make no detection claim.",
+            "exact_delivery": "Compare three ways of assigning inspectors. One inspector covers every desk: single parity, one group. One inspector per row and per column of a grid: 2D parity, where a data bit at a row-column crossing is on both lists. Inspectors covering agreed selections of desks in a line: any list of positions. What changes: how the lists are chosen, and how many there are. What stays the same: each group is an agreed list under the same even-parity rule, counting its checking bit. We can define a checking group using any agreed selection of positions. Whether a particular choice of groups is effective at detecting errors is a separate question.",
+            "visual": {
+              "component": "checking_groups",
+              "mode": "grid_bridge"
+            },
             "learner_response_policy": "compare",
-            "completion_evidence": "All three membership styles compared with a valid common principle and clear unfamiliar-group definition."
+            "completion_evidence": "Single parity, 2D parity and agreed selections compared with explicit what-changes and what-stays-the-same; clear checking-group definition; explicit statement that detection effectiveness of a choice of groups is a separate question; no detection claim."
           },
           {
             "id": "C4.1-P3-M02",
@@ -646,14 +729,14 @@
               "C4.1.O02",
               "C4.1.O04"
             ],
-            "source_instructional_action": "Compare two proposed checking-bit values for identical selected data in Group A.",
-            "exact_delivery": "Hold original data D1=1,D2=1,D3=0,D4=0 and selected Group A=D1,D2,D3,P fixed. Under even parity, compare two hypothetical constructions. Case A chooses P=0, giving complete Group A=1100: two ones, valid. Case B chooses P=1, giving Group A=1101: three ones, invalid under the agreed even-parity rule. The cases differ only in the proposed checking-bit value. Because the selected data already contain two ones, the rule requires P=0; choosing P arbitrarily does not produce a valid group. The P=1 case is a deliberate rule-violating construction, NOT a claim about a received transmission error.",
+            "source_instructional_action": "Compare two proposed checking-bit values for identical selected data in Group A, stating what stays the same and what changes, and identifying the invalid value as a construction mistake before transmission, not a transmission error.",
+            "exact_delivery": "Compare two senders who start from the same data 1, 1, 0, 0, the same Group A (D1, D2, D3, P) and even parity. Sender 1 sets P=0: A reads 1100, two ones, PASS. Sender 2 sets P=1: A reads 1101, three ones, FAIL. What stays the same: the data, the list and the rule. What changes: only P, and with it whether A's count is even. Sender 2's FAIL is a construction mistake, not a transmission error: the group was built wrongly before anything was sent. In both cases D4 cannot matter, because it is not on A's list.",
             "visual": {
               "component": "checking_groups",
               "mode": "group_a_valid_vs_invalid"
             },
             "learner_response_policy": "compare",
-            "completion_evidence": "Both matched constructions, correct counts, fixed members and why one satisfies the agreed rule explicitly contrasted."
+            "completion_evidence": "Both matched constructions, correct counts, fixed members, what stays the same versus what changes, and why one satisfies the agreed rule, with the invalid one labelled a construction mistake rather than a transmission error."
           },
           {
             "id": "C4.1-P3-M03",
@@ -662,14 +745,14 @@
               "C4.1.O03",
               "C4.1.O04"
             ],
-            "source_instructional_action": "Compare differently defined but overlapping valid checking groups.",
-            "exact_delivery": "Compare Group A=D1,D2,D3,P with Group B=D2,D3,D4,Q on data 1100. A selected data 1,1,0 require P=0; A=1100 has two ones and passes. B selected data 1,0,0 require Q=1; B=1001 also has two ones and passes. Both obey even parity and use separate checking bits, but their member sets are different. D2 and D3 belong to both groups; D1 and P are only in A, D4 and Q only in B. Infer that two overlapping rules need not check exactly the same positions to share a parity convention.",
+            "source_instructional_action": "Compare Group A and Group B built from the same data, stating what stays the same (even parity, each group's own checking bit, both groups passing) and what changes (the member lists, and so the checking-bit values P=0 and Q=1, each set from its own list), with D2 and D3 shared; keep the explanation to group construction and make no detection claim.",
+            "exact_delivery": "Compare the two groups built from the same data 1, 1, 0, 0. What stays the same: both use even parity, each has its own checking bit (P for A, Q for B), and each passes (A=1100, B=1001). What changes: which positions are on the list. A covers D1, D2, D3, P; B covers D2, D3, D4, Q. They differ at the ends (D1 and P only in A; D4 and Q only in B) and share the middle (D2 and D3 on both). The checking bits differ too: A's data 1, 1, 0 need P=0, but B's data 1, 0, 0 need Q=1, because each checking bit is set from its own list. Sharing D2 and D3 does not merge the rules: same parity convention, different lists. Together they give 110001.",
             "visual": {
               "component": "checking_groups",
               "mode": "group_a_vs_b"
             },
             "learner_response_policy": "compare",
-            "completion_evidence": "Membership, P/Q values, shared D2/D3 positions and common even-parity rule contrasted accurately."
+            "completion_evidence": "Membership, P/Q values, shared D2/D3 positions and common even-parity rule contrasted accurately, including why the two checking-bit values differ (each is set from its own list)."
           },
           {
             "id": "C4.1-P3-M04",
@@ -677,14 +760,14 @@
               "C4.1.O03",
               "C4.1.O04"
             ],
-            "source_instructional_action": "Contrast receiver verification of the two overlapping groups while keeping its information boundary unchanged.",
-            "exact_delivery": "Contrast the group-verification procedures while keeping the complete received transmission 110001 and the receiver's available information fixed. For Group A, the receiver selects D1,D2,D3,P=1100 and sees two ones: PASS. For Group B it selects D2,D3,D4,Q=1001 and sees two ones: PASS. The groups differ in which positions and which checking bit are included, but each is checked by exactly the same even-parity rule. Neither check requires the receiver to know an uncorrupted original. Thus the comparison shows two distinct group definitions under one common receiver procedure; passing checks alone do not prove the transmission was unchanged.",
+            "source_instructional_action": "Contrast the sender's task (choose each checking bit from its group's data) with the receiver's task (test each group from the received bits and agreed lists) under the same rule, while keeping the receiver's information boundary unchanged.",
+            "exact_delivery": "Compare the sender's job with the receiver's, using the same lists and the same rule. What stays the same: the lists (A: D1, D2, D3, P; B: D2, D3, D4, Q), even parity, and the frame 110001. Each check also ignores positions off its list. What changes: the direction of the work. The sender starts from data and chooses a checking bit: for A, data 1, 1, 0 give P=0; for B, data 1, 0, 0 give Q=1. The receiver starts from the received frame, picks each list's positions including the checking bit, and tests the count: A is 1, 1, 0, 0, two ones, PASS; B is 1, 0, 0, 1, two ones, PASS. The receiver never needs the original message, only the lists and the rule. A PASS means the rules are satisfied, not that nothing changed.",
             "visual": {
               "component": "checking_groups",
               "mode": "receiver_checks"
             },
             "learner_response_policy": "compare",
-            "completion_evidence": "Two receiver procedures compared, including separate checking bits and absence of an original-message oracle."
+            "completion_evidence": "Sender and receiver tasks contrasted under the same lists and rule, including separate checking bits and absence of an original-message oracle."
           },
           {
             "id": "C4.1-P3-M05",
@@ -695,11 +778,14 @@
               "C4.1.O04",
               "C4.1.O05"
             ],
-            "source_instructional_action": "Synthesize familiar-versus-new cases to establish invariant checking structure without leaking C4.2 detection conditions.",
-            "exact_delivery": "Contrast the visible shapes: a complete frame for single parity, intersecting complete rows and columns for full 2D parity, and named overlapping groups A and B for this six-bit arrangement. These examples differ in group membership and number of rules, but each specifies complete sets of transmitted positions and checks an agreed parity condition including any participating checking-bit positions. The receiver can verify those conditions from received bits and the shared definitions. Therefore, the checking-group idea is not tied to geometry. Stop at the common structure; do not yet derive how arbitrary error patterns escape every group.",
-            "visual": null,
+            "source_instructional_action": "Compare the three arrangements on who decides the lists, how positions are chosen, where groups overlap and what the receiver does, establishing the invariant checking structure without leaking C4.2 detection conditions.",
+            "exact_delivery": "Compare the three arrangements on four questions. Who decides the lists? In all three, sender and receiver agree beforehand. How are positions chosen? All positions; each row and each column; an agreed selection. Where do groups overlap? Nowhere; at each crossing; D2 and D3. What does the receiver do? In all three, it counts the ones in a group's members and tests for even. The first and last questions have the same answer every time. The middle two change. So the choice of lists varies while the parity rule stays put. We have not yet asked what these checks can miss.",
+            "visual": {
+              "component": "checking_groups",
+              "mode": "arrangements_summary"
+            },
             "learner_response_policy": "compare",
-            "completion_evidence": "Explicit invariant-versus-variable comparison across all three checking arrangements delivered."
+            "completion_evidence": "Explicit invariant-versus-variable comparison across all three checking arrangements on the four questions, ending by noting that what the checks can miss has not yet been addressed."
           }
         ]
       },
@@ -714,7 +800,7 @@
         },
         "group_a_valid_vs_invalid": {
           "component": "checking_groups",
-          "description": "Two matched *hypothetical group-A constructions* with D1,D2,D3=1,1,0: P=0 gives 1100 (2 ones, valid); P=1 gives 1101 (3 ones, violates even-parity rule). Label second as rule-violating candidate, not a factual transmission error history."
+          "description": "Two matched *hypothetical group-A constructions* with D1,D2,D3=1,1,0: P=0 gives 1100 (2 ones, valid, PASS); P=1 gives 1101 (3 ones, violates even-parity rule, FAIL). Label the second as a wrongly built group, made by the sender before anything is transmitted: a rule-violating candidate, not a transmission error and not a received or corrupted message."
         },
         "group_a_vs_b": {
           "component": "checking_groups",
@@ -731,11 +817,23 @@
         "receiver_checks_prompt": {
           "component": "checking_groups",
           "description": "Pre-response show complete received bits 110001 and Group A/B labels, but no highlighted Group B positions or Group B checking result; after response reveal B=D2,D3,D4,Q with two ones/PASS, and show A=D1,D2,D3,P with two ones/PASS."
+        },
+        "grid_bridge": {
+          "component": "checking_groups",
+          "status": "RENDERED by partials/session/c4_visuals.html (included from controlled_c11_visual.html). Data comes only from the move-scoped facts; missing or internally inconsistent data renders a neutral notice. At stage 'prompt' (guided P2 question pending) the answer-bearing parts are concealed.",
+          "description": "Purely conceptual three-step sketch, used with C4.1-M01. Legend: solid cell = data bit; hatched cell = checking bit. Step 1, single parity: a strip of solid data cells plus one hatched cell, one band over the whole strip, label '1 group'. Step 2, 2D parity idea: a small rectangular block of solid data cells with a hatched cell at the end of each row and at the foot of each column. One row (with its hatched cell) is tinted in one colour and one column (with its hatched cell) in another; the data cell where they cross is marked 'in this row and in this column'. Caption: 'Each row is a group. Each column is a group.' The bottom-right corner of the block is deliberately drawn as an empty gap, not as a cell, and the caption adds: 'Simplified sketch of the row and column idea; not a complete 2D parity construction.' No corner checking bit is drawn, named or explained. Step 3, a line: the strip D1 D2 D3 D4 P Q (D1-D4 solid, P and Q hatched) with NO bands; caption: 'No rows, no columns. We can define a checking group using any agreed selection of positions. Whether a particular choice of groups is effective at detecting errors is a separate question.' The sketch carries no bit values, no named positions in steps 1-2, no membership lists, no counts of groups, no calculation and no PASS/FAIL result. Step 3 reads the position order and checking-bit positions from the move-scoped facts; at the prompt stage its caption is the question only, and the qualification is shown after the learner's response.",
+          "guard_note": "Conceptual illustration, not an executable membership specification: it names no positions in steps 1-2, lists no members, assigns no bit values and defines no case that any later move, fact selection, calculation or Judge check can reference. The only named positions anywhere in it (step 3) are the existing fixed-case order D1..D4,P,Q, shown without groups. The fixed_cases entry for C4.1 is unchanged."
+        },
+        "arrangements_summary": {
+          "component": "checking_groups",
+          "status": "RENDERED by partials/session/c4_visuals.html (included from controlled_c11_visual.html). Data comes only from the move-scoped facts; missing or internally inconsistent data renders a neutral notice. At stage 'prompt' (guided P2 question pending) the answer-bearing parts are concealed.",
+          "description": "Three-row text table used with C4.1-M05; no bit values, no new lists. Columns: arrangement | what a group is | where groups overlap. Single parity | one group: all positions | none. 2D parity | each row and each column | at each crossing. A/B on a line | Group A and Group B, agreed lists | D2 and D3. Banner: 'Constant: agreed lists, the parity rule, the receiver counts only a group's members.' For P2 the table is shown only after the learner's response. No detection claim.",
+          "guard_note": "Conceptual summary of already-established facts (existing A/B fixed case plus the verbal definitions of single and 2D parity); introduces no new list, value or case."
         }
       },
       "visual_component_cap": 1,
       "visual_interactive": false,
-      "implementation": "design_only"
+      "implementation": "content_contract_complete_visuals_rendered"
     },
     "C4.2": {
       "title": "Developing General Principles of Error Detection",
@@ -757,14 +855,14 @@
               "C4.2.O01",
               "C4.2.O02"
             ],
-            "source_instructional_action": "Model tracing a changed transmitted position into all affected checking groups in the valid non-grid arrangement.",
-            "exact_delivery": "Recall the complete initially valid even-parity transmission D1,D2,D3,D4,P,Q=110001. Group A=D1,D2,D3,P and Group B=D2,D3,D4,Q both pass. Before claiming a check will change, identify which group contains the flipped position. D1 belongs to A only; D2 belongs to both; checking bit P belongs to A. For each imagined transmission error the instructor can show what changed, but the receiver sees only the received bit sequence and the agreed checks. Our job is to predict the observed results by tracing each changed position through the specified group memberships, not by assuming access to an uncorrupted original.",
+            "source_instructional_action": "Recall the valid frame 110001 with both groups passing, define a bit flip as a transmitted position changing value in transit (distinct from a sender building a group wrongly), and work out which groups' lists contain D1, D2 and the checking bit P, noting that the instructor knows the change while the receiver sees only the received frame and lists.",
+            "exact_delivery": "In C4.1 we built a valid frame, 110001, in which both groups follow even parity: Group A (D1, D2, D3, P) holds two ones and Group B (D2, D3, D4, Q) holds two ones. Now a new question: what if the frame changes on its way to the receiver? A bit flip means a transmitted position switches value in transit, 0 to 1 or 1 to 0. That is different from building a group wrongly, which was a sender's mistake before anything was sent. Here the frame was built correctly and then changed. To predict which checks a flip could affect, first ask which groups' lists contain the changed position. D1 is on A's list only. D2 is on both lists. The checking bit P is on A's list too. The instructor can know which position changed; the receiver sees only the received frame and the agreed lists.",
             "visual": {
               "component": "checking_groups",
               "mode": "group_membership_baseline"
             },
             "learner_response_policy": "model",
-            "completion_evidence": "Initially valid complete groups, data/checking-bit memberships and instructor-versus-receiver perspectives modeled."
+            "completion_evidence": "Valid frame and both passing groups recalled; a flip defined as a change in transit and distinguished from a construction mistake; membership of D1 (A only), D2 (A and B) and P (A only) stated; the instructor-versus-receiver information boundary stated; no check outcome for any changed frame given yet."
           },
           {
             "id": "C4.2-P1-M02",
@@ -773,14 +871,14 @@
               "C4.2.O02",
               "C4.2.O03"
             ],
-            "source_instructional_action": "Work individual data and checking-bit flips with accurate per-group received results.",
-            "exact_delivery": "Work three instructor-constructed single flips, always starting from valid 110001. Case A: D1 flips 1→0, received 010001. A contains that one flip and FAILS; B contains none and PASSES. Case B: D2 flips 1→0, received 100001. D2 belongs to A and B, so both FAIL. Case C: checking bit P flips 0→1, received 110011. P belongs only to A, so A FAILS and B PASSES. Each changed transmitted position reverses the parity outcome of every initially valid group containing it; checking-bit positions are not immune. The receiver observes violations, not the original history.",
+            "source_instructional_action": "Work three single-flip changes (D1, D2 and the checking bit P) from the valid frame 110001, giving each received frame and each group's reading and PASS/FAIL, and conclude that one flipped member turns a group's even count odd so every group containing it fails.",
+            "exact_delivery": "Start from the valid frame 110001 and change one position at a time. Case A: D1 flips from 1 to 0, so the received frame is 010001. D1 is on A's list only: A now reads 0, 1, 0, 0, one 1, odd, so A FAILS. B has no flipped member and still reads 1, 0, 0, 1: PASS. Case B: D2 flips, giving 100001. D2 is on both lists, so A reads 1, 0, 0, 0 and B reads 0, 0, 0, 1: each holds one 1, and both FAIL. Case C: the checking bit P flips from 0 to 1, giving 110011. P is on A's list only: A reads 1, 1, 0, 1, three ones, FAIL; B is unchanged, PASS. One flipped member turns a group's even count odd, so every group containing it fails, and checking bits are not immune. The receiver sees only these results, not which position changed.",
             "visual": {
               "component": "checking_groups",
               "mode": "single_flips_worked"
             },
             "learner_response_policy": "model",
-            "completion_evidence": "All three fixed received sequences and correct independent A/B checking outcomes, including P, explicitly worked."
+            "completion_evidence": "Received frames 010001, 100001 and 110011 with each group's reading and result (A FAIL/B PASS; A FAIL/B FAIL; A FAIL/B PASS), the one-flip-reverses-parity explanation, checking bits shown not immune, and the receiver seeing only results."
           },
           {
             "id": "C4.2-P1-M03",
@@ -790,14 +888,14 @@
               "C4.2.O03",
               "C4.2.O04"
             ],
-            "source_instructional_action": "Compare detected and undetected two-flip histories with the same total number of changes.",
-            "exact_delivery": "Work two histories from valid 110001. Case D flips D1 and D2, giving 000001: A includes both flipped positions and PASSES, but B includes D2 only and FAILS. Corruption is detected because at least one group fails. Case E flips D2 and D3, giving 101001: both flipped positions belong to both groups. A contains two flips and PASSES; B contains two flips and PASSES. Corruption occurred but neither check detects it. Both histories involve exactly two flipped transmitted bits; the difference is how those flipped positions are distributed across the defined groups.",
+            "source_instructional_action": "Work two-flip changes D1+D2 (detected) and D2+D3 (undetected) and a three-flip change D1+D2+D4 (undetected) from the valid frame, counting flips inside each group, reading each group and stating the detection conclusion, noting that the total number of flips alone does not decide the outcome.",
+            "exact_delivery": "Now more than one flip, always from the valid frame 110001, counting flipped positions inside each group. Case D: D1 and D2 flip, giving 000001. A contains both flips, so its count stays even: 0, 0, 0, 0, PASS. B contains only D2, one flip: 0, 0, 0, 1, FAIL. One group fails, so this change is detected. Case E: D2 and D3 flip, giving 101001. Both are on both lists, so A has two flips (1, 0, 1, 0: PASS) and B has two flips (0, 1, 0, 1: PASS). Bits changed, but no check fails. Case F: three flips, D1, D2 and D4, giving 000101. A contains D1 and D2: two flips, 0, 0, 0, 0, PASS. B contains D2 and D4: two flips, 0, 0, 1, 1, PASS. Undetected, even though the total number of flips is odd.",
             "visual": {
               "component": "checking_groups",
-              "mode": "two_flip_worked"
+              "mode": "multi_flip_worked"
             },
             "learner_response_policy": "model",
-            "completion_evidence": "D and E received words, membership-based A/B flip counts, detection of D and non-detection of E all accurately explained."
+            "completion_evidence": "Received frames 000001, 101001 and 000101 with per-group flip counts (A2/B1; A2/B2; A2/B2), each group's reading and PASS/FAIL, detected for D+E and undetected for E and F, and an explicit statement that the three-flip change F goes undetected."
           },
           {
             "id": "C4.2-P1-M04",
@@ -808,11 +906,14 @@
               "C4.2.O04",
               "C4.2.O05"
             ],
-            "source_instructional_action": "Explicitly derive both directions of the general detection and non-detection condition.",
-            "exact_delivery": "Generalize the causal chain: changed positions → each group's membership → number of flipped transmitted positions within that group → its received parity result → whether any rule fails. Given that every agreed parity group was initially valid, an odd number of flips inside a particular complete group reverses that group from PASS to FAIL; an even number leaves it passing. Consequently corruption is detected precisely when at least one checked group contains an odd number of flipped positions. A nonzero corruption pattern escapes the entire checking system precisely when every checked group contains an even number of flipped positions. This parity-preservation reasoning applies under either an initially satisfied even- or odd-parity convention; count flips inside complete groups, including checking bits, not just total flips or ones.",
-            "visual": null,
+            "source_instructional_action": "Tabulate the flip count inside each group for the six cases seen (D1, D2, P, D1+D2, D2+D3, D1+D2+D4), observe that failures coincide with odd counts and passes with even counts, and state the detection and non-detection conditions, including that the same holds for either parity convention and that checking bits count.",
+            "exact_delivery": "Let's collect what we found by counting the flipped positions inside each group. D1 alone: A 1, B 0, so A fails. D2 alone: A 1, B 1, so both fail. P alone: A 1, B 0, so A fails. D1 and D2: A 2, B 1, so B fails. D2 and D3: A 2, B 2, so both pass. D1, D2 and D4: A 2, B 2, so both pass. Whenever a group failed it held an odd number of flips; whenever a group passed it held an even number, 0 or 2. The reason: a group that starts with an even count of ones stays even after an even number of flips and turns odd after an odd number. So a change is detected when at least one group holds an odd number of flips, and it escapes every check exactly when every group holds an even number of flips. This works for an even or an odd parity convention as long as the frame was valid before sending. Count flips inside each group, checking bits included, not total flips and not ones.",
+            "visual": {
+              "component": "checking_groups",
+              "mode": "group_flip_tally"
+            },
             "learner_response_policy": "model",
-            "completion_evidence": "Full necessary-and-sufficient odd/even per-group law, both parity conventions, nonzero corruption and complete-group scope explicitly derived."
+            "completion_evidence": "Per-group counts for all six cases given; failed groups shown to hold odd counts and passing changed groups even counts; both conditions stated (detected iff some group holds an odd number of flips; undetected iff every group holds an even number); parity-convention scope and count-inside-each-group (not total flips or ones) stated."
           },
           {
             "id": "C4.2-P1-M05",
@@ -822,11 +923,14 @@
               "C4.2.O05",
               "C4.2.O06"
             ],
-            "source_instructional_action": "Use fixed D/E counterexamples to test and reject two overbroad detection claims.",
-            "exact_delivery": "Test the claim “Every two-bit error escapes parity”: Case D contradicts it, because flipping D1 and D2 makes Group B fail. Test the claim “Overlapping parity checks detect every two-bit error”: Case E contradicts it, because flipping D2 and D3 leaves both A and B passing. The fixed cases have equal total flip count, but different membership distributions. The warranted statement is that any failed agreed check detects a violation, whereas all checks passing cannot prove no corruption. For an initially valid system, only the group-by-group flip parity gives the exact escape condition. This is a general principle independent of whether groups are rows, columns, or named selected sets.",
-            "visual": null,
+            "source_instructional_action": "Test four claims against the cases (every two-flip change escapes; overlapping groups catch every two-flip change; odd totals are always caught; three flips always escape) using counterexamples D1+D2, D2+D3, D1+D2+D4 and D1+D2+D3, and state what is warranted.",
+            "exact_delivery": "Let's test four claims against our cases. Claim 1, 'every two-flip change escapes the checks': false, because D1 and D2 makes B fail. Claim 2, 'overlapping groups catch every two-flip change': false, because D2 and D3 leaves both groups passing. Claim 3, 'if an odd number of bits flip the error is always caught': a single parity check over a whole frame does behave that way, but here three flips, D1, D2 and D4, pass both checks. Claim 4, 'three flips always escape': false, because D1, D2 and D3 put three flips in A, so A reads 0, 0, 1, 0 and FAILS (B has two flips and passes). What is warranted: a change is detected when at least one group fails and undetected when all pass. All groups passing shows the rules are satisfied, not that the frame is unchanged. Only the count inside each group decides.",
+            "visual": {
+              "component": "checking_groups",
+              "mode": "detected_vs_undetected_summary"
+            },
             "learner_response_policy": "model",
-            "completion_evidence": "Both opposed overgeneralizations rebutted by fixed counterexamples, with justified general condition and receiver limits delivered."
+            "completion_evidence": "All four claims refuted with the named counterexamples (including D1+D2+D3 caught with A reading 0, 0, 1, 0), the detected/undetected definitions stated, and the statement that all-passing shows rules hold, not that the frame is unchanged."
           }
         ],
         "P2": [
@@ -836,14 +940,14 @@
               "C4.2.O01",
               "C4.2.O02"
             ],
-            "source_instructional_action": "Guide identification of group membership before predicting the check outcomes.",
-            "exact_delivery": "FIRST RECALL: The complete valid sequence is 110001. Group A checks D1,D2,D3,P; Group B checks D2,D3,D4,Q. ASK ONCE: If D2 changes during transmission, which of these groups contain that position and could be affected? HINT IF NEEDED: Find D2 in both lists rather than counting all six bits. EXPLAIN AFTER RESPONSE: D2 belongs to both A and B; D1 and P belong only to A. The instructor knows the constructed changed position, whereas the actual receiver tests the received bits with the agreed rules. We need group membership before deciding which checks fail. Continue regardless of learner correctness.",
+            "source_instructional_action": "Recall the valid frame and groups and define a bit flip as a change in transit (distinct from a construction mistake), then ask one open question about what must be known about a position to predict which checks its flip could affect; after the response explain membership of D1, D2 and P and the receiver's information boundary. Show no check outcome for a changed frame.",
+            "exact_delivery": "FIRST RECALL: The valid frame is 110001, and both Group A (D1, D2, D3, P) and Group B (D2, D3, D4, Q) follow even parity. Now imagine one position changing during transmission: a bit flip, 0 to 1 or 1 to 0. That is different from a sender building a group wrongly: here the frame was built correctly and then changed. ASK ONCE: Before we look at any received frame, what do you need to know about a position to predict which parity checks its flip could affect, and why? HINT IF NEEDED: Think about what each check actually counts. EXPLAIN AFTER RESPONSE: You need to know which groups' lists contain that position, because a check counts only its own members. D1 is on A's list only, D2 is on both lists, and the checking bit P is on A's list. The instructor can construct a change and know where it is; the receiver sees only the received frame and the agreed lists. Continue regardless of learner correctness.",
             "visual": {
               "component": "checking_groups",
               "mode": "group_membership_prompt"
             },
             "learner_response_policy": "guided",
-            "completion_evidence": "One genuine membership opportunity and full A/B membership and receiver-evidence explanation delivered."
+            "completion_evidence": "One genuine open response opportunity about what determines which checks a flip affects; afterwards the correct explanation (which lists contain the position), membership of D1, D2 and P, and the instructor-versus-receiver boundary delivered without a correctness gate; no check outcome for a changed frame given."
           },
           {
             "id": "C4.2-P2-M02",
@@ -852,14 +956,14 @@
               "C4.2.O02",
               "C4.2.O03"
             ],
-            "source_instructional_action": "Guide one main single-bit prediction, then explain the contrasting single-bit histories.",
-            "exact_delivery": "FIRST SHOW: Starting from initially valid 110001, D2 flips 1→0, so the hypothetical received sequence is 100001; the instructor supplies this change. ASK ONCE: Which group checks fail, A, B, or both, and why? HINT IF NEEDED: D2 is a member of both initially valid groups, and one flip changes each group's parity. EXPLAIN AFTER RESPONSE: Both A and B FAIL. For comparison, D1 flipping gives 010001 and only A fails; checking bit P flipping gives 110011 and only A fails. Every check counts its complete received membership, including the checking bit. The receiver observes pass/fail results rather than the constructed history. Continue regardless of correctness.",
+            "source_instructional_action": "Present the constructed D2 flip (received 100001) with results hidden, ask one open question about what each check will report and why, then explain after the response and contrast D1 and P single flips.",
+            "exact_delivery": "FIRST SHOW: Starting from the valid frame 110001, the instructor constructs a change: D2 flips from 1 to 0, so the received frame is 100001. The receiver sees only that frame and the agreed lists. ASK ONCE: What will each of the two parity checks report for this received frame, and how do you know? HINT IF NEEDED: Look at which lists D2 appears on, and think about what one changed member does to a group's count of ones. EXPLAIN AFTER RESPONSE: Both A and B FAIL. D2 is on both lists, so each group has exactly one flipped member and its count moves from even to odd: A reads 1, 0, 0, 0 and B reads 0, 0, 0, 1. For comparison, if D1 had flipped (010001) only A would fail, and if the checking bit P had flipped (110011) only A would fail. A checking bit counts in its group like any other member. The receiver sees only the failures, not the changed position. Continue regardless of correctness.",
             "visual": {
               "component": "checking_groups",
               "mode": "single_flip_prompt"
             },
             "learner_response_policy": "guided",
-            "completion_evidence": "One bounded prediction, correct B/A/C outcomes and reason involving group membership and P delivered; no results revealed before learner turn."
+            "completion_evidence": "One genuine open response opportunity; afterwards A FAIL and B FAIL explained by D2 being on both lists with one flip each, with the D1 and P single-flip contrasts and the receiver boundary delivered, with no correctness gate."
           },
           {
             "id": "C4.2-P2-M03",
@@ -869,14 +973,14 @@
               "C4.2.O04",
               "C4.2.O06"
             ],
-            "source_instructional_action": "Guide comparison of two equal-size error patterns, then reveal group-by-group results.",
-            "exact_delivery": "FIRST PRESENT WITHOUT RESULT: From valid 110001, Case D changes D1+D2 to 000001 and Case E changes D2+D3 to 101001. Each contains exactly two flips. ASK ONCE: Which case escapes both agreed checks? HINT IF NEEDED: Count how many of the named flipped positions belong to Group A and then Group B; the total two flips alone is insufficient. EXPLAIN AFTER RESPONSE: D contains two flips in A so A passes, but one in B so B fails and corruption is detected. E contains two flips in both A and B so both pass despite corrupted data; E is undetected. These are constructed histories known to the instructor, not to the receiver. Continue regardless of response correctness.",
+            "source_instructional_action": "Present changes D1+D2, D2+D3 and D1+D2+D4 (frames 000001, 101001, 000101) with results hidden, ask one open question about what the checks will report in each and why, then explain per-group flip counts after the response.",
+            "exact_delivery": "FIRST PRESENT WITHOUT RESULTS: From the valid frame 110001 the instructor constructs three changed frames. Case D: D1 and D2 flip, giving 000001. Case E: D2 and D3 flip, giving 101001. Case F: D1, D2 and D4 flip, giving 000101. ASK ONCE: For each case, what do you expect the receiver's two checks to report, and what is your reasoning? HINT IF NEEDED: For each case, work out how many of the flipped positions fall inside A's list and then inside B's list. EXPLAIN AFTER RESPONSE: Case D has two flips in A, so A passes, and one in B, so B fails: detected. Case E has two flips in A and two in B, so both pass: undetected. Case F has two flips in A (D1, D2) and two in B (D2, D4), so both pass: undetected, even though three bits changed. Where the flips fall decides the result, not how many there are in total. These histories are known to the instructor; the receiver sees only the received frame and the results. Continue regardless of response correctness.",
             "visual": {
               "component": "checking_groups",
-              "mode": "two_flip_prompt"
+              "mode": "multi_flip_prompt"
             },
             "learner_response_policy": "guided",
-            "completion_evidence": "One D/E comparison opportunity, verified flip counts/outcomes and observation versus true-history distinction delivered."
+            "completion_evidence": "One genuine open response opportunity covering all three cases; afterwards per-group flip counts and results (A2 PASS/B1 FAIL; A2/B2 PASS; A2/B2 PASS) explained, including the undetected three-flip change and that placement of flips, not the total, decides, with no correctness gate."
           },
           {
             "id": "C4.2-P2-M04",
@@ -887,11 +991,14 @@
               "C4.2.O04",
               "C4.2.O05"
             ],
-            "source_instructional_action": "Guide articulation of the general non-detection condition and then give its exact necessary-and-sufficient form.",
-            "exact_delivery": "ASK ONCE: For a nonzero error pattern to escape all checks in a system that was valid before transmission, what must be true about the number of flipped transmitted positions inside each checking group? HINT IF NEEDED: An odd count reverses that particular group's originally passing result; an even count preserves it. EXPLAIN AFTER RESPONSE: Every complete group must contain an even number of flipped positions for all checks to keep passing. If any group contains an odd number, that group fails, so corruption is detected. This is an if-and-only-if condition for an initially valid parity system, applicable to either even or odd parity convention and including participating check bits. Do not confuse flipped positions with the received number of ones. Continue regardless of correctness.",
-            "visual": null,
+            "source_instructional_action": "Recall the six cases and which two slipped past both checks, ask one open question about what pattern separates them from the caught cases, then explain the per-group parity condition after the response.",
+            "exact_delivery": "FIRST RECALL: We have examined six changes to the valid frame 110001: D1 alone, D2 alone, P alone, D1 and D2, D2 and D3, and D1, D2 and D4. Two of them slipped past both checks: the change D2 and D3, and the change D1, D2 and D4. The other four were caught. ASK ONCE: What pattern separates the two changes that slipped past both checks from the four that were caught? HINT IF NEEDED: For each change, compare how many flipped positions fall inside each group's list. EXPLAIN AFTER RESPONSE: In the two missed changes every group held an even number of flips: A 2 and B 2 in both. In each caught change at least one group held an odd number: D1 alone A 1; D2 alone A 1 and B 1; P alone A 1; D1 and D2 gives B 1. A group that starts even stays even after an even number of flips and turns odd after an odd number. So a change is detected exactly when at least one group holds an odd number of flips, and escapes exactly when every group holds an even number. This holds for either parity convention if the frame was valid before sending. Count flips inside each group, checking bits included, not total flips or ones. Continue regardless of correctness.",
+            "visual": {
+              "component": "checking_groups",
+              "mode": "group_flip_tally"
+            },
             "learner_response_policy": "guided",
-            "completion_evidence": "One generalizing opportunity and accurate if-and-only-if group flip rule with assumptions and scope provided."
+            "completion_evidence": "One genuine open response opportunity; afterwards the pattern explained with per-group counts for the six cases, both conditions stated (detected iff some group holds an odd number of flips; undetected iff every group holds an even number), with the convention scope and count-inside-each-group clarification, and no correctness gate."
           },
           {
             "id": "C4.2-P2-M05",
@@ -901,11 +1008,14 @@
               "C4.2.O05",
               "C4.2.O06"
             ],
-            "source_instructional_action": "Guide critical evaluation of an overbroad claim by a concrete counterexample.",
-            "exact_delivery": "CLAIM: “If a system has overlapping parity groups, it detects every two-bit error.” ASK ONCE: Is that claim always justified by our A/B arrangement? HINT IF NEEDED: Revisit the D2+D3 case, where the two changed positions appear in both groups. EXPLAIN AFTER RESPONSE: No. D2+D3 gives received 101001 while A and B each contain two flips and still pass, so that pair is not detected. But other two-bit patterns, such as D1+D2, are detected because B contains one flip. Neither blanket claim “every pair detected” nor “every pair missed” is justified for arbitrary overlapping groups. Detection means some rule fails; passing all rules proves only consistency, not error-free delivery. Continue regardless of answer correctness.",
-            "visual": null,
+            "source_instructional_action": "State the claim that an odd number of flips is always caught, ask one open question about how to test it against the seen cases, then explain the counterexample D1+D2+D4 and the caught three-flip case D1+D2+D3 after the response.",
+            "exact_delivery": "FIRST STATE THE CLAIM: A classmate says, 'If an odd number of bits flip, the checks will always catch it.' ASK ONCE: How would you test this claim against the changes we have seen, and what do you conclude? HINT IF NEEDED: Look for a change with an odd total number of flips and check what each group's count is. EXPLAIN AFTER RESPONSE: Not justified for our A/B arrangement. D1, D2 and D4 is three flips, an odd total, yet A holds two and B holds two, so both pass and the change goes undetected. Odd totals can still be caught: D1, D2 and D3 puts three flips in A, so A reads 0, 0, 1, 0 and fails (B has two flips and passes). So neither 'odd totals are always caught' nor 'three flips are always missed' is warranted. A change is detected when at least one group fails and undetected when all pass; all passing shows the rules hold, not that the frame is unchanged. Continue regardless of answer correctness.",
+            "visual": {
+              "component": "checking_groups",
+              "mode": "detected_vs_undetected_summary"
+            },
             "learner_response_policy": "guided",
-            "completion_evidence": "One counterexample reasoning opportunity followed by correct limits and two-case contrast; no mastery requirement."
+            "completion_evidence": "One genuine open response opportunity; afterwards the claim shown unwarranted via D1+D2+D4 (A2/B2 both PASS), D1+D2+D3 shown caught, definitions of detected/undetected and the all-passing caveat delivered, with no correctness gate."
           }
         ],
         "P3": [
@@ -915,14 +1025,14 @@
               "C4.2.O01",
               "C4.2.O02"
             ],
-            "source_instructional_action": "Compare positions with different participation in the same initially valid checking arrangement.",
-            "exact_delivery": "Hold valid 110001 and the two even-parity definitions fixed. Compare D1, which belongs to Group A only, with D2, which belongs to both Group A and Group B. When one position is flipped, only checks including that position can have their parity outcome reversed. Thus a D1 flip is relevant to one check, while a D2 flip is relevant to both. The contrast is about group membership, not about whether the original bit was one or zero. The teaching visual may highlight instructor-known positions, but the actual receiver is limited to the received bits and agreed checks.",
+            "source_instructional_action": "Compare D1 (A only), D2 (A and B) and the checking bit P (A only) as positions that could change, holding the valid frame, lists and rule fixed, stating what changes and what stays the same and distinguishing changes in transit from construction mistakes; flip nothing yet.",
+            "exact_delivery": "Hold the valid frame 110001, the two lists and the even-parity rule fixed, and compare positions we could imagine changing. D1 is on A's list only; D2 is on A's and B's lists. What changes between them is how many checks include the position. What stays the same: both are data bits, and the frame, the lists and the rule. Compare a different kind of position too: P is a checking bit, yet it is on A's list, so being a checking bit does not take it out of the count. Note that we mean changes in transit, to a frame that was built correctly, not construction mistakes like a wrongly set checking bit. We have not flipped anything yet; we are only asking which checks a position could affect.",
             "visual": {
               "component": "checking_groups",
               "mode": "d1_vs_d2_membership"
             },
             "learner_response_policy": "compare",
-            "completion_evidence": "D1-only-A versus D2-both memberships contrasted while keeping baseline and convention fixed."
+            "completion_evidence": "Positions compared by how many lists contain them with an explicit what-changes and what-stays-the-same; checking bits stated to be counted like data bits; changes in transit distinguished from construction mistakes; no check outcome for a changed frame given."
           },
           {
             "id": "C4.2-P3-M02",
@@ -931,14 +1041,14 @@
               "C4.2.O02",
               "C4.2.O03"
             ],
-            "source_instructional_action": "Contrast two one-bit histories that produce different failed-check patterns.",
-            "exact_delivery": "Compare Case A: only D1 flips, so valid 110001 becomes 010001 and A FAILS while B PASSES. Case B: only D2 flips, producing 100001 and both A and B FAIL. The number of flips and original checking rules are identical across cases, but the changed position participates in a different number of groups. This membership difference explains the different check outcomes. The same rule applies to transmitted checking bit P: if it flips, A fails but B passes. Therefore neither data-bit versus checking-bit role nor the total flip count alone determines the identities of the failed groups.",
+            "source_instructional_action": "Compare the single-flip cases D1 (010001) and D2 (100001), and the checking-bit flip P (110011), holding frame, lists and rule fixed, identifying membership as what changes the outcome.",
+            "exact_delivery": "Hold the valid frame 110001, the lists and the rule fixed, and change exactly one position each time. Case A: only D1 flips (010001): A FAILS and B PASSES. Case B: only D2 flips (100001): A FAILS and B FAILS. Both have one flipped data bit, the same checks and the same rule. What differs is how many groups contain the flipped position: one group fails when the position is on one list, two groups fail when it is on two. The same holds for the checking bit P: flipping it (110011) fails A and not B. So neither 'data bit versus checking bit' nor the number of flips alone says which checks fail; membership does.",
             "visual": {
               "component": "checking_groups",
               "mode": "single_flip_contrast"
             },
             "learner_response_policy": "compare",
-            "completion_evidence": "Same-one-flip matched A/B cases, different group membership and proper checker-bit qualification contrasted."
+            "completion_evidence": "D1-only versus D2-only (and P-only) contrasted with results (A FAIL/B PASS; A FAIL/B FAIL; A FAIL/B PASS), what stays the same versus what changes stated, and membership identified as the deciding factor rather than data-versus-checking role or flip count."
           },
           {
             "id": "C4.2-P3-M03",
@@ -949,14 +1059,14 @@
               "C4.2.O04",
               "C4.2.O06"
             ],
-            "source_instructional_action": "Compare two two-bit histories that differ only in which positions flipped, producing detected versus missed corruption.",
-            "exact_delivery": "Compare two error histories while holding valid 110001, the A/B groups, the even-parity convention and total two flipped bits fixed. Case D changes D1+D2, received 000001: A contains two flips and PASSES, while B contains one and FAILS; corruption is detected. Case E changes D2+D3, received 101001: both A and B contain two flips and PASS; corruption is undetected. A passing group does not by itself prove that its members were unchanged. The explanatory difference is precisely the distribution of the same total number of flips across the membership lists—not their spatial appearance.",
+            "source_instructional_action": "Contrast D1+D2 (detected), D2+D3 (undetected) and D1+D2+D4 (undetected) holding frame, lists and rule fixed: D versus E (same total, different distribution) and E versus F (same per-group counts, different total).",
+            "exact_delivery": "Hold the valid frame 110001, the lists and the rule fixed, and compare three changes. Case D: two flips, D1 and D2 (000001). A holds two flips and PASSES; B holds one and FAILS: detected. Case E: two flips, D2 and D3 (101001). A holds two and B holds two: both PASS, undetected. Case F: three flips, D1, D2 and D4 (000101). A holds two and B holds two: both PASS, undetected. Compare D with E: the total is the same, two flips, but D puts one flip in B while E puts two in each group. Compare E with F: every group holds exactly two flips in both, but the total differs, two versus three. So the total number of flips does not decide detection; the count inside each group does.",
             "visual": {
               "component": "checking_groups",
-              "mode": "two_flip_contrast"
+              "mode": "multi_flip_contrast"
             },
             "learner_response_policy": "compare",
-            "completion_evidence": "Same-size histories and valid initial arrangement, exact group flip counts and opposing detection outcomes contrasted."
+            "completion_evidence": "Three cases contrasted with per-group flip counts and results; D versus E and E versus F contrasts stated explicitly; conclusion that the per-group count, not the total number of flips, decides detection."
           },
           {
             "id": "C4.2-P3-M04",
@@ -965,11 +1075,14 @@
               "C4.2.O04",
               "C4.2.O05"
             ],
-            "source_instructional_action": "Contrast general conditions for at least one failed rule versus no failed rules.",
-            "exact_delivery": "Compare two abstract error-pattern conditions starting from any initially valid parity checking system. Condition 1: at least one checked group includes an odd number of flipped transmitted positions. That group changes its result to FAIL, and corruption is detected. Condition 2: every checked group includes an even number of flipped positions. Every group keeps PASS, so a nonzero corruption pattern goes undetected. Each group must be counted separately, including its checking-bit members; the relationship is invariant under either initially satisfied even or odd parity convention. The distinction is exactly “at least one violated rule” versus “all rules still satisfied,” not “one flip” versus “many flips” overall.",
-            "visual": null,
+            "source_instructional_action": "Sort the six cases into 'some group holds an odd number of flips' (detected) and 'every group holds an even number of flips' (undetected), showing that the total number of flips does not separate the columns, and state the condition with its scope.",
+            "exact_delivery": "Sort the changes we have seen into two columns, holding the valid frame 110001, the lists and the rule fixed. Column 1, at least one group holds an odd number of flips: D1 alone (A 1), D2 alone (A 1, B 1), P alone (A 1), D1 and D2 (B 1). Every one of these is detected, because that group's count turns odd and it FAILS. Column 2, every group holds an even number of flips: D2 and D3 (A 2, B 2), D1, D2 and D4 (A 2, B 2). Every one of these goes undetected, because each group stays even and PASSES. What changes between the columns is whether any group's flip count is odd. What does not separate them: the total number of flips, which is 1 or 2 in Column 1 and 2 or 3 in Column 2. This holds for either parity convention if the frame was valid before sending, and checking bits count as members.",
+            "visual": {
+              "component": "checking_groups",
+              "mode": "group_flip_tally"
+            },
             "learner_response_policy": "compare",
-            "completion_evidence": "Detected-versus-undetected necessary-and-sufficient conditions explicitly contrasted with initially valid and both-convention boundaries."
+            "completion_evidence": "Two columns with per-group counts for all six cases, what changes (whether any group's count is odd) versus what does not separate them (the total), and the parity-convention and checking-bit scope stated."
           },
           {
             "id": "C4.2-P3-M05",
@@ -979,11 +1092,14 @@
               "C4.2.O05",
               "C4.2.O06"
             ],
-            "source_instructional_action": "Contrast warranted check-level inference with unwarranted universal detection claims, using both fixed pairs.",
-            "exact_delivery": "Compare the warranted claim “Corruption is detected if at least one agreed check fails” with the invalid claim “Overlapping checks detect every corruption pattern.” Case D (D1+D2) makes Group B fail, supporting detection for that pattern. Case E (D2+D3) leaves both groups passing despite corruption, refuting universal coverage. Also reject “every even-total flip pattern is missed”: Case D has two total flips but fails B. What counts is the number of flips within each defined complete group. Passing all checks establishes satisfaction of the rules, not absence of errors; no receiver can infer a pristine original merely from PASS results.",
-            "visual": null,
+            "source_instructional_action": "Contrast the warranted claim (detected iff some group fails) with the invalid odd-total claim using the two three-flip changes D1+D2+D4 (undetected) and D1+D2+D3 (detected), stating what stays the same and what changes.",
+            "exact_delivery": "Compare the warranted claim 'a change is detected when at least one group fails' with the invalid claim 'if an odd number of bits flip, the checks always catch it'. Compare two three-flip changes on the same valid frame 110001. D1, D2 and D4 (000101) puts two flips in A and two in B, so both PASS and it goes undetected; D1, D2 and D3 (001001) puts three flips in A and two in B, so A FAILS and it is detected. What stays the same: three flips, the frame, the lists and the rule. What changes: how the flips fall across the groups. So an odd total does not guarantee detection, and three flips are neither always caught nor always missed. The same shows in the two-flip cases D (detected) and E (undetected). In every case, all groups passing shows the rules hold, not that the frame is unchanged.",
+            "visual": {
+              "component": "checking_groups",
+              "mode": "detected_vs_undetected_summary"
+            },
             "learner_response_policy": "compare",
-            "completion_evidence": "Supported-versus-unsupported claims and D/E counterexamples explicitly compared, with receiver limits and general law."
+            "completion_evidence": "Two three-flip cases contrasted (A2/B2 PASS PASS versus A3/B2 FAIL PASS), the invalid claim rejected, what stays the same versus changes stated, two-flip D/E cited, and the all-passing caveat delivered."
           }
         ]
       },
@@ -1012,22 +1128,34 @@
           "component": "checking_groups",
           "description": "Side-by-side D1-only (010001,A FAIL/B PASS) versus D2-only (100001,A FAIL/B FAIL), marking that both have exactly one flipped data bit and showing differing membership."
         },
-        "two_flip_worked": {
+        "multi_flip_worked": {
           "component": "checking_groups",
-          "description": "Side-by-side case D D1+D2 ->000001 (group A 2 flips PASS; B 1 flip FAIL), and case E D2+D3 ->101001 (A 2 PASS; B 2 PASS). Label instructor-known flips versus receiver-known check outcomes."
+          "description": "Three labeled instructor-constructed histories from valid 110001, one card each (rendered by the existing generic error-case cards: changed positions, received sequence, per-group PASS/FAIL, detected/undetected pill): Case D D1+D2 ->000001 (A PASS, B FAIL, detected); Case E D2+D3 ->101001 (A PASS, B PASS, undetected); Case F D1+D2+D4 ->000101 (A PASS, B PASS, undetected). Per-group flip counts (A2/B1; A2/B2; A2/B2) are delivered in the Tutor explanation; showing them on the card is specified by group_flip_tally and not yet rendered. Label flips as instructor-known and results as receiver-known."
         },
-        "two_flip_prompt": {
+        "multi_flip_prompt": {
           "component": "checking_groups",
-          "description": "Display the two D/E changed-position pairs and their candidate received sequences, but conceal A/B result indicators until the learner answers. Reveal group-by-group flip counts and results in Tutor explanation."
+          "description": "Display the three D/E/F changed-position sets and their candidate received sequences (000001, 101001, 000101) but conceal every PASS/FAIL result and detected/undetected pill until the learner answers (renderer stage 'prompt'). Reveal group-by-group flip counts and results in the Tutor explanation."
         },
-        "two_flip_contrast": {
+        "multi_flip_contrast": {
           "component": "checking_groups",
-          "description": "Matched D (000001, A PASS/B FAIL) and E (101001, A PASS/B PASS), exactly two flips in both; highlight different group memberships and compare group flip counts."
+          "description": "Matched D (000001, A PASS/B FAIL), E (101001, A PASS/B PASS) and F (000101, A PASS/B PASS) on the same frame and lists; the contrasts to highlight are D versus E (same total of two flips, different distribution) and E versus F (same per-group count of two, different total). Per-group counts are delivered in the script; the count display is specified by group_flip_tally and not yet rendered."
+        },
+        "group_flip_tally": {
+          "component": "checking_groups",
+          "status": "RENDERED by partials/session/c4_visuals.html (included from controlled_c11_visual.html). Data comes only from the move-scoped facts; missing or internally inconsistent data renders a neutral notice. At stage 'prompt' (guided P2 question pending) the answer-bearing parts are concealed.",
+          "description": "A compact table over the six cases already taught: D1 alone, D2 alone, P alone, D1+D2, D2+D3, D1+D2+D4. Columns: case | flipped positions | flips inside A | flips inside B | A result | B result | detected? Values come only from the C4.2 fixed_cases (A/B groups on 110001); flip counts and results are the fixed-case group_flip_counts and group_results. Odd counts are marked with a text marker (not colour alone); a row is 'detected' if any result is FAIL. Position labels are the existing D1..D4,P,Q; data bits are solid and checking bits hatched, matching the C4.1 legend. For P2 the count and result columns stay hidden until the learner responds. It must not state the general rule; the rule is delivered by the Tutor after the response. Rendered with the counts shown as 'N (odd)' or 'N (even)'. Each count is re-derived from the flipped positions and the group membership, and a count that disagrees with its own PASS/FAIL result blocks the table. At the prompt stage only the changed positions are shown.",
+          "guard_note": "Tabulates only existing and additive fixed-case values; defines no new membership list, value or case."
+        },
+        "detected_vs_undetected_summary": {
+          "component": "checking_groups",
+          "status": "RENDERED by partials/session/c4_visuals.html (included from controlled_c11_visual.html). Data comes only from the move-scoped facts; missing or internally inconsistent data renders a neutral notice. At stage 'prompt' (guided P2 question pending) the answer-bearing parts are concealed.",
+          "description": "Two-column summary using only taught cases. Detected (at least one group FAILS): D1+D2 (A2 PASS, B1 FAIL) and D1+D2+D3 (A3 FAIL, B2 PASS). Undetected (all groups PASS): D2+D3 (A2, B2) and D1+D2+D4 (A2, B2). Banner: 'All groups passing shows the rules are satisfied, not that the frame is unchanged.' For P2 the table appears only after the learner's response. No claim beyond these cases.",
+          "guard_note": "Summarises fixed-case values only; defines no new case."
         }
       },
       "visual_component_cap": 1,
       "visual_interactive": false,
-      "implementation": "design_only"
+      "implementation": "content_contract_complete_visuals_rendered"
     },
     "C4.3": {
       "title": "Applying and Evaluating Generalized Checking Principles",
@@ -1050,14 +1178,14 @@
               "C4.3.O03",
               "C4.3.O04"
             ],
-            "source_instructional_action": "Model a precise evaluation target: an error pattern missed by the original two checks.",
-            "exact_delivery": "Return to original even-parity transmission 110001 with A=D1,D2,D3,P and B=D2,D3,D4,Q. In the instructor's constructed history, D2 and D3 both flip, so the received sequence is 101001. A contains two flipped positions and still PASSES; B also contains two and still PASSES. Yet two data bits changed: neither original checking rule detects this particular corruption. A proposed improvement must be evaluated against this specific D2+D3 pattern, not praised merely because it adds information. The receiver itself observes only the received sequence and the checks; knowledge of the flips belongs to the instructor's example.",
+            "source_instructional_action": "Recall that flipping D2 and D3 (received 101001) leaves A and B each holding two flips and passing, then state that an added group helps against this change only if it fails for it, i.e. holds an odd number of the flipped positions, so it must contain exactly one of D2 and D3 (own checking bit assumed unflipped); more groups do not help automatically and membership decides.",
+            "exact_delivery": "In C4.2 we saw that flipping D2 and D3 slips past both checks: from the valid frame 110001 the received frame is 101001, and A reads 1, 0, 1, 0 while B reads 0, 1, 0, 1. Each group holds two flipped positions, so both PASS even though two bits changed. A natural idea is to add one more checking group. But more checks do not automatically help: our two groups already missed this change, so the number of groups alone is no guarantee. A new group helps against this particular change only if it FAILS for it, and by the C4.2 principle a group fails exactly when it holds an odd number of the flipped positions. The flipped positions are D2 and D3, so the new group would have to contain exactly one of them: containing neither or both gives an even count and it would still pass. We assume the new group's own checking bit does not flip. Which positions a group contains decides whether it helps, not how many groups we have.",
             "visual": {
               "component": "checking_groups",
-              "mode": "undetected_target"
+              "mode": "new_group_membership_criterion"
             },
             "learner_response_policy": "model",
-            "completion_evidence": "Original and corrupted sequences, complete A/B groups, both-pass detection gap and specified target clearly established."
+            "completion_evidence": "D2+D3 gap shown with A and B each holding two flips and passing; the condition that an added group must contain exactly one of D2 and D3 to fail stated and justified by the odd-count principle; explicit statement that adding checks does not automatically help; the existing two groups cited as showing that the number of groups alone does not guarantee detection."
           },
           {
             "id": "C4.3-P1-M02",
@@ -1065,14 +1193,14 @@
               "C4.3.O04",
               "C4.3.O07"
             ],
-            "source_instructional_action": "Work an additional checking rule that detects the specified formerly missed pattern.",
-            "exact_delivery": "Evaluate Candidate A: append a new transmitted checking bit R to the original six-bit frame, with a new even-parity Group C=D1,D2,D4,R. Original selected data 1,1,0 contain two ones, so R=0; the complete valid extended sequence is 1100010 and Group C=1100 PASSES. If D2 and D3 flip while R does not, the received extended sequence becomes 1010010. The new Group C sees D1=1,D2=0,D4=0,R=0, or 1000: one one, hence FAIL. Only D2 of the two changed positions belongs to C; original A/B still pass, but new C detects the error. This supports improvement for this specified pattern only.",
+            "source_instructional_action": "Work Candidate A (new Group C = D1, D2, D4, R with R=0, frame 1100010) against the D2+D3 change (received 1010010), showing C holds exactly one flip, reads 1, 0, 0, 0 and fails while A and B still pass, linking this to the odd-count condition and limiting the conclusion to this change.",
+            "exact_delivery": "Let's test one proposal, Candidate A. Add a checking bit R and a new even-parity Group C = D1, D2, D4, R. The data bits on C's list, 1, 1, 0, hold two ones, so R=0, and the extended valid frame (D1 D2 D3 D4 P Q R) is 1100010; C reads 1, 1, 0, 0: PASS. Now apply the same change, D2 and D3 flip with R unchanged, giving 1010010. A and B still hold two flips each and PASS. Group C holds only D2, one flip, so it reads 1, 0, 0, 0: one one, FAIL. The criterion predicted this: C contains exactly one of the flipped positions. So this change is now detected. That supports Candidate A for this specific change only; we have not shown it catches everything.",
             "visual": {
               "component": "checking_groups",
               "mode": "candidate_a_worked"
             },
             "learner_response_policy": "model",
-            "completion_evidence": "Added-bit value R=0, complete Candidate A group, both seven-bit strings, C FAIL from one in-group flip and pattern-specific conclusion delivered."
+            "completion_evidence": "R=0 and 1100010 derived; received 1010010; C containing only D2 (one flip) reading 1000 and FAILING with A and B passing; odd-count link stated; conclusion limited to this change with no universal claim."
           },
           {
             "id": "C4.3-P1-M03",
@@ -1081,14 +1209,14 @@
               "C4.3.O05",
               "C4.3.O03"
             ],
-            "source_instructional_action": "Work an alternative added rule that does not detect the specified pattern, explicitly distinguishing it from Candidate A.",
-            "exact_delivery": "Now consider an alternative design, not simultaneous addition of R and S. Candidate B adds checking bit S with even-parity Group C=D2,D3,S. Original selected data 1,0 require S=1, so complete valid sequence is 1100011 and Group C=101 (two ones, PASS). Under the same D2+D3 error, received 1010011 gives new Group C=011 (two ones, PASS); original A and B also PASS. Candidate B does not detect this specific error because its new group contains both changed positions. Candidate A catches this pattern because its new group contains only D2. Do not conclude that Candidate B can never detect any other pattern.",
+            "source_instructional_action": "Work Candidate B (alternative to A: new Group C = D2, D3, S with S=1, frame 1100011) against the same D2+D3 change (received 1010011), showing C holds both flips, reads 0, 1, 1 and passes so the change is still missed, explained by the even count, without implying B is useless in general.",
+            "exact_delivery": "Now a different proposal, Candidate B. It is an alternative to Candidate A, not an addition to it. Add a checking bit S and a new even-parity Group C = D2, D3, S. The data on its list, 1, 0, hold one one, so S=1 and the extended frame is 1100011; C reads 1, 0, 1: PASS. Apply the same change, D2 and D3 flip with S unchanged, giving 1010011. Group C holds both flipped positions, so it reads 0, 1, 1: two ones, PASS. A and B pass too, so nothing fails and the change is still missed. The criterion explains it: C contains two flipped positions, an even count, just as A and B did. For this change the new group sees the same even count as the existing groups, so it adds no detection. So the claim 'adding a group always catches this change' is false, and Candidate B is the counterexample. That does not make Candidate B useless for every change.",
             "visual": {
               "component": "checking_groups",
               "mode": "candidate_a_vs_b"
             },
             "learner_response_policy": "model",
-            "completion_evidence": "Alternative—not combined—seven-bit designs, S=1 and correct Group C result, identical target and comparison to A explicitly explained."
+            "completion_evidence": "S=1 and 1100011 derived; received 1010011; C holding both flips reading 011 and PASSING with A and B passing; even-count explanation and the point that for this change the new group adds no detection given; explicit statement that B is not useless for every change; Candidate B stated as the counterexample to the claim that any added group catches the change."
           },
           {
             "id": "C4.3-P1-M04",
@@ -1098,11 +1226,14 @@
               "C4.3.O06",
               "C4.3.O07"
             ],
-            "source_instructional_action": "Evaluate one-bit overhead, check relevance and limits of improvement claims.",
-            "exact_delivery": "Compare the alternatives under one fixed target. Both Candidate A and Candidate B transmit one additional checking bit beyond the original six. That is one extra bit of overhead in either alternative. Candidate A adds a check that is violated by the D2+D3 pattern, so that particular formerly undetected error is now detected. Candidate B adds a check that remains satisfied by that pattern, so it adds no detection capability against this target, although it may help with other patterns. An extra rule can improve useful detection coverage only where it actually distinguishes a formerly missed corruption. We have neither proved universal detection nor optimized the design; we have justified a narrow, testable claim.",
-            "visual": null,
+            "source_instructional_action": "Evaluate Candidate A and Candidate B fairly: equal one-bit cost, A catches D2+D3 and B does not, then apply a second named change D1+D2+Q to both (A misses it with two flips in every group; B's group holds one flip and catches it), concluding that neither is better for every change and neither is shown optimal.",
+            "exact_delivery": "Let's evaluate the two candidates fairly. Both add exactly one transmitted bit, so both cost the same. For the change D2 and D3, Candidate A detects and Candidate B does not. Does that make A better? Test a different change on both designs: D1, D2 and Q flip. Candidate A, frame 1100010 becoming 0000000: A holds two flips (D1, D2), B holds two (D2, Q), C holds two (D1, D2); all PASS, so the change is missed. Candidate B, frame 1100011 becoming 0000001: A and B still hold two flips each and PASS, but its new group D2, D3, S holds one flip (D2) and reads 0, 0, 1: FAIL, so the change is caught. The ranking depends on the change. Neither design is better for every change, and we have not shown either is optimal. A claim about a design needs evidence about named changes.",
+            "visual": {
+              "component": "checking_groups",
+              "mode": "design_comparison_two_changes"
+            },
             "learner_response_policy": "model",
-            "completion_evidence": "Pattern-specific relative benefit, equal one-bit overhead, no-global-uselessness and no-universal-detection caveats delivered."
+            "completion_evidence": "Equal one-bit overhead stated; D2+D3 result for both candidates; D1+D2+Q worked on both with per-group flip counts (A: 2, 2, 2 all PASS; B: A 2, B 2, C 1 FAIL); conclusion that neither design is better for every change, that none is shown optimal, and that design claims need evidence about named changes."
           },
           {
             "id": "C4.3-P1-M05",
@@ -1112,14 +1243,14 @@
               "C4.3.O03",
               "C4.3.O07"
             ],
-            "source_instructional_action": "Work a genuinely new small overlap arrangement and two matched error histories, including a checking-bit flip.",
-            "exact_delivery": "Transfer to unfamiliar even-parity data X1=1,X2=0,X3=0,X4=1 with transmitted checking bits T=1,U=1; complete initial sequence X1,X2,X3,X4,T,U=100111. Group X=X1,X3,T has bits 1,0,1 and passes; Group Y=X2,X3,X4,U has 0,0,1,1 and passes. If X1 alone flips, received 000111: X contains one flip and FAILS, Y none and PASSES. If X1 and checking bit T both flip, received 000101: X contains two flips and PASSES, Y contains none and PASSES. Therefore this two-flip corruption is undetected. The same per-group principle explains both histories without row/column geometry or a memorized D-position example. These histories are instructor-known, not inferred uniquely by the receiver.",
+            "source_instructional_action": "Apply the per-group principle to the unfamiliar X/Y arrangement (valid frame 100111): X1 alone fails X (detected), X1 and T together leave X holding two flips and both groups passing (undetected); then state that a new group would catch the second change only if it held exactly one of X1 and T (own checking bit assumed unflipped).",
+            "exact_delivery": "Now an unfamiliar arrangement with new labels. X1, X2, X3, X4 are data and T, U are checking bits. Group X is X1, X3, T and Group Y is X2, X3, X4, U, with even parity. The valid frame is 100111: X reads 1, 0, 1 and Y reads 0, 0, 1, 1, so both PASS. Change 1: X1 alone flips, giving 000111. X holds one flip and reads 0, 0, 1: FAIL; Y holds none and PASSES, so it is detected. Change 2: X1 and the checking bit T both flip, giving 000101. X holds both flips, an even count, and reads 0, 0, 0: PASS; Y holds none and PASSES, so it is undetected. The same principle works with new labels and no rows or columns. If we wanted to catch Change 2, a new group would have to contain exactly one of X1 and T, assuming its own checking bit does not flip.",
             "visual": {
               "component": "checking_groups",
               "mode": "transfer_worked"
             },
             "learner_response_policy": "model",
-            "completion_evidence": "Fresh bit definitions and both groups introduced before use; correct complete sequences, X/Y results, checking-bit role and transfer inference modeled."
+            "completion_evidence": "X/Y definition and valid readings (101 and 0011, both PASS); X1-only 000111 with X FAIL and Y PASS; X1 and T 000101 with X holding two flips and both PASS; same principle with new labels; the condition that an added group must contain exactly one of X1 and T."
           }
         ],
         "P2": [
@@ -1129,14 +1260,14 @@
               "C4.3.O03",
               "C4.3.O04"
             ],
-            "source_instructional_action": "Guide the learner to diagnose the old system's specified missed pattern before evaluating a new rule.",
-            "exact_delivery": "FIRST RECALL: Original valid 110001 uses A=D1,D2,D3,P and B=D2,D3,D4,Q. The instructor constructs D2+D3 flipping, giving received 101001. ASK ONCE: Why would neither original checking group report a violation in this constructed history? HINT IF NEEDED: Count D2 and D3 within A, then within B. EXPLAIN AFTER RESPONSE: Both flipped positions belong to both groups; each contains two flips, so both remain PASS despite altered data. The receiver does not know that history just from PASS results. Our task is to evaluate a candidate additional rule against this specific missed error. Continue regardless of correctness.",
+            "source_instructional_action": "Recall the D2+D3 change (received 101001) with A and B each holding two flips and passing, ask one open question about what a new group would have to do and which positions it should include, then explain the odd-count condition after the response.",
+            "exact_delivery": "FIRST RECALL: From the valid frame 110001 the instructor constructs a change that flips D2 and D3, giving 101001. As we saw in C4.2, Group A (D1, D2, D3, P) and Group B (D2, D3, D4, Q) each hold two flipped positions and still PASS, although two bits changed. The designers want to add one new checking group, whose own checking bit does not flip, hoping to catch this change. ASK ONCE: What would the new group have to do when this change happens, and what does that tell you about which positions it should include? HINT IF NEEDED: Recall when a group's check fails. EXPLAIN AFTER RESPONSE: A new group helps only if it FAILS for this change, and a group fails exactly when it holds an odd number of the flipped positions. The flipped positions are D2 and D3, so the new group must contain exactly one of them; containing neither or both leaves an even count and it passes. Our two existing groups already missed this change, so more groups or more checking bits do not help by themselves; membership decides. Continue regardless of learner correctness.",
             "visual": {
               "component": "checking_groups",
-              "mode": "undetected_target"
+              "mode": "new_group_membership_criterion"
             },
             "learner_response_policy": "guided",
-            "completion_evidence": "One diagnosis opportunity and exact old-system detection gap and receiver limits explained before new checks are introduced."
+            "completion_evidence": "One genuine open response opportunity; afterwards the condition that an added group must fail for the change, i.e. contain exactly one of D2 and D3, justified by the odd-count principle, with the statement that adding checks does not help by itself, delivered with no correctness gate; the existing two groups cited as showing that the number of groups alone does not guarantee detection."
           },
           {
             "id": "C4.3-P2-M02",
@@ -1144,14 +1275,14 @@
               "C4.3.O04",
               "C4.3.O07"
             ],
-            "source_instructional_action": "Guide a bounded prediction for the proposed useful third group, with outcome hidden until response.",
-            "exact_delivery": "FIRST DEFINE: Candidate A adds transmitted checking bit R and Group C=D1,D2,D4,R, under even parity. From original data 1,1,0 we set R=0, so initial extended 1100010 is valid. The instructor considers the D2+D3 flip, giving 1010010. ASK ONCE: Will new Group C detect this specified corruption? HINT IF NEEDED: Which of the changed positions D2 and D3 is actually in Group C? EXPLAIN AFTER RESPONSE: D2 belongs to C but D3 does not; exactly one of C's transmitted positions flips, changing C=1100 to 1000 with one one, so C FAILS. Original groups A and B still pass, but the added rule detects the target. Continue regardless of response correctness.",
+            "source_instructional_action": "Define Candidate A and the D2+D3 change (frame 1100010 to 1010010) with the new group's outcome hidden, ask one open question predicting what Group C will report and why, then explain the one-flip failure after the response.",
+            "exact_delivery": "FIRST DEFINE: Candidate A adds a checking bit R and a new even-parity Group C = D1, D2, D4, R. The data on C's list are 1, 1, 0, so R=0 and the extended valid frame is 1100010. The instructor again flips D2 and D3, with R unchanged, giving 1010010. ASK ONCE: What do you predict Group C will report for this change, and what is your reasoning? HINT IF NEEDED: Check which of the flipped positions are on C's list. EXPLAIN AFTER RESPONSE: C contains D2 but not D3, so it holds exactly one flip: it reads 1, 0, 0, 0, one one, and FAILS. A and B still PASS with two flips each. So the new group catches this change, as the odd-count condition predicts. This is a result for this specific change only. Continue regardless of response correctness.",
             "visual": {
               "component": "checking_groups",
               "mode": "candidate_a_prompt"
             },
             "learner_response_policy": "guided",
-            "completion_evidence": "One candidate-A prediction, both seven-bit values and exact C=FAIL causal explanation delivered without prior answer leakage."
+            "completion_evidence": "One genuine open prediction opportunity; afterwards C containing D2 but not D3, reading 1000 and FAILING with A and B still passing, linked to the odd-count condition and limited to this change, with no correctness gate."
           },
           {
             "id": "C4.3-P2-M03",
@@ -1160,14 +1291,14 @@
               "C4.3.O05",
               "C4.3.O03"
             ],
-            "source_instructional_action": "Guide evaluation of a second alternative one-bit check and explicitly compare to Candidate A.",
-            "exact_delivery": "FIRST DEFINE: Candidate B is an alternative to A, not another simultaneous bit. It adds S with even-parity Group C=D2,D3,S. Selected original data 1,0 require S=1, giving initial 1100011 with C=101. Under the same D2+D3 flips the received extended sequence is 1010011. ASK ONCE: Does Candidate B's new Group C detect the D2+D3 pattern? HINT IF NEEDED: Unlike Candidate A, this group includes both flipped positions. EXPLAIN AFTER RESPONSE: It has two in-group flips, changing 101 to 011 but retaining two ones; C PASSES, as do old A/B. Candidate A detects the target with one in-group flip, Candidate B does not with two. This does not make Candidate B useless for all patterns. Continue regardless of correctness.",
+            "source_instructional_action": "Define Candidate B as an alternative to A with the D2+D3 change (frame 1100011 to 1010011) and its outcome hidden, ask one open question comparing its membership with Candidate A's and what it will report, then explain the two-flip pass after the response.",
+            "exact_delivery": "FIRST DEFINE: Candidate B is an alternative to Candidate A, not another bit added at the same time. It adds a checking bit S and a new even-parity Group C = D2, D3, S. The data on its list, 1, 0, hold one one, so S=1 and the extended valid frame is 1100011. The instructor applies the same change as before, D2 and D3 flip with S unchanged, giving 1010011. ASK ONCE: Compare this new group's membership with Candidate A's. What do you expect it to report for this change, and why? HINT IF NEEDED: Count how many of the flipped positions are on its list. EXPLAIN AFTER RESPONSE: Candidate B's group contains both flipped positions, so it holds two flips: it reads 0, 1, 1, two ones, and PASSES. A and B pass too, so the change is still missed. Candidate A's group contained one flipped position and failed. Both designs add one transmitted bit; the membership makes the difference. So the claim 'adding a group always catches this change' is false, and Candidate B is the counterexample. This does not make Candidate B useless for every change. Continue regardless of learner correctness.",
             "visual": {
               "component": "checking_groups",
               "mode": "candidate_a_vs_b_prompt"
             },
             "learner_response_policy": "guided",
-            "completion_evidence": "One candidate-B prediction, S=1, C=PASS, comparison to A and target-only qualification given after learner opportunity."
+            "completion_evidence": "One genuine open response opportunity; afterwards B's group holding both flips, reading 011 and PASSING, contrasted with A's single-flip failure, both costing one bit, and the statement that B is not useless for every change, with no correctness gate; Candidate B stated as the counterexample to the claim that any added group catches the change."
           },
           {
             "id": "C4.3-P2-M04",
@@ -1177,11 +1308,14 @@
               "C4.3.O06",
               "C4.3.O07"
             ],
-            "source_instructional_action": "Guide recognition that one more bit is overhead, not automatic detection of a specified pattern.",
-            "exact_delivery": "ASK ONCE: Does adding one more transmitted checking bit, by itself, guarantee that the D2+D3 pattern becomes detectable? HINT IF NEEDED: Both Candidate A and Candidate B add exactly one bit, but their new group memberships differ. EXPLAIN AFTER RESPONSE: No. Candidate A detects this pattern because its new Group C fails; Candidate B does not because its Group C passes. Both pay one extra transmitted bit relative to the original six. A useful design change must be evaluated against error patterns of interest, and neither case establishes detection of every possible error or an optimal design. Candidate B might help with different patterns. Continue without requiring a correct answer.",
-            "visual": null,
+            "source_instructional_action": "Recall the one-bit cost and the D2+D3 outcomes, present a teammate's claim that Candidate A is simply better, ask one open question about how to test it, then explain the D1+D2+Q counterexample after the response.",
+            "exact_delivery": "FIRST RECALL: Candidate A and Candidate B each add exactly one transmitted bit. For the change that flips D2 and D3, Candidate A's new group fails and Candidate B's does not. ASK ONCE: A teammate says Candidate A is simply the better design. How would you test that claim, and what would count as evidence? HINT IF NEEDED: Try a different change from the one we used and see what each design reports. EXPLAIN AFTER RESPONSE: Consider D1, D2 and Q flipping. For Candidate A (1100010 becoming 0000000), groups A, B and C each hold two flips and all PASS: missed. For Candidate B (1100011 becoming 0000001), A and B each hold two flips and PASS, but its group D2, D3, S holds one flip (D2) and FAILS: caught. So Candidate B catches a change Candidate A misses. Neither design is better for every change, neither is shown to be optimal, and each costs one extra bit. Continue regardless of correctness.",
+            "visual": {
+              "component": "checking_groups",
+              "mode": "design_comparison_two_changes"
+            },
             "learner_response_policy": "guided",
-            "completion_evidence": "One evaluation question plus correct overhead, target-specific improvement and scientific qualification delivered."
+            "completion_evidence": "One genuine open response opportunity; afterwards the counterexample D1+D2+Q explained with per-group flip counts for both designs (A misses, B catches), the conclusion that neither is better for every change or shown optimal, and the cost of each extra bit, with no correctness gate."
           },
           {
             "id": "C4.3-P2-M05",
@@ -1191,14 +1325,14 @@
               "C4.3.O03",
               "C4.3.O07"
             ],
-            "source_instructional_action": "Introduce a new arrangement before one transfer question; reveal group results only after learner response.",
-            "exact_delivery": "FIRST DEFINE NEW SYSTEM: Positions X1,X2,X3,X4,T,U have valid initial values 1,0,0,1,1,1 (100111) under even parity. X1–X4 are data; T and U are transmitted checking bits. Group X=X1,X3,T gives 101 (two ones), and Group Y=X2,X3,X4,U gives 0011 (two ones): both initially pass. In an instructor-constructed history X1 and T flip, so received sequence is 000101. ASK ONCE: Will either check fail? HINT IF NEEDED: Group X contains both flips and Group Y contains neither. EXPLAIN AFTER RESPONSE: X has two flips and stays PASS; Y has zero and stays PASS, so this corruption is undetected. Contrast: X1 alone would yield 000111 with X FAIL/Y PASS. The receiver does not directly know the original changes. Continue regardless of correctness.",
+            "source_instructional_action": "Define the unfamiliar X/Y arrangement and the X1+T change (000101) with outcomes hidden, ask one open question about what the checks will report and what a new group would need to contain to catch the change, then explain after the response.",
+            "exact_delivery": "FIRST DEFINE NEW SYSTEM: In a new arrangement X1, X2, X3, X4 are data and T, U are checking bits. Group X is X1, X3, T and Group Y is X2, X3, X4, U, both with even parity. The valid frame is 100111: X reads 1, 0, 1 and Y reads 0, 0, 1, 1, so both PASS. The instructor flips X1 and T, giving 000101. ASK ONCE: What will the two checks report for this change, and what would a new group need to contain in order to catch it? HINT IF NEEDED: Count how many of the flipped positions are on each group's list. EXPLAIN AFTER RESPONSE: X holds both flipped positions, so its count stays even: 0, 0, 0, PASS. Y holds none: 0, 0, 1, 1, PASS. The change is undetected. A new group would catch it only if it held exactly one of X1 and T, an odd count, assuming its own checking bit does not flip. For contrast, X1 alone would give 000111 with X FAIL and Y PASS. The same principle works in a new arrangement without rows or columns. Continue regardless of correctness.",
             "visual": {
               "component": "checking_groups",
               "mode": "transfer_prompt"
             },
             "learner_response_policy": "guided",
-            "completion_evidence": "New symbols, checking-bit roles, both full groups and values introduced; one genuine transfer opportunity with correct two-case explanation."
+            "completion_evidence": "One genuine open response opportunity; afterwards X holding both flips (PASS), Y holding none (PASS), the change undetected, the condition that an added group must contain exactly one of X1 and T, and the X1-only contrast, delivered with no correctness gate."
           }
         ],
         "P3": [
@@ -1208,14 +1342,14 @@
               "C4.3.O03",
               "C4.3.O04"
             ],
-            "source_instructional_action": "Compare intact versus corrupted transmissions that satisfy the same original checks.",
-            "exact_delivery": "Hold original Groups A=D1,D2,D3,P and B=D2,D3,D4,Q and even parity fixed. The intact valid transmission is 110001; A and B PASS. Compare the instructor-constructed received sequence 101001 after D2+D3 flip; A and B still PASS because each contains two changed positions. The transmitted data differ but the observations of these two checks do not. This is a specific detection gap; it supplies a justified evaluation target for an added checking rule. The receiver itself is not shown the true history as evidence, only the received bits and rule results.",
+            "source_instructional_action": "Compare, for the D2+D3 change on frame 110001, what the existing groups report (both pass, two flips each) and what a new group containing neither, both or exactly one of the flipped positions would report, stating what changes (how many flipped positions the group contains) and what stays the same.",
+            "exact_delivery": "Hold the valid frame 110001, the change that flips D2 and D3 (received 101001) and the even-parity rule fixed, and compare what different groups would report. The existing groups A and B each hold two flipped positions: both PASS, so the change is missed. A new group containing neither D2 nor D3 would hold zero flips and PASS. A new group containing both would hold two flips and PASS. A new group containing exactly one would hold one flip and FAIL. What changes between these cases is how many of the flipped positions the group contains. What stays the same is the frame, the change and the rule. So whether an added group helps depends on its membership, not on the fact that it was added; the two groups we already have missed this change. We assume the new group's checking bit does not flip.",
             "visual": {
               "component": "checking_groups",
-              "mode": "baseline_vs_corrupted"
+              "mode": "new_group_membership_criterion"
             },
             "learner_response_policy": "compare",
-            "completion_evidence": "Intact-versus-corrupted same-check PASS comparison and specified detection gap, with instructor/receiver boundary explained."
+            "completion_evidence": "Existing groups' results with two flips each; new-group cases (zero flips PASS, two flips PASS, one flip FAIL) contrasted; what-changes and what-stays-the-same stated; membership identified as what decides whether an added group helps; the existing two groups cited as showing that the number of groups alone does not guarantee detection."
           },
           {
             "id": "C4.3-P3-M02",
@@ -1223,14 +1357,14 @@
               "C4.3.O04",
               "C4.3.O07"
             ],
-            "source_instructional_action": "Contrast original two-check design with one extra candidate rule for the same target history.",
-            "exact_delivery": "Contrast the two-check design with the added-check design, holding original data, the D2+D3 corruption, old A/B memberships and even parity constant. In the original six-bit system, D2+D3 changes 110001 to 101001 and both A and B PASS. Candidate A appends R=0, defining new C=D1,D2,D4,R. Valid extended 1100010 becomes 1010010 under the same D2+D3 flips. Old A/B still PASS, but new C sees only the D2 flip, changes from 1100 (two ones) to 1000 (one one), and FAILS. The single addition changes detection of precisely this previously missed pattern, while costing one more transmitted bit; do not infer universal coverage.",
+            "source_instructional_action": "Contrast the original six-bit system with Candidate A under the same D2+D3 change (missed versus detected), stating what changes (one added group and its membership) and what stays the same, including the one-bit cost.",
+            "exact_delivery": "Hold the data, the change (D2 and D3 flip) and the even-parity rule fixed, and compare the original six-bit system with Candidate A. Original: received 101001, A PASS, B PASS, so the change is missed. Candidate A adds R=0 and Group C = D1, D2, D4, R: the valid frame 1100010 becomes 1010010 under the same change. A and B still PASS, but C holds one flip (D2), reads 1, 0, 0, 0 and FAILS. What changes: one added group, and with it the result, from missed to detected, at the cost of one more transmitted bit. What stays the same: the change and the original groups' results. The difference comes from C containing exactly one flipped position. This holds for this change only.",
             "visual": {
               "component": "checking_groups",
               "mode": "baseline_vs_candidate_a"
             },
             "learner_response_policy": "compare",
-            "completion_evidence": "Original and Candidate A matched comparison with added R=0, exact group values and target-specific gain explained."
+            "completion_evidence": "Original result (A and B pass, change missed) versus Candidate A result (C holds one flip, reads 1000, FAILS) contrasted; one extra bit noted; difference attributed to C's membership; conclusion limited to this change."
           },
           {
             "id": "C4.3-P3-M03",
@@ -1239,14 +1373,14 @@
               "C4.3.O05",
               "C4.3.O06"
             ],
-            "source_instructional_action": "Contrast equal-overhead alternative added groups with opposite results for the same fixed target.",
-            "exact_delivery": "Compare mutually exclusive proposed designs. Candidate A adds one bit R=0 with new Group C=D1,D2,D4,R, complete valid 1100010. Under D2+D3 flipping, the received 1010010 makes C=1000 (one one) FAIL. Candidate B adds one bit S=1 with new Group C=D2,D3,S, complete valid 1100011. Under the same D2+D3 flipping, the received 1010011 makes C=011 (two ones) PASS. Original A/B pass in either design. Both additions have equal one-bit overhead and the same target error; their different memberships determine the different outcomes. Candidate B is ineffective for this target, not necessarily for other error patterns.",
+            "source_instructional_action": "Contrast Candidate A and Candidate B under the same D2+D3 change, stating what stays the same (change, original groups passing, one extra bit) and what changes (one flipped position in the new group versus two), and that the finding concerns this change only.",
+            "exact_delivery": "Compare two proposals for the same change (D2 and D3 flip), the same original groups and the same even-parity rule. Candidate A adds R=0 and C = D1, D2, D4, R (1100010 becomes 1010010): C holds one flipped position, reads 1, 0, 0, 0 and FAILS. Candidate B adds S=1 and C = D2, D3, S (1100011 becomes 1010011): C holds two flipped positions, reads 0, 1, 1 and PASSES. What stays the same: the change, A and B passing, and one extra transmitted bit each. What changes: how many flipped positions the new group contains, one versus two, and so the outcome. For this change, Candidate B's group sees an even count, as the original groups did, and adds no detection. So the claim 'adding a group always catches this change' is false, and Candidate B is the counterexample. That is a statement about this change, not about Candidate B overall.",
             "visual": {
               "component": "checking_groups",
               "mode": "candidate_a_vs_b"
             },
             "learner_response_policy": "compare",
-            "completion_evidence": "Both alternative check definitions and full received sequences matched by target and overhead, with opposite new-check results and limited inference."
+            "completion_evidence": "Both candidates' new-group readings and results contrasted (1, 0, 0, 0 FAIL versus 0, 1, 1 PASS); one-versus-two flipped positions identified as the difference; B's group seeing an even count and adding no detection for this change; no claim about B overall; Candidate B stated as the counterexample to the claim that any added group catches the change."
           },
           {
             "id": "C4.3-P3-M04",
@@ -1257,11 +1391,14 @@
               "C4.3.O06",
               "C4.3.O07"
             ],
-            "source_instructional_action": "Contrast warranted narrow improvement claims with unsupported universal and quantity-only claims.",
-            "exact_delivery": "Compare warranted: “Adding Group C=D1,D2,D4,R detects the particular D2+D3 error missed by old A/B,” because the added group contains one changed position and fails. Compare unwarranted: “Adding any parity bit detects D2+D3 or every corruption pattern,” because alternative Group C=D2,D3,S contains two flips and remains passing for that same target. Both variants transmit one extra bit, so overhead is real even when a specified target is not newly detected. We cannot conclude Candidate B is globally useless; it may distinguish other histories. Evaluating a proposed rule requires a defined target and group membership, not a claim that more bits guarantee better detection in every case.",
-            "visual": null,
+            "source_instructional_action": "Contrast Candidate A and Candidate B against two named changes (D2+D3 and D1+D2+Q) holding cost and rule fixed, showing the winner reverses, and conclude that superiority claims are justified only for named changes and that neither design is shown optimal.",
+            "exact_delivery": "Compare the two designs against two different changes, holding the original groups and the even-parity rule fixed. Both designs cost one extra bit. Change 1, D2 and D3: Candidate A's new group holds one flip and FAILS; Candidate B's holds two and PASSES. Change 2, D1, D2 and Q: with Candidate A, groups A, B and C each hold two flips and all PASS; with Candidate B, its new group holds one flip (D2) and FAILS. What stays the same: the cost and the rule. What changes: which design catches the change, because each group's membership interacts differently with each change. So 'A is better' and 'B is better' are both unjustified in general; each is supported only for named changes, and neither is shown to be optimal.",
+            "visual": {
+              "component": "checking_groups",
+              "mode": "design_comparison_two_changes"
+            },
             "learner_response_policy": "compare",
-            "completion_evidence": "Justified versus overbroad claims, clear target scope, possible other benefits and one-bit overhead contrasted."
+            "completion_evidence": "Both changes contrasted for both designs with per-group flip counts and outcomes; what stays the same (cost, rule) and what changes (which design catches the change) stated; both 'A is better' and 'B is better' rejected as general claims; no optimality claim."
           },
           {
             "id": "C4.3-P3-M05",
@@ -1271,25 +1408,27 @@
               "C4.3.O03",
               "C4.3.O07"
             ],
-            "source_instructional_action": "Contrast two histories in a genuinely unfamiliar group system, including a flipped checking bit.",
-            "exact_delivery": "Introduce a distinct valid six-bit arrangement: X1=1,X2=0,X3=0,X4=1,T=1,U=1, sequence 100111; X1–X4 are data while T/U are check bits. Group X=X1,X3,T has 101 (two ones) and Group Y=X2,X3,X4,U has 0011 (two ones); both initially pass even parity. Compare X1-only flip: received 000111; X contains one flip and FAILS, Y none and PASSES. With X1 and checking bit T both flipping: received 000101; X contains two flips and PASSES, Y zero and PASSES. Only the second pattern escapes detection. These new labels and memberships obey the same general rule, demonstrating transfer rather than recall of earlier examples. These flip histories are instructor-known, not receiver-proven.",
+            "source_instructional_action": "Contrast X1 alone (detected) with X1 and T (undetected) in the unfamiliar X/Y arrangement, stating what stays the same and what changes (whether the second flip joins X1 in the same group), noting the contrast with D2+D3 (both flips in both groups) and the condition for an added group.",
+            "exact_delivery": "Compare two changes in the same unfamiliar arrangement: X1, X2, X3, X4 are data, T and U are checking bits, Group X = X1, X3, T, Group Y = X2, X3, X4, U, even parity, valid frame 100111. Change 1, X1 alone (000111): X holds one flip and FAILS, so it is detected. Change 2, X1 and T (000101): X holds two flips and PASSES, and Y holds none and PASSES, so it is undetected. What stays the same: the arrangement, the rule, and X1 flipping in both. What changes: whether the second flip, T, joins X1 inside the same group, which makes X's count even. The same per-group principle explains both with new labels. Here both flips share one group and avoid the other, unlike D2 and D3, where both flips were in both groups. A new group would catch Change 2 only if it held exactly one of X1 and T.",
             "visual": {
               "component": "checking_groups",
               "mode": "transfer_contrast"
             },
             "learner_response_policy": "compare",
-            "completion_evidence": "New complete arrangement and membership, one-versus-two histories and corresponding X/Y outcomes contrasted with general transfer and receiver limitation."
+            "completion_evidence": "Both X/Y changes contrasted with results and per-group flip counts (X1 alone: X one flip FAIL; X1 and T: X two flips PASS, Y none PASS); the same-group versus both-groups distinction stated; the added-group condition stated."
           }
         ]
       },
       "visual_mode_specs": {
         "undetected_target": {
           "component": "checking_groups",
-          "description": "Show baseline 110001 and instructor-constructed D2+D3 corruption 101001 with membership highlights; both original groups A/B PASS despite changed data. Do not imply the receiver knows the two flips."
+          "description": "Show baseline 110001 and instructor-constructed D2+D3 corruption 101001 with membership highlights; both original groups A/B PASS despite changed data. Do not imply the receiver knows the two flips.",
+          "status": "SUPERSEDED by new_group_membership_criterion for C4.3-M01 (which renders the same missed-change card plus the criterion table); no move references this mode."
         },
         "baseline_vs_corrupted": {
           "component": "checking_groups",
-          "description": "Side-by-side complete baseline 110001 vs D2+D3-corrupted 101001, both A/B PASS; mark original/transmission-history information as instructor-only."
+          "description": "Side-by-side complete baseline 110001 vs D2+D3-corrupted 101001, both A/B PASS; mark original/transmission-history information as instructor-only.",
+          "status": "SUPERSEDED by new_group_membership_criterion for C4.3-M01 (which renders the same missed-change card plus the criterion table); no move references this mode."
         },
         "candidate_a_worked": {
           "component": "checking_groups",
@@ -1322,11 +1461,23 @@
         "transfer_contrast": {
           "component": "checking_groups",
           "description": "Side-by-side new-system X1-only (000111, X FAIL/Y PASS) and X1+T (000101, X PASS/Y PASS); both trace from valid 100111. Emphasize checking bit T can flip and group counting uses its membership."
+        },
+        "new_group_membership_criterion": {
+          "component": "checking_groups",
+          "status": "RENDERED by partials/session/c4_visuals.html (included from controlled_c11_visual.html). Data comes only from the move-scoped facts; missing or internally inconsistent data renders a neutral notice. At stage 'prompt' (guided P2 question pending) the answer-bearing parts are concealed.",
+          "description": "A three-row generic table, no positions beyond the already-taught flipped pair D2 and D3 and no new membership list. Columns: a possible new group | how many of the flipped positions it contains | its flip count parity | what it reports. Rows: 'contains neither D2 nor D3' | 0 | even | PASS; 'contains exactly one of D2 and D3' | 1 | odd | FAIL; 'contains both D2 and D3' | 2 | even | PASS. Text markers, not colour alone. Banner: 'The new group's own checking bit is assumed not to flip.' For P2 the table appears only after the learner's response. It states no conclusion about Candidate A or B. Rendered together with the missed-change card (original frame, received frame, changed positions; original check results concealed at the prompt stage). The three rows are generated from the number of flipped positions, so no membership list is introduced.",
+          "guard_note": "Generic parity illustration of the C4.2 odd-count principle; names no new group, value or case."
+        },
+        "design_comparison_two_changes": {
+          "component": "checking_groups",
+          "status": "RENDERED by partials/session/c4_visuals.html (included from controlled_c11_visual.html). Data comes only from the move-scoped facts; missing or internally inconsistent data renders a neutral notice. At stage 'prompt' (guided P2 question pending) the answer-bearing parts are concealed.",
+          "description": "A 2x2 comparison using only fixed-case values. Rows: Candidate A (new group D1,D2,D4,R) and Candidate B (new group D2,D3,S). Columns: change D2+D3 and change D1+D2+Q (fixed_cases.C4.3.reverse_target). Each cell shows the received frame, the flip count inside A, B and the new group, and detected/undetected: A/D2+D3 1100010->1010010 (2,2,1) detected; B/D2+D3 1100011->1010011 (2,2,2) undetected; A/D1+D2+Q 1100010->0000000 (2,2,2) undetected; B/D1+D2+Q 1100011->0000001 (2,2,1) detected. Cost row: one extra transmitted bit for each. For P2 the D1+D2+Q column is hidden until the learner responds. No optimality or universal claim is shown.",
+          "guard_note": "Tabulates only existing fixed-case values plus the single additive fixed case reverse_target."
         }
       },
       "visual_component_cap": 1,
       "visual_interactive": false,
-      "implementation": "design_only"
+      "implementation": "content_contract_complete_visuals_rendered"
     }
   }
 }

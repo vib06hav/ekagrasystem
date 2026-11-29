@@ -1,121 +1,148 @@
-# SOLO Harness — Fibonacci Memoization Study
+# EkagraAI — C1–C4 Study
 
-SOLO Harness runs a single-participant learning study on recursive Fibonacci and memoization. It provides a FastAPI participant application, PostgreSQL persistence, an OpenAI-compatible LLM adapter, browser telemetry, optional Windows screen/webcam capture, and session export tools.
+EkagraAI is the unified C1–C4 error-detection and parity study. It includes
+guided Tutor/Judge teaching, PAAS, fixed assessments, section progression,
+demographic storage, trace exports, and a development-only Master Testing
+Console.
 
-## Study activation
+You normally use one of two modes:
 
-Bootstrap preserves an existing active study version by default. To activate a reviewed new authored pack such as `studies/python_fibonacci_memoization/v0.5`, point `STUDY_DIR` at that pack and explicitly set `ACTIVATE_STUDY_ON_BOOTSTRAP=true` for the activation run. Historical study versions are not rewritten.
+- **Development** — safe local testing with an isolated Docker database,
+  no capture requirement, and the Master Console.
+- **Participant collection** — the real study, with its separate database,
+  capture gate, and no Master Console.
 
-## Run it with Docker (recommended)
+Docker Desktop is the only required local dependency for both modes.
 
-### Prerequisites
+## Development: run locally
 
-- Docker Desktop with Docker Compose v2
-- An OpenAI-compatible chat-completions endpoint and API key
-- Windows only: PowerShell and a webcam if you will collect screen/webcam recordings
+Use this mode for coding, QA, synthetic participants, and the Master Console.
+It does **not** use the participant database or research-data directory.
 
-### 1. Clone and configure
-
-```powershell
-git clone https://github.com/vib06hav/ekagrasystem.git
-cd ekagrasystem
-```
-
-Create a local `.env` file. It is intentionally ignored by Git.
-
-```dotenv
-# Required to use the live tutor and judge.
-AICREDITS_BASE_URL=https://your-openai-compatible-provider/v1
-AICREDITS_API_KEY=replace-with-your-secret
-TUTOR_MODEL=your-tutor-model
-JUDGE_MODEL=your-judge-model
-
-# Optional defaults shown explicitly for clarity.
-APP_PORT=8000
-LLM_STRUCTURED_OUTPUT_MODE=provider_native_json_schema
-REQUIRE_ACTIVE_CAPTURE=false
-```
-
-`AICREDITS_BASE_URL` must be the base URL before `/chat/completions`. Do not commit the `.env` file or any captured research data.
-
-### 2. Start the complete application
-
-```powershell
-docker compose up -d --build --wait
-```
-
-This starts PostgreSQL and the web application. During app startup, the application automatically:
-
-1. applies all Alembic migrations;
-2. loads and validates `studies/python_fibonacci_memoization/v0.1`;
-3. compiles the study content; and
-4. activates the immutable study version in PostgreSQL.
-
-Check that both services are healthy:
-
-```powershell
-docker compose ps
-Invoke-RestMethod http://127.0.0.1:8000/health/ready
-```
-
-The final command should return `status : ready`.
-
-### 3. Run a participant session
-
-Open <http://127.0.0.1:8000>. Enter a new institutional ID, acknowledge the study information, and complete the four sections in order. Each section includes a tutor interaction followed by an independent assessment.
-
-Important operating rules:
-
-- One installation supports one active participant at a time.
-- An institutional ID is single-use.
-- Completed sections are retained as read-only history.
-- Restarting an already used participant session requires researcher intervention; do not ask the participant to re-enter.
-
-### 4. Stop the application
-
-```powershell
-docker compose down
-```
-
-Use the following only when you deliberately want to remove the local PostgreSQL database as well:
-
-```powershell
-docker compose down -v
-```
-
-## Windows screen and webcam recording (optional)
-
-Recordings run on the Windows host, outside Docker. The application never starts or stops capture itself.
-
-1. Install the pinned FFmpeg runtime once:
+1. Create your private development configuration:
 
    ```powershell
-   powershell -ExecutionPolicy Bypass -File tools/windows_capture/bootstrap_ffmpeg.ps1
+   Copy-Item dev.env.example dev.env
    ```
 
-2. Confirm that the webcam and desktop capture are usable:
+2. Open `dev.env` and, if you want live Tutor/Judge conversations, fill in
+   your provider values:
+
+   ```env
+   EKAGRA_DEV_AICREDITS_BASE_URL=https://your-provider/v1
+   EKAGRA_DEV_AICREDITS_API_KEY=your-api-key
+   EKAGRA_DEV_TUTOR_MODEL=your-tutor-model
+   EKAGRA_DEV_JUDGE_MODEL=your-judge-model
+   ```
+
+   Leave those values blank when you do not want to make paid LLM calls.
+   The Console and fixed assessments still start; Tutor/Judge conversation
+   requires these four values.
+
+3. Start Ekagra:
+
+   ```powershell
+   docker compose --env-file dev.env -f compose.dev.yaml up --build -d --wait
+   ```
+
+4. Open one of these local URLs:
+
+   - Master Console: <http://127.0.0.1:18080/internal/master>
+   - Participant-style enrollment: <http://127.0.0.1:18080/join>
+
+   The Console is direct access in development—there is no token login.
+   Development disables the active-capture requirement.
+
+Stop development while keeping its local database:
+
+```powershell
+docker compose --env-file dev.env -f compose.dev.yaml down
+```
+
+Delete **only development** data and start over:
+
+```powershell
+docker compose --env-file dev.env -f compose.dev.yaml down -v
+```
+
+## Participant collection: run the real study
+
+Use this mode only for the normal participant/research environment. Do not use
+the development Compose file or its database.
+
+1. Create the private collection configuration:
+
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+
+2. Edit `.env`. Set matching PostgreSQL values, a strong session secret, and
+   the live Tutor/Judge provider configuration:
+
+   ```env
+   APP_ENV=production
+
+   POSTGRES_DB=ekagra
+   POSTGRES_USER=ekagra_app
+   POSTGRES_PASSWORD=choose-a-long-password
+   DATABASE_URL=postgresql+psycopg://ekagra_app:choose-a-long-password@postgres:5432/ekagra
+
+   WEB_SESSION_SECRET=use-a-long-random-secret
+
+   AICREDITS_BASE_URL=https://your-provider/v1
+   AICREDITS_API_KEY=your-api-key
+   TUTOR_MODEL=your-tutor-model
+   JUDGE_MODEL=your-judge-model
+
+   REQUIRE_ACTIVE_CAPTURE=true
+   REQUIRED_CAPTURE_STREAMS=screen_and_webcam
+   ```
+
+   `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, and `DATABASE_URL`
+   must describe the same database. Docker creates that database on its first
+   start. In `DATABASE_URL`, `postgres` is the Docker database service name.
+
+3. Start the collection stack:
+
+   ```powershell
+   docker compose up --build -d --wait
+   ```
+
+4. Direct participants to:
+
+   <http://127.0.0.1:8000/join>
+
+   Start the host screen/webcam recorder before enrollment. Docker runs the
+   application and database, but the recorder must run on the capture computer
+   because it accesses its physical screen and camera:
 
    ```powershell
    python tools/windows_capture/record.py preflight
-   ```
-
-   The tool requires exactly one DirectShow webcam unless you use `--no-webcam`.
-
-3. Start Docker as above, then start recording before the participant begins:
-
-   ```powershell
    python tools/windows_capture/record.py record
    ```
 
-4. Open the participant application and run the study. Stop recording with `Ctrl+C` after the participant finishes.
+In participant mode, `/internal/master` is unavailable and returns `404`.
 
-Capture artifacts are written under `research-data/capture-runs/`. That directory, along with videos and telemetry exports, is ignored by Git. `REQUIRE_ACTIVE_CAPTURE=true` now independently gates participant admission regardless of development mode; the default recording policy requires both webcam and screen. See [`docs/CAPTURE_ENVIRONMENT_MODES.md`](docs/CAPTURE_ENVIRONMENT_MODES.md) for the separate ordinary-development and capture-required development commands, heartbeat requirements, limitations, and safety notes.
+## Run the full test suite in Docker
 
-For a screen-only dry run:
+This uses a disposable PostgreSQL database and does not need local Python or
+PostgreSQL:
 
 ```powershell
-python tools/windows_capture/record.py record --no-webcam
+docker compose -p ekagra-test -f compose.dev.yaml --profile test up -d --wait test_db
+docker compose -p ekagra-test -f compose.dev.yaml --profile test run --build --rm --no-deps test
+docker compose -p ekagra-test -f compose.dev.yaml --profile test down -v --remove-orphans
 ```
+
+## Keep secrets private
+
+Never commit or share `.env` or `dev.env`. They are intentionally ignored by
+Git. Commit only `.env.example` and `dev.env.example`; every developer creates
+their own local configuration and credentials.
+
+Development, test, and participant data remain isolated by Docker project,
+database, and storage volume. Synthetic Master Console sessions are marked as
+development data and must never be treated as participant records.
 
 ## Export or inspect a completed session
 

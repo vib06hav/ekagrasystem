@@ -1,0 +1,268 @@
+{# C4 passive science visuals: grid_bridge, arrangements_summary (C4.1), group_flip_tally, detected_vs_undetected_summary (C4.2),
+   new_group_membership_criterion, design_comparison_two_changes (C4.3).
+
+   Included by controlled_c11_visual.html for these six modes only.  Context: ``visual`` and ``facts`` (= visual.fixed_cases, the MOVE-SCOPED contract
+   facts) and ``concealed`` (stage == 'prompt', i.e. a guided P2 question is pending).  Every value shown comes from ``facts``; nothing here is
+   hard-coded except explanatory prose.  Data that is missing or internally inconsistent renders a neutral notice, never a partial or misleading table:
+   per-group flip counts are re-derived from the flipped positions and the group membership, and a count that disagrees with its own PASS/FAIL result
+   (a group fails exactly when it holds an odd number of flips) or with the membership blocks the visual. #}
+<style data-c4-visual-styles>
+.c4v{max-width:100%}
+.c4v .c4v-step{margin:.75rem 0}
+.c4v .c4v-step>strong{display:block;font-size:.8rem;margin-bottom:.35rem}
+.c4v .c4v-legend{display:flex;flex-wrap:wrap;gap:.9rem;font-size:.76rem;color:var(--muted);margin:.2rem 0 .5rem}
+.c4v .c4v-swatch{display:inline-block;width:1.05rem;height:.85rem;border:1.5px solid var(--line);border-radius:3px;vertical-align:-.1rem;margin-right:.3rem;background:var(--panel,#fff)}
+.c4v .c4v-swatch.is-check,.c4v .c4v-cell.is-check{border-style:dashed;border-color:var(--indigo,#6366f1);background-image:repeating-linear-gradient(135deg,transparent 0 4px,rgba(99,102,241,.2) 4px 6px)}
+.c4v .c4v-strip{display:flex;gap:.3rem;flex-wrap:wrap;align-items:flex-end}
+.c4v .c4v-cell{min-width:2.1rem;height:1.9rem;border:1.5px solid var(--line);border-radius:5px;background:var(--panel,#fff);display:inline-flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700;color:var(--ink)}
+.c4v .c4v-cell.is-gap{border:0;background:none}
+.c4v .c4v-block{display:grid;grid-template-columns:repeat(4,2.1rem);gap:.3rem;width:max-content;max-width:100%}
+.c4v .c4v-cell.row-hl{outline:2.5px solid #0284c7;outline-offset:1px}
+.c4v .c4v-cell.col-hl{box-shadow:0 0 0 2.5px #d97706}
+.c4v .c4v-cell.both-hl{outline:2.5px solid #0284c7;outline-offset:1px;box-shadow:0 0 0 5px #d97706}
+.c4v .c4v-key{font-size:.78rem;color:var(--muted);margin:.35rem 0 0}
+.c4v .c4v-bracket{border:1.5px solid var(--indigo,#6366f1);border-radius:6px;padding:.3rem .4rem;display:inline-block}
+.c4v .c4v-note{font-size:.8rem;color:var(--muted);margin:.5rem 0 0}
+.c4v .c4v-scroll{overflow-x:auto;max-width:100%}
+.c4v table.c4v-table{border-collapse:collapse;width:100%;min-width:28rem;font-size:.82rem}
+.c4v .c4v-table th,.c4v .c4v-table td{border:1px solid var(--line);padding:.4rem .55rem;text-align:left;vertical-align:top}
+.c4v .c4v-table th{background:var(--soft,#f6f6f8);font-weight:700}
+.c4v .c4v-odd{font-weight:800;text-decoration:underline}
+/* Narrow screens: the tally is re-laid-out as one labelled card per case (Outcome included) instead of a wide table that must be scrolled sideways. */
+@media (max-width:640px){
+.c4v .c4v-scroll{overflow-x:visible}
+.c4v table[data-c4v-tally],.c4v table[data-c4v-tally] tbody{display:block;width:100%;min-width:0}
+.c4v table[data-c4v-tally] thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.c4v table[data-c4v-tally] tr{display:block;border:1.5px solid var(--line);border-radius:10px;margin:0 0 .6rem;padding:.35rem .7rem;background:var(--panel,#fff)}
+.c4v table[data-c4v-tally] td{display:flex;justify-content:space-between;align-items:center;gap:.75rem;border:0;border-bottom:1px dashed var(--line);padding:.35rem 0;font-size:.86rem;overflow-wrap:anywhere}
+.c4v table[data-c4v-tally] td:last-child{border-bottom:0}
+.c4v table[data-c4v-tally] td::before{content:attr(data-label);flex:0 0 auto;font-weight:600;color:var(--muted);font-size:.78rem}
+.c4v table[data-c4v-tally] td:first-child{display:block;font-weight:700}
+.c4v table[data-c4v-tally] td:first-child::before{display:block;margin-bottom:.1rem}
+}
+.c4v .c4v-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:.8rem}
+.c4v .c4v-col{border:1.5px solid var(--line);border-radius:10px;padding:.7rem .85rem;background:var(--panel,#fff)}
+.c4v .c4v-col.detected{border-left:4px solid #16a34a}
+.c4v .c4v-col.undetected{border-left:4px solid #dc2626}
+.c4v .c4v-col h4{margin:0 0 .45rem;font-size:.86rem}
+.c4v .c4v-item{border-top:1px dashed var(--line);padding:.4rem 0;font-size:.82rem}
+.c4v .c4v-unavailable{border:1.5px dashed var(--line);border-radius:8px;padding:.7rem .9rem;color:var(--muted);font-size:.84rem}
+.c4v .c4v-hidden{border:1.5px dashed var(--line);border-radius:8px;padding:.6rem .85rem;color:var(--muted);font-size:.84rem}
+</style>
+{% set c4v_titles = {'grid_bridge': 'From grids to checking groups', 'arrangements_summary': 'Three arrangements, one idea',
+                     'group_flip_tally': 'Flips inside each group', 'detected_vs_undetected_summary': 'Detected and undetected changes',
+                     'new_group_membership_criterion': 'What an added group must contain', 'design_comparison_two_changes': 'Two designs, two changes'} %}
+<figure class="controlled-c11-visual unified-check-visual c4v" data-unified-visual="{{ visual.component }}" data-visual-mode="{{ visual.mode }}" data-visual-stage="{{ visual.stage }}">
+  <figcaption>{{ visual.subsection_id }} · {{ c4v_titles[visual.mode] }}</figcaption>
+
+{# ================================================================ C4.1  grid_bridge #}
+{% if visual.mode == 'grid_bridge' %}
+  {% if facts.position_order is defined and facts.checking_bit_positions is defined %}
+  <div class="c4v-legend" aria-label="Legend"><span><span class="c4v-swatch"></span>data bit</span><span><span class="c4v-swatch is-check"></span>checking bit</span></div>
+  <div class="c4v-step" data-c4v-step="single">
+    <strong>1 · Single parity: one group</strong>
+    <div class="c4v-bracket"><div class="c4v-strip">
+      <span class="c4v-cell"></span><span class="c4v-cell"></span><span class="c4v-cell"></span><span class="c4v-cell"></span><span class="c4v-cell is-check"></span>
+    </div></div>
+    <p class="c4v-key">One group covers every position: the data bits and the checking bit.</p>
+  </div>
+  <div class="c4v-step" data-c4v-step="grid">
+    <strong>2 · 2D parity: each row and each column is a group</strong>
+    <div class="c4v-block" aria-label="Illustration of rows and columns as groups">
+      <span class="c4v-cell both-hl" title="in this row and this column">◆</span><span class="c4v-cell row-hl"></span><span class="c4v-cell row-hl"></span><span class="c4v-cell is-check row-hl"></span>
+      <span class="c4v-cell col-hl"></span><span class="c4v-cell"></span><span class="c4v-cell"></span><span class="c4v-cell is-check"></span>
+      <span class="c4v-cell is-check col-hl"></span><span class="c4v-cell is-check"></span><span class="c4v-cell is-check"></span><span class="c4v-cell is-gap" aria-hidden="true"></span>
+    </div>
+    <p class="c4v-key">Blue outline: one row group, with its checking bit. Orange outline: one column group, with its checking bit. ◆ is a data bit in both groups.</p>
+    <p class="c4v-note">Simplified sketch of the row and column idea; not a complete 2D parity construction.</p>
+  </div>
+  <div class="c4v-step" data-c4v-step="line">
+    <strong>3 · A line of bits</strong>
+    <div class="c4v-strip" aria-label="Transmitted positions, no groups drawn">
+    {% for pos in facts.position_order %}
+      <span class="c4v-cell {{ 'is-check' if pos in facts.checking_bit_positions else '' }}">{{ pos }}</span>
+    {% endfor %}
+    </div>
+    {% if concealed %}
+      <p class="c4v-key">No rows, no columns. Which positions should each check cover?</p>
+    {% else %}
+      <p class="c4v-key">No rows, no columns. We can define a checking group using any agreed selection of positions. Whether a particular choice of groups is effective at detecting errors is a separate question.</p>
+    {% endif %}
+  </div>
+  {% else %}<div class="c4v-unavailable" role="note">This illustration is unavailable for this step.</div>{% endif %}
+
+{# ================================================================ C4.1  arrangements_summary #}
+{% elif visual.mode == 'arrangements_summary' %}
+  {% set ab = namespace(ok=false, shared=[]) %}
+  {% if facts.groups is defined and facts.groups|length >= 2 %}
+    {% set names = facts.groups.keys()|list %}
+    {% set first = facts.groups[names[0]] %}{% set second = facts.groups[names[1]] %}
+    {% if first.members is defined and second.members is defined %}
+      {% set ab.ok = true %}{% set ab.shared = first.members|select('in', second.members)|list %}
+    {% endif %}
+  {% endif %}
+  {% if not ab.ok %}<div class="c4v-unavailable" role="note">This illustration is unavailable for this step.</div>
+  {% elif concealed %}<div class="c4v-hidden">This summary appears after your answer.</div>
+  {% else %}
+  <div class="c4v-scroll"><table class="c4v-table">
+    <thead><tr><th scope="col">Arrangement</th><th scope="col">What a group is</th><th scope="col">Where groups overlap</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Single parity</th><td>one group: all positions</td><td>none</td></tr>
+      <tr><th scope="row">2D parity</th><td>each row and each column</td><td>at each crossing</td></tr>
+      <tr><th scope="row">A line of bits</th><td>{{ names|join(' and ') }}: agreed lists of positions</td><td>{{ ab.shared|join(' and ') if ab.shared else 'none' }}</td></tr>
+    </tbody>
+  </table></div>
+  <p class="c4v-note">Constant in all three: agreed lists, the parity rule, and the receiver counts only a group's members.</p>
+  {% endif %}
+
+{# ================================================================ C4.2  group_flip_tally #}
+{% elif visual.mode == 'group_flip_tally' %}
+  {% set t = namespace(ok=facts.error_cases is defined and facts.groups is defined and facts.error_cases|length > 0) %}
+  {% if t.ok %}
+    {% set names = facts.groups.keys()|list %}
+    {% for key, c in facts.error_cases.items() %}
+      {% if c.flipped_positions is not defined or c.group_flip_counts is not defined or c.group_results is not defined or not c.flipped_positions %}{% set t.ok = false %}
+      {% else %}{% for g in names %}
+        {% if g not in c.group_flip_counts or g not in c.group_results or facts.groups[g].members is not defined %}{% set t.ok = false %}
+        {% else %}
+          {% set derived = facts.groups[g].members|select('in', c.flipped_positions)|list|length %}
+          {% if derived != c.group_flip_counts[g] or ((c.group_flip_counts[g] % 2 == 1) != (c.group_results[g] == 'FAIL')) %}{% set t.ok = false %}{% endif %}
+        {% endif %}
+      {% endfor %}{% endif %}
+    {% endfor %}
+  {% endif %}
+  {% if not t.ok %}<div class="c4v-unavailable" role="note">This illustration is unavailable for this step.</div>
+  {% else %}
+  <div class="c4v-scroll"><table class="c4v-table" data-c4v-tally>
+    <thead><tr><th scope="col">Changed positions</th>
+      {% if not concealed %}{% for g in names %}<th scope="col">Flips inside {{ g }}</th>{% endfor %}{% for g in names %}<th scope="col">{{ g }} result</th>{% endfor %}<th scope="col">Outcome</th>{% endif %}
+    </tr></thead>
+    <tbody>
+    {% for key, c in facts.error_cases.items() %}
+      {% set anyfail = namespace(v=false) %}{% for g in names %}{% if c.group_results[g] == 'FAIL' %}{% set anyfail.v = true %}{% endif %}{% endfor %}
+      <tr data-c4v-case="{{ key }}">
+        <td data-label="Changed positions">{{ c.flipped_positions|join(' + ') }} <span class="c4-label-muted">({{ c.flipped_positions|length }} flip{{ 's' if c.flipped_positions|length != 1 else '' }}, received <code>{{ c.received_sequence if c.received_sequence is defined else '' }}</code>)</span></td>
+        {% if not concealed %}
+          {% for g in names %}<td data-label="Flips inside {{ g }}">{% if c.group_flip_counts[g] % 2 == 1 %}<span class="c4v-odd">{{ c.group_flip_counts[g] }} (odd)</span>{% else %}{{ c.group_flip_counts[g] }} (even){% endif %}</td>{% endfor %}
+          {% for g in names %}<td data-label="{{ g }} result"><span class="c4-chip-outcome {{ 'chip-fail' if c.group_results[g] == 'FAIL' else 'chip-pass' }}">{{ c.group_results[g] }}</span></td>{% endfor %}
+          <td data-label="Outcome">{% if anyfail.v %}<span class="c4-verdict-pill verdict-detected">DETECTED</span>{% else %}<span class="c4-verdict-pill verdict-undetected">UNDETECTED</span>{% endif %}</td>
+        {% endif %}
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% if concealed %}<p class="c4v-note">Flip counts and results follow your answer.</p>{% else %}<p class="c4v-note">A group fails when it holds an odd number of flipped positions. Counts are of flipped positions, not of ones.</p>{% endif %}
+  {% endif %}
+
+{# ================================================================ C4.2  detected_vs_undetected_summary #}
+{% elif visual.mode == 'detected_vs_undetected_summary' %}
+  {% set t = namespace(ok=facts.error_cases is defined and facts.groups is defined and facts.error_cases|length > 0, detected=[], undetected=[]) %}
+  {% if t.ok %}
+    {% set names = facts.groups.keys()|list %}
+    {% for key, c in facts.error_cases.items() %}
+      {% if c.flipped_positions is not defined or c.group_flip_counts is not defined or c.group_results is not defined or not c.flipped_positions %}{% set t.ok = false %}
+      {% else %}
+        {% set anyfail = namespace(v=false) %}
+        {% for g in names %}
+          {% if g not in c.group_flip_counts or g not in c.group_results or facts.groups[g].members is not defined %}{% set t.ok = false %}
+          {% else %}
+            {% if facts.groups[g].members|select('in', c.flipped_positions)|list|length != c.group_flip_counts[g] or ((c.group_flip_counts[g] % 2 == 1) != (c.group_results[g] == 'FAIL')) %}{% set t.ok = false %}{% endif %}
+            {% if c.group_results[g] == 'FAIL' %}{% set anyfail.v = true %}{% endif %}
+          {% endif %}
+        {% endfor %}
+        {% if anyfail.v %}{% set t.detected = t.detected + [key] %}{% else %}{% set t.undetected = t.undetected + [key] %}{% endif %}
+      {% endif %}
+    {% endfor %}
+  {% endif %}
+  {% if not t.ok %}<div class="c4v-unavailable" role="note">This illustration is unavailable for this step.</div>
+  {% elif concealed %}<div class="c4v-hidden">This summary appears after your answer.</div>
+  {% else %}
+  <div class="c4v-cols">
+    {% for title, klass, keys in (('Detected: at least one group FAILS', 'detected', t.detected), ('Undetected: every group PASSES', 'undetected', t.undetected)) %}
+    <div class="c4v-col {{ klass }}" data-c4v-column="{{ klass }}"><h4>{{ title }}</h4>
+      {% for key in keys %}{% set c = facts.error_cases[key] %}
+      <div class="c4v-item" data-c4v-case="{{ key }}"><strong>{{ c.flipped_positions|join(' + ') }}</strong> <span class="c4-label-muted">({{ c.flipped_positions|length }} flip{{ 's' if c.flipped_positions|length != 1 else '' }})</span><br>
+        {% for g in names %}{{ g }}: {{ c.group_flip_counts[g] }} flip{{ 's' if c.group_flip_counts[g] != 1 else '' }} · {{ c.group_results[g] }}{{ ' · ' if not loop.last else '' }}{% endfor %}</div>
+      {% else %}<div class="c4v-item">No case in this group.</div>{% endfor %}
+    </div>
+    {% endfor %}
+  </div>
+  <p class="c4v-note">All groups passing shows the rules are satisfied, not that the frame is unchanged.</p>
+  {% endif %}
+
+{# ================================================================ C4.3  new_group_membership_criterion #}
+{% elif visual.mode == 'new_group_membership_criterion' %}
+  {% if facts.specified_target is defined and facts.specified_target.flipped_positions is defined and facts.specified_target.received_sequence is defined %}
+    {% set flips = facts.specified_target.flipped_positions %}{% set n = flips|length %}
+    <div class="c11-case"><strong>Previously missed change</strong>
+      {% if facts.initial_complete_sequence is defined %}<div><span class="c4-label-muted">Original valid frame:</span> <code>{{ facts.initial_complete_sequence }}</code></div>{% endif %}
+      <div><span class="c4-label-muted">Received:</span> <code>{{ facts.specified_target.received_sequence }}</code> · <span class="c4-label-muted">Changed positions:</span> {{ flips|join(', ') }}</div>
+      {% if not concealed and facts.specified_target.group_results is defined %}<div>Original checks: {% for name,result in facts.specified_target.group_results.items() %}{{ name }} {{ result }}{{ ' · ' if not loop.last else '' }}{% endfor %}</div>{% endif %}
+    </div>
+    {% if n < 1 %}<div class="c4v-unavailable" role="note">This illustration is unavailable for this step.</div>
+    {% elif concealed %}<div class="c4v-hidden">What a new group would have to contain follows your answer.</div>
+    {% else %}
+    <div class="c4v-scroll"><table class="c4v-table" data-c4v-criterion>
+      <thead><tr><th scope="col">A possible new group</th><th scope="col">Flipped positions it contains</th><th scope="col">Count</th><th scope="col">Reports</th></tr></thead>
+      <tbody>
+      {% for k in range(0, n + 1) %}
+        <tr><th scope="row">{% if k == 0 %}contains none of {{ flips|join(', ') }}{% elif k == n %}contains {{ 'both of' if n == 2 else 'all of' }} {{ flips|join(', ') }}{% else %}contains exactly {{ k }} of {{ flips|join(', ') }}{% endif %}</th>
+          <td>{{ k }} of {{ n }}</td>
+          <td>{% if k % 2 == 1 %}<span class="c4v-odd">odd</span>{% else %}even{% endif %}</td>
+          <td><span class="c4-chip-outcome {{ 'chip-fail' if k % 2 == 1 else 'chip-pass' }}">{{ 'FAIL' if k % 2 == 1 else 'PASS' }}</span></td></tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    <p class="c4v-note">The new group's own checking bit is assumed not to flip.</p>
+    {% endif %}
+  {% else %}<div class="c4v-unavailable" role="note">This illustration is unavailable for this step.</div>{% endif %}
+
+{# ================================================================ C4.3  design_comparison_two_changes #}
+{% elif visual.mode == 'design_comparison_two_changes' %}
+  {% set d = namespace(ok=false) %}
+  {% if facts.additional_check_alternatives is defined and facts.specified_target is defined and facts.reverse_target is defined %}
+    {% set alts = facts.additional_check_alternatives %}{% set tg = facts.specified_target %}{% set rv = facts.reverse_target %}
+    {% if alts.candidate_A is defined and alts.candidate_B is defined and tg.flipped_positions is defined and tg.group_flip_counts is defined and rv.flipped_positions is defined
+          and rv.candidate_A is defined and rv.candidate_B is defined %}
+      {% set d.ok = true %}
+      {% for key in ('candidate_A', 'candidate_B') %}
+        {% set cand = alts[key] %}{% set r = rv[key] %}
+        {% if cand.target_group_results is not defined or cand.new_group_target_flip_count is not defined or cand.target_received_sequence is not defined or cand.added_group_members is not defined
+              or r.group_results is not defined or r.group_flip_counts is not defined or r.received_sequence is not defined %}{% set d.ok = false %}
+        {% else %}
+          {# a count that disagrees with its own result blocks the table #}
+          {% for g, cnt in r.group_flip_counts.items() %}{% if (cnt % 2 == 1) != (r.group_results[g] == 'FAIL') %}{% set d.ok = false %}{% endif %}{% endfor %}
+          {% if (cand.new_group_target_flip_count % 2 == 1) != (cand.target_group_results.C == 'FAIL') %}{% set d.ok = false %}{% endif %}
+        {% endif %}
+      {% endfor %}
+    {% endif %}
+  {% endif %}
+  {% if not d.ok %}<div class="c4v-unavailable" role="note">This illustration is unavailable for this step.</div>
+  {% else %}
+  <div class="c4v-scroll"><table class="c4v-table" data-c4v-comparison>
+    <thead><tr><th scope="col">Design</th>
+      <th scope="col">Change: {{ tg.flipped_positions|join(' + ') }}</th>
+      {% if not concealed %}<th scope="col">Change: {{ rv.flipped_positions|join(' + ') }}</th>{% endif %}
+    </tr></thead>
+    <tbody>
+    {% for key in ('candidate_A', 'candidate_B') %}{% set cand = alts[key] %}
+      {% set tfail = namespace(v=false) %}{% for g, res in cand.target_group_results.items() %}{% if res == 'FAIL' %}{% set tfail.v = true %}{% endif %}{% endfor %}
+      {% set rfail = namespace(v=false) %}{% for g, res in rv[key].group_results.items() %}{% if res == 'FAIL' %}{% set rfail.v = true %}{% endif %}{% endfor %}
+      <tr data-c4v-design="{{ key }}">
+        <th scope="row">{{ key|replace('candidate_', 'Candidate ') }}<br><span class="c4-label-muted">new group {{ cand.added_group_members|join(', ') }}{% if cand.overhead_extra_transmitted_bits is defined %} · +{{ cand.overhead_extra_transmitted_bits }} transmitted bit{{ 's' if cand.overhead_extra_transmitted_bits != 1 else '' }}{% endif %}</span></th>
+        <td><code>{{ cand.initial_complete_sequence if cand.initial_complete_sequence is defined else '' }}</code> → <code>{{ cand.target_received_sequence }}</code><br>
+          flips: {% for g, cnt in tg.group_flip_counts.items() %}{{ g }} {{ cnt }}, {% endfor %}new group {{ cand.new_group_target_flip_count }}<br>
+          {% if tfail.v %}<span class="c4-verdict-pill verdict-detected">DETECTED</span>{% else %}<span class="c4-verdict-pill verdict-undetected">UNDETECTED</span>{% endif %}</td>
+        {% if not concealed %}
+        <td><code>{{ cand.initial_complete_sequence if cand.initial_complete_sequence is defined else '' }}</code> → <code>{{ rv[key].received_sequence }}</code><br>
+          flips: {% for g, cnt in rv[key].group_flip_counts.items() %}{{ g if g != 'C' else 'new group' }} {{ cnt }}{{ ', ' if not loop.last else '' }}{% endfor %}<br>
+          {% if rfail.v %}<span class="c4-verdict-pill verdict-detected">DETECTED</span>{% else %}<span class="c4-verdict-pill verdict-undetected">UNDETECTED</span>{% endif %}</td>
+        {% endif %}
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% if concealed %}<p class="c4v-note">The second change appears after your answer.</p>{% else %}<p class="c4v-note">Results are for these two named changes only. Each design adds one transmitted bit.</p>{% endif %}
+  {% endif %}
+{% endif %}
+</figure>
