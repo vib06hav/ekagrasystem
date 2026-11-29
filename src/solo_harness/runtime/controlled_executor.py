@@ -60,6 +60,9 @@ def contract(section):
 def contract_hash(progress=None):
     if progress is None or section_of(progress) == "C1":
         return controlled_c1.contract_hash()
+    if isolated_c2(progress):
+        from solo_harness.studies.controlled_c2 import contract_hash as c2_hash
+        return c2_hash()
     payload = json.dumps(contract(section_of(progress)), sort_keys=True,
                          ensure_ascii=False, separators=(",", ":"))
     return hashlib.sha256(payload.encode()).hexdigest()
@@ -74,12 +77,37 @@ def is_controlled(progress):
     return isinstance(record, dict) and record.get("section") == section_of(progress)
 
 
-def initial_state(subsection_id, full_c1=False, unified=False):
+def isolated_c2(progress):
+    if section_of(progress) != "C2" or not getattr(progress, "instructional_state", None):
+        return False
+    record = state(progress)
+    if "execution_overlay_sha256" not in record:
+        return False
+    from solo_harness.studies.controlled_c2 import contract as c2_contract, contract_hash as c2_hash
+    from solo_harness.runtime.controlled_c2_prompt_context import execution_overlay_hash
+    if (record.get("contract_id") != c2_contract()["contract_id"]
+            or record.get("contract_sha256") != c2_hash()
+            or record.get("execution_overlay_sha256") != execution_overlay_hash()):
+        raise ValueError("persisted isolated C2 source or overlay differs from current source")
+    return True
+
+
+def progress_contract(progress):
+    if isolated_c2(progress):
+        from solo_harness.studies.controlled_c2 import contract as c2_contract
+        return c2_contract()
+    return contract(section_of(progress))
+
+
+def initial_state(subsection_id, full_c1=False, unified=False, c2_isolated=False):
     section = subsection_id.split(".", 1)[0]
     if section == "C1":
         return {"controlled_c11": controlled_c1.new_c1_state() if full_c1 else controlled_c1.new_c11_state()}
     if not unified or section not in ("C2", "C3", "C4"):
         return {}
+    if section == "C2" and c2_isolated:
+        from solo_harness.studies.controlled_c2 import new_c2_state
+        return {"controlled_executor": new_c2_state()}
     data = contract(section)
     identity = hashlib.sha256(json.dumps(data, sort_keys=True, ensure_ascii=False,
                                          separators=(",", ":")).encode()).hexdigest()
@@ -89,7 +117,7 @@ def initial_state(subsection_id, full_c1=False, unified=False):
 
 
 def moves(progress):
-    return contract(section_of(progress))["subsections"][progress.subsection_id]["moves_by_pedagogy"][progress.pedagogy_id]
+    return progress_contract(progress)["subsections"][progress.subsection_id]["moves_by_pedagogy"][progress.pedagogy_id]
 
 
 def active_move(compiled, progress):
@@ -98,7 +126,7 @@ def active_move(compiled, progress):
     if not is_controlled(progress):
         raise ValueError("this subsection has no controlled-execution ledger")
     current = state(progress)
-    if (current.get("contract_id") != contract(section_of(progress))["contract_id"]
+    if (current.get("contract_id") != progress_contract(progress)["contract_id"]
             or current.get("contract_sha256") != contract_hash(progress)):
         raise ValueError("persisted controlled contract differs from current section contract")
     authored = moves(progress)

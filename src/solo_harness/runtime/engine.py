@@ -135,7 +135,8 @@ class SessionRuntime:
             return {}
         if not unified and subsection_id != "C1.1" and not config.get("controlled_c1_full_pilot"):
             return {}
-        return _controlled.initial_state(subsection_id, bool(config.get("controlled_c1_full_pilot") or unified), unified)
+        return _controlled.initial_state(subsection_id, bool(config.get("controlled_c1_full_pilot") or unified), unified,
+                                         bool(config.get("c2_isolated_pilot_version")))
 
     def initialize_v051_subsections(self, db: DbSession, session_id, commit=True):
         """Create the ordered, immutable-in-scope delivery ledger for one attempt."""
@@ -153,8 +154,14 @@ class SessionRuntime:
             # CHANGED: full reviewed contracts have five C2-C4 moves per
             # pedagogy; old candidate YAML still has four for P1/P3.
             unified = bool((session.runtime_config_snapshot or {}).get("unified_controlled_study"))
+            initial_state = self._initial_v051_instructional_state(compiled, session, subsection_id)
             if unified:
-                authored_moves = _controlled.contract(subsection_id.split(".")[0])["subsections"][subsection_id]["moves_by_pedagogy"][attempt.pedagogy_id]
+                if subsection_id.startswith("C2.") and (session.runtime_config_snapshot or {}).get("c2_isolated_pilot_version"):
+                    from solo_harness.studies.controlled_c2 import contract as c2_contract
+                    source = c2_contract()
+                else:
+                    source = _controlled.contract(subsection_id.split(".")[0])
+                authored_moves = source["subsections"][subsection_id]["moves_by_pedagogy"][attempt.pedagogy_id]
                 required_moves = [move["id"] for move in authored_moves]
                 required_contents = list(dict.fromkeys(ref for move in authored_moves for ref in move["required_content_refs"]))
             else:
@@ -164,7 +171,7 @@ class SessionRuntime:
                 order_in_attempt=order, pedagogy_id=attempt.pedagogy_id, status="ACTIVE" if order == 1 else "PENDING",
                 required_move_ids=required_moves, required_content_ids=required_contents,
                 move_evidence={}, content_evidence={}, clarification_evidence_ids=[],
-                instructional_state=self._initial_v051_instructional_state(compiled, session, subsection_id), delivery_exception=None,
+                instructional_state=initial_state, delivery_exception=None,
                 opened_at=now if order == 1 else None)
             db.add(record); records.append(record)
         db.flush(); self._event(db, session, "V051_SUBSECTION_LIFECYCLE_INITIALIZED", {"attempt_id": str(attempt.id), "subsection_ids": [record.subsection_id for record in records]}, attempt.id)
@@ -322,6 +329,9 @@ class SessionRuntime:
                     or audit.get("pilot_contract_sha256") != _controlled.contract_hash(progress)
                     or active_tutors[-1].instructional_trace.get("pilot_move_id") != active_pilot_move["id"]):
                 raise StaleConversationJudgeContext("stale controlled C1.1 move review")
+            if audit.get("c2_isolated_pilot_version") and (not _controlled.isolated_c2(progress)
+                    or audit.get("c2_execution_overlay_sha256") != _controlled.state(progress).get("execution_overlay_sha256")):
+                raise StaleConversationJudgeContext("stale C2 execution overlay review")
             review_mode = audit.get("pilot_review_mode", "MOVE_REVIEW")
             controlled = _controlled.state(progress)
             expected_status = "REVIEWING_DOUBT" if review_mode == "DOUBT_REVIEW" else "REVIEWING_MOVE"
@@ -522,7 +532,7 @@ class SessionRuntime:
                                           starting_transition_id: str | None = None,
                                           direct_assessment: bool = False,
                                           c3_isolated_pilot: bool = False,
-                                          c1_isolated_pilot: bool = False):  # CHANGED
+                                          c1_isolated_pilot: bool = False, c2_isolated_pilot: bool = False):  # CHANGED
         """Create an explicitly marked candidate session; never used by participant enrollment."""
         compiled = self.catalog.load(db, study_version_id)
         if not self._v051(compiled):
@@ -546,6 +556,8 @@ class SessionRuntime:
                     "C3_ISOLATED_PROMPT_SEPARATION_V1" if c3_isolated_pilot else None),
                 "c1_isolated_pilot_version": (
                     "C1_ISOLATED_PROMPT_SEPARATION_V1" if c1_isolated_pilot else None),
+                "c2_isolated_pilot_version": (
+                    "C2_ISOLATED_PROMPT_SEPARATION_V1" if c2_isolated_pilot else None),
                 "internal_test_initial_pedagogy_override": initial_pedagogy_id,
             })
         db.add(session); db.flush()
