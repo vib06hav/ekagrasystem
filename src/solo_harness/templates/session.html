@@ -76,7 +76,7 @@
     .tlx-prompt{font-size:.9rem;color:var(--muted);margin:0;line-height:1.45}
     .tlx-scale-control{display:flex;flex-direction:column;gap:.45rem;margin-top:.25rem}
     .tlx-slider-container{position:relative;width:100%}
-    .tlx-range-slider{width:100%;height:6px;border-radius:4px;background:#dcdce0;outline:none;appearance:none;-webkit-appearance:none;cursor:pointer;accent-color:var(--ink)}
+    .tlx-range-slider{width:100%;height:6px;border-radius:4px;background:var(--line);outline:none;appearance:none;-webkit-appearance:none;cursor:pointer;accent-color:var(--ink)}
     .tlx-range-slider::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--ink);cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .1s}
     .tlx-range-slider::-webkit-slider-thumb:hover{transform:scale(1.2)}
     .tlx-anchors-row{display:flex;justify-content:space-between;align-items:center;font-size:.74rem;color:var(--muted);font-weight:550}
@@ -602,6 +602,20 @@ function initStudyUI(){
   bindC4AssessmentUI();
   initC4NextPacing();
   initNasaTlxUI();
+}
+function updateTlxValue(id, value){
+  const numVal = parseInt(value, 10);
+  const valPill = document.getElementById(`tlx-val-${id}`);
+  if(valPill) valPill.textContent = `${numVal} / 100`;
+}
+function initNasaTlxUI(){
+  const form = document.getElementById('nasa-tlx-form');
+  if(!form || form.dataset.tlxBound === 'true') return;
+  form.dataset.tlxBound = 'true';
+  const inputs = form.querySelectorAll('.tlx-range-slider');
+  inputs.forEach(input => {
+    updateTlxValue(input.name, input.value);
+  });
 }
 const tutorDrafts=new Map();let finalSwapScroll=null;
 const scrollToBottom=conversation=>{if(conversation)conversation.scrollTop=conversation.scrollHeight};

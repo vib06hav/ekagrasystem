@@ -158,3 +158,70 @@ def test_migration_adds_nullable_columns_to_existing_sessions_and_is_idempotent(
             assert "age" not in {c["name"] for c in inspect(connection).get_columns("sessions")}
         finally:
             module.op = original_op
+
+
+def test_consent_before_details_and_refusal_blocks_progression(web_client):
+    client, backend = web_client
+    # Initial GET /join opens on Welcome with Participant Details hidden until consent
+    landing = client.get("/join")
+    assert landing.status_code == 200
+    assert 'aria-controls="consent-modal"' in landing.text
+    assert 'id="id-entry" aria-labelledby="entry-heading" data-journey-step="details" hidden' in landing.text
+
+    # Consent endpoint records consent state and timestamp without creating a session
+    consent_ok = client.post("/join/consent", json={
+        "acknowledged": "yes", "consent_acknowledged_at": "2026-12-05T10:15:30Z",
+    })
+    assert consent_ok.status_code == 200
+    assert consent_ok.json()["consented"] is True
+    assert consent_ok.json()["consent_acknowledged_at"] == "2026-12-05T10:15:30+00:00"
+    assert backend.calls == []
+
+    # Consent refusal clears consent and never starts a session
+    consent_refuse = client.post("/join/consent", json={"acknowledged": "no"})
+    assert consent_refuse.status_code == 200
+    assert consent_refuse.json() == {"consented": False}
+    assert backend.calls == []
+
+    # Direct POST /join without consent keeps Participant Details hidden
+    denied = client.post("/join", data=_form(acknowledged="no"), follow_redirects=False)
+    assert denied.status_code == 422
+    assert 'id="id-entry" aria-labelledby="entry-heading" data-journey-step="details" hidden' in denied.text
+    assert backend.calls == []
+
+    # Invalid demographics after consent stays on Participant Details
+    bad_age = client.post("/join", data=_form(age="2", acknowledged="yes"), follow_redirects=False)
+    assert bad_age.status_code == 422
+    assert 'id="id-entry" aria-labelledby="entry-heading" data-journey-step="details">' in bad_age.text
+
+    # Direct navigation to /session without consent redirects to /join
+    backend.require = lambda sess: ParticipantApplication.require(backend, sess)
+    direct_session = client.get("/session", follow_redirects=False)
+    assert direct_session.status_code == 303
+    assert direct_session.headers["location"] == "/join"
+
+
+def test_activate_persists_consent_timestamp_in_event_and_config():
+    application = ParticipantApplication.__new__(ParticipantApplication)
+    application.settings = SimpleNamespace(
+        require_active_capture=False, enable_f1_v04_development=True,
+        enable_v051_unified_study=False, app_build_id="test",
+    )
+    application.factory = MagicMock()
+    db = application.factory.return_value.__enter__.return_value
+    db.scalar.side_effect = [None, SimpleNamespace(study_version_id=uuid.uuid4())]
+    application.execution = MagicMock()
+    application.execution.runtime.catalog.load.return_value = SimpleNamespace(authored={"v04": True})
+    session = SimpleNamespace(id=uuid.uuid4(), current_attempt_id=uuid.uuid4())
+    application.execution.runtime.create_session.return_value = session
+    ts = "2026-12-05T10:15:30+00:00"
+    assert application.activate(
+        "Sample-Consented", age=21, gender="female",
+        educational_qualification="undergraduate", consent_acknowledged_at=ts,
+    ) == session.id
+    kwargs = application.execution.runtime.create_session.call_args.kwargs
+    assert kwargs["runtime_config"]["consent_acknowledged"] is True
+    assert kwargs["runtime_config"]["consent_acknowledged_at"] == ts
+    event_kwargs = application.execution.runtime._event.call_args.args[3]
+    assert event_kwargs["study_information_acknowledged"] is True
+    assert event_kwargs["consent_acknowledged_at"] == ts

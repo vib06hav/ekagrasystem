@@ -99,6 +99,18 @@ def nasa_tlx_snapshot() -> dict:
         "referent": "JUST_COMPLETED_TUTOR_INTERVENTION",
     }
 
+def validate_tlx_data(tlx_data: dict) -> dict[str, int]:
+    """Validate that all six NASA-TLX dimensions are ints on 0..100 in steps of 5."""
+    if not isinstance(tlx_data, dict):
+        raise ValueError("NASA-TLX data must be a mapping")
+    cleaned: dict[str, int] = {}
+    for dim in NASA_TLX_DIMENSIONS:
+        dim_id = dim["id"]
+        val = tlx_data.get(dim_id)
+        if type(val) is not int or not 0 <= val <= 100 or val % 5 != 0:
+            raise ValueError(f"NASA-TLX dimension '{dim_id}' must be an integer from 0 to 100 in steps of 5")
+        cleaned[dim_id] = val
+    return cleaned
 
 def instrument_snapshot() -> dict:
     return {
@@ -124,6 +136,7 @@ def record_paas_response(db, session_id, rating: int, *, commit: bool = False, t
     outer database transaction. This function never triggers provider work.
     """
     rating = validate_rating(rating)
+    cleaned_tlx = validate_tlx_data(tlx_data) if tlx_data is not None else None
     session = db.scalar(select(Session).where(Session.id == session_id).with_for_update())
     if session is None or session.phase != "PAAS_PENDING" or session.status != "ACTIVE":
         raise ValueError("Paas rating is not expected in the current session phase")
@@ -133,14 +146,13 @@ def record_paas_response(db, session_id, rating: int, *, commit: bool = False, t
     already = db.scalar(select(PaasResponse.id).where(PaasResponse.attempt_id == attempt.id))
     if already is not None:
         raise ValueError("Paas rating has already been submitted for this attempt")
-    
-    if tlx_data:
+    if cleaned_tlx is not None:
         inst_id = NASA_TLX_INSTRUMENT_ID
         inst_ver = NASA_TLX_INSTRUMENT_VERSION
         question = "Task Workload Rating (Modified NASA-TLX, 6 dimensions, 0-100 step 5)"
         anchors = {
             "scale": "0-100-step-5",
-            "responses": tlx_data,
+            "responses": cleaned_tlx,
             "performance_scoring_note": "Performance is scored on a flipped Failure (0) -> Perfect (100) scale",
         }
     else:
