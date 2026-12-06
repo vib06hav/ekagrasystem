@@ -41,7 +41,7 @@ from solo_harness.runtime.master_console import (
 )
 from solo_harness.transition_summaries import post_pass_transition_summary
 from solo_harness.teaching_render import render_tutor_markdown
-from solo_harness.runtime.paas import instrument_snapshot
+from solo_harness.runtime.paas import instrument_snapshot, nasa_tlx_snapshot
 from solo_harness.runtime import controlled_executor as _controlled  # CHANGED
 from solo_harness.runtime.assessment_persistence import is_deliverable_f1, is_f1_frozen, is_f1_study, public_projection, submit_f1_response
 from solo_harness.research_time import in_research_timezone
@@ -421,6 +421,7 @@ class ParticipantApplication:
                 "timeline": timeline,
                 "attempt_status": current_attempt.status if current_attempt and is_current else None,
                 "paas_instrument": instrument_snapshot() if is_current and session.phase == "PAAS_PENDING" else None,
+                "nasa_tlx_instrument": nasa_tlx_snapshot() if is_current and session.phase == "PAAS_PENDING" else None,
                 "activity_number": current_attempt.sequence_in_transition if current_attempt and is_current else None,
                 "v051_subsections": v051_subsections,
                 "active_subsection": active_subsection,
@@ -1003,14 +1004,35 @@ def participant_router(application: ParticipantApplication) -> APIRouter:
 
     @router.post("/session/actions/paas", response_class=HTMLResponse)
     async def submit_paas(request: Request, background_tasks: BackgroundTasks,
-                          rating: int = Form(...), idempotency_key: str = Form(...)):
+                          idempotency_key: str = Form(...),
+                          rating: int | None = Form(default=None),
+                          mental_demand: int | None = Form(default=None),
+                          physical_demand: int | None = Form(default=None),
+                          temporal_demand: int | None = Form(default=None),
+                          performance: int | None = Form(default=None),
+                          effort: int | None = Form(default=None),
+                          frustration: int | None = Form(default=None)):
         session_id = application.require(request.session)
         if not session_id:
             return RedirectResponse("/join", status_code=303)
+        tlx_data = None
+        if mental_demand is not None:
+            tlx_data = {
+                "mental_demand": mental_demand,
+                "physical_demand": physical_demand if physical_demand is not None else 50,
+                "temporal_demand": temporal_demand if temporal_demand is not None else 50,
+                "performance": performance if performance is not None else 50,
+                "effort": effort if effort is not None else 50,
+                "frustration": frustration if frustration is not None else 50,
+            }
+            if rating is None:
+                rating = min(9, max(1, round(tlx_data["effort"] / 100 * 8) + 1))
+        elif rating is None:
+            return rejected(request, session_id)
         try:
             call_id, created = reserve_action(
-                session_id, "PAAS_RESPONSE", idempotency_key, {"rating": rating},
-                lambda db: application.execution.reserve_paas_assessment(db, session_id, rating, commit=False),
+                session_id, "PAAS_RESPONSE", idempotency_key, {"rating": rating, "tlx_data": tlx_data},
+                lambda db: application.execution.reserve_paas_assessment(db, session_id, rating, commit=False, tlx_data=tlx_data),
             )
         except ValueError:
             return rejected(request, session_id)
