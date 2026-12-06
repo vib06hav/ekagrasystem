@@ -13,7 +13,14 @@ from sqlalchemy import CheckConstraint, UniqueConstraint
 
 from solo_harness.db.models import PaasResponse
 from solo_harness.runtime.engine import SessionRuntime
-from solo_harness.runtime.paas import ANCHORS, instrument_snapshot, record_paas_response, validate_rating
+from solo_harness.runtime.paas import (
+    ANCHORS,
+    NASA_TLX_DIMENSIONS,
+    instrument_snapshot,
+    nasa_tlx_snapshot,
+    record_paas_response,
+    validate_rating,
+)
 
 
 class _SessionLockDb:
@@ -141,3 +148,54 @@ def test_assessment_is_selected_only_after_paas_rating():
     assert any(e.event_type == "ASSESSMENT_SELECTED" and e.payload["paas_response_id"] == str(db.rating.id) for e in db.events)
     with pytest.raises(ValueError):
         runtime.begin_assessment_after_paas(db, db.session.id, commit=False)
+
+
+def test_c4_nasa_tlx_template_renders_six_dimensions_and_summary_table():
+    env = Environment(loader=FileSystemLoader("src/solo_harness/templates"))
+    view = dict(
+        id=uuid.uuid4(),
+        phase="PAAS_PENDING", status="ACTIVE", is_current=True, sections=[dict(enabled=True, state="current", number=4)],
+        section_number=4, timeline=[], started_at=None, ended_at=None, pending=False, retryable=False,
+        technical_hold=False, paas_instrument=instrument_snapshot(), nasa_tlx_instrument=nasa_tlx_snapshot(),
+        attempt_status="PAAS_PENDING",
+    )
+    rendered = env.get_template("partials/session_main.html").render(
+        view=view, settings=SimpleNamespace(enable_f1_v04_development=False), new_key="abc"
+    )
+    assert 'data-nasa-tlx-screen' in rendered
+    assert 'hx-post="/session/actions/paas"' in rendered
+    # Verify all 6 dimensions
+    for dim_id in ("mental_demand", "physical_demand", "temporal_demand", "performance", "effort", "frustration"):
+        assert f'name="{dim_id}"' in rendered
+        assert f'id="tlx-card-{dim_id}"' in rendered
+    assert 'min="0"' in rendered
+    assert 'max="100"' in rendered
+    assert 'step="5"' in rendered
+    assert 'Continue to assessment' in rendered
+    # Ensure review table and metadata are omitted from learner screen
+    assert 'Workload Responses Summary' not in rendered
+    assert 'Raw TLX Average:' not in rendered
+
+
+def test_record_paas_response_with_tlx_data():
+    db = _SessionLockDb()
+    runtime = SessionRuntime(None)
+    runtime.complete_intervention(db, db.session.id, "TUTOR_COMPLETE", commit=False)
+
+    tlx_data = {
+        "mental_demand": 70,
+        "physical_demand": 15,
+        "temporal_demand": 60,
+        "performance": 85,
+        "effort": 65,
+        "frustration": 30,
+    }
+    # Effort 65 maps to rating 6
+    mapped_rating = min(9, max(1, round(65 / 100 * 8) + 1))
+    response = record_paas_response(db, db.session.id, mapped_rating, commit=False, tlx_data=tlx_data)
+    assert response.rating == 6
+    assert response.instrument_id == "EKAGRAAI_MODIFIED_NASA_TLX_6"
+    assert response.anchors_snapshot["scale"] == "0-100-step-5"
+    assert response.anchors_snapshot["responses"]["mental_demand"] == 70
+    assert response.anchors_snapshot["responses"]["performance"] == 85
+    assert "Performance is scored on a flipped" in response.anchors_snapshot["performance_scoring_note"]

@@ -63,6 +63,27 @@
     @media(max-width:640px){.paas-screen{width:calc(100% - 2rem);padding:2rem 0 2.5rem}.paas-step-context{font-size:.65rem}.paas-screen h2{font-size:1.45rem}.paas-choices legend{margin-bottom:1.2rem}.paas-rating-options{min-width:27rem}.paas-action-row button{width:100%}}
     @media(prefers-reduced-motion:reduce){.paas-option{transition:none}}
 
+    /* Modified NASA-TLX Screen & Harmonized 6-Dimension Workload Cards */
+    .panel:has([data-nasa-tlx-screen]){min-height:27rem}
+    .nasa-tlx-screen{width:min(100% - 2.5rem,36rem);margin:auto;padding:2.5rem 0 3rem}
+    .nasa-tlx-screen h2{font-size:1.65rem;line-height:1.2;letter-spacing:-.025em;margin:0 0 .45rem;font-weight:650}
+    .tlx-intro{color:var(--muted);font-size:.95rem;line-height:1.55;margin:0 0 1.75rem}
+    .tlx-dimensions-list{display:flex;flex-direction:column;gap:1.35rem}
+    .tlx-dimension-card{border:1px solid var(--line);border-radius:12px;background:var(--soft);padding:1.15rem 1.25rem;display:flex;flex-direction:column;gap:.65rem;margin:0}
+    .tlx-card-header{display:flex;justify-content:space-between;align-items:center}
+    .tlx-dim-title{font-size:.98rem;font-weight:650;color:var(--ink);margin:0;padding:0}
+    .tlx-value-pill{font-size:.82rem;font-weight:700;padding:.15rem .6rem;border-radius:999px;background:var(--ink);color:var(--accent-on);font-variant-numeric:tabular-nums}
+    .tlx-prompt{font-size:.9rem;color:var(--muted);margin:0;line-height:1.45}
+    .tlx-scale-control{display:flex;flex-direction:column;gap:.45rem;margin-top:.25rem}
+    .tlx-slider-container{position:relative;width:100%}
+    .tlx-range-slider{width:100%;height:6px;border-radius:4px;background:#dcdce0;outline:none;appearance:none;-webkit-appearance:none;cursor:pointer;accent-color:var(--ink)}
+    .tlx-range-slider::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--ink);cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .1s}
+    .tlx-range-slider::-webkit-slider-thumb:hover{transform:scale(1.2)}
+    .tlx-anchors-row{display:flex;justify-content:space-between;align-items:center;font-size:.74rem;color:var(--muted);font-weight:550}
+    .tlx-anchor.anchor-left{text-align:left}
+    .tlx-anchor.anchor-right{text-align:right}
+    @media(max-width:640px){.nasa-tlx-screen{width:calc(100% - 2rem);padding:1.5rem 0 2.5rem}.nasa-tlx-screen h2{font-size:1.45rem}}
+
     /* Buttons */
     button{padding:.75rem 1.25rem;border:0;border-radius:999px;background:var(--accent);color:var(--accent-on);font:inherit;font-weight:600;cursor:pointer;transition:background .15s,box-shadow .15s,border-color .15s}
     button:hover:not(:disabled){background:var(--accent-hover)}
@@ -580,6 +601,7 @@ function initStudyUI(){
   window.ParticipantTelemetry?.observeRender();
   bindC4AssessmentUI();
   initC4NextPacing();
+  initNasaTlxUI();
 }
 const tutorDrafts=new Map();let finalSwapScroll=null;
 const scrollToBottom=conversation=>{if(conversation)conversation.scrollTop=conversation.scrollHeight};
@@ -744,6 +766,20 @@ function recordC4NextClickTiming(timeSeconds,wordCount,delaySeconds){
     window.ParticipantTelemetry.enqueueUi('NEXT_CLICKED','teaching',payload);
     window.ParticipantTelemetry.flush();
   }
+}
+function updateTlxValue(id, value){
+  const numVal = parseInt(value, 10);
+  const valPill = document.getElementById(`tlx-val-${id}`);
+  if(valPill) valPill.textContent = `${numVal} / 100`;
+}
+function initNasaTlxUI(){
+  const form = document.getElementById('nasa-tlx-form');
+  if(!form || form.dataset.tlxBound === 'true') return;
+  form.dataset.tlxBound = 'true';
+  const inputs = form.querySelectorAll('.tlx-range-slider');
+  inputs.forEach(input => {
+    updateTlxValue(input.name, input.value);
+  });
 }
 if(!window.htmx?.process){
   const replaceResponse=(html,preserveScroll=false)=>{const doc=new DOMParser().parseFromString(html,'text/html'),nextMain=doc.querySelector('#session-main'),nextComposer=doc.querySelector('#tutor-composer'),currentMain=document.querySelector('#session-main'),currentComposer=document.querySelector('#tutor-composer'),state=(preserveScroll||pendingAdvance)?captureConversation():null;if(nextMain&&currentMain){currentMain.replaceWith(nextMain);initStudyUI();if(!revealAdvance())restoreConversation(state);focusComposer();schedulePoll()}else if(nextComposer&&currentComposer){currentComposer.replaceWith(nextComposer);initStudyUI();schedulePoll()}};
