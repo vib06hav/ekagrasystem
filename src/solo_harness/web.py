@@ -1099,7 +1099,7 @@ def participant_router(application: ParticipantApplication) -> APIRouter:
             if rating is None:
                 rating = min(9, max(1, round(tlx_data["effort"] / 100 * 8) + 1))
         elif rating is None:
-            rating = 5
+            return rejected(request, session_id)
         try:
             call_id, created = reserve_action(
                 session_id, "PAAS_RESPONSE", idempotency_key, {"rating": rating, "tlx_data": tlx_data},
