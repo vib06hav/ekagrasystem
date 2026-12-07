@@ -388,7 +388,7 @@ def test_session_export_contains_progress_and_judge_decisions_and_is_versioned(m
         # Serve the in-memory harness DB through the exporter without touching any real database; monkeypatch restores it.
         monkeypatch.setattr(export, "make_engine", lambda url: engine)
         document = export.build_session_export("sqlite://", room.sid)
-        assert document["export_schema_version"] == "1.5"
+        assert document["export_schema_version"] == "1.6"
         data = document["data"]
         assert len(data["subsection_progress"]) >= 1 and data["subsection_progress"][0]["subsection_id"] == "C1.1"
         assert isinstance(data["conversation_judge_decisions"], list)
@@ -407,7 +407,7 @@ def test_export_test_leaves_make_engine_restored():
 
 
 def test_export_keeps_every_key_the_dossier_consumer_reads(monkeypatch):
-    """Schema 1.5 is additive: every top-level data key tools/research/build_network_parity_review_dossier.py requires still exists.
+    """Schema 1.5/1.6 is additive: every top-level data key tools/research/build_network_parity_review_dossier.py requires still exists.
 
     (The tool itself needs python-docx and a completed C1-C4 session, so its keys are checked rather than the tool executed.)"""
     import re

@@ -198,6 +198,31 @@ LLM calls. The recorded validation
 driver in `scripts/recorded_reconstruction_e2e.py` launches a visible Chromium
 window and requires the real Windows capture preflight to pass.
 
+### C1 browser journey and real-provider rehearsal
+
+`tests/e2e/test_c1_browser_journey.py` (same opt-in variable and safety model as the smoke test, deterministic stub provider) covers
+the participant onboarding with the consent dialog, the full C1.1-C1.4 journey through Paas, the fixed assessment and section
+completion, a failed assessment (opens a new C1 attempt, never C2), and a Judge "cannot score" review hold, with database and
+research-export consistency checks after each journey. The export-consistency checks include the assessment evaluations (`phase2_evaluations`, export schema 1.6).
+
+`tests/e2e/test_c1_real_provider_rehearsal.py` is a **separate, explicitly opt-in** rehearsal against a real provider. It is never part
+of the default run and costs real money (a full run is roughly INR 10-15 with the default gateway/model; a hard budget applies):
+
+```bash
+EKAGRA_E2E_REAL_PROVIDER=1 EKAGRA_E2E_REAL_ENV_FILE=/path/to/provider.env \
+EKAGRA_E2E_REAL_MAX_COST=40 EKAGRA_E2E_REAL_MAX_CALLS=300 \
+EKAGRA_E2E_PG_ADMIN_URL="postgresql+psycopg://ekagra_test@127.0.0.1:54329/postgres" \
+  python -m pytest tests/e2e/test_c1_real_provider_rehearsal.py -q -s
+```
+
+The provider file needs `AICREDITS_API_KEY`, `AICREDITS_BASE_URL`, `TUTOR_MODEL` and `JUDGE_MODEL` (or the `EKAGRA_E2E_REAL_*`
+equivalents). The app under test never receives the real key: it talks to a loopback proxy that holds the key, enforces the call/cost
+budget, logs per-call cost and can inject provider faults (429/5xx, malformed, empty, wrong-schema, slow replies, a synthetic Judge
+CONTINUE) in front of the real provider. These tests assert hard invariants (nothing leaks, is lost or duplicated; correct state
+transitions); whether the tutoring is pedagogically good is judged by reading the saved transcripts, not by assertions.
+`tests/e2e/c1_e2e_support/scenario_runner.py` is the matching backend-level runner (all 52 C1 moves, continuity, provider faults,
+the repair limit, and real blind-Judge calibration); see its docstring.
+
 ## Project layout
 
 - `src/solo_harness/` — FastAPI application, runtime, study compiler, database models, and telemetry.

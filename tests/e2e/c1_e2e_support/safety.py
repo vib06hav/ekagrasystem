@@ -38,7 +38,8 @@ def assert_loopback_only(sqlalchemy_url, environ=os.environ) -> None:
 
 
 def build_app_env(*, path: str, src: str, workdir: str, database_url: str, study_dir: str, internal_token: str, research_dir: str,
-                  provider_url: str, provider_key: str, port: int) -> dict:
+                  provider_url: str, provider_key: str, port: int, tutor_model: str = "stub", judge_model: str = "stub",
+                  timeout_seconds: int = 20) -> dict:
     """The complete, explicit environment of the app under test. Nothing is inherited from the developer's shell."""
     env = {
         "PATH": path, "PYTHONPATH": src, "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUNBUFFERED": "1", "HOME": workdir,
@@ -46,8 +47,8 @@ def build_app_env(*, path: str, src: str, workdir: str, database_url: str, study
         "ENABLE_V051_UNIFIED_STUDY": "true", "ENABLE_V051_INTERNAL_TESTING": "true",
         "ENABLE_CONTROLLED_C1_FULL_PILOT": "true", "ENABLE_CONTROLLED_C11_PILOT": "true",
         "V051_INTERNAL_TESTING_TOKEN": internal_token, "RESEARCH_DATA_DIR": research_dir,
-        "AICREDITS_BASE_URL": provider_url, "AICREDITS_API_KEY": provider_key, "TUTOR_MODEL": "stub", "JUDGE_MODEL": "stub",
-        "LLM_REQUEST_TIMEOUT_SECONDS": "20", "APP_HOST": "127.0.0.1", "APP_PORT": str(port),
+        "AICREDITS_BASE_URL": provider_url, "AICREDITS_API_KEY": provider_key, "TUTOR_MODEL": tutor_model, "JUDGE_MODEL": judge_model,
+        "LLM_REQUEST_TIMEOUT_SECONDS": str(timeout_seconds), "APP_HOST": "127.0.0.1", "APP_PORT": str(port),
         # word caps are deliberately NOT enabled (they default to off and ship no limits)
     }
     assert set(env) == APP_ENV_KEYS

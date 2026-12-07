@@ -118,3 +118,70 @@ def test_a_developer_dotenv_cannot_reach_the_app_under_test(tmp_path):
     assert run(isolated) == f"False {{}} {API_KEY}"                       # isolated run: caps off, the dummy key, nothing from .env
     assert run(decoy) == "True {'*': 5} " + API_KEY                       # control: a .env in the cwd DOES switch features on ...
     # ... (and never overrides what the test sets explicitly, such as the provider key).
+
+
+# ------------------------------------------------------------------------------------------------------------- real-provider proxy
+def _post(url, key, schema="V051TutorOutput", system="You are a Tutor."):
+    body = json.dumps({"model": "m", "response_format": {"json_schema": {"name": schema}}, "messages": [{"content": system}]}).encode()
+    req = urllib.request.Request(url + "/chat/completions", data=body, method="POST",
+                                 headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            return resp.status, json.loads(resp.read())
+    except urllib.error.HTTPError as exc:
+        return exc.code, json.loads(exc.read() or b"{}")
+
+
+def test_real_provider_proxy_holds_the_key_enforces_a_budget_and_injects_faults():
+    """Verified offline: the 'upstream' is the local stub, so no network and no real credential are involved."""
+    from c1_e2e_support.real_provider import PROXY_KEY, RealProviderProxy
+    upstream = StubProvider().start()
+    secret = "sk-this-is-the-real-upstream-key-do-not-leak"
+    proxy = RealProviderProxy(upstream.base_url, secret, max_calls=6, max_cost=5.0)
+    # The proxy forwards with the real key, so give the upstream stub that key to accept it.
+    import c1_e2e_support.stub_provider as stub_module
+    original = stub_module.API_KEY
+    stub_module.API_KEY = secret
+    proxy.start()
+    try:
+        assert proxy.base_url.startswith("http://127.0.0.1:") and proxy._server.server_address[0] == "127.0.0.1"
+        assert _post(proxy.base_url, secret)[0] == 401 and proxy.rejected_auth == 1, "the app-facing key is the dummy; the real key is refused"
+        status, body = _post(proxy.base_url, PROXY_KEY)
+        assert status == 200 and body["choices"][0]["message"]["parsed"]["learner_message"]            # forwarded to the upstream with the real key
+        # fault injection, limited to one schema
+        proxy.inject("http429", 1, "V051TutorOutput")
+        assert _post(proxy.base_url, PROXY_KEY)[0] == 429
+        assert _post(proxy.base_url, PROXY_KEY)[0] == 200                                               # the fault was consumed
+        proxy.inject("malformed", 1, "V051TutorOutput")
+        status, body = _post(proxy.base_url, PROXY_KEY, schema="ConversationJudgeOutput")               # other schema: untouched
+        assert status == 200 and "decision" in body["choices"][0]["message"]["parsed"]
+        status, body = _post(proxy.base_url, PROXY_KEY)
+        assert status == 200 and body["choices"][0]["message"]["content"].startswith('{"learner_message"')   # truncated JSON, as injected
+        proxy.inject("judge_continue", 1, "ConversationJudgeOutput")
+        _, body = _post(proxy.base_url, PROXY_KEY, schema="ConversationJudgeOutput")
+        assert json.loads(body["choices"][0]["message"]["content"])["decision"] == "CONTINUE"
+        # budget: the next calls are refused with a non-retryable 402 and the harness is told
+        assert proxy.calls == 6
+        assert _post(proxy.base_url, PROXY_KEY)[0] == 402 and proxy.budget_exhausted
+        # the key never appears in anything the proxy records
+        assert secret not in json.dumps(proxy.log, default=str) and secret not in json.dumps(proxy.summary(), default=str)
+    finally:
+        stub_module.API_KEY = original
+        proxy.stop()
+        upstream.stop()
+
+
+def test_provider_config_loading_never_echoes_values(tmp_path):
+    from c1_e2e_support.real_provider import load_provider_config
+    env = tmp_path / "provider.env"
+    env.write_text("AICREDITS_API_KEY=sk-secret-value-123\nAICREDITS_BASE_URL=https://gateway.example/v1/\nTUTOR_MODEL=m1\n")
+    with pytest.raises(RuntimeError) as err:                               # judge model missing: the error names the setting, not any value
+        load_provider_config(str(env), environ={})
+    assert "judge_model" in str(err.value) and "sk-secret-value-123" not in str(err.value)
+    env.write_text(env.read_text() + "JUDGE_MODEL=m2\n")
+    cfg = load_provider_config(str(env), environ={})
+    assert cfg["base_url"] == "https://gateway.example/v1" and cfg["tutor_model"] == "m1" and cfg["judge_model"] == "m2"
+    assert load_provider_config(None, environ={"EKAGRA_E2E_REAL_API_KEY": "k", "EKAGRA_E2E_REAL_BASE_URL": "http://x/v1",
+                                               "EKAGRA_E2E_REAL_TUTOR_MODEL": "a", "EKAGRA_E2E_REAL_JUDGE_MODEL": "b"})["api_key"] == "k"
+    with pytest.raises(RuntimeError):                                       # nothing configured: refuses rather than guessing
+        load_provider_config(None, environ={})

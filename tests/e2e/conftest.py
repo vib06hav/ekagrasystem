@@ -51,14 +51,14 @@ def _free_port() -> int:
         return sock.getsockname()[1]
 
 
-@pytest.fixture(scope="session")
-def e2e_stack(tmp_path_factory):
+def _run_stack(tmp_path_factory, *, provider, models=("stub", "stub"), timeout_seconds=20, on_teardown=None):
+    """Start the disposable database + the app against `provider` (anything with .base_url and the API key it expects), yield the
+    stack namespace, and release everything in a finally block. Shared by the stub stack and the opt-in real-provider stack."""
     raw = os.environ.get(ADMIN_ENV)
     if not raw:
-        pytest.skip(f"set {ADMIN_ENV} (loopback PostgreSQL admin URL of a throwaway server) to run the C1 browser smoke test")
+        pytest.skip(f"set {ADMIN_ENV} (loopback PostgreSQL admin URL of a throwaway server) to run the C1 browser tests")
     psycopg = pytest.importorskip("psycopg")
     from sqlalchemy.engine import make_url
-    from c1_e2e_support.stub_provider import API_KEY, StubProvider
 
     admin = make_url(raw)
     try:
@@ -72,9 +72,8 @@ def e2e_stack(tmp_path_factory):
         conn.execute(f'CREATE DATABASE "{db_name}"')
 
     # Everything created from here on is released in the finally block, whatever fails (startup, a test, teardown).
-    stub = proc = log = None
+    proc = log = None
     try:
-        stub = StubProvider().start()
         workdir = tmp_path_factory.mktemp("c1-app")
         (workdir / "alembic.ini").symlink_to(ROOT / "alembic.ini")      # bootstrap() reads these relative to the cwd; nothing else,
         (workdir / "migrations").symlink_to(ROOT / "migrations")        # in particular no .env
@@ -83,8 +82,9 @@ def e2e_stack(tmp_path_factory):
         port = _free_port()
         env = build_app_env(path=os.environ.get("PATH", ""), src=str(ROOT / "src"), workdir=str(workdir),
                             database_url=db_url.render_as_string(hide_password=False), study_dir=str(STUDY_DIR),
-                            internal_token=INTERNAL_TOKEN, research_dir=str(research), provider_url=stub.base_url,
-                            provider_key=API_KEY, port=port)
+                            internal_token=INTERNAL_TOKEN, research_dir=str(research), provider_url=provider.base_url,
+                            provider_key=provider.api_key, port=port, tutor_model=models[0], judge_model=models[1],
+                            timeout_seconds=timeout_seconds)
         log_path = workdir / "app.log"
         log = open(log_path, "w")
         proc = subprocess.Popen([sys.executable, "-m", "solo_harness"], cwd=workdir, env=env, stdout=log, stderr=subprocess.STDOUT)
@@ -110,8 +110,9 @@ def e2e_stack(tmp_path_factory):
             with psycopg.connect(_psycopg_dsn(db_url), autocommit=True) as conn:
                 return conn.execute(sql, params).fetchall()
 
-        yield SimpleNamespace(base_url=base_url, stub=stub, query=query, log_tail=tail, db_name=db_name, log_path=log_path)
-        assert stub.rejected_auth == 0, "the app sent credentials other than the test configuration"
+        yield SimpleNamespace(base_url=base_url, stub=provider, provider=provider, query=query, log_tail=tail, db_name=db_name,
+                              log_path=log_path, db_url=db_url.render_as_string(hide_password=False))
+        assert provider.rejected_auth == 0, "the app sent credentials other than the test configuration"
     finally:
         if proc is not None:
             proc.terminate()
@@ -121,10 +122,42 @@ def e2e_stack(tmp_path_factory):
                 proc.kill()
         if log is not None:
             log.close()
-        if stub is not None:
-            stub.stop()
+        if on_teardown is not None:
+            on_teardown()
         with psycopg.connect(_psycopg_dsn(admin), autocommit=True) as conn:
             conn.execute(f'DROP DATABASE IF EXISTS "{db_name}" WITH (FORCE)')
+
+
+@pytest.fixture(scope="session")
+def e2e_stack(tmp_path_factory):
+    """Routine stack: deterministic in-process stub provider (no external call is possible)."""
+    from c1_e2e_support.stub_provider import API_KEY, StubProvider
+
+    stub = StubProvider().start()
+    stub.api_key = API_KEY
+    yield from _run_stack(tmp_path_factory, provider=stub, on_teardown=stub.stop)
+
+
+REAL_FLAG = "EKAGRA_E2E_REAL_PROVIDER"
+REAL_ENV_FILE = "EKAGRA_E2E_REAL_ENV_FILE"
+
+
+@pytest.fixture(scope="session")
+def real_stack(tmp_path_factory):
+    """OPT-IN stack: the app talks to the real provider ONLY through the budget-enforcing loopback proxy (dummy key in the app).
+    Requires EKAGRA_E2E_REAL_PROVIDER=1 and provider settings (EKAGRA_E2E_REAL_ENV_FILE, or EKAGRA_E2E_REAL_* variables)."""
+    if os.environ.get(REAL_FLAG) != "1":
+        pytest.skip(f"real-provider rehearsal is opt-in: set {REAL_FLAG}=1 (and provider settings) to run it")
+    from c1_e2e_support.real_provider import PROXY_KEY, RealProviderProxy, load_provider_config
+    try:
+        cfg = load_provider_config(os.environ.get(REAL_ENV_FILE))
+    except (RuntimeError, OSError) as exc:
+        pytest.skip(f"real-provider configuration unavailable: {exc}")
+    proxy = RealProviderProxy(cfg["base_url"], cfg["api_key"], max_calls=int(os.environ.get("EKAGRA_E2E_REAL_MAX_CALLS", "300")),
+                              max_cost=float(os.environ.get("EKAGRA_E2E_REAL_MAX_COST", "40"))).start()
+    proxy.api_key = PROXY_KEY
+    proxy.models = (cfg["tutor_model"], cfg["judge_model"])
+    yield from _run_stack(tmp_path_factory, provider=proxy, models=proxy.models, timeout_seconds=60, on_teardown=proxy.stop)
 
 
 @pytest.fixture(scope="session")
@@ -146,12 +179,11 @@ def browser():
     pw.stop()
 
 
-@pytest.fixture
-def new_session(e2e_stack, browser, request, tmp_path_factory):
-    """Factory: a fresh browser context with a fresh internal C1 session. Dumps diagnostics if the test fails."""
-    from c1_e2e_support.stub_provider import StubProvider  # noqa: F401  (import check only)
+def _session_factory(stack, browser, request, tmp_path_factory, *, reset):
     opened = []
-    e2e_stack.stub.reset()
+    e2e_stack = stack
+    if reset:
+        e2e_stack.stub.reset()
 
     def make(pedagogy="P2"):
         ctx = browser.new_context(viewport={"width": 1280, "height": 900})
@@ -181,3 +213,15 @@ def new_session(e2e_stack, browser, request, tmp_path_factory):
         print(f"\n[e2e diagnostics] screenshots, page text and app log tail saved in {out}")
     for ctx, _ in opened:
         ctx.close()
+
+
+@pytest.fixture
+def new_session(e2e_stack, browser, request, tmp_path_factory):
+    """Factory: a fresh browser context with a fresh internal C1 session (stub provider). Dumps diagnostics if the test fails."""
+    yield from _session_factory(e2e_stack, browser, request, tmp_path_factory, reset=True)
+
+
+@pytest.fixture
+def real_session(real_stack, browser, request, tmp_path_factory):
+    """Same, against the opt-in real-provider stack (provider faults are queued on the proxy; nothing is reset between tests)."""
+    yield from _session_factory(real_stack, browser, request, tmp_path_factory, reset=False)

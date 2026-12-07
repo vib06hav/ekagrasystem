@@ -7,6 +7,7 @@ whether the learner has answered) - this exercises the UI, backend and database,
 Modes (set from the test, thread-safe enough for a single sequential browser):
     tutor: "ok" | "fail500" (transport error, retried by the app then FAILED) | "malformed" (schema-invalid JSON)
     judge: "advance" | "continue" (always asks for a repair)
+    subjective_points: the score the blind assessment Judge returns (0, 1, 2, or None meaning "cannot score")
 """
 from __future__ import annotations
 
@@ -24,6 +25,7 @@ class StubProvider:
     def __init__(self) -> None:
         self.tutor = "ok"
         self.judge = "advance"
+        self.subjective_points = 2              # score the assessment Judge returns (0, 1, 2, or None = "cannot score")
         self.requests: list[dict] = []          # every request the stub served, for "only the stub was contacted" assertions
         self.rejected_auth = 0
         self._server = ThreadingHTTPServer(("127.0.0.1", 0), self._handler())
@@ -42,7 +44,7 @@ class StubProvider:
         self._server.server_close()
 
     def reset(self) -> None:
-        self.tutor, self.judge = "ok", "advance"
+        self.tutor, self.judge, self.subjective_points = "ok", "advance", 2
 
     def count(self, schema: str) -> int:
         return sum(1 for r in self.requests if r["schema"] == schema)
@@ -98,7 +100,11 @@ class StubProvider:
                     decision = "CONTINUE" if stub.judge == "continue" else "ADVANCE"
                     payload = {"decision": decision, "guidance": "Please add the missing relationship." if decision == "CONTINUE"
                                else "Move delivered accurately."}
-                else:                                              # assessment roles are out of scope for this smoke test
+                elif schema == "V05SubjectiveJudgment":          # blind assessment Judge for the subjective response
+                    payload = {"subjective_points": stub.subjective_points,
+                               "reason": "Stub score for the subjective response." if stub.subjective_points is not None
+                               else "Stub cannot score this response."}
+                else:
                     return self._send(400, {"error": f"stub has no script for {schema}"})
                 self._send(200, {"choices": [{"message": {"parsed": payload}, "finish_reason": "stop"}], "usage": {}})
 

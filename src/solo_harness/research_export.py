@@ -29,12 +29,15 @@ from solo_harness.db.models import (
     Session,
     StudyVersion,
     SubsectionProgress,
+    V04Evaluation,
 )
 from solo_harness.research_time import RESEARCH_TIMEZONE_NAME, in_research_timezone
 
 # 1.5: additive only - adds subsection_progress and conversation_judge_decisions (numbering matches the C3 branch, where 1.4 is
 # the demographics revision that this branch does not carry). No existing key changed.
-EXPORT_SCHEMA_VERSION = "1.5"
+# 1.6: additive only - adds phase2_evaluations (the persisted assessment result: MCQ score, subjective score, passed, judge findings).
+# Before 1.6 the export held the learner's response but not its evaluation, so assessment outcomes could not be reconstructed from it.
+EXPORT_SCHEMA_VERSION = "1.6"
 
 
 def _derived_transition_outcomes(events) -> dict[str, str]:
@@ -157,6 +160,9 @@ def build_session_export(database_url: str, session_id: uuid.UUID, research_data
                 response_ids = [response.id for response in responses]
                 judgments = _ordered(db, Judgment, Judgment.assessment_response_id.in_(response_ids), Judgment.created_at, Judgment.id) if response_ids else []
                 judgment_ids = [judgment.id for judgment in judgments]
+                # One evaluation per assessment response (unique). Scoped through the session's own responses, so another session's
+                # evaluations can never appear; a response whose evaluation does not exist yet simply contributes nothing.
+                evaluations = _ordered(db, V04Evaluation, V04Evaluation.assessment_response_id.in_(response_ids), V04Evaluation.created_at, V04Evaluation.id) if response_ids else []
                 protocol_events = _ordered(db, ProtocolEvent, ProtocolEvent.session_id == session_id, ProtocolEvent.sequence_no)
                 data = {
                     "session": {
@@ -172,6 +178,7 @@ def build_session_export(database_url: str, session_id: uuid.UUID, research_data
                     "assessment_responses": [_row(item) for item in responses],
                     "llm_calls": [_row(item) for item in _ordered(db, LLMCall, LLMCall.session_id == session_id, LLMCall.started_at, LLMCall.id)],
                     "judgments": [_row(item) for item in judgments],
+                    "phase2_evaluations": [_row(item) for item in evaluations],
                     "rubric_evaluations": [_row(item) for item in _ordered(db, RubricEvaluation, RubricEvaluation.judgment_id.in_(judgment_ids), RubricEvaluation.created_at, RubricEvaluation.id)] if judgment_ids else [],
                     "participant_ui_events": [_row(item) for item in _ordered(db, ParticipantUIEvent, ParticipantUIEvent.session_id == session_id, ParticipantUIEvent.server_received_at, ParticipantUIEvent.id)],
                     "protocol_events": [_row(item) for item in protocol_events],
