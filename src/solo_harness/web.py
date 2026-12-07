@@ -605,10 +605,12 @@ def participant_router(application: ParticipantApplication) -> APIRouter:
     @router.get("/", response_class=HTMLResponse)
     @router.get("/join", response_class=HTMLResponse)
     async def join_page(request: Request):
-        return templates.TemplateResponse(request, "join.html", {
+        response = templates.TemplateResponse(request, "join.html", {
             "error": None, "settings": application.settings,
             "consented": False, "consent_acknowledged_at": "",
         })
+        response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate"
+        return response
 
     @router.post("/join/consent")
     async def join_consent(request: Request):

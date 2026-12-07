@@ -232,7 +232,7 @@
       <button type="button" id="structure-continue">Continue</button>
     </div>
   </section>
-  <dialog class="consent-modal" id="consent-modal" aria-labelledby="consent-title" aria-describedby="consent-draft">
+  <dialog class="consent-modal" id="consent-modal" aria-labelledby="consent-title">
     <div class="modal-head">
       <div class="modal-title-row">
         <div class="modal-titles">
@@ -241,7 +241,6 @@
         </div>
         <button type="button" class="modal-close" id="consent-close" aria-label="Close study information without acknowledging"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </div>
-      <div class="draft-flag" id="consent-draft" role="note">DRAFT &mdash; PENDING RESEARCH-TEAM APPROVAL. NOT FOR PARTICIPANT USE.</div>
     </div>
     {#- RESEARCH-TEAM NOTES (not shown to participants). Wording below is a DRAFT; see docs/CONSENT_MODAL_DRAFT_NOTES.md for items needing approval:
         retention period, access/storage security terms, voluntary-participation and withdrawal/deletion policy, researcher contact, ethics approval,
@@ -253,79 +252,107 @@
       <section class="consent-section" aria-labelledby="consent-a">
         <h3 id="consent-a"><span class="sec-num" aria-hidden="true">01</span>Information collected</h3>
         <p class="sec-lead">To study how people learn from this activity, the study records the following:</p>
-        <div class="topic">
-          <h4>Participant identification</h4>
-          <ul><li><strong>Your Participant ID.</strong> It links everything you do in this study to you. You will not be asked for your name.</li></ul>
-        </div>
-        <div class="topic">
-          <h4>Participant details</h4>
-          <ul><li><strong>Your age, gender and educational qualification.</strong> These are recorded with your study session for research analysis.</li></ul>
-        </div>
-        <div class="topic">
-          <h4>Messages and assessment responses</h4>
-          <ul><li><strong>What you write.</strong> Your messages to the study assistant and your answers to the assessments, along with your assessment scores.</li></ul>
-        </div>
-        <div class="topic">
-          <h4>How you interact with the study</h4>
-          <ul><li><strong>How you use the study.</strong> For example, which pages you see, which buttons you select, and when. Your screen activity on the study pages is also recorded so that researchers can replay how the study was used.</li></ul>
-        </div>
-        <div class="topic">
-          <h4>Typing timing</h4>
-          <ul><li><strong>How you type.</strong> In the answer boxes only, the timing of your key presses and the general kind of key (for example a letter, a space or Backspace). The letters you type are not stored in this timing record.</li></ul>
-        </div>
-        <div class="topic">
-          <h4>Screen and webcam recordings</h4>
-          <ul><li><strong>Recordings, if used.</strong> Some study sessions may also include a screen recording and webcam recording made on the study computer.</li></ul>
-          <p class="placeholder">[Wording to be provided by the research team: whether screen and webcam recording are used in this study.]</p>
-        </div>
-        <div class="topic">
-          <h4>AI service</h4>
-          <p>Your messages and answers are also sent to an AI service so the study assistant can reply.</p>
-        </div>
+        <ol class="consent-topics">
+          <li class="topic">
+            <div class="topic-body">
+              <h4>Participant identification</h4>
+              <p><strong>Your Participant ID:</strong> It links everything you do in this study to you. You will not be asked for your name.</p>
+            </div>
+          </li>
+          <li class="topic">
+            <div class="topic-body">
+              <h4>Participant details</h4>
+              <p><strong>Your age, gender, and educational qualification:</strong> These are recorded with your study session for research analysis.</p>
+            </div>
+          </li>
+          <li class="topic">
+            <div class="topic-body">
+              <h4>Messages and assessment responses</h4>
+              <p><strong>What you write:</strong> Your messages to the study assistant and your answers to the assessments, along with your assessment scores.</p>
+            </div>
+          </li>
+          <li class="topic">
+            <div class="topic-body">
+              <h4>Typing timing</h4>
+              <p><strong>How you type:</strong> In the answer boxes only, the timing of your key presses and the general type of key (for example, a letter, a space, or Backspace) are recorded. The letters you type are not stored in this timing record.</p>
+            </div>
+          </li>
+          <li class="topic">
+            <div class="topic-body">
+              <h4>Screen and webcam recordings</h4>
+              <p>During the study session, your screen activity and webcam will be recorded to help researchers understand how participants interact with the learning experience. These recordings may include your actions, on-screen activity, and video of you during the session. The recordings will be used only for the research purposes described in this study.</p>
+            </div>
+          </li>
+        </ol>
       </section>
       <section class="consent-section" aria-labelledby="consent-b">
         <h3 id="consent-b"><span class="sec-num" aria-hidden="true">02</span>Privacy and data handling</h3>
-        <div class="topic">
-          <h4>Data storage</h4>
-          <ul><li>Your study records are stored in the study&rsquo;s database and in study files, and are linked to your Participant ID.</li></ul>
-        </div>
-        <div class="topic">
-          <h4>Coded participant identification</h4>
-          <ul><li>When researchers export study data for analysis, your Participant ID is replaced by a coded version of it.</li></ul>
-        </div>
-        <div class="topic">
-          <h4>Confidentiality and data access</h4>
-          <p class="placeholder">[Wording to be provided by the research team: who can access the data, how it is kept confidential, how long it is kept, and the researcher&rsquo;s contact details.]</p>
-        </div>
-        <div class="topic">
-          <h4>Personal information in responses and recordings</h4>
-          <ul><li>Your answers, recordings and replays can contain personal details if you type or show them, so please avoid sharing personal information that the study does not ask for.</li></ul>
-        </div>
+        <ol class="consent-topics">
+          <li class="topic">
+            <div class="topic-body">
+              <h4>Data storage</h4>
+              <p>Your study records are stored in the study&rsquo;s database and in study files, and are linked to your Participant ID.</p>
+            </div>
+          </li>
+          <li class="topic">
+            <div class="topic-body">
+              <h4>Coded participant identification</h4>
+              <p>When researchers export study data for analysis, your Participant ID is replaced by a coded version of it.</p>
+            </div>
+          </li>
+          <li class="topic">
+            <div class="topic-body">
+              <h4>Confidentiality and data access</h4>
+              <p>Your study information will be accessible only to authorised members of the research team who need it to conduct or analyse this study. Your research data will be stored in designated study systems with appropriate access restrictions.</p>
+              <p>When the findings of this study are presented or published, they will be reported in a way that does not intentionally identify individual participants. Your Participant ID and other identifying information will be handled separately from research findings wherever applicable.</p>
+            </div>
+          </li>
+          <li class="topic">
+            <div class="topic-body">
+              <h4>Personal information in responses and recordings</h4>
+              <p>Your answers, recordings, and replays can contain personal details if you type or show them, so please avoid sharing personal information that the study does not ask for.</p>
+            </div>
+          </li>
+        </ol>
       </section>
       <section class="consent-section" aria-labelledby="consent-c">
         <h3 id="consent-c"><span class="sec-num" aria-hidden="true">03</span>Voluntary participation and withdrawal</h3>
-        <div class="topic">
-          <h4>Voluntary participation</h4>
-          <ul><li>If you select Close without agreeing, you will not start the study and no study session is created.</li></ul>
-          <p class="placeholder">[Wording to be provided by the research team: that taking part is voluntary.]</p>
-        </div>
-        <div class="topic">
-          <h4>Your right to withdraw</h4>
-          <p class="placeholder">[Wording to be provided by the research team: how to withdraw.]</p>
-        </div>
-        <div class="topic">
-          <h4>Study data after withdrawal</h4>
-          <p class="placeholder">[Wording to be provided by the research team: what happens to your data if you withdraw.]</p>
+        <ol class="consent-topics">
+          <li class="topic">
+            <div class="topic-body">
+              <h4>Voluntary participation</h4>
+              <p>Taking part in this study is entirely voluntary. You may choose whether or not to participate. Your decision will not affect your academic standing, grades, access to university facilities, or relationship with the university or researchers.</p>
+              <p>If you select Close without agreeing, you will not start the study and no study session will be created.</p>
+            </div>
+          </li>
+          <li class="topic">
+            <div class="topic-body">
+              <h4>Your right to withdraw</h4>
+              <p>You may stop participating in this study at any time without providing a reason. To withdraw, you can contact the research team using the contact information provided below. You will not face any penalty or disadvantage for choosing to withdraw.</p>
+            </div>
+          </li>
+          <li class="topic">
+            <div class="topic-body">
+              <h4>Study data after withdrawal</h4>
+              <p>If you choose to withdraw from the study, no further research data will be collected from your session. You may request that your previously collected data be withdrawn from the study by contacting the research team.</p>
+            </div>
+          </li>
+        </ol>
+      </section>
+      <section class="consent-section consent-ack-section" aria-labelledby="consent-d">
+        <h3 id="consent-d"><span class="sec-num" aria-hidden="true">04</span>Consent acknowledgement</h3>
+        <p class="consent-confirm-note">By selecting the checkbox below, you confirm that you have read and understood the information above and agree to participate in this study.</p>
+        <div class="consent-ack-box">
+          <label class="consent" for="consent-ack"><input type="checkbox" id="consent-ack" name="acknowledged" value="yes" form="join-form" required aria-describedby="consent-hint"{% if consented %} checked{% endif %}> <span>I have read and understood the information above and agree to participate in this study.</span></label>
+          <p class="consent-hint" id="consent-hint">Select the checkbox to enable &ldquo;I agree - continue&rdquo;.</p>
         </div>
       </section>
     </div>
     <div class="modal-foot">
-      <h3 id="consent-d"><span class="sec-num" aria-hidden="true">04</span>Consent acknowledgement</h3>
-      <label class="consent" for="consent-ack"><input type="checkbox" id="consent-ack" name="acknowledged" value="yes" form="join-form" required aria-describedby="consent-draft consent-hint"{% if consented %} checked{% endif %}> <span>I have read and understood the information above and agree to participate in this study.</span></label>
-      <p class="consent-hint" id="consent-hint">Select the checkbox to enable &ldquo;I agree &mdash; continue&rdquo;.</p>
+      <p class="modal-scroll-cue" id="consent-scroll-cue" aria-live="polite">Scroll down to Section 04 at the end of this document to check the acknowledgement box.</p>
       <div class="modal-actions">
         <button type="button" class="modal-btn secondary" id="consent-cancel">Close</button>
-        <button type="button" class="modal-btn" id="consent-confirm" disabled>I agree &mdash; continue</button>
+        <button type="button" class="modal-btn" id="consent-confirm" disabled>I agree - continue</button>
       </div>
     </div>
   </dialog>

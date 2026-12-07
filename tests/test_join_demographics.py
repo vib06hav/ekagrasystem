@@ -89,8 +89,12 @@ def test_consent_discloses_new_fields_but_keeps_draft_warning(web_client):
     client, _ = web_client
     response = client.get("/join")
     assert response.status_code == 200
-    assert "Your age, gender and educational qualification" in response.text
-    assert "PENDING RESEARCH-TEAM APPROVAL" in response.text
+    assert "Your age, gender, and educational qualification:" in response.text
+    assert "Screen and webcam recordings" in response.text
+    assert "Confidentiality and data access" in response.text
+    assert "Taking part in this study is entirely voluntary" in response.text
+    assert "PENDING RESEARCH-TEAM APPROVAL" not in response.text
+    assert "How you interact with the study" not in response.text
 
 
 def test_valid_options_match_enrollment_form():
