@@ -1109,54 +1109,274 @@
       margin-top: 1.25rem
     }
 
-    .join-page .intro-step .step-actions {
-      max-width: 36rem
+    /* Unified comfortable reading column & step progress (Welcome & Lesson Introduction) */
+    .join-page .join-reading-step {
+      max-width: 44rem;
+      margin: 0 auto
+    }
+
+    .join-page .journey-step-head {
+      margin: 0 0 1.35rem
+    }
+
+    .join-page .journey-step-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: .4rem 1rem;
+      margin-bottom: .55rem
+    }
+
+    .join-page .journey-step-count {
+      font-size: .72rem;
+      font-weight: 650;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--muted)
+    }
+
+    .join-page .journey-step-label {
+      font-size: .8rem;
+      font-weight: 550;
+      color: var(--muted)
+    }
+
+    .join-page .journey-progress {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: .4rem
+    }
+
+    .join-page .journey-progress span {
+      height: 4px;
+      border-radius: 999px;
+      background: var(--line)
+    }
+
+    .join-page .journey-progress span.is-done {
+      background: var(--ink)
+    }
+
+    /* Welcome step hierarchy & assurances */
+    .join-page .welcome-purpose {
+      margin-top: 1.75rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--line)
+    }
+
+    .join-page .welcome-purpose h2 {
+      font-size: 1rem;
+      font-weight: 650;
+      color: var(--ink);
+      margin: 0 0 .45rem
+    }
+
+    .join-page .welcome-purpose p {
+      font-size: .95rem;
+      max-width: 40rem
+    }
+
+    .join-page .welcome-assurances {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem 1.25rem;
+      margin: 1rem 0 0;
+      padding: 0;
+      list-style: none
+    }
+
+    .join-page .welcome-assurances li {
+      display: inline-flex;
+      align-items: center;
+      gap: .45rem;
+      font-size: .88rem;
+      font-weight: 550;
+      color: var(--ink)
+    }
+
+    .join-page .welcome-assurances li::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--ink);
+      flex: none
+    }
+
+    /* Lesson introduction step (#intro-step) hierarchy & formatting */
+    .join-page .intro-hero .intro {
+      max-width: 40rem
+    }
+
+    .join-page .intro-sections {
+      display: flex;
+      flex-direction: column;
+      gap: 1.75rem;
+      margin-top: 1.85rem
+    }
+
+    .join-page .intro-block h2 {
+      font-size: 1rem;
+      font-weight: 650;
+      color: var(--ink);
+      margin: 0 0 .45rem
+    }
+
+    .join-page .intro-block p {
+      font-size: .95rem;
+      max-width: 40rem
+    }
+
+    .join-page .intro-definition {
+      padding: .2rem 0 .2rem 1.15rem;
+      border-left: 2px solid var(--ink)
+    }
+
+    .join-page .intro-definition p {
+      color: var(--ink)
+    }
+
+    .join-page .intro-approach {
+      padding-top: 1.35rem;
+      border-top: 1px solid var(--line)
+    }
+
+    /* Aligned primary/secondary step action footer */
+    .join-page .step-actions.step-actions-single,
+    .join-page .step-actions.step-actions-split {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      max-width: none;
+      margin-top: 2rem;
+      padding-top: 1.35rem;
+      border-top: 1px solid var(--line)
+    }
+
+    .join-page .step-actions.step-actions-single {
+      justify-content: flex-start
+    }
+
+    .join-page .step-actions.step-actions-split {
+      justify-content: space-between
+    }
+
+    .join-page .step-actions.step-actions-single button,
+    .join-page .step-actions.step-actions-split button {
+      width: auto;
+      min-width: 10.5rem;
+      margin-top: 0;
+      padding: .82rem 1.6rem
+    }
+
+    .join-page .step-actions.step-actions-split button.back-btn {
+      min-width: 6.5rem;
+      padding: .82rem 1.25rem
+    }
+
+    @media (max-width:36rem) {
+      .join-page .step-actions.step-actions-single,
+      .join-page .step-actions.step-actions-split {
+        flex-direction: column-reverse;
+        align-items: stretch
+      }
+
+      .join-page .step-actions.step-actions-single button,
+      .join-page .step-actions.step-actions-split button,
+      .join-page .step-actions.step-actions-split button.back-btn {
+        width: 100%;
+        min-width: 0
+      }
     }
 
     /* Milestone 3: study overview and learning objectives */
+    .join-page .overview-intro .intro {
+      max-width: 41rem
+    }
+
     .join-page .overview-step .overview-more {
-      margin-top: .6rem
+      margin-top: .95rem
     }
 
-    .join-page .overview-step .panel,
-    .join-page .overview-step .step-actions,
-    .join-page .structure-step .step-actions {
-      margin-top: 1.25rem
+    .join-page .overview-outcomes {
+      margin-top: 1.85rem;
+      padding-top: 1.6rem;
+      border-top: 1px solid var(--line)
     }
 
-    .join-page .overview-step .step-actions,
-    .join-page .structure-step .step-actions {
-      max-width: 36rem
+    .join-page .overview-outcomes h2 {
+      font-size: 1rem;
+      font-weight: 650;
+      color: var(--ink);
+      margin: 0 0 .35rem
     }
 
     .join-page .objectives-lead {
-      font-size: .92rem;
-      margin-bottom: .6rem
+      font-size: .95rem;
+      color: var(--muted);
+      margin: 0 0 1rem
     }
 
     .join-page .objectives {
+      list-style: none;
+      counter-reset: objective-item;
       margin: 0;
-      padding-left: 1.5rem
+      padding: 0
     }
 
     .join-page .objectives li {
-      padding-left: .25rem;
-      margin: .55rem 0;
+      counter-increment: objective-item;
+      display: grid;
+      grid-template-columns: 1.85rem minmax(0, 1fr);
+      column-gap: .5rem;
+      align-items: baseline;
+      padding: .9rem 0;
+      margin: 0;
       line-height: 1.6;
-      font-size: .95rem;
+      font-size: .95rem
+    }
+
+    .join-page .objectives li + li {
+      border-top: 1px solid var(--line)
+    }
+
+    .join-page .objectives li::before {
+      content: counter(objective-item) ".";
+      font-size: .92rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
       color: var(--ink)
     }
 
-    .join-page .objectives li::marker {
-      font-weight: 700;
-      color: var(--ink)
+    .join-page .objective-body {
+      min-width: 0;
+      max-width: 40rem
+    }
+
+    .join-page .overview-step .objective-body strong {
+      display: block;
+      margin-bottom: .22rem;
+      color: var(--ink);
+      font-weight: 650;
+      font-size: .96rem;
+      line-height: 1.4
+    }
+
+    .join-page .objective-desc {
+      display: block;
+      color: var(--muted);
+      font-size: .93rem;
+      line-height: 1.58
     }
 
     /* Milestone 4: learning journey (four guided learning sections) */
-    .join-page .structure-step .panel {
-      margin-top: 1.25rem;
-      padding-top: .4rem;
-      padding-bottom: .4rem
+    .join-page .structure-intro .intro {
+      max-width: 41rem
+    }
+
+    .join-page .journey-stages {
+      margin-top: 2rem
     }
 
     .join-page .sr-only {
@@ -1178,12 +1398,51 @@
     }
 
     .join-page .journey li {
-      padding: .85rem 0;
+      display: grid;
+      grid-template-columns: 1.25rem minmax(0, 1fr);
+      column-gap: 1rem;
       margin: 0
     }
 
-    .join-page .journey li+li {
-      border-top: 1px solid var(--line)
+    .join-page .journey-rail {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      padding-top: .28rem
+    }
+
+    .join-page .journey li:not(:last-child) .journey-rail::after {
+      content: "";
+      position: absolute;
+      top: 1.05rem;
+      bottom: -.28rem;
+      left: 50%;
+      width: 1px;
+      background: var(--line);
+      transform: translateX(-50%)
+    }
+
+    .join-page .journey-node {
+      position: relative;
+      z-index: 1;
+      width: .625rem;
+      height: .625rem;
+      border-radius: 50%;
+      background: var(--ink);
+      flex: none
+    }
+
+    .join-page .journey-stage-body {
+      min-width: 0;
+      padding-bottom: 1.55rem
+    }
+
+    .join-page .journey li:last-child .journey-stage-body {
+      padding-bottom: 0
+    }
+
+    .join-page .journey li + li .journey-stage-body {
+      padding-top: .05rem
     }
 
     .join-page .journey .journey-num {
@@ -1192,52 +1451,82 @@
       font-size: .74rem;
       font-weight: 650;
       letter-spacing: .08em;
-      text-transform: uppercase
+      text-transform: uppercase;
+      line-height: 1.2
     }
 
     .join-page .journey h3 {
-      margin: 0 0 .3rem;
+      margin: 0 0 .4rem;
       color: var(--ink);
-      font-size: 1rem;
+      font-size: 1.05rem;
       line-height: 1.35;
       font-weight: 650
     }
 
-    .join-page .journey p:last-child {
-      font-size: .92rem
+    /* Guiding question visually distinct from title and supporting description */
+    .join-page .journey .journey-q {
+      margin: 0 0 .45rem;
+      padding-left: .75rem;
+      border-left: 2px solid var(--line);
+      color: var(--ink);
+      font-weight: 600;
+      font-size: .95rem;
+      line-height: 1.5;
+      max-width: 40rem
+    }
+
+    .join-page .journey .journey-desc {
+      margin: 0;
+      font-size: .93rem;
+      line-height: 1.6;
+      color: var(--muted);
+      max-width: 40rem
     }
 
     .join-page .how-sections {
-      margin-top: 1.25rem
+      margin-top: 2rem;
+      padding-top: 1.65rem;
+      border-top: 1px solid var(--line)
     }
 
     .join-page .how-sections h2 {
-      color: var(--ink)
+      font-size: 1rem;
+      font-weight: 650;
+      color: var(--ink);
+      margin: 0 0 .85rem
     }
 
-    .join-page .how-sections ol {
+    .join-page .how-steps {
+      list-style: none;
+      counter-reset: how-step;
       margin: 0;
-      padding-left: 1.4rem
+      padding: 0
     }
 
-    .join-page .how-sections li {
-      margin: .35rem 0;
+    .join-page .how-steps li {
+      counter-increment: how-step;
+      display: grid;
+      grid-template-columns: 1.85rem minmax(0, 1fr);
+      column-gap: .5rem;
+      align-items: baseline;
+      padding: .65rem 0;
+      margin: 0;
       line-height: 1.6;
       font-size: .95rem;
-      color: var(--muted)
+      color: var(--muted);
+      max-width: 41rem
     }
 
-    .join-page .how-sections li::marker {
+    .join-page .how-steps li + li {
+      border-top: 1px solid var(--line)
+    }
+
+    .join-page .how-steps li::before {
+      content: counter(how-step) ".";
+      font-size: .92rem;
       font-weight: 700;
+      font-variant-numeric: tabular-nums;
       color: var(--ink)
-    }
-
-    /* Learning journey: lead question for each section */
-    .join-page .journey .journey-q {
-      margin: 0 0 .25rem;
-      color: var(--ink);
-      font-weight: 600;
-      font-size: .95rem
     }
 
     .join-page .overview-step strong {
@@ -1354,10 +1643,18 @@
       margin-top: 1.1rem
     }
 
+    .join-page #id-entry .entry-progress.entry-progress-five {
+      grid-template-columns: repeat(5, 1fr)
+    }
+
     .join-page #id-entry .entry-progress span {
       height: 4px;
       border-radius: 999px;
       background: var(--line)
+    }
+
+    .join-page #id-entry .entry-progress span.is-done {
+      background: var(--ink)
     }
 
     .join-page #id-entry .entry-section {

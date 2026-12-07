@@ -982,13 +982,18 @@ class AIExecutionRuntime:
         if commit: db.commit()
         return attempt.id
 
-    def reserve_paas_assessment(self,db,session_id,rating:int,commit=True):
+    def reserve_paas_assessment(self,db,session_id,rating:int,commit=True,tlx_data:dict|None=None):
         """Atomically persist Paas, select blueprint, and reserve build lease."""
-        from solo_harness.runtime.paas import INSTRUMENT_ID, INSTRUMENT_VERSION, record_paas_response
-        record_paas_response(db,session_id,rating,commit=False)
+        from solo_harness.runtime.paas import INSTRUMENT_ID, INSTRUMENT_VERSION, NASA_TLX_INSTRUMENT_ID, NASA_TLX_INSTRUMENT_VERSION, record_paas_response
+        record_paas_response(db,session_id,rating,commit=False,tlx_data=tlx_data)
         session=db.get(Session,session_id)
         attempt=db.get(Attempt,session.current_attempt_id)
-        self.runtime._event(db,session,"PAAS_RECORDED",{"instrument_id":INSTRUMENT_ID,"instrument_version":INSTRUMENT_VERSION},attempt.id)
+        inst_id = NASA_TLX_INSTRUMENT_ID if tlx_data else INSTRUMENT_ID
+        inst_ver = NASA_TLX_INSTRUMENT_VERSION if tlx_data else INSTRUMENT_VERSION
+        payload = {"instrument_id":inst_id,"instrument_version":inst_ver}
+        if tlx_data:
+            payload["tlx_responses"] = tlx_data
+        self.runtime._event(db,session,"PAAS_RECORDED",payload,attempt.id)
         assessment=self.runtime.begin_assessment_after_paas(db,session_id,commit=False)
         call_id=self.reserve_assessment(db,session_id,assessment.id,commit=False)
         if commit: db.commit()
