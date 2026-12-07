@@ -41,7 +41,7 @@ from solo_harness.runtime.master_console import (
 )
 from solo_harness.transition_summaries import post_pass_transition_summary
 from solo_harness.teaching_render import render_tutor_markdown
-from solo_harness.runtime.paas import instrument_snapshot
+from solo_harness.runtime.paas import instrument_snapshot, nasa_tlx_snapshot
 from solo_harness.runtime import controlled_executor as _controlled  # CHANGED
 from solo_harness.runtime.assessment_persistence import is_deliverable_f1, is_f1_frozen, is_f1_study, public_projection, submit_f1_response
 from solo_harness.research_time import in_research_timezone
@@ -119,6 +119,24 @@ _ALLOWED_QUALIFICATIONS = frozenset({
 })
 
 
+def _parse_consent_timestamp(value: str | None) -> str | None:
+    """Validate optional ISO-8601 consent timestamp and normalize to UTC ISO format."""
+    if value is None:
+        return None
+    cleaned = value.strip()
+    if not cleaned:
+        return None
+    if len(cleaned) > 100:
+        raise ValueError("Invalid consent timestamp.")
+    try:
+        parsed = datetime.fromisoformat(cleaned[:-1] + "+00:00" if cleaned.endswith("Z") else cleaned)
+    except ValueError as exc:
+        raise ValueError("Invalid consent timestamp.") from exc
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed.astimezone(timezone.utc).isoformat()
+
+
 def _validate_join_details(institutional_id: str, age: str, gender: str,
                            educational_qualification: str, acknowledged: str) -> tuple[str, int, str, str]:
     """Validate all enrollment inputs before allocating a study or capture run."""
@@ -167,7 +185,8 @@ class ParticipantApplication:
         return capture_run_id
 
     def activate(self, institutional_id: str, *, age: int | None = None,
-                 gender: str | None = None, educational_qualification: str | None = None) -> uuid.UUID | None:
+                 gender: str | None = None, educational_qualification: str | None = None,
+                 consent_acknowledged_at: str | None = None) -> uuid.UUID | None:
         normalized = institutional_id.strip()
         if not normalized:
             return None
@@ -191,6 +210,7 @@ class ParticipantApplication:
             # transformed by this switch; production startup fails closed.
             if (compiled.authored.get("v04") and not self.settings.enable_f1_v04_development):
                 return None
+            consent_timestamp = consent_acknowledged_at or datetime.now(timezone.utc).isoformat()
             try:
                 session = self.execution.runtime.create_session(
                     db, active.study_version_id,
@@ -205,6 +225,8 @@ class ParticipantApplication:
                         "capture_required_at_join": requires_capture,
                         "capture_required_streams": self.settings.required_capture_streams if requires_capture else "none",
                         "capture_heartbeat_max_age_seconds": self.settings.active_capture_max_age_seconds if requires_capture else None,
+                        "consent_acknowledged": True,
+                        "consent_acknowledged_at": consent_timestamp,
                     },
                     commit=False,
                 )
@@ -212,7 +234,15 @@ class ParticipantApplication:
                 session.age = age
                 session.gender = gender
                 session.educational_qualification = educational_qualification
-                self.execution.runtime._event(db, session, "PARTICIPANT_ENTERED", {"entry_method": "INSTITUTIONAL_ID", "study_information_acknowledged": True}, session.current_attempt_id)
+                self.execution.runtime._event(
+                    db, session, "PARTICIPANT_ENTERED",
+                    {
+                        "entry_method": "INSTITUTIONAL_ID",
+                        "study_information_acknowledged": True,
+                        "consent_acknowledged_at": consent_timestamp,
+                    },
+                    session.current_attempt_id,
+                )
                 db.commit()
             except IntegrityError:
                 db.rollback()
@@ -423,6 +453,7 @@ class ParticipantApplication:
                 "timeline": timeline,
                 "attempt_status": current_attempt.status if current_attempt and is_current else None,
                 "paas_instrument": instrument_snapshot() if is_current and session.phase == "PAAS_PENDING" else None,
+                "nasa_tlx_instrument": nasa_tlx_snapshot() if is_current and session.phase == "PAAS_PENDING" else None,
                 "activity_number": current_attempt.sequence_in_transition if current_attempt and is_current else None,
                 "v051_subsections": v051_subsections,
                 "active_subsection": active_subsection,
@@ -574,25 +605,66 @@ def participant_router(application: ParticipantApplication) -> APIRouter:
     @router.get("/", response_class=HTMLResponse)
     @router.get("/join", response_class=HTMLResponse)
     async def join_page(request: Request):
-        return templates.TemplateResponse(request, "join.html", {"error": None, "settings": application.settings})
+        return templates.TemplateResponse(request, "join.html", {
+            "error": None, "settings": application.settings,
+            "consented": False, "consent_acknowledged_at": "",
+        })
+
+    @router.post("/join/consent")
+    async def join_consent(request: Request):
+        try:
+            payload = await request.json()
+        except (ValueError, json.JSONDecodeError):
+            payload = {}
+        acknowledged = payload.get("acknowledged") if isinstance(payload, dict) else None
+        if acknowledged == "yes":
+            try:
+                parsed_ts = _parse_consent_timestamp(payload.get("consent_acknowledged_at"))
+            except ValueError:
+                parsed_ts = None
+            consent_ts = parsed_ts or datetime.now(timezone.utc).isoformat()
+            request.session["join_consent_acknowledged"] = True
+            request.session["join_consent_acknowledged_at"] = consent_ts
+            return {"consented": True, "consent_acknowledged_at": consent_ts}
+        request.session.pop("join_consent_acknowledged", None)
+        request.session.pop("join_consent_acknowledged_at", None)
+        return {"consented": False}
 
     @router.post("/join", response_class=HTMLResponse)
     async def join(request: Request, institutional_id: str = Form(..., max_length=200),
                    age: str = Form(...), gender: str = Form(...),
-                   educational_qualification: str = Form(...), acknowledged: str = Form(...)):
+                   educational_qualification: str = Form(...), acknowledged: str = Form(...),
+                   consent_acknowledged_at: str | None = Form(default=None)):
+        consented = acknowledged == "yes"
+        parsed_consent_at = None
         try:
             participant_id, parsed_age, parsed_gender, parsed_qualification = _validate_join_details(
                 institutional_id, age, gender, educational_qualification, acknowledged
             )
+            parsed_consent_at = _parse_consent_timestamp(consent_acknowledged_at) or _parse_consent_timestamp(
+                request.session.get("join_consent_acknowledged_at")
+            )
         except ValueError as exc:
             return templates.TemplateResponse(request, "join.html", {
                 "error": str(exc), "settings": application.settings,
+                "consented": consented, "consent_acknowledged_at": consent_acknowledged_at or "",
             }, status_code=422)
-        session_id = application.activate(participant_id, age=parsed_age, gender=parsed_gender,
-                                          educational_qualification=parsed_qualification)
+        activate_kwargs = {
+            "age": parsed_age,
+            "gender": parsed_gender,
+            "educational_qualification": parsed_qualification,
+        }
+        if parsed_consent_at is not None:
+            activate_kwargs["consent_acknowledged_at"] = parsed_consent_at
+        session_id = application.activate(participant_id, **activate_kwargs)
         if session_id is None:
             message = "The study is not ready yet. Please contact the researcher." if getattr(application.settings, "require_active_capture", False) else "This participant cannot start a new study session. Please contact the researcher."
-            return templates.TemplateResponse(request, "join.html", {"error": message, "settings": application.settings}, status_code=403)
+            return templates.TemplateResponse(request, "join.html", {
+                "error": message, "settings": application.settings,
+                "consented": consented, "consent_acknowledged_at": parsed_consent_at or "",
+            }, status_code=403)
+        request.session.pop("join_consent_acknowledged", None)
+        request.session.pop("join_consent_acknowledged_at", None)
         request.session["participant_session_id"] = str(session_id)
         return RedirectResponse("/session", status_code=303)
 
@@ -1017,14 +1089,35 @@ def participant_router(application: ParticipantApplication) -> APIRouter:
 
     @router.post("/session/actions/paas", response_class=HTMLResponse)
     async def submit_paas(request: Request, background_tasks: BackgroundTasks,
-                          rating: int = Form(...), idempotency_key: str = Form(...)):
+                          idempotency_key: str = Form(...),
+                          rating: int | None = Form(default=None),
+                          mental_demand: int | None = Form(default=None),
+                          physical_demand: int | None = Form(default=None),
+                          temporal_demand: int | None = Form(default=None),
+                          performance: int | None = Form(default=None),
+                          effort: int | None = Form(default=None),
+                          frustration: int | None = Form(default=None)):
         session_id = application.require(request.session)
         if not session_id:
             return RedirectResponse("/join", status_code=303)
+        tlx_data = None
+        if mental_demand is not None:
+            tlx_data = {
+                "mental_demand": mental_demand,
+                "physical_demand": physical_demand if physical_demand is not None else 50,
+                "temporal_demand": temporal_demand if temporal_demand is not None else 50,
+                "performance": performance if performance is not None else 50,
+                "effort": effort if effort is not None else 50,
+                "frustration": frustration if frustration is not None else 50,
+            }
+            if rating is None:
+                rating = min(9, max(1, round(tlx_data["effort"] / 100 * 8) + 1))
+        elif rating is None:
+            return rejected(request, session_id)
         try:
             call_id, created = reserve_action(
-                session_id, "PAAS_RESPONSE", idempotency_key, {"rating": rating},
-                lambda db: application.execution.reserve_paas_assessment(db, session_id, rating, commit=False),
+                session_id, "PAAS_RESPONSE", idempotency_key, {"rating": rating, "tlx_data": tlx_data},
+                lambda db: application.execution.reserve_paas_assessment(db, session_id, rating, commit=False, tlx_data=tlx_data),
             )
         except ValueError:
             return rejected(request, session_id)

@@ -98,35 +98,88 @@
       {% include "partials/transition_summary.html" %}
     {% elif view.phase == 'SECTION_COMPLETE' %}
       {{ timeline(view) }}<div class="composer" data-section-complete>{% if view.section_scientific_outcome == 'UNRESOLVED' %}<p>Section ended — transition unresolved</p><p>You may continue to the next section for study administration; this does not mean the SOLO transition was achieved.</p>{% endif %}<form hx-post="{% if view.is_final_section %}/session/actions/finish{% else %}/session/actions/next{% endif %}" hx-target="#session-main" hx-swap="outerHTML" method="post"><button>{% if view.is_final_section %}Finish study{% else %}Next section{% endif %}</button></form></div>
-    {% elif view.phase == 'PAAS_PENDING' and view.paas_instrument %}
-      <section class="paas-screen" data-paas-screen data-telemetry-surface="paas" data-paas-presentation="compact-nine-point-v1" aria-labelledby="paas-title">
-        <div class="paas-step-context"><span>Teaching complete</span><span>Up next: assessment</span></div>
-        <h2 id="paas-title">Mental effort</h2>
-        <form hx-post="/session/actions/paas" hx-target="#session-main" hx-swap="outerHTML" method="post">
-          <input type="hidden" name="idempotency_key" value="{{ new_key }}">
-          <fieldset class="paas-choices">
-            <legend>{{ view.paas_instrument.question }}</legend>
-            <div class="paas-rating-scroll" role="group" aria-label="Mental effort rating, 1 through 9">
-              <div class="paas-rating-options">
-                {% for anchor in view.paas_instrument.anchors %}
-                  <label class="paas-option">
-                    <input type="radio" name="rating" value="{{ anchor.value }}" required data-paas-label="{{ anchor.label }}">
-                    <span class="paas-number" aria-hidden="true">{{ anchor.value }}</span>
-                    <span class="sr">{{ anchor.value }}: {{ anchor.label }}</span>
-                  </label>
-                {% endfor %}
+    {% elif view.phase == 'PAAS_PENDING' and (view.nasa_tlx_instrument or view.paas_instrument) %}
+      {% if view.nasa_tlx_instrument %}
+        <section class="nasa-tlx-screen" data-nasa-tlx-screen data-telemetry-surface="workload-tlx" aria-labelledby="tlx-title">
+          <div class="paas-step-context"><span>Teaching complete</span><span>Up next: assessment</span></div>
+          <h2 id="tlx-title">Task workload</h2>
+          <p class="tlx-intro">Please rate the demands of the teaching activity across the six dimensions below (0 to 100 in steps of 5).</p>
+
+          <form id="nasa-tlx-form" hx-post="/session/actions/paas" hx-target="#session-main" hx-swap="outerHTML" method="post">
+            <input type="hidden" name="idempotency_key" value="{{ new_key }}">
+
+            <div class="tlx-dimensions-list">
+              {% for dim in view.nasa_tlx_instrument.dimensions %}
+                <fieldset class="tlx-dimension-card" id="tlx-card-{{ dim.id }}">
+                  <div class="tlx-card-header">
+                    <legend class="tlx-dim-title">{{ loop.index }}. {{ dim.title }}</legend>
+                    <span class="tlx-value-pill" id="tlx-val-{{ dim.id }}">50 / 100</span>
+                  </div>
+                  <p class="tlx-prompt">{{ dim.prompt }}</p>
+
+                  <div class="tlx-scale-control">
+                    <div class="tlx-slider-container">
+                      <input type="range"
+                             name="{{ dim.id }}"
+                             id="tlx-input-{{ dim.id }}"
+                             class="tlx-range-slider"
+                             min="0"
+                             max="100"
+                             step="5"
+                             value="50"
+                             list="tlx-ticks"
+                             oninput="updateTlxValue('{{ dim.id }}', this.value)">
+                    </div>
+                    <div class="tlx-anchors-row" aria-hidden="true">
+                      <span class="tlx-anchor anchor-left">{{ dim.low_anchor }}</span>
+                      <span class="tlx-anchor anchor-right">{{ dim.high_anchor }}</span>
+                    </div>
+                  </div>
+                </fieldset>
+              {% endfor %}
+            </div>
+
+            <datalist id="tlx-ticks">
+              {% for v in range(0, 105, 5) %}
+                <option value="{{ v }}"></option>
+              {% endfor %}
+            </datalist>
+
+            <div class="paas-action-row">
+              <button type="submit">Continue to assessment</button>
+            </div>
+          </form>
+        </section>
+      {% else %}
+        <section class="paas-screen" data-paas-screen data-telemetry-surface="paas" data-paas-presentation="compact-nine-point-v1" aria-labelledby="paas-title">
+          <div class="paas-step-context"><span>Teaching complete</span><span>Up next: assessment</span></div>
+          <h2 id="paas-title">Mental effort</h2>
+          <form hx-post="/session/actions/paas" hx-target="#session-main" hx-swap="outerHTML" method="post">
+            <input type="hidden" name="idempotency_key" value="{{ new_key }}">
+            <fieldset class="paas-choices">
+              <legend>{{ view.paas_instrument.question }}</legend>
+              <div class="paas-rating-scroll" role="group" aria-label="Mental effort rating, 1 through 9">
+                <div class="paas-rating-options">
+                  {% for anchor in view.paas_instrument.anchors %}
+                    <label class="paas-option">
+                      <input type="radio" name="rating" value="{{ anchor.value }}" required data-paas-label="{{ anchor.label }}">
+                      <span class="paas-number" aria-hidden="true">{{ anchor.value }}</span>
+                      <span class="sr">{{ anchor.value }}: {{ anchor.label }}</span>
+                    </label>
+                  {% endfor %}
+                </div>
               </div>
-            </div>
-            <div class="paas-scale-anchors" aria-hidden="true">
-              <span>Very, very low</span>
-              <span>Neither low nor high</span>
-              <span>Very, very high</span>
-            </div>
-            <p class="paas-selection" data-paas-selection aria-live="polite" aria-atomic="true">Select one number to describe your effort.</p>
-          </fieldset>
-          <div class="paas-action-row"><button type="submit">Continue to assessment</button></div>
-        </form>
-      </section>
+              <div class="paas-scale-anchors" aria-hidden="true">
+                <span>Very, very low</span>
+                <span>Neither low nor high</span>
+                <span>Very, very high</span>
+              </div>
+              <p class="paas-selection" data-paas-selection aria-live="polite" aria-atomic="true">Select one number to describe your effort.</p>
+            </fieldset>
+            <div class="paas-action-row"><button type="submit">Continue to assessment</button></div>
+          </form>
+        </section>
+      {% endif %}
     {% elif view.phase == 'INTERVENTION_ACTIVE' %}
       {{ timeline(view) }}
       {% if view.controlled_c11 and view.controlled_c11.status == 'PILOT_BOUNDARY_HANDOFF' %}
