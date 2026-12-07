@@ -136,7 +136,8 @@ class SessionRuntime:
         if not unified and subsection_id != "C1.1" and not config.get("controlled_c1_full_pilot"):
             return {}
         return _controlled.initial_state(subsection_id, bool(config.get("controlled_c1_full_pilot") or unified), unified,
-                                         bool(config.get("c2_isolated_pilot_version")))
+                                         bool(config.get("c2_isolated_pilot_version")),
+                                         bool(config.get("c4_isolated_pilot_version")))
 
     def initialize_v051_subsections(self, db: DbSession, session_id, commit=True):
         """Create the ordered, immutable-in-scope delivery ledger for one attempt."""
@@ -159,6 +160,9 @@ class SessionRuntime:
                 if subsection_id.startswith("C2.") and (session.runtime_config_snapshot or {}).get("c2_isolated_pilot_version"):
                     from solo_harness.studies.controlled_c2 import contract as c2_contract
                     source = c2_contract()
+                elif subsection_id.startswith("C4.") and (session.runtime_config_snapshot or {}).get("c4_isolated_pilot_version"):
+                    from solo_harness.studies.controlled_c4 import contract as c4_contract
+                    source = c4_contract()
                 else:
                     source = _controlled.contract(subsection_id.split(".")[0])
                 authored_moves = source["subsections"][subsection_id]["moves_by_pedagogy"][attempt.pedagogy_id]
@@ -332,6 +336,9 @@ class SessionRuntime:
             if audit.get("c2_isolated_pilot_version") and (not _controlled.isolated_c2(progress)
                     or audit.get("c2_execution_overlay_sha256") != _controlled.state(progress).get("execution_overlay_sha256")):
                 raise StaleConversationJudgeContext("stale C2 execution overlay review")
+            if audit.get("c4_isolated_pilot_version") and (not _controlled.isolated_c4(progress)
+                    or audit.get("c4_execution_overlay_sha256") != _controlled.state(progress).get("execution_overlay_sha256")):
+                raise StaleConversationJudgeContext("stale C4 execution overlay review")
             review_mode = audit.get("pilot_review_mode", "MOVE_REVIEW")
             controlled = _controlled.state(progress)
             expected_status = "REVIEWING_DOUBT" if review_mode == "DOUBT_REVIEW" else "REVIEWING_MOVE"
@@ -532,7 +539,8 @@ class SessionRuntime:
                                           starting_transition_id: str | None = None,
                                           direct_assessment: bool = False,
                                           c3_isolated_pilot: bool = False,
-                                          c1_isolated_pilot: bool = False, c2_isolated_pilot: bool = False):  # CHANGED
+                                          c1_isolated_pilot: bool = False, c2_isolated_pilot: bool = False,
+                                          c4_isolated_pilot: bool = False):  # CHANGED
         """Create an explicitly marked candidate session; never used by participant enrollment."""
         compiled = self.catalog.load(db, study_version_id)
         if not self._v051(compiled):
@@ -558,6 +566,8 @@ class SessionRuntime:
                     "C1_ISOLATED_PROMPT_SEPARATION_V1" if c1_isolated_pilot else None),
                 "c2_isolated_pilot_version": (
                     "C2_ISOLATED_PROMPT_SEPARATION_V1" if c2_isolated_pilot else None),
+                "c4_isolated_pilot_version": (
+                    "C4_ISOLATED_PROMPT_SEPARATION_V1" if c4_isolated_pilot else None),
                 "internal_test_initial_pedagogy_override": initial_pedagogy_id,
             })
         db.add(session); db.flush()

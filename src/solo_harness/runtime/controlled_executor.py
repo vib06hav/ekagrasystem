@@ -63,6 +63,9 @@ def contract_hash(progress=None):
     if isolated_c2(progress):
         from solo_harness.studies.controlled_c2 import contract_hash as c2_hash
         return c2_hash()
+    if isolated_c4(progress):
+        from solo_harness.studies.controlled_c4 import contract_hash as c4_hash
+        return c4_hash()
     payload = json.dumps(contract(section_of(progress)), sort_keys=True,
                          ensure_ascii=False, separators=(",", ":"))
     return hashlib.sha256(payload.encode()).hexdigest()
@@ -92,14 +95,32 @@ def isolated_c2(progress):
     return True
 
 
+def isolated_c4(progress):
+    if section_of(progress) != "C4" or not getattr(progress, "instructional_state", None):
+        return False
+    record = state(progress)
+    if "execution_overlay_sha256" not in record:
+        return False
+    from solo_harness.studies.controlled_c4 import contract as c4_contract, contract_hash as c4_hash
+    from solo_harness.runtime.controlled_c4_prompt_context import execution_overlay_hash
+    if (record.get("contract_id") != c4_contract()["contract_id"]
+            or record.get("contract_sha256") != c4_hash()
+            or record.get("execution_overlay_sha256") != execution_overlay_hash()):
+        raise ValueError("persisted isolated C4 source or overlay differs from current source")
+    return True
+
+
 def progress_contract(progress):
     if isolated_c2(progress):
         from solo_harness.studies.controlled_c2 import contract as c2_contract
         return c2_contract()
+    if isolated_c4(progress):
+        from solo_harness.studies.controlled_c4 import contract as c4_contract
+        return c4_contract()
     return contract(section_of(progress))
 
 
-def initial_state(subsection_id, full_c1=False, unified=False, c2_isolated=False):
+def initial_state(subsection_id, full_c1=False, unified=False, c2_isolated=False, c4_isolated=False):
     section = subsection_id.split(".", 1)[0]
     if section == "C1":
         return {"controlled_c11": controlled_c1.new_c1_state() if full_c1 else controlled_c1.new_c11_state()}
@@ -108,6 +129,9 @@ def initial_state(subsection_id, full_c1=False, unified=False, c2_isolated=False
     if section == "C2" and c2_isolated:
         from solo_harness.studies.controlled_c2 import new_c2_state
         return {"controlled_executor": new_c2_state()}
+    if section == "C4" and c4_isolated:
+        from solo_harness.studies.controlled_c4 import new_c4_state
+        return {"controlled_executor": new_c4_state()}
     data = contract(section)
     identity = hashlib.sha256(json.dumps(data, sort_keys=True, ensure_ascii=False,
                                          separators=(",", ":")).encode()).hexdigest()

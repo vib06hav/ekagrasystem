@@ -724,6 +724,8 @@ def participant_router(application: ParticipantApplication) -> APIRouter:
                                        and getattr(application.settings, "enable_c1_isolated_pilot", False)),
                     c2_isolated_pilot=(application.settings.app_environment == "development"
                                        and getattr(application.settings, "enable_c2_isolated_pilot", False)),
+                    c4_isolated_pilot=(application.settings.app_environment == "development"
+                                       and getattr(application.settings, "enable_c4_isolated_pilot", False)),
                 )
                 created_id = str(created.id)
         except ValueError as exc:
@@ -811,6 +813,8 @@ def participant_router(application: ParticipantApplication) -> APIRouter:
                                    and getattr(application.settings, "enable_c1_isolated_pilot", False)),
                 c2_isolated_pilot=(application.settings.app_environment == "development"
                                    and getattr(application.settings, "enable_c2_isolated_pilot", False)),
+                c4_isolated_pilot=(application.settings.app_environment == "development"
+                                   and getattr(application.settings, "enable_c4_isolated_pilot", False)),
             )
             # The browser handoff is a one-use capability.  A session UUID alone
             # is never enough to attach to a staff-created pilot session.

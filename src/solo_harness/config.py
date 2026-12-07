@@ -47,6 +47,7 @@ class Settings(BaseSettings):
     enable_c3_isolated_pilot: bool = False  # development-only C3 prompt overlay; fresh sessions only
     enable_c1_isolated_pilot: bool = False  # development-only C1 prompt overlay; fresh sessions only
     enable_c2_isolated_pilot: bool = False  # development-only C2 prompt overlay; fresh sessions only
+    enable_c4_isolated_pilot: bool = False  # development-only C4 prompt overlay; fresh sessions only
     v051_internal_testing_token: SecretStr | None = None
     # The implementation retains its v051 module names, but there is one
     # executable experimental study candidate: v0.5.

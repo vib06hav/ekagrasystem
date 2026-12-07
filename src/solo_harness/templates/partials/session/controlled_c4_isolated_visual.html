@@ -1,0 +1,46 @@
+{# Passive isolated C4 visuals: authored fixed cases only; existing C1/C3 styles. #}
+{% set tones = {'data':'data','row_parity':'row-check','col_parity':'column-check','corner':'corner-check'} %}
+{% set roles = {'data':'data bit','checking':'checking bit','row_parity':'row parity bit','col_parity':'column parity bit','corner':'shared corner bit','slot':'corner not yet added'} %}
+{% set mark_labels = {'changed':'changed bit','located':'located cell','corrected':'corrected bit','selected':'given position','differs':'different checking bit','pending':'value not yet shown','slot':'not yet added'} %}
+{% macro labels(c) -%}{{ c.label }}, {{ roles[c.role] }}{% if c.role != 'slot' %}, {{ 'unknown value' if c.v == '?' else 'value ' ~ c.v }}{% endif %}{% for f in c.flags %}, {{ mark_labels[f] }}{% endfor %}{%- endmacro %}
+{% macro check(result, label='') -%}
+  {% if result %}<span>{% if label %}{{ label }} check: {% endif %}{% if result.state == 'pending' %}<span class="c31-other-checks">?</span>{% else %}<strong class="result-{{ result.state }}">{{ result.state|upper }}</strong> · {{ result.ones }} {{ 'one' if result.ones == 1 else 'ones' }}{% endif %}</span>{% endif %}
+{%- endmacro %}
+<figure class="controlled-c11-visual c1v" data-controlled-c4-visual="{{ visual.component }}" data-visual-mode="{{ visual.mode }}" data-visual-stage="{{ visual.stage }}">
+  <figcaption>{{ {'C4.1':'Checking groups','C4.2':'Changes within checking groups','C4.3':'Comparing checking arrangements'}[visual.subsection_id] }}</figcaption>
+  {% for case in visual.cases %}
+  <section class="c1v-panel">
+    {% if case.title %}<h3>{{ case.title }}</h3>{% endif %}
+    {% if case.kind == 'frame' %}
+      <div class="c1v-bits" style="--c1v-count:{{ case.cells|length }}">
+        {% for c in case.cells %}
+        <div class="c1v-bit{% if c.role in ('row_parity','checking') %} c1v-separated{% endif %}">
+          <span class="c1v-position">{{ c.pos }}{% if c.role in ('row_parity','checking') %} (parity){% endif %}</span>
+          <span class="c1v-cell {{ 'c1v-check' if c.role in ('row_parity','checking') else 'c1v-data' }}{% if 'changed' in c.flags %} c1v-changed{% endif %}{% if 'selected' in c.flags or 'located' in c.flags or 'corrected' in c.flags or 'differs' in c.flags %} c1v-focused{% endif %}" aria-label="{{ labels(c)|trim }}">{{ c.v }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% if case.result %}<div class="c1v-result">{% if case.result.state == 'pending' %}<span>Check result not yet shown</span>{% else %}<span>{{ case.result.ones }} {{ 'one' if case.result.ones == 1 else 'ones' }} ({{ case.result.parity }})</span><strong class="result-{{ case.result.state }}">{{ case.result.state|upper }}</strong>{% endif %}</div>{% endif %}
+    {% elif case.kind == 'grid' %}
+      <div class="c31-grid" role="table" aria-label="{{ case.title or 'Parity grid' }}" style="grid-template-columns: minmax(3.4rem,4.8rem) repeat({{ case.column_labels|length }},minmax(0,1fr));">
+        <span aria-hidden="true"></span>
+        {% for label in case.column_labels %}<span class="c31-axis" role="columnheader">{{ label }}</span>{% endfor %}
+        {% for row in case.rows %}
+          <span class="c31-axis c31-row-axis" role="rowheader">{{ case.row_labels[loop.index0] }}</span>
+          {% for c in row %}
+            {% if c.role == 'slot' %}<span aria-label="{{ labels(c)|trim }}"></span>{% else %}<span role="cell" class="c31-cell c31-{{ tones[c.role] }}{% if 'changed' in c.flags %} is-changed{% endif %}{% if 'selected' in c.flags or 'located' in c.flags or 'corrected' in c.flags or 'differs' in c.flags %} is-focused{% endif %}" aria-label="{{ labels(c)|trim }}" style="color:#1e293b">{{ c.v }}</span>{% endif %}
+          {% endfor %}
+        {% endfor %}
+      </div>
+      {% if case.row_checks or case.column_checks %}<div class="c31-results">{% for r in case.row_checks %}{{ check(r,'Row ' ~ loop.index) }}{% endfor %}{% for c in case.column_checks %}{{ check(c,'Column ' ~ loop.index) }}{% endfor %}</div>{% endif %}
+    {% elif case.kind == 'table' %}
+      <table style="width:100%;border-collapse:collapse;font-size:.82rem;line-height:1.45"><thead><tr>{% for header in case.headers %}<th scope="col" style="text-align:left;border-bottom:1px solid var(--line);padding:.3rem">{{ header }}</th>{% endfor %}</tr></thead><tbody>{% for row in case.rows %}<tr>{% for cell in row %}<td style="border-bottom:1px solid var(--line);padding:.3rem">{% if cell.get('chip') in ('pass','fail') %}<strong class="result-{{ cell.chip }}">{{ cell.text }}</strong>{% else %}{{ cell.text }}{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody></table>
+    {% elif case.kind == 'steps' %}<ol>{% for line in case.lines %}<li>{{ line }}</li>{% endfor %}</ol>
+    {% elif case.kind == 'card' %}<ul>{% for line in case.lines %}<li>{{ line }}</li>{% endfor %}</ul>
+    {% endif %}
+    {% if case.get('caption') %}<div class="c1v-legend">{{ case.caption }}</div>{% endif %}
+  </section>
+  {% endfor %}
+  {% for note in visual.notes %}<div class="c1v-legend">{{ note }}</div>{% endfor %}
+  {% if visual.legend %}<div class="c1v-legend">{{ visual.legend|join(' · ') }}</div>{% endif %}
+</figure>
