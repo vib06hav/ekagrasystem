@@ -78,9 +78,14 @@ def test_direct_assessment_is_frozen_without_teaching_paas_or_build_call(setup_r
     assert attempt.completion_reason is None and attempt.intervention_completed_at is None
     assert item.assessment_form_id == f'{section}-SET-{set_id}'
     assert item.frozen_schema_version == 'v051.fixed.1' and item.status == 'ACTIVE'
-    assert len(item.frozen_public_snapshot['mcqs']) == len(item.frozen_private_snapshot['mcqs']) == 3
-    assert item.frozen_public_snapshot['subjective']['id'] == 'SUB1'
-    assert 'subjective_resolved' not in item.frozen_public_snapshot
+    expected_mcqs = 8 if section == 'C1' else 3
+    assert len(item.frozen_public_snapshot['mcqs']) == len(item.frozen_private_snapshot['mcqs']) == expected_mcqs
+    if section == 'C1':
+        assert [s['id'] for s in item.frozen_public_snapshot['subjectives']] == ['SUB1', 'SUB2']
+        assert 'subjectives_resolved' not in item.frozen_public_snapshot
+    else:
+        assert item.frozen_public_snapshot['subjective']['id'] == 'SUB1'
+        assert 'subjective_resolved' not in item.frozen_public_snapshot
     for public, private in zip(item.frozen_public_snapshot['mcqs'], item.frozen_private_snapshot['mcqs']):
         assert private['correct_option_id'] in {x['id'] for x in public['options']}
         assert 'oracle' not in public
@@ -203,3 +208,34 @@ def test_direct_assessment_uses_real_submission_judge_and_retry_flow(setup_runti
         assert retry.pedagogy_id != 'P2'
         assert len(db.scalars(select(SubsectionProgress).where(
             SubsectionProgress.attempt_id == retry.id)).all()) == 3
+
+
+def test_c1_v3_direct_assessment_executes_two_isolated_judge_calls(setup_runtime):
+    import asyncio
+    from solo_harness.runtime.assessment_persistence import submit_f1_response
+    from solo_harness.runtime.ai import AIExecutionRuntime
+    from test_unified_c1_c4_sqlite_runtime import _ScriptedLLM, _settings
+
+    db, _, version, runtime = setup_runtime
+    db.bind.dialect._json_serializer = lambda obj: json.dumps(obj, default=str)
+    created = create_master_session(db, runtime, version.id, section='C1',
+                                    pedagogy='P1', mode='assessment', assessment_set='A')
+    item = db.scalar(select(AssessmentInstance).where(AssessmentInstance.session_id == created.id))
+    answers = {priv['id']: priv['correct_option_id'] for priv in item.frozen_private_snapshot['mcqs']}
+    response = submit_f1_response(
+        db, runtime, created.id, answers,
+        {'SUB1': '010101 has 3 ones, odd, fails even parity check.', 'SUB2': '11011 has 4 ones, append 1 -> 110111.'},
+        uuid.uuid4(),
+    )
+    db.commit()
+    ai = AIExecutionRuntime(runtime, _ScriptedLLM(), _settings())
+    call_ids = ai.reserve_f1_judges(db, created.id, response)
+    assert len(call_ids) == 2
+    asyncio.run(ai.execute(db, call_ids[0]))
+    db.refresh(created)
+    assert created.phase == 'ASSESSMENT_AWAITING_EVALUATION'  # waiting on second Judge call
+    asyncio.run(ai.execute(db, call_ids[1]))
+    db.refresh(created)
+    assert created.phase == 'SECTION_COMPLETE'
+    assert created.formal_state_id == 'U'
+    assert created.current_transition_id == 'C1'

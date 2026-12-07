@@ -25,23 +25,41 @@ def evaluate_f1_response(
     frozen_public: dict,
     frozen_private: dict,
     mcq_answers: dict[str, str],
-    exact_subjective_answer: str,
-    judgment: SubjectiveJudgment | V05SubjectiveJudgment,
+    exact_subjective_answer: str | dict[str, str],
+    judgment: SubjectiveJudgment | V05SubjectiveJudgment | dict[str, V05SubjectiveJudgment],
 ) -> F1Score:
-    if isinstance(judgment, V05SubjectiveJudgment):
-        if judgment.subjective_points is None:
-            raise ValueError("REVIEW_REQUIRED: no learner score or failure may be recorded")
+    is_v3 = "subjectives" in frozen_public or isinstance(judgment, dict)
+    if is_v3:
+        subj_items = frozen_public.get("subjectives", [])
+        expected_subj_ids = [item["id"] for item in subj_items]
+        if not isinstance(judgment, dict) or set(judgment) != set(expected_subj_ids):
+            raise ValueError("incomplete multi-item subjective judgment")
+        for item_id in expected_subj_ids:
+            item_judgment = judgment[item_id]
+            if not isinstance(item_judgment, V05SubjectiveJudgment) or item_judgment.subjective_points is None:
+                raise ValueError("REVIEW_REQUIRED: no learner score or failure may be recorded")
+        if not isinstance(exact_subjective_answer, dict) or set(exact_subjective_answer) != set(expected_subj_ids) or any(
+            not str(exact_subjective_answer[sid]).strip() for sid in expected_subj_ids
+        ):
+            raise ValueError("incomplete learner assessment")
     else:
-        if judgment.gradable_status != "GRADABLE":
-            raise ValueError("REVIEW_REQUIRED: no learner score or failure may be recorded")
-        validate_judge_quotes(judgment, exact_subjective_answer)
+        if isinstance(judgment, V05SubjectiveJudgment):
+            if judgment.subjective_points is None:
+                raise ValueError("REVIEW_REQUIRED: no learner score or failure may be recorded")
+        else:
+            if judgment.gradable_status != "GRADABLE":
+                raise ValueError("REVIEW_REQUIRED: no learner score or failure may be recorded")
+            validate_judge_quotes(judgment, exact_subjective_answer)
     public_items = frozen_public.get("mcqs", [])
     private_items = frozen_private.get("mcqs", [])
-    if [x.get("id") for x in public_items] != ["MCQ1", "MCQ2", "MCQ3"]:
-        raise ValueError("invalid three-question public package")
-    if [x.get("id") for x in private_items] != ["MCQ1", "MCQ2", "MCQ3"]:
+    expected_mcq_ids = [f"MCQ{i}" for i in range(1, 9)] if (is_v3 and len(public_items) == 8) else ["MCQ1", "MCQ2", "MCQ3"]
+    if [x.get("id") for x in public_items] != expected_mcq_ids:
+        raise ValueError("invalid grouped public MCQ package")
+    if [x.get("id") for x in private_items] != expected_mcq_ids:
         raise ValueError("invalid private key package")
-    if set(mcq_answers) != {"MCQ1", "MCQ2", "MCQ3"} or not exact_subjective_answer.strip():
+    if not is_v3 and (set(mcq_answers) != set(expected_mcq_ids) or not str(exact_subjective_answer).strip()):
+        raise ValueError("incomplete learner assessment")
+    if is_v3 and set(mcq_answers) != set(expected_mcq_ids):
         raise ValueError("incomplete learner assessment")
     results = {}
     for pub, priv in zip(public_items, private_items):
@@ -54,8 +72,15 @@ def evaluate_f1_response(
             raise ValueError("submitted answer is not a displayed option")
         results[question] = {"selected_option_id": choice, "correct": choice == priv["correct_option_id"]}
     points = sum(item["correct"] for item in results.values())
-    subjective = judgment.subjective_points
-    assert subjective is not None
+    if is_v3:
+        subjective = sum(j.subjective_points for j in judgment.values() if j.subjective_points is not None)
+        passed = points >= 5 and subjective >= 2
+        judge_evidence = {k: j.model_dump(mode="json") for k, j in judgment.items()}
+    else:
+        subjective = judgment.subjective_points
+        assert subjective is not None
+        passed = points >= 2 and subjective >= 1
+        judge_evidence = judgment.model_dump(mode="json")
     return F1Score(mcq_points=points, subjective_points=subjective,
-                   passed=points >= 2 and subjective >= 1,
-                   mcq_evidence=results, judge_evidence=judgment.model_dump(mode="json"))
+                   passed=passed,
+                   mcq_evidence=results, judge_evidence=judge_evidence)

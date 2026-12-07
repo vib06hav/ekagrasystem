@@ -25,9 +25,122 @@ def _compact(value: Any) -> str:
     return json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
 
 
+def _validate_mcq_options(mcq: dict, answer: dict) -> list[dict]:
+    """Validate 4 labeled non-empty distinct A/B/C/D options and key agreement."""
+    _check(isinstance(mcq.get("stem"), str) and bool(mcq["stem"].strip()), "empty MCQ stem")
+    options = mcq.get("options", [])
+    _check(len(options) == 4 and [o.get("id") for o in options] == list("ABCD"), "four labeled options required")
+    _check(all(isinstance(o.get("text"), str) and o["text"].strip() for o in options), "empty option")
+    _check(len({o["text"].strip() for o in options}) == 4, "duplicate option text")
+    correct = answer.get("correct_option_id")
+    _check(correct in "ABCD" and next(o["text"] for o in options if o["id"] == correct) == answer.get("correct_answer"), "incorrect answer-key text")
+    return options
+
+
+def _strip_calibration_fields(resolved_item: dict) -> dict:
+    """Return a clean copy of a subjective resolved item without calibration-only fields."""
+    cleaned = dict(resolved_item)
+    cleaned.pop("calibration_only", None)
+    if isinstance(cleaned.get("contract"), dict):
+        contract = dict(cleaned["contract"])
+        contract.pop("calibration_examples", None)
+        cleaned["contract"] = contract
+    if isinstance(cleaned.get("case"), dict):
+        case = dict(cleaned["case"])
+        case.pop("reference_answer_for_calibration_only", None)
+        cleaned["case"] = case
+    return cleaned
+
+
+def _validate_c1_v3_bank(bank: dict) -> None:
+    """Validate ekagra.c1.fixed_assessment_bank.v3 / v3.1 (8 MCQs + 2 subjectives per set)."""
+    _check(bank.get("transition_id") == "C1" and bank.get("study_id") == "EkagraAI", "wrong fixed C1 study")
+    sets = bank.get("sets")
+    _check(isinstance(sets, dict) and set(sets) == {"A", "B", "C"}, "fixed C1 requires exactly A/B/C")
+    expected_roles = (
+        {"transmission_error_recognition"},
+        {"transmission_error_recognition_statement", "received_bits_from_described_change"},
+        {"checking_information_purpose"},
+        {"shared_parity_convention", "shared_parity_convention_consequence"},
+        {"sender_parity_application_even"},
+        {"sender_parity_application_odd"},
+        {"receiver_parity_application"},
+        {"receiver_fail_interpretation"},
+    )
+    seen_sub1, seen_sub2 = set(), set()
+    for set_id, record in sets.items():
+        _check(record.get("set_id") in {set_id, f"C1-SET-{set_id}"}, "incorrect C1 set ID")
+        public, private = record.get("public", {}), record.get("private", {})
+        mcqs, answers = public.get("mcqs", []), private.get("mcqs", [])
+        _check(len(mcqs) == len(answers) == 8, "C1 v3 needs 8 public/private MCQs")
+        for n, (mcq, answer) in enumerate(zip(mcqs, answers)):
+            _check(mcq.get("id") == answer.get("id") == f"MCQ{n+1}", "incorrect MCQ order or ID")
+            _check(answer.get("role") in expected_roles[n], "incorrect fixed C1 MCQ role")
+            _validate_mcq_options(mcq, answer)
+            oracle = answer.get("oracle", {})
+            if n == 0:
+                sent, received = oracle.get("sent"), oracle.get("received")
+                _check(isinstance(sent, str) and isinstance(received, str) and len(sent) == len(received) == 5 and set(sent + received) <= {"0", "1"}, "invalid transmission bit strings")
+                changed = [i + 1 for i, (a, b) in enumerate(zip(sent, received)) if a != b]
+                _check(changed == oracle.get("changed_positions_1_based") and len(changed) == 1, "wrong error position")
+            elif n == 1:
+                sent = oracle.get("sent")
+                received = oracle.get("received") or oracle.get("correct_received")
+                pos_list = oracle.get("changed_positions_1_based") or (
+                    [oracle.get("described_change_position_1_based")] if oracle.get("described_change_position_1_based") else None
+                )
+                _check(isinstance(sent, str) and isinstance(received, str) and len(sent) == len(received) == 6 and set(sent + received) <= {"0", "1"}, "invalid transmission bit strings")
+                changed = [i + 1 for i, (a, b) in enumerate(zip(sent, received)) if a != b]
+                _check(changed == pos_list and len(changed) == 1, "wrong error position")
+            elif n in (4, 5):
+                payload, convention = oracle.get("payload"), oracle.get("convention")
+                expected_conv = "even" if n == 4 else "odd"
+                _check(isinstance(payload, str) and len(payload) == 5 and set(payload) <= {"0", "1"} and convention == expected_conv, "invalid sender parity case")
+                checking_bit = str((payload.count("1") % 2) ^ (convention == "odd"))
+                frame = payload + checking_bit
+                _check(oracle.get("payload_ones") == payload.count("1") and oracle.get("correct_check_bit") == checking_bit and oracle.get("complete_frame") == frame and oracle.get("complete_ones") == frame.count("1"), "incorrect sender parity oracle")
+            elif n == 6:
+                frame, convention = oracle.get("complete_received_frame"), oracle.get("convention")
+                _check(isinstance(frame, str) and len(frame) == 6 and set(frame) <= {"0", "1"} and convention in {"even", "odd"}, "invalid receiver MCQ case")
+                expected_res = "PASS" if (frame.count("1") % 2 == (convention == "odd")) else "FAIL"
+                _check(oracle.get("received_frame_ones") == frame.count("1") and oracle.get("receiver_check_result") == expected_res, "incorrect receiver MCQ oracle")
+        subjectives = public.get("subjectives", [])
+        resolved_list = private.get("subjectives_resolved", [])
+        _check(isinstance(subjectives, list) and isinstance(resolved_list, list) and len(subjectives) == len(resolved_list) == 2, "C1 v3 requires exactly two subjectives")
+        for idx, (subj, resolved) in enumerate(zip(subjectives, resolved_list), 1):
+            _check(subj.get("id") == f"SUB{idx}" and isinstance(subj.get("prompt"), str) and subj["prompt"].strip(), "missing subjective prompt")
+            _check(isinstance(subj.get("blocks"), list) and bool(subj["blocks"]), "missing subjective blocks")
+            contract, case = resolved.get("contract", {}), resolved.get("case", {})
+            _check(contract.get("type") == "SUBJECTIVE" and contract.get("transition_id") == "C1", "invalid subjective contract")
+            _check(set(contract.get("score_anchor", {})) == {"0", "1", "2"}, "incomplete subjective 0/1/2 rubric")
+            _check(all(isinstance(contract["score_anchor"][x], str) and contract["score_anchor"][x].strip() for x in ("0", "1", "2")), "blank subjective score anchor")
+            if idx == 1:
+                _check(contract.get("assessment_mode") == "fixed_c1_receiver_only", "invalid SUB1 mode")
+                frame, convention = case.get("complete_received_frame"), case.get("convention")
+                _check(isinstance(frame, str) and len(frame) == 6 and set(frame) <= {"0", "1"} and convention in {"even", "odd"}, "invalid receiver case")
+                result = "PASS" if (frame.count("1") % 2 == (convention == "odd")) else "FAIL"
+                _check(case.get("received_frame_ones") == frame.count("1") and case.get("receiver_check_result") == result and case.get("parity_bit_position_1_based") == 6, "wrong receiver answer oracle")
+                _check(case.get("receiver_has_pristine_original") is False, "receiver must not be given pristine original")
+                _check(frame not in seen_sub1, "duplicate SUB1 numerical case")
+                seen_sub1.add(frame)
+            else:
+                _check(contract.get("assessment_mode") == "fixed_c1_sender_construction", "invalid SUB2 mode")
+                payload, convention = case.get("payload"), case.get("convention")
+                _check(isinstance(payload, str) and len(payload) == 5 and set(payload) <= {"0", "1"} and convention in {"even", "odd"}, "invalid sender subjective case")
+                bit = str((payload.count("1") % 2) ^ (convention == "odd"))
+                frame = payload + bit
+                _check(case.get("payload_ones") == payload.count("1") and case.get("correct_parity_bit") == bit and case.get("complete_frame") == frame and case.get("complete_frame_ones") == frame.count("1"), "wrong sender subjective oracle")
+                _check(payload not in seen_sub2, "duplicate SUB2 numerical case")
+                seen_sub2.add(payload)
+
+
 def validate_c1_bank(bank: dict) -> None:
     """Reject malformed answer keys or objectively incorrect numerical facts at source load."""
-    _check(isinstance(bank, dict) and bank.get("schema_version") == "ekagra.c1.fixed_assessment_bank.v2", "wrong fixed C1 bank schema")
+    _check(isinstance(bank, dict), "wrong fixed C1 bank schema")
+    if bank.get("schema_version") in {"ekagra.c1.fixed_assessment_bank.v3", "ekagra.c1.fixed_assessment_bank.v3.1"}:
+        _validate_c1_v3_bank(bank)
+        return
+    _check(bank.get("schema_version") == "ekagra.c1.fixed_assessment_bank.v2", "wrong fixed C1 bank schema")
     _check(bank.get("transition_id") == "C1" and bank.get("study_id") == "EkagraAI", "wrong fixed C1 study")
     sets = bank.get("sets")
     _check(isinstance(sets, dict) and set(sets) == {"A", "B", "C"}, "fixed C1 requires exactly A/B/C")
@@ -482,6 +595,8 @@ def construct_fixed_assessment(compiled, blueprint: dict) -> dict:
         original_key_index = next(i for i, option in enumerate(question["options"])
                                   if option["id"] == key["correct_option_id"])
         public_question = {"id": question["id"], "stem": question["stem"], "options": options}
+        if "blocks" in question:
+            public_question["blocks"] = question["blocks"]
         if "grid" in question:
             public_question["grid"] = question["grid"]  # CHANGED: preserve grid visuals at freeze.
         if "arrangement" in question:
@@ -489,10 +604,17 @@ def construct_fixed_assessment(compiled, blueprint: dict) -> dict:
         public_mcqs.append(public_question)
         private_mcqs.append({"id": key["id"], "correct_option_id": chr(65 + order.index(original_key_index)),
                              "role": key["role"], "subsection_refs": key["subsection_refs"], "oracle": key["oracle"]})
-    public = {"mcqs": public_mcqs, "subjective": record["public"]["subjective"]}
+    if "subjectives" in record["public"]:
+        public = {"mcqs": public_mcqs, "subjectives": record["public"]["subjectives"]}
+        private = {
+            "mcqs": private_mcqs,
+            "subjectives_resolved": [_strip_calibration_fields(item) for item in record["private"]["subjectives_resolved"]],
+        }
+    else:
+        public = {"mcqs": public_mcqs, "subjective": record["public"]["subjective"]}
+        private = {"mcqs": private_mcqs, "subjective_resolved": record["private"]["subjective_resolved"]}
     if "notation" in record["public"]:
         public["notation"] = record["public"]["notation"]  # CHANGED
-    private = {"mcqs": private_mcqs, "subjective_resolved": record["private"]["subjective_resolved"]}
     metadata = {"blueprint_id": blueprint["id"], "fixed_set_id": set_id,
                 "fixed_bank_source_hash": compiled.authored["v051"]["source_hashes"][f"11_FIXED_ASSESSMENTS/{section}.json"],
                 "generation_method": "verified_authored_fixed_no_writer_reviewer", "v051": True}

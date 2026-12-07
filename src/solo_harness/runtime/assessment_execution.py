@@ -8,14 +8,16 @@ from solo_harness.runtime.native_contracts import SubjectiveJudgment
 from solo_harness.runtime.v051_judge import V05SubjectiveJudgment
 
 
-def finalize_assessment_evaluation(db, runtime, session_id, result: SubjectiveJudgment | V05SubjectiveJudgment, judge_call_id):
+def finalize_assessment_evaluation(db, runtime, session_id, result: SubjectiveJudgment | V05SubjectiveJudgment | dict[str, V05SubjectiveJudgment], judge_call_id):
     session = db.scalar(select(Session).where(Session.id == session_id).with_for_update()); attempt = db.get(Attempt, session.current_attempt_id)
     assessment = db.scalar(select(AssessmentInstance).where(AssessmentInstance.attempt_id == attempt.id).with_for_update())
     response = db.scalar(select(AssessmentResponse).where(AssessmentResponse.assessment_instance_id == assessment.id).with_for_update())
     existing = db.scalar(select(AssessmentEvaluation).where(AssessmentEvaluation.assessment_response_id == response.id))
     if existing is not None:
         return existing
-    score = evaluate_f1_response(assessment.frozen_public_snapshot or {}, assessment.frozen_private_snapshot or {}, (response.structured_response or {}).get("mcq_answers", {}), response.response_text, result)
+    structured = response.structured_response or {}
+    subjective_answer = structured.get("subjective_responses") if isinstance(result, dict) else response.response_text
+    score = evaluate_f1_response(assessment.frozen_public_snapshot or {}, assessment.frozen_private_snapshot or {}, structured.get("mcq_answers", {}), subjective_answer, result)
     passed = score.passed; now = datetime.now(timezone.utc)
     compiled = runtime._compiled(db, session)
     version = "v051.native.1"

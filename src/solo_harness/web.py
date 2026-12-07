@@ -414,9 +414,20 @@ class ParticipantApplication:
                 LLMCall.assessment_instance_id == current_assessment.id,
                 LLMCall.purpose == "ASSESSMENT_BUILD",
             ).order_by(LLMCall.started_at.desc())) if current_assessment and current_assessment.status == "GENERATING" else None
+            judge_op = None
+            if session.phase == "ASSESSMENT_AWAITING_EVALUATION" and current_assessment:
+                judge_calls = db.scalars(select(LLMCall).where(
+                    LLMCall.assessment_instance_id == current_assessment.id,
+                    LLMCall.purpose == "JUDGE",
+                ).order_by(LLMCall.started_at.desc())).all()
+                judge_op = (
+                    next((c for c in judge_calls if c.status in ("STARTED", "SENDING", "RECEIVED") and c.error_class != "APPLICATION_FAILURE"), None)
+                    or next((c for c in judge_calls if c.status in ("FAILED", "INVALID_OUTPUT", "TECHNICAL_HOLD") or c.error_class in ("REVIEW_HOLD", "APPLICATION_FAILURE")), None)
+                    or (judge_calls[0] if judge_calls else None)
+                )
             # Paas is a human-response gate, not an LLM operation. An older
             # failed Tutor call must never cover its form with a Retry panel.
-            operation = None if session.phase in ("PAAS_PENDING", "SECTION_COMPLETE", "TERMINAL") else (build or latest)
+            operation = None if session.phase in ("PAAS_PENDING", "SECTION_COMPLETE", "TERMINAL") else (build or judge_op or latest)
             stale = bool(
                 operation and operation.status in ("STARTED", "SENDING")
                 and datetime.now(timezone.utc) - operation.started_at
@@ -992,12 +1003,13 @@ def participant_router(application: ParticipantApplication) -> APIRouter:
         return application.render_main(request, session_id)
 
     @router.post("/session/actions/assessment-response", response_class=HTMLResponse)
-    async def assessment_response(request: Request, background_tasks: BackgroundTasks, response_text: str = Form(..., max_length=12000), idempotency_key: str = Form(...), mcq1_answer: str | None = Form(None), mcq2_answer: str | None = Form(None), mcq3_answer: str | None = Form(None)):
+    async def assessment_response(request: Request, background_tasks: BackgroundTasks, response_text: str | None = Form(None, max_length=12000), idempotency_key: str = Form(...), mcq1_answer: str | None = Form(None), mcq2_answer: str | None = Form(None), mcq3_answer: str | None = Form(None)):
         session_id = application.require(request.session)
         if not session_id:
             return RedirectResponse("/join", status_code=303)
+        form_data = await request.form()
         try:
-            text = response_text.strip()
+            text = (response_text or "").strip()
             action_id = uuid.uuid5(uuid.NAMESPACE_URL, f"solo-harness:{session_id}:{idempotency_key}")
             with application.factory() as db:
                 session = db.get(Session, session_id)
@@ -1009,12 +1021,23 @@ def participant_router(application: ParticipantApplication) -> APIRouter:
                 if f1_request:
                     if not is_deliverable_f1(assessment, application.settings, v051_candidate):
                         raise ValueError("F1 assessment package is unavailable for learner delivery")
-                    answers = {"MCQ1": mcq1_answer or "", "MCQ2": mcq2_answer or "", "MCQ3": mcq3_answer or ""}
-                    payload = {"answers": answers, "subjective_response": text}
-                    f1_judge = {}
+                    public_snap = assessment.frozen_public_snapshot or {}
+                    answers = {
+                        q["id"]: str(form_data.get(f"{q['id'].lower()}_answer") or "")
+                        for q in public_snap.get("mcqs", [])
+                    }
+                    if "subjectives" in public_snap:
+                        subjective_input: str | dict[str, str] = {
+                            item["id"]: str(form_data.get(f"{item['id'].lower()}_response") or "").strip()[:12000]
+                            for item in public_snap["subjectives"]
+                        }
+                    else:
+                        subjective_input = text
+                    payload = {"answers": answers, "subjective_response": subjective_input}
+                    f1_judge: dict[str, list[uuid.UUID]] = {"ids": []}
                     def reserve_f1():
-                        response = submit_f1_response(db, application.execution.runtime, session_id, answers, text, action_id)
-                        f1_judge["id"] = application.execution.reserve_f1_judge(db, session_id, response, commit=False)
+                        response = submit_f1_response(db, application.execution.runtime, session_id, answers, subjective_input, action_id)
+                        f1_judge["ids"] = application.execution.reserve_f1_judges(db, session_id, response, commit=False)
                         return response.id
                     call_id, created = application.reserve_idempotent(
                         db, session_id, "F1_ASSESSMENT_RESPONSE", idempotency_key, payload,
@@ -1022,6 +1045,8 @@ def participant_router(application: ParticipantApplication) -> APIRouter:
                         result_type="AssessmentResponse",
                     )
                 else:
+                    if not text:
+                        raise ValueError("response_text required")
                     call_id, created = application.reserve_idempotent(
                         db, session_id, "ASSESSMENT_RESPONSE", idempotency_key, {"response_text": text},
                         lambda: application.execution.reserve_judge(db, session_id, text, action_id, commit=False),
@@ -1029,7 +1054,8 @@ def participant_router(application: ParticipantApplication) -> APIRouter:
         except ValueError:
             return rejected(request, session_id)
         if created and f1_request:
-            background_tasks.add_task(application.run_operation, f1_judge["id"])
+            for judge_call_id in f1_judge["ids"]:
+                background_tasks.add_task(application.run_operation, judge_call_id)
         elif created:
             background_tasks.add_task(application.run_operation, call_id)
         return application.render_main(request, session_id)

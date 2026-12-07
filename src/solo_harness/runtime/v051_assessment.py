@@ -91,13 +91,13 @@ async def construct_v051_assessment(compiled, blueprint: dict, invoke, checkpoin
     return {"public": public, "private": private, "metadata": {"blueprint_id": blueprint["id"], "generation_checkpoints": accepted, "v051": True}, "fingerprint": fingerprint, "status": "FROZEN"}
 
 
-def v051_judge_messages(compiled, resolved: dict, frozen_question: str, learner_response: str):
+def v051_judge_messages(compiled, resolved: dict, frozen_question: str | dict, learner_response: str):
     source = compiled.authored["v051"]
     contract = resolved["contract"]
     judge_contract = source["scientific"]["judge.yaml"]
     prompt = source["prompts"]["SUBJECTIVE_JUDGE_PROMPT.md"]
     mode = contract.get("assessment_mode")
-    if mode in ("fixed_c1_receiver_only", "fixed_c2_multistructural_patterns", "fixed_c3_relational_causal", "fixed_c4_extended_abstract"):
+    if mode in ("fixed_c1_receiver_only", "fixed_c1_sender_construction", "fixed_c2_multistructural_patterns", "fixed_c3_relational_causal", "fixed_c4_extended_abstract"):
         import copy
         judge_contract = copy.deepcopy(judge_contract)
         for anchor in judge_contract.get("transition_anchors", []):
@@ -110,15 +110,18 @@ def v051_judge_messages(compiled, resolved: dict, frozen_question: str, learner_
                 "- **C2:** Two distinct correct properties spanning 1D and full 2D may earn 1; do NOT demand a C3-style causal chain.",
                 "- **C2:** On this fixed 2D-pattern question, apply its specific rubric: at least two distinct correctly analysed patterns for 1 point; all three patterns and limits for 2. Do not require an unasked 1D discussion or C3-level derivation.",
             )
+        c1_rule = ("For fixed C1 receiver-only item, sender reconstruction is NOT required for full credit."
+                   if mode == "fixed_c1_receiver_only"
+                   else "For fixed C1 sender-construction item, score only sender-side parity construction; receiver checking is NOT required for full credit.")
         prompt += ("\n\n[FIXED_ITEM_SCORING_PRIORITY]\nThe frozen item-specific score_anchor 0/1/2 and evidence_elements "
                    "override any differing generic transition examples. Score only the explicitly asked question. "
-                   "For fixed C1, sender reconstruction is NOT required for full credit. "
+                   + c1_rule + " "
                    "For fixed C2, one isolated pattern is INSUFFICIENT for 1 point; two independently correct patterns are required. "
                    "For fixed C3, one correctly explained case-linked causal direction earns 1 point; both directions earn 2. "
                    "For fixed C4, a justified generalized pattern or counterexample earns 1 point; correct predictions, counterexample and added-rule evaluation together earn 2. "
                    "Do not require exact reference wording. Apply contradiction and alternative-reasoning rules.")
-        if mode == "fixed_c1_receiver_only":
-            prompt += "\n[FIXED_C1_ITEM_SCORING_PRIORITY]\nReceiver-only item scoring priority applies."
+        if mode in ("fixed_c1_receiver_only", "fixed_c1_sender_construction"):
+            prompt += "\n[FIXED_C1_ITEM_SCORING_PRIORITY]\nItem-specific C1 rubric scoring priority applies."
     if mode and mode.startswith("fixed_"):
         contract = dict(contract)
         contract.pop("calibration_examples", None)
@@ -126,7 +129,12 @@ def v051_judge_messages(compiled, resolved: dict, frozen_question: str, learner_
         verified_case.pop("reference_answer_for_calibration_only", None)
     else:
         verified_case = resolved["case"]
-    payload = {"subjective_item": {"prompt": frozen_question, "contract": contract}, "verified_scenario": verified_case, "learner_response": learner_response, "judge_contract": judge_contract}
+    subjective_payload = (
+        {"id": frozen_question.get("id"), "blocks": frozen_question.get("blocks"), "prompt": frozen_question.get("prompt")}
+        if isinstance(frozen_question, dict) else {"prompt": frozen_question}
+    )
+    subjective_payload["contract"] = contract
+    payload = {"subjective_item": subjective_payload, "verified_scenario": verified_case, "learner_response": learner_response, "judge_contract": judge_contract}
     return (CanonicalMessage(role="system", content=prompt
                              + "\n\n[V051_BLIND_SUBJECTIVE_JUDGE_CONTEXT]\n" + _compact(payload)
                              + "\n\n[OUTPUT_SCHEMA]\n" + _compact(V05SubjectiveJudgment.model_json_schema())),)

@@ -76,6 +76,70 @@
 </div>
 {% endmacro %}
 
+{% macro v3_blocks(blocks) %}
+<div class="v3-blocks">
+  {% for block in blocks %}
+    {% if block.type == 'text' %}
+      <p class="v3-block-text">{{ block.text }}</p>
+    {% elif block.type == 'sequence' %}
+      <div class="v3-block-sequence">
+        {% if block.label %}<span class="v3-seq-label">{{ block.label }}</span>{% endif %}
+        <div class="v3-seq-bits" role="text">{{ block.bits|list|join(' ') }}</div>
+      </div>
+    {% elif block.type == 'grid' %}
+      <div class="v3-block-grid">
+        {% if block.label %}<span class="v3-seq-label">{{ block.label }}</span>{% endif %}
+        <div class="v3-table-scroll">
+          <table class="v3-grid-table">
+            <thead>
+              <tr>
+                <th scope="col"><span class="sr">Row</span></th>
+                {% for c in range(1, (block.rows[0]|length if block.rows else 4) + 1) %}
+                  {% set col_name = 'C' ~ c %}
+                  <th scope="col" class="{% if block.check_column == col_name %}is-check-col{% endif %}">{{ col_name }}{% if block.check_column == col_name %} <span class="v3-check-tag">check</span>{% endif %}</th>
+                {% endfor %}
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in block.rows %}
+                {% set row_name = 'R' ~ loop.index %}
+                <tr class="{% if block.check_row == row_name %}is-check-row{% endif %}">
+                  <th scope="row">{{ row_name }}{% if block.check_row == row_name %} <span class="v3-check-tag">check</span>{% endif %}</th>
+                  {% for ch in row %}<td class="{% if block.check_column == ('C' ~ loop.index) %}is-check-col{% endif %}"><code>{{ ch }}</code></td>{% endfor %}
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    {% elif block.type == 'arrangement' %}
+      <div class="v3-block-arrangement">
+        {% if block.label %}<span class="v3-seq-label">{{ block.label }}</span>{% endif %}
+        <div class="v3-table-scroll">
+          <table class="v3-arr-table">
+            <thead><tr>{% for pos in block.positions %}<th scope="col">{{ pos }}</th>{% endfor %}</tr></thead>
+            <tbody><tr>{% for pos in block.positions %}<td><code>{{ block.sent_sequence[loop.index0] }}</code></td>{% endfor %}</tr></tbody>
+          </table>
+        </div>
+        {% if block.groups %}
+          <div class="v3-arr-groups">{% for grp, members in block.groups.items() %}<div><code>{{ grp }} = {{"{"}}{{ members|join(', ') }}{{"}"}}</code></div>{% endfor %}</div>
+        {% endif %}
+        <p class="v3-arr-note">Sent sequence shown for the instructor's description.</p>
+      </div>
+    {% elif block.type == 'cases' %}
+      <ol class="v3-cases-list">{% for item in block['items'] %}<li><strong>{{ item.label }}:</strong> {{ item.cells|join(', ') }}</li>{% endfor %}</ol>
+    {% elif block.type == 'parts' %}
+      <div class="v3-parts-list">{% for item in block['items'] %}<p class="v3-part-line"><strong>{{ item.part or item.label }}</strong> {{ item.text }}</p>{% endfor %}</div>
+    {% elif block.type == 'expectations' %}
+      <div class="v3-expectations">
+        <strong>{{ block.heading or 'Your answer should include' }}</strong>
+        <ul>{% for item in block['items'] %}<li>{{ item }}</li>{% endfor %}</ul>
+      </div>
+    {% endif %}
+  {% endfor %}
+</div>
+{% endmacro %}
+
 <div id="session-main" data-started-at="{{ view.started_at.isoformat() if view.started_at else '' }}" data-ended-at="{{ view.ended_at.isoformat() if view.ended_at else '' }}" data-active-subsection-id="{{ view.active_subsection.id if view.active_subsection else '' }}">
 {% if view.phase == 'TERMINAL' and view.is_current %}
   {{ section_nav(view) }}
@@ -194,12 +258,13 @@
       <section class="assessment" data-telemetry-surface="assessment"><div class="phase-badge">Independent assessment</div><h2>Assessment submitted</h2><p>Assessment submitted. Your responses have been saved.</p></section>
     {% elif view.phase == 'ASSESSMENT_ACTIVE' and view.f1_public_assessment %}
       {% set is_c4 = (view.section_number == 4) or (view.f1_public_assessment.mcqs and view.f1_public_assessment.mcqs[0].arrangement is defined) %}
-      <section class="assessment {% if is_c4 %}c4-assessment-container{% endif %}" data-telemetry-surface="assessment">
+      {% set is_v3 = (view.f1_public_assessment.subjectives is defined) %}
+      <section class="assessment {% if is_c4 %}c4-assessment-container{% elif is_v3 %}v3-assessment{% endif %}" data-telemetry-surface="assessment">
         <div class="phase-badge">Independent assessment</div>
-        <h2>{% if is_c4 %}C4 Assessment: Generalized Parity{% else %}Answer all four questions{% endif %}</h2>
-        <p>{% if is_c4 %}Complete the multiple-choice questions, then explain your reasoning in the guided subjective question.{% else %}Select one option for each multiple-choice question, then explain your reasoning in your own words.{% endif %}</p>
+        <h2>{% if is_c4 %}C4 Assessment: Generalized Parity{% elif is_v3 %}Answer all ten questions{% else %}Answer all four questions{% endif %}</h2>
+        <p>{% if is_c4 %}Complete the multiple-choice questions, then explain your reasoning in the guided subjective question.{% elif is_v3 %}Select one option for each multiple-choice question, then answer both written questions independently.{% else %}Select one option for each multiple-choice question, then explain your reasoning in your own words.{% endif %}</p>
         {% if view.f1_public_assessment.notation %}
-          <div class="assessment-notation" {% if is_c4 %}style="display:none;" data-c4-notation-hidden{% endif %}>{{ view.f1_public_assessment.notation }}</div>
+          <div class="assessment-notation{% if is_v3 %} v3-notation{% endif %}" {% if is_c4 %}style="display:none;" data-c4-notation-hidden{% endif %}>{{ view.f1_public_assessment.notation }}</div>
         {% endif %}
 
         {% if is_c4 %}
@@ -236,11 +301,75 @@
                               {% if parts[0]|lower in ['detected', 'undetected'] %}
                                 <strong class="c4-option-claim">{{ parts[1]|capitalize }}</strong>
                                 <span class="c4-verdict-pill {{ 'verdict-detected' if 'detected' in parts[0]|lower and 'undetected' not in parts[0]|lower else 'verdict-undetected' }}">{{ parts[0] }}</span>
-                              {% else %}
+                              {% elif is_v3 %}
+          {% set total_q = view.f1_public_assessment.mcqs|length + view.f1_public_assessment.subjectives|length %}
+          <form id="v3-assessment-form" hx-post="/session/actions/assessment-response" hx-target="#session-main" hx-swap="outerHTML" method="post">
+            <input type="hidden" name="idempotency_key" value="{{ new_key }}">
+            {% for question in view.f1_public_assessment.mcqs %}
+              <fieldset class="mcq v3-question-card" aria-labelledby="v3-stem-{{ question.id }}">
+                <legend class="v3-q-counter">Question {{ loop.index }} of {{ total_q }}</legend>
+                <p class="v3-q-stem" id="v3-stem-{{ question.id }}">{{ question.stem }}</p>
+                {% if question.blocks %}{{ v3_blocks(question.blocks) }}{% elif question.prompt %}<div class="v3-prompt-fallback">{{ question.prompt }}</div>{% endif %}
+                <div class="v3-options-list" role="radiogroup" aria-label="Question {{ loop.index }} options">
+                  {% for option in question.options %}
+                    <label class="mcq-option v3-option">
+                      <input type="radio" name="{{ question.id|lower }}_answer" value="{{ option.id }}" required>
+                      <span><strong>{{ option.id }}.</strong> {{ option.text }}</span>
+                    </label>
+                  {% endfor %}
+                </div>
+              </fieldset>
+            {% endfor %}
+
+            <div class="v3-written-section-header">Written questions</div>
+            {% for subj in view.f1_public_assessment.subjectives %}
+              {% set q_num = view.f1_public_assessment.mcqs|length + loop.index %}
+              <div class="v3-subjective-card" id="v3-subj-{{ subj.id }}">
+                <div class="v3-q-counter">Question {{ q_num }} of {{ total_q }}</div>
+                {% if subj.blocks %}{{ v3_blocks(subj.blocks) }}{% elif subj.prompt %}<div class="v3-prompt-fallback">{{ subj.prompt }}</div>{% endif %}
+                <textarea id="v3-{{ subj.id|lower }}-response" name="{{ subj.id|lower }}_response" rows="6" class="v3-written-input" required maxlength="12000" aria-label="Question {{ q_num }} response"></textarea>
+              </div>
+            {% endfor %}
+            <button type="submit">Submit assessment</button>
+          </form>
+
+        {% else %}
                                 <strong class="c4-option-claim">{{ parts[0] }}</strong>
                                 <span class="c4-option-reason">because {{ parts[1] }}</span>
                               {% endif %}
-                            {% else %}
+                            {% elif is_v3 %}
+          {% set total_q = view.f1_public_assessment.mcqs|length + view.f1_public_assessment.subjectives|length %}
+          <form id="v3-assessment-form" hx-post="/session/actions/assessment-response" hx-target="#session-main" hx-swap="outerHTML" method="post">
+            <input type="hidden" name="idempotency_key" value="{{ new_key }}">
+            {% for question in view.f1_public_assessment.mcqs %}
+              <fieldset class="mcq v3-question-card" aria-labelledby="v3-stem-{{ question.id }}">
+                <legend class="v3-q-counter">Question {{ loop.index }} of {{ total_q }}</legend>
+                <p class="v3-q-stem" id="v3-stem-{{ question.id }}">{{ question.stem }}</p>
+                {% if question.blocks %}{{ v3_blocks(question.blocks) }}{% elif question.prompt %}<div class="v3-prompt-fallback">{{ question.prompt }}</div>{% endif %}
+                <div class="v3-options-list" role="radiogroup" aria-label="Question {{ loop.index }} options">
+                  {% for option in question.options %}
+                    <label class="mcq-option v3-option">
+                      <input type="radio" name="{{ question.id|lower }}_answer" value="{{ option.id }}" required>
+                      <span><strong>{{ option.id }}.</strong> {{ option.text }}</span>
+                    </label>
+                  {% endfor %}
+                </div>
+              </fieldset>
+            {% endfor %}
+
+            <div class="v3-written-section-header">Written questions</div>
+            {% for subj in view.f1_public_assessment.subjectives %}
+              {% set q_num = view.f1_public_assessment.mcqs|length + loop.index %}
+              <div class="v3-subjective-card" id="v3-subj-{{ subj.id }}">
+                <div class="v3-q-counter">Question {{ q_num }} of {{ total_q }}</div>
+                {% if subj.blocks %}{{ v3_blocks(subj.blocks) }}{% elif subj.prompt %}<div class="v3-prompt-fallback">{{ subj.prompt }}</div>{% endif %}
+                <textarea id="v3-{{ subj.id|lower }}-response" name="{{ subj.id|lower }}_response" rows="6" class="v3-written-input" required maxlength="12000" aria-label="Question {{ q_num }} response"></textarea>
+              </div>
+            {% endfor %}
+            <button type="submit">Submit assessment</button>
+          </form>
+
+        {% else %}
                               <span class="c4-option-plain">{{ option.text }}</span>
                             {% endif %}
                           </span>
@@ -327,6 +456,38 @@
                 </div>
               </div>
             </div>
+          </form>
+
+        {% elif is_v3 %}
+          {% set total_q = view.f1_public_assessment.mcqs|length + view.f1_public_assessment.subjectives|length %}
+          <form id="v3-assessment-form" hx-post="/session/actions/assessment-response" hx-target="#session-main" hx-swap="outerHTML" method="post">
+            <input type="hidden" name="idempotency_key" value="{{ new_key }}">
+            {% for question in view.f1_public_assessment.mcqs %}
+              <fieldset class="mcq v3-question-card" aria-labelledby="v3-stem-{{ question.id }}">
+                <legend class="v3-q-counter">Question {{ loop.index }} of {{ total_q }}</legend>
+                <p class="v3-q-stem" id="v3-stem-{{ question.id }}">{{ question.stem }}</p>
+                {% if question.blocks %}{{ v3_blocks(question.blocks) }}{% elif question.prompt %}<div class="v3-prompt-fallback">{{ question.prompt }}</div>{% endif %}
+                <div class="v3-options-list" role="radiogroup" aria-label="Question {{ loop.index }} options">
+                  {% for option in question.options %}
+                    <label class="mcq-option v3-option">
+                      <input type="radio" name="{{ question.id|lower }}_answer" value="{{ option.id }}" required>
+                      <span><strong>{{ option.id }}.</strong> {{ option.text }}</span>
+                    </label>
+                  {% endfor %}
+                </div>
+              </fieldset>
+            {% endfor %}
+
+            <div class="v3-written-section-header">Written questions</div>
+            {% for subj in view.f1_public_assessment.subjectives %}
+              {% set q_num = view.f1_public_assessment.mcqs|length + loop.index %}
+              <div class="v3-subjective-card" id="v3-subj-{{ subj.id }}">
+                <div class="v3-q-counter">Question {{ q_num }} of {{ total_q }}</div>
+                {% if subj.blocks %}{{ v3_blocks(subj.blocks) }}{% elif subj.prompt %}<div class="v3-prompt-fallback">{{ subj.prompt }}</div>{% endif %}
+                <textarea id="v3-{{ subj.id|lower }}-response" name="{{ subj.id|lower }}_response" rows="6" class="v3-written-input" required maxlength="12000" aria-label="Question {{ q_num }} response"></textarea>
+              </div>
+            {% endfor %}
+            <button type="submit">Submit assessment</button>
           </form>
 
         {% else %}

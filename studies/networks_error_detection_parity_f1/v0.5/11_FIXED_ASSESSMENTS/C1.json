@@ -1,5 +1,5 @@
 {
-  "schema_version": "ekagra.c1.fixed_assessment_bank.v2",
+  "schema_version": "ekagra.c1.fixed_assessment_bank.v3.1",
   "status": "CONTENT_CANDIDATE_VERIFIED_STATIC_NOT_HUMAN_APPROVED",
   "study_id": "EkagraAI",
   "transition_id": "C1",
@@ -17,8 +17,8 @@
   },
   "blueprint": {
     "questions_per_set": {
-      "mcq": 3,
-      "subjective": 1
+      "mcq": 8,
+      "subjective": 2
     },
     "slots": [
       {
@@ -28,23 +28,64 @@
           "C1.1",
           "C1.2"
         ],
-        "evidence": "Recognize a specific bit mismatch between instructor-labelled sent and received sequences."
+        "evidence": "Recognize which bit differs between the sent and received five-bit sequences, and in which direction it changed."
       },
       {
         "slot": "MCQ2",
+        "role": "received_bits_from_described_change",
+        "subsections": [
+          "C1.1",
+          "C1.2"
+        ],
+        "evidence": "Given a six-bit sent sequence and a described single-bit change, choose the received sequence."
+      },
+      {
+        "slot": "MCQ3",
         "role": "checking_information_purpose",
         "subsections": [
           "C1.3"
         ],
-        "evidence": "Recognize a rule-derived parity bit as extra checking information shared by sender and receiver."
+        "evidence": "Recognize a parity bit as extra checking information derived from the data by a shared rule."
       },
       {
-        "slot": "MCQ3",
-        "role": "sender_parity_application",
+        "slot": "MCQ4",
+        "role": "shared_parity_convention_consequence",
+        "subsections": [
+          "C1.3"
+        ],
+        "evidence": "Recognize that a receiver using a different even/odd rule from the sender's can fail a sequence in which no bit changed."
+      },
+      {
+        "slot": "MCQ5",
+        "role": "sender_parity_application_even",
         "subsections": [
           "C1.4"
         ],
-        "evidence": "Apply a stated even/odd rule to a complete transmitted sequence including the appended bit."
+        "evidence": "Select the complete sequence that satisfies an even-parity rule with the parity bit added on the right."
+      },
+      {
+        "slot": "MCQ6",
+        "role": "sender_parity_application_odd",
+        "subsections": [
+          "C1.4"
+        ],
+        "evidence": "Select the complete sequence that satisfies an odd-parity rule with the parity bit added on the right."
+      },
+      {
+        "slot": "MCQ7",
+        "role": "receiver_parity_application",
+        "subsections": [
+          "C1.4"
+        ],
+        "evidence": "Count the 1s in the complete received sequence, including the parity bit, and state pass or fail."
+      },
+      {
+        "slot": "MCQ8",
+        "role": "receiver_fail_interpretation",
+        "subsections": [
+          "C1.4"
+        ],
+        "evidence": "Interpret a failed parity check without claiming location or correction."
       },
       {
         "slot": "SUB1",
@@ -52,7 +93,15 @@
         "subsections": [
           "C1.4"
         ],
-        "evidence": "Apply the agreed parity rule to a complete received frame and interpret the pass/fail observation."
+        "evidence": "Apply the agreed parity rule to a complete received sequence and explain what the fail result does and does not tell the receiver."
+      },
+      {
+        "slot": "SUB2",
+        "role": "sender_parity_construction",
+        "subsections": [
+          "C1.4"
+        ],
+        "evidence": "Count the 1s in the data bits, choose the parity bit for a stated rule, and write the complete sequence."
       }
     ],
     "c1_structural_anchor": "At least one correct, meaningful and usable parity construction or receiver check aspect constitutes minimum U evidence; integrated account is not required for 1 point.",
@@ -63,125 +112,297 @@
       "multi_bit_error_analysis",
       "error_location_or_correction_procedure"
     ],
-    "form_equivalence": "Parallel four-item C1 roles, equal-length six-bit subjective frames; empirical equivalence not established.",
-    "form_assignment": "Allocate sets A/B/C independently of pedagogy; balance assignment across treatments and record chosen set and frozen delivered order."
+    "form_equivalence": "Sets A/B/C use identical slot roles and parallel reasoning operations with set-specific numbers; option text is written to similar length. In every set MCQ7 is a PASS case and SUB1 is a FAIL case. Empirical psychometric equivalence has NOT been established.",
+    "form_assignment": "Sets are assigned at random, independently of pedagogy; record the set ID and the frozen delivered order for every response so the set can be used as a covariate in analysis.",
+    "content_refs_status": "Content refs are inherited from the original slots that cover the same subsection; refs on slots added in v3 and on the redesigned MCQ2 and MCQ4 are NOT yet verified against the teaching contracts."
   },
   "scoring": {
     "mcqs": {
       "points_per_correct": 1,
-      "total_possible": 3,
+      "total_possible": 8,
       "grade_against": "private.mcqs[].correct_option_id"
     },
     "subjective": {
-      "possible_points": [
+      "items": 2,
+      "possible_points_per_item": [
         0,
         1,
         2,
         null
       ],
-      "grade_using": "private.subjective_resolved.contract + private.subjective_resolved.case (verified receiver fact fields only) + exact public.subjective.prompt + raw learner response",
+      "total_possible": 4,
+      "grade_using": "For each item separately: private.subjectives_resolved[i].contract + .case + the exact public subjective prompt for that item + the raw learner response",
       "assessment_judge_output_shape": {
         "subjective_points": "0|1|2|null",
         "reason": "nonempty string"
       },
       "meaning_of_null": "technical/scientific grading ambiguity; review hold, NOT zero",
-      "judge_blinding": "Do not pass pedagogy, Tutor history, MCQs, MCQ score, prior attempts, or learner identity to Assessment Judge."
+      "judge_blinding": "Do not pass pedagogy, Tutor history, MCQs, MCQ score, prior attempts, the other subjective item, or learner identity to the Assessment Judge. Each subjective item is graded in a separate call.",
+      "calibration_only_blocks": "private.subjectives_resolved[i].calibration_only (where present) is for human reviewers only and must NOT be sent to the Assessment Judge."
     },
     "existing_v05_scoring_gate_reference": {
       "mcq_correct_minimum": 2,
       "subjective_points_minimum": 1,
-      "use": "Existing backend scoring rule; not a declaration of validated SOLO state."
+      "use": "Gate for the earlier 3 MCQ + 1 subjective format. Not valid for 8 + 2; see proposed_gate_v3."
+    },
+    "proposed_gate_v3": {
+      "mcq_correct_minimum": 5,
+      "mcq_total": 8,
+      "subjective_points_minimum_total": 2,
+      "subjective_points_total": 4,
+      "status": "PROPOSED_NOT_CONFIRMED",
+      "note": "Scaled from the earlier 2-of-3 MCQ and 1-of-2 subjective gate (about 67% and 50%). Backend rule must be updated and confirmed before use."
     }
   },
   "randomization": {
-    "authored_option_order": "Authored keys vary across the three sets; delivery reshuffles and records frozen public order and private key.",
-    "runtime_rule": "Shuffle four MCQ options once per learner during atomic freeze; reassign displayed IDs A-D and recompute the private correct-option ID.",
-    "audit": "Record set ID, displayed options and the mapped correct option privately; do not leak private keys to frontend."
+    "authored_option_order": "Correct positions are balanced: in every set each of A, B, C, D is correct exactly twice, and no slot has the same correct letter in two sets.",
+    "runtime_rule": "Shuffle the four MCQ options once per learner during atomic freeze; reassign displayed IDs A-D and recompute the private correct-option ID. Score by option identity, not by displayed letter.",
+    "audit": "Record set ID, displayed options and the mapped correct option privately; do not leak private keys to the frontend."
   },
   "exposure_and_isolation": {
     "learner_receives": "sets[set_id].public only",
-    "assessment_judge_receives": "Exact frozen public subjective prompt, private subjective contract and verified case, learner response, official v0.5 judge rubric; not the MCQ key or pedagogy.",
+    "assessment_judge_receives": "For one subjective item at a time: the exact frozen public prompt (blocks) for that item, its private contract and verified case, the learner response, and the official judge rubric. Never the MCQ key, the other subjective item, calibration_only blocks, or pedagogy.",
     "backend_receives": "Frozen public and private snapshots for scoring; only backend calculates pass/fail and progression.",
-    "avoid_frozen_teaching_examples": "All numerical strings have been chosen to differ from fixed authored C1 lesson examples.",
-    "implementation_notice": "C1 fixed-form adapter; existing C2-C4 dynamic generation remains temporarily available."
+    "avoid_frozen_teaching_examples": "Numerical strings were chosen to differ from the fixed authored C1 lesson examples as far as the V3 builder could check; the new strings in MCQ2, MCQ4 and Set C MCQ6 have NOT been checked against the teaching contracts.",
+    "implementation_notice": "v3.1 keeps the v3 file shape (8 MCQs, subjectives as a list, structured blocks); only the schema_version string, wording, the MCQ2 and MCQ4 slot designs, one MCQ6 item in Set C and the Set B SUB1 case changed. The adapter, the scoring gate and the judge input builder must still be updated before use."
   },
   "sets": {
     "A": {
-      "set_id": "C1-SET-A",
+      "set_id": "A",
       "intended_difficulty": "introductory_C1_P_to_U",
       "public": {
+        "notation": "Bits are counted from the left: 1st, 2nd, 3rd, and so on. A parity bit is the extra bit added at the right-hand end of the data bits.",
         "mcqs": [
           {
             "id": "MCQ1",
-            "stem": "An instructor compares the five bits actually sent (11001) with the five bits received (10001), reading positions from left to right starting at 1. Which statement accurately describes the difference?",
+            "stem": "An instructor compares the five bits that were sent (11001) with the five bits that were received (10001). Which statement describes the difference?",
             "options": [
               {
                 "id": "A",
-                "text": "Position 3 changed from 0 to 1."
+                "text": "2nd bit: 0 became 1"
               },
               {
                 "id": "B",
-                "text": "No bit changed because both sequences contain five bits."
+                "text": "2nd bit: 1 became 0"
               },
               {
                 "id": "C",
-                "text": "Position 2 changed from 1 to 0."
+                "text": "3rd bit: 0 became 1"
               },
               {
                 "id": "D",
-                "text": "Position 2 changed from 0 to 1."
+                "text": "4th bit: 0 became 1"
               }
             ]
           },
           {
             "id": "MCQ2",
-            "stem": "Why does a sender append a parity bit to the original data?",
+            "stem": "The bits 011010 are sent. On the way, the 5th bit changes from 1 to 0. Which bits are received?",
             "options": [
               {
                 "id": "A",
-                "text": "It adds checking information calculated from the data using a rule that sender and receiver share."
+                "text": "011000"
               },
               {
                 "id": "B",
-                "text": "It stores an extra full copy of each original data bit."
+                "text": "011110"
               },
               {
                 "id": "C",
-                "text": "It always tells the receiver exactly which bit changed."
+                "text": "011011"
               },
               {
                 "id": "D",
-                "text": "It is chosen randomly because its value does not affect the check."
+                "text": "001010"
               }
             ]
           },
           {
             "id": "MCQ3",
-            "stem": "A sender has the payload 10100 and appends one bit on the right using odd parity. Which statement is correct?",
+            "stem": "Why does a sender add a parity bit to the data bits?",
             "options": [
               {
                 "id": "A",
-                "text": "Append 0: 101000 contains two 1s and therefore meets odd parity."
+                "text": "It is an extra bit, set from the data, for the receiver to check."
               },
               {
                 "id": "B",
-                "text": "Append 1: 101001 contains four 1s and therefore meets odd parity."
+                "text": "It tells the receiver which bit changed on the way."
               },
               {
                 "id": "C",
-                "text": "Append 0 because an appended parity bit is excluded from the parity check."
+                "text": "It is a copy of the data bits, kept by the sender as a backup."
               },
               {
                 "id": "D",
-                "text": "Append 1: 101001 contains three 1s and therefore meets odd parity."
+                "text": "It is chosen freely, because its value does not affect the check."
+              }
+            ]
+          },
+          {
+            "id": "MCQ4",
+            "stem": "A sender builds the six bits 011110 using even parity. They arrive with no bit changed, but the receiver checks them with odd parity. What happens?",
+            "options": [
+              {
+                "id": "A",
+                "text": "The check passes, because no bit changed."
+              },
+              {
+                "id": "B",
+                "text": "The check fails, and it shows which bit changed."
+              },
+              {
+                "id": "C",
+                "text": "The check fails, although no bit changed."
+              },
+              {
+                "id": "D",
+                "text": "The check passes, because 4 ones is a valid count."
+              }
+            ]
+          },
+          {
+            "id": "MCQ5",
+            "stem": "One parity bit is added to the right of the data bits 01101, using even parity. Which complete six-bit sequence is correct?",
+            "options": [
+              {
+                "id": "A",
+                "text": "111010"
+              },
+              {
+                "id": "B",
+                "text": "011010"
+              },
+              {
+                "id": "C",
+                "text": "101101"
+              },
+              {
+                "id": "D",
+                "text": "011011"
+              }
+            ]
+          },
+          {
+            "id": "MCQ6",
+            "stem": "One parity bit is added to the right of the data bits 10100, using odd parity. Which complete six-bit sequence is correct?",
+            "options": [
+              {
+                "id": "A",
+                "text": "101000"
+              },
+              {
+                "id": "B",
+                "text": "100000"
+              },
+              {
+                "id": "C",
+                "text": "101001"
+              },
+              {
+                "id": "D",
+                "text": "110100"
+              }
+            ]
+          },
+          {
+            "id": "MCQ7",
+            "stem": "A receiver applies even parity to the six received bits 110011, including the rightmost parity bit. What is the result?",
+            "options": [
+              {
+                "id": "A",
+                "text": "Passes, with 6 ones"
+              },
+              {
+                "id": "B",
+                "text": "Passes, with 4 ones"
+              },
+              {
+                "id": "C",
+                "text": "Fails, with 5 ones"
+              },
+              {
+                "id": "D",
+                "text": "Fails, because the data bits have 3 ones"
+              }
+            ]
+          },
+          {
+            "id": "MCQ8",
+            "stem": "A receiver applies even parity and the check fails. What can the receiver conclude?",
+            "options": [
+              {
+                "id": "A",
+                "text": "Only the parity bit changed, so the data bits are fine."
+              },
+              {
+                "id": "B",
+                "text": "Flipping the last received bit will repair the sequence."
+              },
+              {
+                "id": "C",
+                "text": "Nothing, because a changed bit cannot affect the rule."
+              },
+              {
+                "id": "D",
+                "text": "Some bit changed on the way, but not which one."
               }
             ]
           }
         ],
-        "subjective": {
-          "id": "SUB1",
-          "prompt": "The receiver gets the six-bit sequence 010101, including the rightmost parity bit. Using even parity, does the check pass or fail? Explain your check and what the result tells the receiver."
-        }
+        "subjectives": [
+          {
+            "id": "SUB1",
+            "blocks": [
+              {
+                "type": "text",
+                "text": "The receiver gets six bits, including the rightmost parity bit. The agreed rule is even parity."
+              },
+              {
+                "type": "sequence",
+                "label": "Received bits",
+                "bits": "010101"
+              },
+              {
+                "type": "text",
+                "text": "Does the check pass or fail?"
+              },
+              {
+                "type": "expectations",
+                "heading": "In your answer, show",
+                "items": [
+                  "How many 1s the six bits contain",
+                  "Why that gives your result",
+                  "What the receiver can conclude"
+                ]
+              }
+            ],
+            "prompt": "The receiver gets six bits, including the rightmost parity bit. The agreed rule is even parity.\n\nReceived bits: 0 1 0 1 0 1\n\nDoes the check pass or fail?\n\nIn your answer, show:\n- How many 1s the six bits contain\n- Why that gives your result\n- What the receiver can conclude"
+          },
+          {
+            "id": "SUB2",
+            "blocks": [
+              {
+                "type": "text",
+                "text": "A sender has the five data bits 11011 and adds one parity bit on the right, using odd parity."
+              },
+              {
+                "type": "text",
+                "text": "Which parity bit should the sender add?"
+              },
+              {
+                "type": "expectations",
+                "heading": "In your answer, show",
+                "items": [
+                  "How many 1s the data bits contain",
+                  "Why that parity bit is needed",
+                  "The complete six-bit sequence"
+                ]
+              }
+            ],
+            "prompt": "A sender has the five data bits 11011 and adds one parity bit on the right, using odd parity.\n\nWhich parity bit should the sender add?\n\nIn your answer, show:\n- How many 1s the data bits contain\n- Why that parity bit is needed\n- The complete six-bit sequence"
+          }
+        ]
       },
       "private": {
         "mcqs": [
@@ -192,8 +413,8 @@
               "C1.1",
               "C1.2"
             ],
-            "correct_option_id": "C",
-            "correct_answer": "Position 2 changed from 1 to 0.",
+            "correct_option_id": "B",
+            "correct_answer": "2nd bit: 1 became 0",
             "oracle": {
               "sent": "11001",
               "received": "10001",
@@ -204,38 +425,108 @@
               "instructor_comparison_only": true
             },
             "option_feedback": {
-              "A": "Position 3 remains 0.",
-              "B": "Equal sequence length does not imply equal bit values.",
-              "C": "Position 2 is 1 in sent and 0 in received.",
-              "D": "Reverses the direction of the actual position-2 flip."
+              "A": "This reverses the direction of the actual change.",
+              "B": "Correct: the 2nd bit is 1 in the sent bits and 0 in the received bits.",
+              "C": "The 3rd bit is 0 in both the sent and the received bits.",
+              "D": "The 4th bit is 0 in both. That position counts from the right, but bits are counted from the left."
             }
           },
           {
             "id": "MCQ2",
+            "role": "received_bits_from_described_change",
+            "subsection_refs": [
+              "C1.1",
+              "C1.2"
+            ],
+            "correct_option_id": "A",
+            "correct_answer": "011000",
+            "oracle": {
+              "sent": "011010",
+              "described_change_position_1_based": 5,
+              "described_change": "1_to_0",
+              "correct_received": "011000",
+              "distractor_logic": "neighbouring positions and the mirrored position counted from the right"
+            },
+            "option_feedback": {
+              "A": "Correct: only the 5th bit differs from the sent bits.",
+              "B": "This changes the 4th bit, not the 5th bit.",
+              "C": "This changes the 6th bit, not the 5th bit.",
+              "D": "This changes the 2nd bit. It counts the position from the right instead of the left."
+            }
+          },
+          {
+            "id": "MCQ3",
             "role": "checking_information_purpose",
             "subsection_refs": [
               "C1.3"
             ],
             "correct_option_id": "A",
-            "correct_answer": "It adds checking information calculated from the data using a rule that sender and receiver share.",
+            "correct_answer": "It is an extra bit, set from the data, for the receiver to check.",
             "oracle": {
-              "principle": "Parity bit is added redundancy fixed by original data and an agreed parity convention."
+              "principle": "Parity bit is added redundancy fixed by the data and an agreed convention."
             },
             "option_feedback": {
-              "A": "Correct redundancy and agreement mechanism.",
-              "B": "One appended bit is not a full copy of the payload.",
-              "C": "Single parity failure does not identify a changed position.",
-              "D": "An arbitrary bit would not reliably satisfy the agreed parity rule."
+              "A": "Correct: the parity bit is extra information fixed by the data and the agreed rule.",
+              "B": "A parity check does not show which bit changed.",
+              "C": "One extra bit cannot hold a copy of all the data bits.",
+              "D": "The parity bit is fixed by the data and the rule; it is not chosen freely."
             }
           },
           {
-            "id": "MCQ3",
-            "role": "sender_parity_application",
+            "id": "MCQ4",
+            "role": "shared_parity_convention_consequence",
+            "subsection_refs": [
+              "C1.3"
+            ],
+            "correct_option_id": "C",
+            "correct_answer": "The check fails, although no bit changed.",
+            "oracle": {
+              "bits": "011110",
+              "sender_convention": "even",
+              "receiver_convention": "odd",
+              "ones": 4,
+              "bits_changed": false,
+              "receiver_check_result": "FAIL",
+              "principle": "Sender and receiver must share one even/odd rule."
+            },
+            "option_feedback": {
+              "A": "Unchanged bits still fail if the receiver uses a different rule.",
+              "B": "A parity check does not show which bit changed, and here none did.",
+              "C": "Correct: the receiver's rule differs from the sender's rule, so the check fails.",
+              "D": "4 ones fits the sender's even rule, not the receiver's odd rule."
+            }
+          },
+          {
+            "id": "MCQ5",
+            "role": "sender_parity_application_even",
             "subsection_refs": [
               "C1.4"
             ],
             "correct_option_id": "D",
-            "correct_answer": "Append 1: 101001 contains three 1s and therefore meets odd parity.",
+            "correct_answer": "011011",
+            "oracle": {
+              "payload": "01101",
+              "convention": "even",
+              "payload_ones": 3,
+              "correct_check_bit": "1",
+              "complete_frame": "011011",
+              "complete_ones": 4
+            },
+            "option_feedback": {
+              "A": "It meets the even rule, but one data bit was changed to get there; the data must stay as given.",
+              "B": "This sequence has 3 ones, which is odd, so it does not meet the even rule.",
+              "C": "It meets the rule, but the parity bit must be added on the right, as the question states.",
+              "D": "Correct: the data is unchanged and the six-bit sequence has 4 ones, which is even."
+            }
+          },
+          {
+            "id": "MCQ6",
+            "role": "sender_parity_application_odd",
+            "subsection_refs": [
+              "C1.4"
+            ],
+            "correct_option_id": "C",
+            "correct_answer": "101001",
             "oracle": {
               "payload": "10100",
               "convention": "odd",
@@ -245,151 +536,409 @@
               "complete_ones": 3
             },
             "option_feedback": {
-              "A": "Two ones is even, not odd.",
-              "B": "101001 has three ones, not four.",
-              "C": "The appended check bit is included in the complete parity check.",
-              "D": "Correct: adding 1 makes the full sequence have three ones."
+              "A": "This sequence has 2 ones, which is even, so it does not meet the odd rule.",
+              "B": "It meets the odd rule, but one data bit was changed to get there; the data must stay as given.",
+              "C": "Correct: the data is unchanged and the six-bit sequence has 3 ones, which is odd.",
+              "D": "It meets the rule, but the parity bit must be added on the right, as the question states."
+            }
+          },
+          {
+            "id": "MCQ7",
+            "role": "receiver_parity_application",
+            "subsection_refs": [
+              "C1.4"
+            ],
+            "correct_option_id": "B",
+            "correct_answer": "Passes, with 4 ones",
+            "oracle": {
+              "complete_received_frame": "110011",
+              "convention": "even",
+              "received_frame_ones": 4,
+              "first_five_ones": 3,
+              "receiver_check_result": "PASS"
+            },
+            "option_feedback": {
+              "A": "Recount: there are 4 ones, not 6.",
+              "B": "Correct: all six bits, parity bit included, have 4 ones, which is even.",
+              "C": "Recount: there are 4 ones.",
+              "D": "The parity bit is part of the six bits and must be counted."
+            }
+          },
+          {
+            "id": "MCQ8",
+            "role": "receiver_fail_interpretation",
+            "subsection_refs": [
+              "C1.4"
+            ],
+            "correct_option_id": "D",
+            "correct_answer": "Some bit changed on the way, but not which one.",
+            "oracle": {
+              "principle": "FAIL detects a violation of the agreed parity rule; it does not reveal which bit changed or repair it."
+            },
+            "option_feedback": {
+              "A": "A failed check does not show which bit changed.",
+              "B": "A failed check gives no basis for choosing a bit to flip.",
+              "C": "A changed bit can break the rule; that is what the check detects.",
+              "D": "Correct: a failed check detects a broken rule, not the location."
             }
           }
         ],
-        "subjective_resolved": {
-          "contract": {
-            "id": "C1-SET-A-SUB1",
-            "type": "SUBJECTIVE",
-            "transition_id": "C1",
-            "assessment_mode": "fixed_c1_receiver_only",
-            "shared_role": "receiver_parity_verification",
-            "mapped_locked_subsections": [
-              "C1.4"
-            ],
-            "solo_target": "P_to_U",
-            "target_structural_evidence": "Basic, usable receiver parity checking is sufficient for minimum U evidence; sender reconstruction is not required.",
-            "score_anchor": {
-              "0": "No usable correct parity-checking evidence, or a central contradiction that undermines the attempted check.",
-              "1": "At least one meaningful correct receiver-check aspect with a recognizable rule-based reason (for example, correctly counting the ones or applying the specified parity convention), but an incomplete or incorrectly concluded check.",
-              "2": "Correctly evaluates the complete six-bit received sequence including the check bit, gives the correct pass/fail result with a clear parity-based reason, and interprets what the receiver can conclude without an unsupported guarantee."
+        "subjectives_resolved": [
+          {
+            "contract": {
+              "id": "C1-SET-A-SUB1",
+              "type": "SUBJECTIVE",
+              "transition_id": "C1",
+              "assessment_mode": "fixed_c1_receiver_only",
+              "shared_role": "receiver_parity_verification",
+              "mapped_locked_subsections": [
+                "C1.4"
+              ],
+              "solo_target": "P_to_U",
+              "target_structural_evidence": "Basic, usable receiver parity checking is sufficient for minimum U evidence; sender reconstruction is not required.",
+              "score_anchor": {
+                "0": "No usable correct parity-checking evidence, or a central contradiction that undermines the attempted check.",
+                "1": "At least one meaningful correct receiver-check aspect with a recognizable rule-based reason (for example, correctly counting the ones or applying the specified parity convention), but an incomplete or incorrectly concluded check.",
+                "2": "Correctly evaluates the complete six-bit received sequence including the check bit, gives the correct pass/fail result with a clear parity-based reason, and interprets what the receiver can conclude without an unsupported guarantee."
+              },
+              "evidence_elements": {
+                "complete_group": "Count all six received bits in 010101, including the rightmost parity bit.",
+                "ones_count": "The complete received sequence has 3 ones.",
+                "criterion": "An even number of ones is required.",
+                "result": "The even-parity check fails.",
+                "interpretation": "FAIL detects a violation of the agreed parity rule; it does not reveal which bit changed or repair it."
+              },
+              "legitimate_alternative_explanations": [
+                "Accept correct odd/even reasoning without the numeric count when the logic is explicit.",
+                "Accept plain-language terms such as matches, satisfies, broken, violates, consistent, detected error.",
+                "Do not require a sender payload, sender-side derivation, original transmission, or a particular example sentence."
+              ],
+              "material_invalidators": [
+                "Excluding the received parity bit from the complete check.",
+                "Reversing the agreed even/odd convention as a matter of principle.",
+                "Claiming a passing check guarantees no error or that a failed check identifies/corrects the changed bit."
+              ],
+              "full_credit_blockers": [
+                "A wrong final result despite otherwise correct numerical work.",
+                "A correct PASS/FAIL guess with no recognizable parity-rule explanation.",
+                "A material false conclusion about detection, guarantee, localization, or correction."
+              ],
+              "contradiction_handling": "Score demonstrated usable reasoning, not isolated labels. An essential contradiction that negates the central mechanism scores 0; a minor unrelated overclaim blocks 2. Borderline internally inconsistent answers may require review.",
+              "judge_instruction": "For this FIXED C1 receiver-only item, the item-specific 0/1/2 anchors override any generic C1 requirement to explain sender AND receiver. Judge only the frozen prompt, verified receiver case and raw response. Do not require exact wording; do not infer tutoring history or MCQ answers.",
+              "calibration_status": "no_human_validated_examples; no calibration responses provided to runtime judge"
             },
-            "evidence_elements": {
-              "complete_group": "Count all six received bits in 010101, including the rightmost checking bit.",
-              "ones_count": "The complete received sequence has 3 ones.",
-              "criterion": "An even number of ones is required.",
-              "result": "The even-parity check fails.",
-              "interpretation": "FAIL detects a violation of the agreed parity rule; it does not reveal which bit changed or repair it."
-            },
-            "legitimate_alternative_explanations": [
-              "Accept correct odd/even reasoning without the numeric count when the logic is explicit.",
-              "Accept plain-language terms such as matches, satisfies, broken, violates, consistent, detected error.",
-              "Do not require a sender payload, sender-side derivation, original transmission, or a particular example sentence."
-            ],
-            "material_invalidators": [
-              "Excluding the received parity bit from the complete check.",
-              "Reversing the agreed even/odd convention as a matter of principle.",
-              "Claiming a passing check guarantees no error or that a failed check identifies/corrects the changed bit."
-            ],
-            "full_credit_blockers": [
-              "A wrong final result despite otherwise correct numerical work.",
-              "A correct PASS/FAIL guess with no recognizable parity-rule explanation.",
-              "A material false conclusion about detection, guarantee, localization, or correction."
-            ],
-            "contradiction_handling": "Score demonstrated usable reasoning, not isolated labels. An essential contradiction that negates the central mechanism scores 0; a minor unrelated overclaim blocks 2. Borderline internally inconsistent answers may require review.",
-            "judge_instruction": "For this FIXED C1 receiver-only item, the item-specific 0/1/2 anchors override any generic C1 requirement to explain sender AND receiver. Judge only the frozen prompt, verified receiver case and raw response. Do not require exact wording; do not infer tutoring history or MCQ answers.",
-            "calibration_status": "no_human_validated_examples; no calibration responses provided to runtime judge"
+            "case": {
+              "scenario_kind": "receiver_only_single_parity",
+              "convention": "even",
+              "complete_received_frame": "010101",
+              "received_frame_ones": 3,
+              "parity_bit_position_1_based": 6,
+              "receiver_check_result": "FAIL",
+              "receiver_has_pristine_original": false,
+              "evidence_interpretation": "FAIL detects a violation of the agreed parity rule; it does not reveal which bit changed or repair it."
+            }
           },
-          "case": {
-            "scenario_kind": "receiver_only_single_parity",
-            "convention": "even",
-            "complete_received_frame": "010101",
-            "received_frame_ones": 3,
-            "parity_bit_position_1_based": 6,
-            "receiver_check_result": "FAIL",
-            "receiver_has_pristine_original": false,
-            "evidence_interpretation": "FAIL detects a violation of the agreed parity rule; it does not reveal which bit changed or repair it."
+          {
+            "contract": {
+              "id": "C1-SET-A-SUB2",
+              "type": "SUBJECTIVE",
+              "transition_id": "C1",
+              "assessment_mode": "fixed_c1_sender_construction",
+              "shared_role": "sender_parity_construction",
+              "mapped_locked_subsections": [
+                "C1.4"
+              ],
+              "solo_target": "P_to_U",
+              "target_structural_evidence": "Basic, usable sender-side parity construction is sufficient for minimum U evidence; receiver checking is not required in this item.",
+              "score_anchor": {
+                "0": "No usable correct parity-construction evidence, or a central contradiction (for example, the appended bit is chosen without any reference to the count of ones, or the rule is reversed as a matter of principle).",
+                "1": "At least one meaningful correct aspect with a recognizable rule-based reason (for example, correctly counting the ones in the data bits, or choosing the correct parity bit), but the construction is incomplete, unexplained, or the written frame is wrong.",
+                "2": "Counts the ones in the data bits correctly, chooses the correct parity bit with a parity-based reason, and writes the complete six-bit frame correctly (data unchanged, parity bit on the right)."
+              },
+              "evidence_elements": {
+                "payload": "11011",
+                "convention": "odd",
+                "payload_ones": "The data bits contain 4 ones.",
+                "parity_bit": "Append 1 so the complete frame has an odd number of ones.",
+                "complete_frame": "110111",
+                "complete_frame_ones": 5
+              },
+              "legitimate_alternative_explanations": [
+                "Accept equivalent reasoning, for example that the data has an odd count so the appended bit must make the total even, without the numeric count if the logic is explicit.",
+                "Accept plain-language terms such as makes it even/odd, balances, satisfies the rule.",
+                "Do not require a receiver-side check."
+              ],
+              "material_invalidators": [
+                "Excluding the appended bit from the final count.",
+                "Changing data bits in order to meet the rule.",
+                "Reversing the agreed even/odd convention as a matter of principle.",
+                "Claiming the parity bit locates or corrects errors."
+              ],
+              "full_credit_blockers": [
+                "A wrong parity bit or a written frame inconsistent with the stated parity bit.",
+                "A correct parity bit with no recognizable parity-rule reason.",
+                "A frame that alters the data bits or puts the parity bit anywhere except the right."
+              ],
+              "contradiction_handling": "Score demonstrated usable reasoning, not isolated labels. An essential contradiction that negates the central mechanism scores 0; a minor unrelated overclaim blocks 2.",
+              "judge_instruction": "For this FIXED C1 sender-construction item, the item-specific 0/1/2 anchors override any generic C1 requirement to explain sender AND receiver. Judge only the frozen prompt, verified sender case and raw response. Do not require exact wording; do not infer tutoring history or MCQ answers.",
+              "calibration_status": "no_human_validated_examples; no calibration responses provided to runtime judge"
+            },
+            "case": {
+              "scenario_kind": "sender_parity_construction",
+              "payload": "11011",
+              "convention": "odd",
+              "payload_ones": 4,
+              "correct_parity_bit": "1",
+              "complete_frame": "110111",
+              "complete_frame_ones": 5,
+              "parity_bit_position_1_based": 6
+            }
           }
-        }
+        ]
       },
       "scientific_review": {
         "scope": "C1_only",
-        "status": "programmatically_verifiable_needs_independent_human_review",
-        "no_instructional_frozen_bit_strings": true,
-        "notes": "Receiver-only verification on an unfamiliar complete six-bit frame; no pristine original supplied."
+        "status": "programmatically_verified_needs_independent_human_review",
+        "teaching_overlap_check": "NOT_RUN: teaching contracts and ground-truth course content were not available to the builder",
+        "notes": "V3.1 content revision. Keys, flip positions, parity counts and check results were recomputed from the public text by verify_v31.py. MCQ2 and MCQ4 are redesigned slots and, like the other slots, are not yet confirmed against the teaching contracts."
       }
     },
     "B": {
-      "set_id": "C1-SET-B",
+      "set_id": "B",
       "intended_difficulty": "introductory_C1_P_to_U",
       "public": {
+        "notation": "Bits are counted from the left: 1st, 2nd, 3rd, and so on. A parity bit is the extra bit added at the right-hand end of the data bits.",
         "mcqs": [
           {
             "id": "MCQ1",
-            "stem": "An instructor compares the five bits sent (00110) with the five bits received (00111), numbering positions from the left starting at 1. What happened?",
+            "stem": "An instructor compares the five bits that were sent (00110) with the five bits that were received (00111). Which statement describes the difference?",
             "options": [
               {
                 "id": "A",
-                "text": "Position 4 changed from 1 to 0."
+                "text": "5th bit: 1 became 0"
               },
               {
                 "id": "B",
-                "text": "Position 5 changed from 0 to 1."
+                "text": "4th bit: 1 became 0"
               },
               {
                 "id": "C",
-                "text": "No transmission bit changed."
+                "text": "1st bit: 0 became 1"
               },
               {
                 "id": "D",
-                "text": "Position 5 changed from 1 to 0."
+                "text": "5th bit: 0 became 1"
               }
             ]
           },
           {
             "id": "MCQ2",
-            "stem": "What must be true for a parity bit to serve as meaningful checking information at the receiver?",
+            "stem": "The bits 100111 are sent. On the way, the 2nd bit changes from 0 to 1. Which bits are received?",
             "options": [
               {
                 "id": "A",
-                "text": "The sender may choose 0 or 1 arbitrarily after sending the data."
+                "text": "000111"
               },
               {
                 "id": "B",
-                "text": "The receiver must possess a pristine copy of the original data."
+                "text": "101111"
               },
               {
                 "id": "C",
-                "text": "The appended parity bit must always be 1."
+                "text": "110111"
               },
               {
                 "id": "D",
-                "text": "The sender determines the extra bit from the data using a parity convention also known to the receiver."
+                "text": "100101"
               }
             ]
           },
           {
             "id": "MCQ3",
-            "stem": "A sender has the payload 11010 and appends one bit on the right using even parity. Which statement is correct?",
+            "stem": "The last bit of a received sequence is a parity bit. What is it for?",
             "options": [
               {
                 "id": "A",
-                "text": "Append 1: 110101 contains four 1s and meets even parity."
+                "text": "It points to the position where a bit was changed."
               },
               {
                 "id": "B",
-                "text": "Append 0: 110100 contains four 1s and meets even parity."
+                "text": "It holds the most important data bit, so it comes last."
               },
               {
                 "id": "C",
-                "text": "Append 1, but check only the original five data bits to decide whether the full sequence is even."
+                "text": "It lengthens the sequence, which makes errors less likely."
               },
               {
                 "id": "D",
-                "text": "Append 0 because an even-parity full sequence must have an odd number of 1s."
+                "text": "It lets the receiver test the bits against the sender's rule."
+              }
+            ]
+          },
+          {
+            "id": "MCQ4",
+            "stem": "A sender builds the six bits 101100 using odd parity. They arrive with no bit changed, but the receiver checks them with even parity. What happens?",
+            "options": [
+              {
+                "id": "A",
+                "text": "The check fails, although no bit changed."
+              },
+              {
+                "id": "B",
+                "text": "The check passes, because no bit changed."
+              },
+              {
+                "id": "C",
+                "text": "The check fails, and it shows which bit changed."
+              },
+              {
+                "id": "D",
+                "text": "The check passes, because 3 ones is a valid count."
+              }
+            ]
+          },
+          {
+            "id": "MCQ5",
+            "stem": "One parity bit is added to the right of the data bits 11010, using even parity. Which complete six-bit sequence is correct?",
+            "options": [
+              {
+                "id": "A",
+                "text": "110101"
+              },
+              {
+                "id": "B",
+                "text": "100100"
+              },
+              {
+                "id": "C",
+                "text": "110100"
+              },
+              {
+                "id": "D",
+                "text": "111010"
+              }
+            ]
+          },
+          {
+            "id": "MCQ6",
+            "stem": "One parity bit is added to the right of the data bits 10001, using odd parity. Which complete six-bit sequence is correct?",
+            "options": [
+              {
+                "id": "A",
+                "text": "110001"
+              },
+              {
+                "id": "B",
+                "text": "100011"
+              },
+              {
+                "id": "C",
+                "text": "100110"
+              },
+              {
+                "id": "D",
+                "text": "100010"
+              }
+            ]
+          },
+          {
+            "id": "MCQ7",
+            "stem": "A receiver applies odd parity to the six received bits 010011, including the rightmost parity bit. What is the result?",
+            "options": [
+              {
+                "id": "A",
+                "text": "Passes, with 5 ones"
+              },
+              {
+                "id": "B",
+                "text": "Fails, with 4 ones"
+              },
+              {
+                "id": "C",
+                "text": "Passes, with 3 ones"
+              },
+              {
+                "id": "D",
+                "text": "Fails, because the data bits have 2 ones"
+              }
+            ]
+          },
+          {
+            "id": "MCQ8",
+            "stem": "With odd parity agreed, a received sequence fails the check. Which statement is justified?",
+            "options": [
+              {
+                "id": "A",
+                "text": "The sender used the wrong rule, so nothing changed."
+              },
+              {
+                "id": "B",
+                "text": "The bits break the agreed rule, so something changed."
+              },
+              {
+                "id": "C",
+                "text": "The bit next to the parity bit is the one that changed."
+              },
+              {
+                "id": "D",
+                "text": "Flipping the first bit will restore the sent bits."
               }
             ]
           }
         ],
-        "subjective": {
-          "id": "SUB1",
-          "prompt": "The receiver gets the six-bit sequence 101010, including the rightmost parity bit. Using odd parity, does the check pass or fail? Explain your check and what the result tells the receiver."
-        }
+        "subjectives": [
+          {
+            "id": "SUB1",
+            "blocks": [
+              {
+                "type": "text",
+                "text": "The receiver gets six bits, including the rightmost parity bit. The agreed rule is odd parity."
+              },
+              {
+                "type": "sequence",
+                "label": "Received bits",
+                "bits": "101011"
+              },
+              {
+                "type": "text",
+                "text": "Does the check pass or fail?"
+              },
+              {
+                "type": "expectations",
+                "heading": "In your answer, show",
+                "items": [
+                  "How many 1s the six bits contain",
+                  "Why that gives your result",
+                  "What the receiver can conclude"
+                ]
+              }
+            ],
+            "prompt": "The receiver gets six bits, including the rightmost parity bit. The agreed rule is odd parity.\n\nReceived bits: 1 0 1 0 1 1\n\nDoes the check pass or fail?\n\nIn your answer, show:\n- How many 1s the six bits contain\n- Why that gives your result\n- What the receiver can conclude"
+          },
+          {
+            "id": "SUB2",
+            "blocks": [
+              {
+                "type": "text",
+                "text": "A sender has the five data bits 00110 and adds one parity bit on the right, using even parity."
+              },
+              {
+                "type": "text",
+                "text": "Which parity bit should the sender add?"
+              },
+              {
+                "type": "expectations",
+                "heading": "In your answer, show",
+                "items": [
+                  "How many 1s the data bits contain",
+                  "Why that parity bit is needed",
+                  "The complete six-bit sequence"
+                ]
+              }
+            ],
+            "prompt": "A sender has the five data bits 00110 and adds one parity bit on the right, using even parity.\n\nWhich parity bit should the sender add?\n\nIn your answer, show:\n- How many 1s the data bits contain\n- Why that parity bit is needed\n- The complete six-bit sequence"
+          }
+        ]
       },
       "private": {
         "mcqs": [
@@ -400,8 +949,8 @@
               "C1.1",
               "C1.2"
             ],
-            "correct_option_id": "B",
-            "correct_answer": "Position 5 changed from 0 to 1.",
+            "correct_option_id": "D",
+            "correct_answer": "5th bit: 0 became 1",
             "oracle": {
               "sent": "00110",
               "received": "00111",
@@ -412,38 +961,85 @@
               "instructor_comparison_only": true
             },
             "option_feedback": {
-              "A": "Position 4 remains 1.",
-              "B": "Position 5 was 0 in sent bits and is 1 in received bits.",
-              "C": "The last bit differs.",
-              "D": "Reverses the flip direction."
+              "A": "This reverses the direction of the actual change.",
+              "B": "The 4th bit is 1 in both the sent and the received bits.",
+              "C": "The 1st bit is 0 in both. That position counts from the right, but bits are counted from the left.",
+              "D": "Correct: the 5th bit is 0 in the sent bits and 1 in the received bits."
             }
           },
           {
             "id": "MCQ2",
+            "role": "received_bits_from_described_change",
+            "subsection_refs": [
+              "C1.1",
+              "C1.2"
+            ],
+            "correct_option_id": "C",
+            "correct_answer": "110111",
+            "oracle": {
+              "sent": "100111",
+              "described_change_position_1_based": 2,
+              "described_change": "0_to_1",
+              "correct_received": "110111",
+              "distractor_logic": "neighbouring positions and the mirrored position counted from the right"
+            },
+            "option_feedback": {
+              "A": "This changes the 1st bit, not the 2nd bit.",
+              "B": "This changes the 3rd bit, not the 2nd bit.",
+              "C": "Correct: only the 2nd bit differs from the sent bits.",
+              "D": "This changes the 5th bit. It counts the position from the right instead of the left."
+            }
+          },
+          {
+            "id": "MCQ3",
             "role": "checking_information_purpose",
             "subsection_refs": [
               "C1.3"
             ],
             "correct_option_id": "D",
-            "correct_answer": "The sender determines the extra bit from the data using a parity convention also known to the receiver.",
+            "correct_answer": "It lets the receiver test the bits against the sender's rule.",
             "oracle": {
-              "principle": "Checking information is derived under a shared rule; received message itself is checked."
+              "principle": "Parity bit is added redundancy fixed by the data and an agreed convention."
             },
             "option_feedback": {
-              "A": "An arbitrary bit may violate the intended parity convention.",
-              "B": "Receiver does not ordinarily require an uncorrupted original copy.",
-              "C": "The correct check bit depends on payload and convention.",
-              "D": "Correct role of deterministic agreed checking information."
+              "A": "A parity check does not show where a bit changed.",
+              "B": "A parity bit is worked out from the data; it does not carry data.",
+              "C": "Extra length does not stop errors; the bit exists to be checked.",
+              "D": "Correct: the receiver applies the shared rule to the whole sequence."
             }
           },
           {
-            "id": "MCQ3",
-            "role": "sender_parity_application",
+            "id": "MCQ4",
+            "role": "shared_parity_convention_consequence",
+            "subsection_refs": [
+              "C1.3"
+            ],
+            "correct_option_id": "A",
+            "correct_answer": "The check fails, although no bit changed.",
+            "oracle": {
+              "bits": "101100",
+              "sender_convention": "odd",
+              "receiver_convention": "even",
+              "ones": 3,
+              "bits_changed": false,
+              "receiver_check_result": "FAIL",
+              "principle": "Sender and receiver must share one even/odd rule."
+            },
+            "option_feedback": {
+              "A": "Correct: the receiver's rule differs from the sender's rule, so the check fails.",
+              "B": "Unchanged bits still fail if the receiver uses a different rule.",
+              "C": "A parity check does not show which bit changed, and here none did.",
+              "D": "3 ones fits the sender's odd rule, not the receiver's even rule."
+            }
+          },
+          {
+            "id": "MCQ5",
+            "role": "sender_parity_application_even",
             "subsection_refs": [
               "C1.4"
             ],
             "correct_option_id": "A",
-            "correct_answer": "Append 1: 110101 contains four 1s and meets even parity.",
+            "correct_answer": "110101",
             "oracle": {
               "payload": "11010",
               "convention": "even",
@@ -453,151 +1049,432 @@
               "complete_ones": 4
             },
             "option_feedback": {
-              "A": "Correct: four ones in the complete frame.",
-              "B": "110100 has three ones, not four; it fails even parity.",
-              "C": "The appended bit must be included in the full-frame parity check.",
-              "D": "Even parity requires an even number of ones."
+              "A": "Correct: the data is unchanged and the six-bit sequence has 4 ones, which is even.",
+              "B": "It meets the even rule, but one data bit was changed to get there; the data must stay as given.",
+              "C": "This sequence has 3 ones, which is odd, so it does not meet the even rule.",
+              "D": "It meets the rule, but the parity bit must be added on the right, as the question states."
+            }
+          },
+          {
+            "id": "MCQ6",
+            "role": "sender_parity_application_odd",
+            "subsection_refs": [
+              "C1.4"
+            ],
+            "correct_option_id": "B",
+            "correct_answer": "100011",
+            "oracle": {
+              "payload": "10001",
+              "convention": "odd",
+              "payload_ones": 2,
+              "correct_check_bit": "1",
+              "complete_frame": "100011",
+              "complete_ones": 3
+            },
+            "option_feedback": {
+              "A": "It meets the rule, but the parity bit must be added on the right, as the question states.",
+              "B": "Correct: the data is unchanged and the six-bit sequence has 3 ones, which is odd.",
+              "C": "It meets the odd rule, but one data bit was changed to get there; the data must stay as given.",
+              "D": "This sequence has 2 ones, which is even, so it does not meet the odd rule."
+            }
+          },
+          {
+            "id": "MCQ7",
+            "role": "receiver_parity_application",
+            "subsection_refs": [
+              "C1.4"
+            ],
+            "correct_option_id": "C",
+            "correct_answer": "Passes, with 3 ones",
+            "oracle": {
+              "complete_received_frame": "010011",
+              "convention": "odd",
+              "received_frame_ones": 3,
+              "first_five_ones": 2,
+              "receiver_check_result": "PASS"
+            },
+            "option_feedback": {
+              "A": "Recount: there are 3 ones, not 5.",
+              "B": "Recount: there are 3 ones.",
+              "C": "Correct: all six bits, parity bit included, have 3 ones, which is odd.",
+              "D": "The parity bit is part of the six bits and must be counted."
+            }
+          },
+          {
+            "id": "MCQ8",
+            "role": "receiver_fail_interpretation",
+            "subsection_refs": [
+              "C1.4"
+            ],
+            "correct_option_id": "B",
+            "correct_answer": "The bits break the agreed rule, so something changed.",
+            "oracle": {
+              "principle": "FAIL detects a violation of the agreed parity rule; it does not reveal which bit changed or repair it."
+            },
+            "option_feedback": {
+              "A": "A failed check shows a broken rule, not a mix-up of rules.",
+              "B": "Correct: a failed check detects a change.",
+              "C": "The check does not locate the changed bit.",
+              "D": "Nothing in a failed check points to the first bit."
             }
           }
         ],
-        "subjective_resolved": {
-          "contract": {
-            "id": "C1-SET-B-SUB1",
-            "type": "SUBJECTIVE",
-            "transition_id": "C1",
-            "assessment_mode": "fixed_c1_receiver_only",
-            "shared_role": "receiver_parity_verification",
-            "mapped_locked_subsections": [
-              "C1.4"
-            ],
-            "solo_target": "P_to_U",
-            "target_structural_evidence": "Basic, usable receiver parity checking is sufficient for minimum U evidence; sender reconstruction is not required.",
-            "score_anchor": {
-              "0": "No usable correct parity-checking evidence, or a central contradiction that undermines the attempted check.",
-              "1": "At least one meaningful correct receiver-check aspect with a recognizable rule-based reason (for example, correctly counting the ones or applying the specified parity convention), but an incomplete or incorrectly concluded check.",
-              "2": "Correctly evaluates the complete six-bit received sequence including the check bit, gives the correct pass/fail result with a clear parity-based reason, and interprets what the receiver can conclude without an unsupported guarantee."
+        "subjectives_resolved": [
+          {
+            "contract": {
+              "id": "C1-SET-B-SUB1",
+              "type": "SUBJECTIVE",
+              "transition_id": "C1",
+              "assessment_mode": "fixed_c1_receiver_only",
+              "shared_role": "receiver_parity_verification",
+              "mapped_locked_subsections": [
+                "C1.4"
+              ],
+              "solo_target": "P_to_U",
+              "target_structural_evidence": "Basic, usable receiver parity checking is sufficient for minimum U evidence; sender reconstruction is not required.",
+              "score_anchor": {
+                "0": "No usable correct parity-checking evidence, or a central contradiction that undermines the attempted check.",
+                "1": "At least one meaningful correct receiver-check aspect with a recognizable rule-based reason (for example, correctly counting the ones or applying the specified parity convention), but an incomplete or incorrectly concluded check.",
+                "2": "Correctly evaluates the complete six-bit received sequence including the check bit, gives the correct pass/fail result with a clear parity-based reason, and interprets what the receiver can conclude without an unsupported guarantee."
+              },
+              "evidence_elements": {
+                "complete_group": "Count all six received bits in 101011, including the rightmost parity bit.",
+                "ones_count": "The complete received sequence has 4 ones.",
+                "criterion": "An odd number of ones is required.",
+                "result": "The odd-parity check fails.",
+                "interpretation": "FAIL detects a violation of the agreed parity rule; it does not reveal which bit changed or repair it."
+              },
+              "legitimate_alternative_explanations": [
+                "Accept correct odd/even reasoning without the numeric count when the logic is explicit.",
+                "Accept plain-language terms such as matches, satisfies, broken, violates, consistent, detected error.",
+                "Do not require a sender payload, sender-side derivation, original transmission, or a particular example sentence."
+              ],
+              "material_invalidators": [
+                "Excluding the received parity bit from the complete check.",
+                "Reversing the agreed even/odd convention as a matter of principle.",
+                "Claiming a passing check guarantees no error or that a failed check identifies/corrects the changed bit."
+              ],
+              "full_credit_blockers": [
+                "A wrong final result despite otherwise correct numerical work.",
+                "A correct PASS/FAIL guess with no recognizable parity-rule explanation.",
+                "A material false conclusion about detection, guarantee, localization, or correction."
+              ],
+              "contradiction_handling": "Score demonstrated usable reasoning, not isolated labels. An essential contradiction that negates the central mechanism scores 0; a minor unrelated overclaim blocks 2. Borderline internally inconsistent answers may require review.",
+              "judge_instruction": "For this FIXED C1 receiver-only item, the item-specific 0/1/2 anchors override any generic C1 requirement to explain sender AND receiver. Judge only the frozen prompt, verified receiver case and raw response. Do not require exact wording; do not infer tutoring history or MCQ answers.",
+              "calibration_status": "no_human_validated_examples; no calibration responses provided to runtime judge"
             },
-            "evidence_elements": {
-              "complete_group": "Count all six received bits in 101010, including the rightmost checking bit.",
-              "ones_count": "The complete received sequence has 3 ones.",
-              "criterion": "An odd number of ones is required.",
-              "result": "The odd-parity check passes.",
-              "interpretation": "PASS means the received frame satisfies the agreed parity rule; this does NOT prove no transmission error occurred."
-            },
-            "legitimate_alternative_explanations": [
-              "Accept correct odd/even reasoning without the numeric count when the logic is explicit.",
-              "Accept plain-language terms such as matches, satisfies, broken, violates, consistent, detected error.",
-              "Do not require a sender payload, sender-side derivation, original transmission, or a particular example sentence."
-            ],
-            "material_invalidators": [
-              "Excluding the received parity bit from the complete check.",
-              "Reversing the agreed even/odd convention as a matter of principle.",
-              "Claiming a passing check guarantees no error or that a failed check identifies/corrects the changed bit."
-            ],
-            "full_credit_blockers": [
-              "A wrong final result despite otherwise correct numerical work.",
-              "A correct PASS/FAIL guess with no recognizable parity-rule explanation.",
-              "A material false conclusion about detection, guarantee, localization, or correction."
-            ],
-            "contradiction_handling": "Score demonstrated usable reasoning, not isolated labels. An essential contradiction that negates the central mechanism scores 0; a minor unrelated overclaim blocks 2. Borderline internally inconsistent answers may require review.",
-            "judge_instruction": "For this FIXED C1 receiver-only item, the item-specific 0/1/2 anchors override any generic C1 requirement to explain sender AND receiver. Judge only the frozen prompt, verified receiver case and raw response. Do not require exact wording; do not infer tutoring history or MCQ answers.",
-            "calibration_status": "no_human_validated_examples; no calibration responses provided to runtime judge"
+            "case": {
+              "scenario_kind": "receiver_only_single_parity",
+              "convention": "odd",
+              "complete_received_frame": "101011",
+              "received_frame_ones": 4,
+              "parity_bit_position_1_based": 6,
+              "receiver_check_result": "FAIL",
+              "receiver_has_pristine_original": false,
+              "evidence_interpretation": "FAIL detects a violation of the agreed parity rule; it does not reveal which bit changed or repair it."
+            }
           },
-          "case": {
-            "scenario_kind": "receiver_only_single_parity",
-            "convention": "odd",
-            "complete_received_frame": "101010",
-            "received_frame_ones": 3,
-            "parity_bit_position_1_based": 6,
-            "receiver_check_result": "PASS",
-            "receiver_has_pristine_original": false,
-            "evidence_interpretation": "PASS means the received frame satisfies the agreed parity rule; this does NOT prove no transmission error occurred."
+          {
+            "contract": {
+              "id": "C1-SET-B-SUB2",
+              "type": "SUBJECTIVE",
+              "transition_id": "C1",
+              "assessment_mode": "fixed_c1_sender_construction",
+              "shared_role": "sender_parity_construction",
+              "mapped_locked_subsections": [
+                "C1.4"
+              ],
+              "solo_target": "P_to_U",
+              "target_structural_evidence": "Basic, usable sender-side parity construction is sufficient for minimum U evidence; receiver checking is not required in this item.",
+              "score_anchor": {
+                "0": "No usable correct parity-construction evidence, or a central contradiction (for example, the appended bit is chosen without any reference to the count of ones, or the rule is reversed as a matter of principle).",
+                "1": "At least one meaningful correct aspect with a recognizable rule-based reason (for example, correctly counting the ones in the data bits, or choosing the correct parity bit), but the construction is incomplete, unexplained, or the written frame is wrong.",
+                "2": "Counts the ones in the data bits correctly, chooses the correct parity bit with a parity-based reason, and writes the complete six-bit frame correctly (data unchanged, parity bit on the right)."
+              },
+              "evidence_elements": {
+                "payload": "00110",
+                "convention": "even",
+                "payload_ones": "The data bits contain 2 ones.",
+                "parity_bit": "Append 0 so the complete frame has an even number of ones.",
+                "complete_frame": "001100",
+                "complete_frame_ones": 2
+              },
+              "legitimate_alternative_explanations": [
+                "Accept equivalent reasoning, for example that the data has an odd count so the appended bit must make the total even, without the numeric count if the logic is explicit.",
+                "Accept plain-language terms such as makes it even/odd, balances, satisfies the rule.",
+                "Do not require a receiver-side check."
+              ],
+              "material_invalidators": [
+                "Excluding the appended bit from the final count.",
+                "Changing data bits in order to meet the rule.",
+                "Reversing the agreed even/odd convention as a matter of principle.",
+                "Claiming the parity bit locates or corrects errors."
+              ],
+              "full_credit_blockers": [
+                "A wrong parity bit or a written frame inconsistent with the stated parity bit.",
+                "A correct parity bit with no recognizable parity-rule reason.",
+                "A frame that alters the data bits or puts the parity bit anywhere except the right."
+              ],
+              "contradiction_handling": "Score demonstrated usable reasoning, not isolated labels. An essential contradiction that negates the central mechanism scores 0; a minor unrelated overclaim blocks 2.",
+              "judge_instruction": "For this FIXED C1 sender-construction item, the item-specific 0/1/2 anchors override any generic C1 requirement to explain sender AND receiver. Judge only the frozen prompt, verified sender case and raw response. Do not require exact wording; do not infer tutoring history or MCQ answers.",
+              "calibration_status": "no_human_validated_examples; no calibration responses provided to runtime judge"
+            },
+            "case": {
+              "scenario_kind": "sender_parity_construction",
+              "payload": "00110",
+              "convention": "even",
+              "payload_ones": 2,
+              "correct_parity_bit": "0",
+              "complete_frame": "001100",
+              "complete_frame_ones": 2,
+              "parity_bit_position_1_based": 6
+            }
           }
-        }
+        ]
       },
       "scientific_review": {
         "scope": "C1_only",
-        "status": "programmatically_verifiable_needs_independent_human_review",
-        "no_instructional_frozen_bit_strings": true,
-        "notes": "Receiver-only verification on an unfamiliar complete six-bit frame; no pristine original supplied."
+        "status": "programmatically_verified_needs_independent_human_review",
+        "teaching_overlap_check": "NOT_RUN: teaching contracts and ground-truth course content were not available to the builder",
+        "notes": "V3.1 content revision. Keys, flip positions, parity counts and check results were recomputed from the public text by verify_v31.py. MCQ2 and MCQ4 are redesigned slots and, like the other slots, are not yet confirmed against the teaching contracts."
       }
     },
     "C": {
-      "set_id": "C1-SET-C",
+      "set_id": "C",
       "intended_difficulty": "introductory_C1_P_to_U",
       "public": {
+        "notation": "Bits are counted from the left: 1st, 2nd, 3rd, and so on. A parity bit is the extra bit added at the right-hand end of the data bits.",
         "mcqs": [
           {
             "id": "MCQ1",
-            "stem": "An instructor shows a five-bit sequence sent as 10001 and received as 10011. Positions are numbered left to right from 1. Which comparison is correct?",
+            "stem": "An instructor compares the five bits that were sent (10001) with the five bits that were received (10011). Which statement describes the difference?",
             "options": [
               {
                 "id": "A",
-                "text": "Position 3 changed from 0 to 1."
+                "text": "4th bit: 1 became 0"
               },
               {
                 "id": "B",
-                "text": "Position 5 changed from 1 to 0."
+                "text": "5th bit: 1 became 0"
               },
               {
                 "id": "C",
-                "text": "Both sequences are identical."
+                "text": "4th bit: 0 became 1"
               },
               {
                 "id": "D",
-                "text": "Position 4 changed from 0 to 1."
+                "text": "2nd bit: 0 became 1"
               }
             ]
           },
           {
             "id": "MCQ2",
-            "stem": "Which description of a parity bit is correct?",
+            "stem": "The bits 110100 are sent. On the way, the 6th bit changes from 0 to 1. Which bits are received?",
             "options": [
               {
                 "id": "A",
-                "text": "It replaces one original data bit to shorten the message."
+                "text": "110110"
               },
               {
                 "id": "B",
-                "text": "It is a random extra bit that the receiver ignores."
+                "text": "110101"
               },
               {
                 "id": "C",
-                "text": "It is extra transmitted checking information whose value depends on the data and a parity rule shared by both ends."
+                "text": "110000"
               },
               {
                 "id": "D",
-                "text": "It guarantees that the receiver can restore the original message after any error."
+                "text": "010100"
               }
             ]
           },
           {
             "id": "MCQ3",
-            "stem": "A sender has the payload 00111 and appends one bit on the right using odd parity. Which statement is correct?",
+            "stem": "Which statement best describes a parity bit?",
             "options": [
               {
                 "id": "A",
-                "text": "Append 1: 001111 has four 1s and meets odd parity."
+                "text": "It is a label showing which sender the bits came from."
               },
               {
                 "id": "B",
-                "text": "Append 0: 001110 has three 1s and meets odd parity."
+                "text": "It repeats the first data bit as a backup copy."
               },
               {
                 "id": "C",
-                "text": "Append 0: 001110 has two 1s and meets odd parity."
+                "text": "It is an extra bit, set from the data, for the receiver to re-check."
               },
               {
                 "id": "D",
-                "text": "Append 1 because an odd-parity check bit is always 1."
+                "text": "It repairs a damaged bit when the receiver spots a mismatch."
+              }
+            ]
+          },
+          {
+            "id": "MCQ4",
+            "stem": "A sender builds the six bits 101101 using even parity. They arrive with no bit changed, but the receiver checks them with odd parity. What happens?",
+            "options": [
+              {
+                "id": "A",
+                "text": "The check passes, because no bit changed."
+              },
+              {
+                "id": "B",
+                "text": "The check fails, and it shows which bit changed."
+              },
+              {
+                "id": "C",
+                "text": "The check passes, because 4 ones is a valid count."
+              },
+              {
+                "id": "D",
+                "text": "The check fails, although no bit changed."
+              }
+            ]
+          },
+          {
+            "id": "MCQ5",
+            "stem": "One parity bit is added to the right of the data bits 00111, using even parity. Which complete six-bit sequence is correct?",
+            "options": [
+              {
+                "id": "A",
+                "text": "001110"
+              },
+              {
+                "id": "B",
+                "text": "001111"
+              },
+              {
+                "id": "C",
+                "text": "100111"
+              },
+              {
+                "id": "D",
+                "text": "000110"
+              }
+            ]
+          },
+          {
+            "id": "MCQ6",
+            "stem": "One parity bit is added to the right of the data bits 01011, using odd parity. Which complete six-bit sequence is correct?",
+            "options": [
+              {
+                "id": "A",
+                "text": "010110"
+              },
+              {
+                "id": "B",
+                "text": "001011"
+              },
+              {
+                "id": "C",
+                "text": "000111"
+              },
+              {
+                "id": "D",
+                "text": "010111"
+              }
+            ]
+          },
+          {
+            "id": "MCQ7",
+            "stem": "A receiver applies even parity to the six received bits 011101, including the rightmost parity bit. What is the result?",
+            "options": [
+              {
+                "id": "A",
+                "text": "Fails, with 5 ones"
+              },
+              {
+                "id": "B",
+                "text": "Passes, with 6 ones"
+              },
+              {
+                "id": "C",
+                "text": "Fails, because the data bits have 3 ones"
+              },
+              {
+                "id": "D",
+                "text": "Passes, with 4 ones"
+              }
+            ]
+          },
+          {
+            "id": "MCQ8",
+            "stem": "Six received bits fail an even-parity check. What does this tell the receiver?",
+            "options": [
+              {
+                "id": "A",
+                "text": "At least one bit changed, but not which one."
+              },
+              {
+                "id": "B",
+                "text": "Only the last bit changed, so the data is safe."
+              },
+              {
+                "id": "C",
+                "text": "It knows which bit to flip to recover the sent bits."
+              },
+              {
+                "id": "D",
+                "text": "Nothing is wrong, and the check failed on its own."
               }
             ]
           }
         ],
-        "subjective": {
-          "id": "SUB1",
-          "prompt": "The receiver gets the six-bit sequence 111000, including the rightmost parity bit. Using even parity, does the check pass or fail? Explain your check and what the result tells the receiver."
-        }
+        "subjectives": [
+          {
+            "id": "SUB1",
+            "blocks": [
+              {
+                "type": "text",
+                "text": "The receiver gets six bits, including the rightmost parity bit. The agreed rule is even parity."
+              },
+              {
+                "type": "sequence",
+                "label": "Received bits",
+                "bits": "111000"
+              },
+              {
+                "type": "text",
+                "text": "Does the check pass or fail?"
+              },
+              {
+                "type": "expectations",
+                "heading": "In your answer, show",
+                "items": [
+                  "How many 1s the six bits contain",
+                  "Why that gives your result",
+                  "What the receiver can conclude"
+                ]
+              }
+            ],
+            "prompt": "The receiver gets six bits, including the rightmost parity bit. The agreed rule is even parity.\n\nReceived bits: 1 1 1 0 0 0\n\nDoes the check pass or fail?\n\nIn your answer, show:\n- How many 1s the six bits contain\n- Why that gives your result\n- What the receiver can conclude"
+          },
+          {
+            "id": "SUB2",
+            "blocks": [
+              {
+                "type": "text",
+                "text": "A sender has the five data bits 10011 and adds one parity bit on the right, using odd parity."
+              },
+              {
+                "type": "text",
+                "text": "Which parity bit should the sender add?"
+              },
+              {
+                "type": "expectations",
+                "heading": "In your answer, show",
+                "items": [
+                  "How many 1s the data bits contain",
+                  "Why that parity bit is needed",
+                  "The complete six-bit sequence"
+                ]
+              }
+            ],
+            "prompt": "A sender has the five data bits 10011 and adds one parity bit on the right, using odd parity.\n\nWhich parity bit should the sender add?\n\nIn your answer, show:\n- How many 1s the data bits contain\n- Why that parity bit is needed\n- The complete six-bit sequence"
+          }
+        ]
       },
       "private": {
         "mcqs": [
@@ -608,8 +1485,8 @@
               "C1.1",
               "C1.2"
             ],
-            "correct_option_id": "D",
-            "correct_answer": "Position 4 changed from 0 to 1.",
+            "correct_option_id": "C",
+            "correct_answer": "4th bit: 0 became 1",
             "oracle": {
               "sent": "10001",
               "received": "10011",
@@ -620,115 +1497,300 @@
               "instructor_comparison_only": true
             },
             "option_feedback": {
-              "A": "Position 3 remains 0.",
-              "B": "Position 5 remains 1.",
-              "C": "Position 4 differs.",
-              "D": "Position 4 is 0 sent and 1 received."
+              "A": "This reverses the direction of the actual change.",
+              "B": "The 5th bit is 1 in both the sent and the received bits.",
+              "C": "Correct: the 4th bit is 0 in the sent bits and 1 in the received bits.",
+              "D": "The 2nd bit is 0 in both. That position counts from the right, but bits are counted from the left."
             }
           },
           {
             "id": "MCQ2",
+            "role": "received_bits_from_described_change",
+            "subsection_refs": [
+              "C1.1",
+              "C1.2"
+            ],
+            "correct_option_id": "B",
+            "correct_answer": "110101",
+            "oracle": {
+              "sent": "110100",
+              "described_change_position_1_based": 6,
+              "described_change": "0_to_1",
+              "correct_received": "110101",
+              "distractor_logic": "neighbouring positions and the mirrored position counted from the right"
+            },
+            "option_feedback": {
+              "A": "This changes the 5th bit, not the 6th bit.",
+              "B": "Correct: only the 6th bit differs from the sent bits.",
+              "C": "This changes the 4th bit, not the 6th bit.",
+              "D": "This changes the 1st bit. It counts the position from the right instead of the left."
+            }
+          },
+          {
+            "id": "MCQ3",
             "role": "checking_information_purpose",
             "subsection_refs": [
               "C1.3"
             ],
             "correct_option_id": "C",
-            "correct_answer": "It is extra transmitted checking information whose value depends on the data and a parity rule shared by both ends.",
+            "correct_answer": "It is an extra bit, set from the data, for the receiver to re-check.",
             "oracle": {
-              "principle": "Parity bit is rule-derived redundancy and supports checking, not arbitrary correction."
+              "principle": "Parity bit is added redundancy fixed by the data and an agreed convention."
             },
             "option_feedback": {
-              "A": "Parity adds a bit instead of replacing original payload data.",
-              "B": "The check bit is rule-derived and included in checking.",
-              "C": "Correct definition and purpose.",
-              "D": "Single parity does not guarantee error correction."
+              "A": "A parity bit says nothing about who sent the bits.",
+              "B": "Its value depends on the count of 1s, not on one data bit.",
+              "C": "Correct: extra information fixed by the data and the agreed rule.",
+              "D": "A single parity bit can detect a problem but cannot repair a bit."
             }
           },
           {
-            "id": "MCQ3",
-            "role": "sender_parity_application",
+            "id": "MCQ4",
+            "role": "shared_parity_convention_consequence",
+            "subsection_refs": [
+              "C1.3"
+            ],
+            "correct_option_id": "D",
+            "correct_answer": "The check fails, although no bit changed.",
+            "oracle": {
+              "bits": "101101",
+              "sender_convention": "even",
+              "receiver_convention": "odd",
+              "ones": 4,
+              "bits_changed": false,
+              "receiver_check_result": "FAIL",
+              "principle": "Sender and receiver must share one even/odd rule."
+            },
+            "option_feedback": {
+              "A": "Unchanged bits still fail if the receiver uses a different rule.",
+              "B": "A parity check does not show which bit changed, and here none did.",
+              "C": "4 ones fits the sender's even rule, not the receiver's odd rule.",
+              "D": "Correct: the receiver's rule differs from the sender's rule, so the check fails."
+            }
+          },
+          {
+            "id": "MCQ5",
+            "role": "sender_parity_application_even",
             "subsection_refs": [
               "C1.4"
             ],
             "correct_option_id": "B",
-            "correct_answer": "Append 0: 001110 has three 1s and meets odd parity.",
+            "correct_answer": "001111",
             "oracle": {
               "payload": "00111",
+              "convention": "even",
+              "payload_ones": 3,
+              "correct_check_bit": "1",
+              "complete_frame": "001111",
+              "complete_ones": 4
+            },
+            "option_feedback": {
+              "A": "This sequence has 3 ones, which is odd, so it does not meet the even rule.",
+              "B": "Correct: the data is unchanged and the six-bit sequence has 4 ones, which is even.",
+              "C": "It meets the rule, but the parity bit must be added on the right, as the question states.",
+              "D": "It meets the even rule, but one data bit was changed to get there; the data must stay as given."
+            }
+          },
+          {
+            "id": "MCQ6",
+            "role": "sender_parity_application_odd",
+            "subsection_refs": [
+              "C1.4"
+            ],
+            "correct_option_id": "A",
+            "correct_answer": "010110",
+            "oracle": {
+              "payload": "01011",
               "convention": "odd",
               "payload_ones": 3,
               "correct_check_bit": "0",
-              "complete_frame": "001110",
+              "complete_frame": "010110",
               "complete_ones": 3
             },
             "option_feedback": {
-              "A": "Four ones is even, not odd.",
-              "B": "Correct: three ones in the complete frame.",
-              "C": "001110 actually has three ones; the stated count is incorrect.",
-              "D": "Check-bit value depends on the existing payload."
+              "A": "Correct: the data is unchanged and the six-bit sequence has 3 ones, which is odd.",
+              "B": "It meets the rule, but the parity bit must be added on the right, as the question states.",
+              "C": "It meets the odd rule, but one data bit was changed to get there; the data must stay as given.",
+              "D": "This sequence has 4 ones, which is even, so it does not meet the odd rule."
+            }
+          },
+          {
+            "id": "MCQ7",
+            "role": "receiver_parity_application",
+            "subsection_refs": [
+              "C1.4"
+            ],
+            "correct_option_id": "D",
+            "correct_answer": "Passes, with 4 ones",
+            "oracle": {
+              "complete_received_frame": "011101",
+              "convention": "even",
+              "received_frame_ones": 4,
+              "first_five_ones": 3,
+              "receiver_check_result": "PASS"
+            },
+            "option_feedback": {
+              "A": "Recount: there are 4 ones.",
+              "B": "Recount: there are 4 ones, not 6.",
+              "C": "The parity bit is part of the six bits and must be counted.",
+              "D": "Correct: all six bits, parity bit included, have 4 ones, which is even."
+            }
+          },
+          {
+            "id": "MCQ8",
+            "role": "receiver_fail_interpretation",
+            "subsection_refs": [
+              "C1.4"
+            ],
+            "correct_option_id": "A",
+            "correct_answer": "At least one bit changed, but not which one.",
+            "oracle": {
+              "principle": "FAIL detects a violation of the agreed parity rule; it does not reveal which bit changed or repair it."
+            },
+            "option_feedback": {
+              "A": "Correct: detection without location.",
+              "B": "The failed check does not point at the parity bit.",
+              "C": "A single parity check cannot locate or correct a bit.",
+              "D": "A failed check signals a broken rule in the received bits."
             }
           }
         ],
-        "subjective_resolved": {
-          "contract": {
-            "id": "C1-SET-C-SUB1",
-            "type": "SUBJECTIVE",
-            "transition_id": "C1",
-            "assessment_mode": "fixed_c1_receiver_only",
-            "shared_role": "receiver_parity_verification",
-            "mapped_locked_subsections": [
-              "C1.4"
-            ],
-            "solo_target": "P_to_U",
-            "target_structural_evidence": "Basic, usable receiver parity checking is sufficient for minimum U evidence; sender reconstruction is not required.",
-            "score_anchor": {
-              "0": "No usable correct parity-checking evidence, or a central contradiction that undermines the attempted check.",
-              "1": "At least one meaningful correct receiver-check aspect with a recognizable rule-based reason (for example, correctly counting the ones or applying the specified parity convention), but an incomplete or incorrectly concluded check.",
-              "2": "Correctly evaluates the complete six-bit received sequence including the check bit, gives the correct pass/fail result with a clear parity-based reason, and interprets what the receiver can conclude without an unsupported guarantee."
+        "subjectives_resolved": [
+          {
+            "contract": {
+              "id": "C1-SET-C-SUB1",
+              "type": "SUBJECTIVE",
+              "transition_id": "C1",
+              "assessment_mode": "fixed_c1_receiver_only",
+              "shared_role": "receiver_parity_verification",
+              "mapped_locked_subsections": [
+                "C1.4"
+              ],
+              "solo_target": "P_to_U",
+              "target_structural_evidence": "Basic, usable receiver parity checking is sufficient for minimum U evidence; sender reconstruction is not required.",
+              "score_anchor": {
+                "0": "No usable correct parity-checking evidence, or a central contradiction that undermines the attempted check.",
+                "1": "At least one meaningful correct receiver-check aspect with a recognizable rule-based reason (for example, correctly counting the ones or applying the specified parity convention), but an incomplete or incorrectly concluded check.",
+                "2": "Correctly evaluates the complete six-bit received sequence including the check bit, gives the correct pass/fail result with a clear parity-based reason, and interprets what the receiver can conclude without an unsupported guarantee."
+              },
+              "evidence_elements": {
+                "complete_group": "Count all six received bits in 111000, including the rightmost parity bit.",
+                "ones_count": "The complete received sequence has 3 ones.",
+                "criterion": "An even number of ones is required.",
+                "result": "The even-parity check fails.",
+                "interpretation": "FAIL detects a violation of the agreed parity rule; it does not reveal which bit changed or repair it."
+              },
+              "legitimate_alternative_explanations": [
+                "Accept correct odd/even reasoning without the numeric count when the logic is explicit.",
+                "Accept plain-language terms such as matches, satisfies, broken, violates, consistent, detected error.",
+                "Do not require a sender payload, sender-side derivation, original transmission, or a particular example sentence."
+              ],
+              "material_invalidators": [
+                "Excluding the received parity bit from the complete check.",
+                "Reversing the agreed even/odd convention as a matter of principle.",
+                "Claiming a passing check guarantees no error or that a failed check identifies/corrects the changed bit."
+              ],
+              "full_credit_blockers": [
+                "A wrong final result despite otherwise correct numerical work.",
+                "A correct PASS/FAIL guess with no recognizable parity-rule explanation.",
+                "A material false conclusion about detection, guarantee, localization, or correction."
+              ],
+              "contradiction_handling": "Score demonstrated usable reasoning, not isolated labels. An essential contradiction that negates the central mechanism scores 0; a minor unrelated overclaim blocks 2. Borderline internally inconsistent answers may require review.",
+              "judge_instruction": "For this FIXED C1 receiver-only item, the item-specific 0/1/2 anchors override any generic C1 requirement to explain sender AND receiver. Judge only the frozen prompt, verified receiver case and raw response. Do not require exact wording; do not infer tutoring history or MCQ answers.",
+              "calibration_status": "no_human_validated_examples; no calibration responses provided to runtime judge"
             },
-            "evidence_elements": {
-              "complete_group": "Count all six received bits in 111000, including the rightmost checking bit.",
-              "ones_count": "The complete received sequence has 3 ones.",
-              "criterion": "An even number of ones is required.",
-              "result": "The even-parity check fails.",
-              "interpretation": "FAIL detects a violation of the agreed parity rule; it does not reveal which bit changed or repair it."
-            },
-            "legitimate_alternative_explanations": [
-              "Accept correct odd/even reasoning without the numeric count when the logic is explicit.",
-              "Accept plain-language terms such as matches, satisfies, broken, violates, consistent, detected error.",
-              "Do not require a sender payload, sender-side derivation, original transmission, or a particular example sentence."
-            ],
-            "material_invalidators": [
-              "Excluding the received parity bit from the complete check.",
-              "Reversing the agreed even/odd convention as a matter of principle.",
-              "Claiming a passing check guarantees no error or that a failed check identifies/corrects the changed bit."
-            ],
-            "full_credit_blockers": [
-              "A wrong final result despite otherwise correct numerical work.",
-              "A correct PASS/FAIL guess with no recognizable parity-rule explanation.",
-              "A material false conclusion about detection, guarantee, localization, or correction."
-            ],
-            "contradiction_handling": "Score demonstrated usable reasoning, not isolated labels. An essential contradiction that negates the central mechanism scores 0; a minor unrelated overclaim blocks 2. Borderline internally inconsistent answers may require review.",
-            "judge_instruction": "For this FIXED C1 receiver-only item, the item-specific 0/1/2 anchors override any generic C1 requirement to explain sender AND receiver. Judge only the frozen prompt, verified receiver case and raw response. Do not require exact wording; do not infer tutoring history or MCQ answers.",
-            "calibration_status": "no_human_validated_examples; no calibration responses provided to runtime judge"
+            "case": {
+              "scenario_kind": "receiver_only_single_parity",
+              "convention": "even",
+              "complete_received_frame": "111000",
+              "received_frame_ones": 3,
+              "parity_bit_position_1_based": 6,
+              "receiver_check_result": "FAIL",
+              "receiver_has_pristine_original": false,
+              "evidence_interpretation": "FAIL detects a violation of the agreed parity rule; it does not reveal which bit changed or repair it."
+            }
           },
-          "case": {
-            "scenario_kind": "receiver_only_single_parity",
-            "convention": "even",
-            "complete_received_frame": "111000",
-            "received_frame_ones": 3,
-            "parity_bit_position_1_based": 6,
-            "receiver_check_result": "FAIL",
-            "receiver_has_pristine_original": false,
-            "evidence_interpretation": "FAIL detects a violation of the agreed parity rule; it does not reveal which bit changed or repair it."
+          {
+            "contract": {
+              "id": "C1-SET-C-SUB2",
+              "type": "SUBJECTIVE",
+              "transition_id": "C1",
+              "assessment_mode": "fixed_c1_sender_construction",
+              "shared_role": "sender_parity_construction",
+              "mapped_locked_subsections": [
+                "C1.4"
+              ],
+              "solo_target": "P_to_U",
+              "target_structural_evidence": "Basic, usable sender-side parity construction is sufficient for minimum U evidence; receiver checking is not required in this item.",
+              "score_anchor": {
+                "0": "No usable correct parity-construction evidence, or a central contradiction (for example, the appended bit is chosen without any reference to the count of ones, or the rule is reversed as a matter of principle).",
+                "1": "At least one meaningful correct aspect with a recognizable rule-based reason (for example, correctly counting the ones in the data bits, or choosing the correct parity bit), but the construction is incomplete, unexplained, or the written frame is wrong.",
+                "2": "Counts the ones in the data bits correctly, chooses the correct parity bit with a parity-based reason, and writes the complete six-bit frame correctly (data unchanged, parity bit on the right)."
+              },
+              "evidence_elements": {
+                "payload": "10011",
+                "convention": "odd",
+                "payload_ones": "The data bits contain 3 ones.",
+                "parity_bit": "Append 0 so the complete frame has an odd number of ones.",
+                "complete_frame": "100110",
+                "complete_frame_ones": 3
+              },
+              "legitimate_alternative_explanations": [
+                "Accept equivalent reasoning, for example that the data has an odd count so the appended bit must make the total even, without the numeric count if the logic is explicit.",
+                "Accept plain-language terms such as makes it even/odd, balances, satisfies the rule.",
+                "Do not require a receiver-side check."
+              ],
+              "material_invalidators": [
+                "Excluding the appended bit from the final count.",
+                "Changing data bits in order to meet the rule.",
+                "Reversing the agreed even/odd convention as a matter of principle.",
+                "Claiming the parity bit locates or corrects errors."
+              ],
+              "full_credit_blockers": [
+                "A wrong parity bit or a written frame inconsistent with the stated parity bit.",
+                "A correct parity bit with no recognizable parity-rule reason.",
+                "A frame that alters the data bits or puts the parity bit anywhere except the right."
+              ],
+              "contradiction_handling": "Score demonstrated usable reasoning, not isolated labels. An essential contradiction that negates the central mechanism scores 0; a minor unrelated overclaim blocks 2.",
+              "judge_instruction": "For this FIXED C1 sender-construction item, the item-specific 0/1/2 anchors override any generic C1 requirement to explain sender AND receiver. Judge only the frozen prompt, verified sender case and raw response. Do not require exact wording; do not infer tutoring history or MCQ answers.",
+              "calibration_status": "no_human_validated_examples; no calibration responses provided to runtime judge"
+            },
+            "case": {
+              "scenario_kind": "sender_parity_construction",
+              "payload": "10011",
+              "convention": "odd",
+              "payload_ones": 3,
+              "correct_parity_bit": "0",
+              "complete_frame": "100110",
+              "complete_frame_ones": 3,
+              "parity_bit_position_1_based": 6
+            }
           }
-        }
+        ]
       },
       "scientific_review": {
         "scope": "C1_only",
-        "status": "programmatically_verifiable_needs_independent_human_review",
-        "no_instructional_frozen_bit_strings": true,
-        "notes": "Receiver-only verification on an unfamiliar complete six-bit frame; no pristine original supplied."
+        "status": "programmatically_verified_needs_independent_human_review",
+        "teaching_overlap_check": "NOT_RUN: teaching contracts and ground-truth course content were not available to the builder",
+        "notes": "V3.1 content revision. Keys, flip positions, parity counts and check results were recomputed from the public text by verify_v31.py. MCQ2 and MCQ4 are redesigned slots and, like the other slots, are not yet confirmed against the teaching contracts."
       }
     }
+  },
+  "revision": {
+    "version": "3.1",
+    "base": "3",
+    "type": "content_language_revision",
+    "changes": [
+      "Position counting is explained once in the notation line; stems no longer repeat 'starting at 1'. Positions are written as ordinals (2nd bit) so they cannot be confused with bit values.",
+      "Vocabulary fixed to: sent bits, received bits, data bits, parity bit, even/odd number of 1s. 'frame', 'payload', 'transmit' and 'checking bit' removed from learner-facing text.",
+      "MCQ1: the 'No bit changed, since both have five bits' option (identical in every set) replaced by a mirrored-position distractor.",
+      "MCQ2 redesigned: the learner now chooses the received bits for a described change (reverse of MCQ1); options are bare bit strings.",
+      "MCQ3: wording simplified; no absolute words in distractors.",
+      "MCQ4 redesigned: a sender and receiver using different rules on unchanged bits (consequence of not sharing the rule).",
+      "MCQ5/MCQ6: 'Send' removed from every option; stems reworded; Set C MCQ6 uses new data bits so it no longer shares data with MCQ5.",
+      "MCQ7: options shortened to 'Passes/Fails, with N ones'.",
+      "MCQ8: wording simplified; correct options no longer the longest.",
+      "SUB1 and SUB2: prompts no longer restate the question in the expectation list; Set B SUB1 changed from a PASS to a FAIL case so all sets test the same interpretation."
+    ]
   }
 }

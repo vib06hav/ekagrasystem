@@ -261,32 +261,71 @@ class AIExecutionRuntime:
         db.add(call); db.flush(); item.generation_llm_call_id=call.id; self.runtime._event(db,session,f"{version.upper()}_ASSESSMENT_BUILD_RESERVED",{"assessment_id":str(item.id),"call_id":str(call.id)},attempt.id)
         if commit: db.commit()
         return call.id
-    def reserve_f1_judge(self,db,session_id,response,commit=True):
-        from solo_harness.runtime.v04_native import SubjectiveJudgment,judge_messages
+    def reserve_f1_judges(self, db, session_id, response, commit=True, target_subjective_ids: list[str] | None = None) -> list[uuid.UUID]:
+        from solo_harness.runtime.v04_native import SubjectiveJudgment, judge_messages
         from solo_harness.runtime.v051_judge import V05SubjectiveJudgment
-        session=db.scalar(select(Session).where(Session.id==session_id).with_for_update())
-        attempt=db.get(Attempt,session.current_attempt_id) if session else None; item=db.get(AssessmentInstance,response.assessment_instance_id)
-        if session.phase!="ASSESSMENT_AWAITING_EVALUATION": raise ValueError("judge unavailable")
-        active=db.scalar(select(LLMCall.id).where(
-            LLMCall.session_id==session.id, LLMCall.attempt_id==attempt.id, LLMCall.purpose=="JUDGE",
-            or_(LLMCall.status.in_(("STARTED","SENDING")), and_(LLMCall.status=="RECEIVED", LLMCall.error_class.is_distinct_from("APPLICATION_FAILURE"))),
+        session = db.scalar(select(Session).where(Session.id == session_id).with_for_update())
+        attempt = db.get(Attempt, session.current_attempt_id) if session else None
+        item = db.get(AssessmentInstance, response.assessment_instance_id)
+        if session.phase != "ASSESSMENT_AWAITING_EVALUATION":
+            raise ValueError("judge unavailable")
+        private_snap = item.frozen_private_snapshot or {}
+        public_snap = item.frozen_public_snapshot or {}
+        if isinstance(private_snap.get("subjectives_resolved"), list):
+            compiled = self.runtime._compiled(db, session)
+            from solo_harness.runtime.v051_assessment import v051_judge_messages
+            subj_pub_list = public_snap.get("subjectives", [])
+            resolved_list = private_snap["subjectives_resolved"]
+            existing_calls = db.scalars(select(LLMCall).where(
+                LLMCall.session_id == session.id, LLMCall.attempt_id == attempt.id, LLMCall.purpose == "JUDGE",
+                or_(LLMCall.status.in_(("STARTED", "SENDING")), and_(LLMCall.status == "RECEIVED", LLMCall.error_class.is_distinct_from("APPLICATION_FAILURE"))),
+            )).all()
+            active_sids = {((c.request_payload or {}).get("audit") or {}).get("subjective_item_id") for c in existing_calls}
+            responses_map = (response.structured_response or {}).get("subjective_responses", {})
+            reserved_ids: list[uuid.UUID] = []
+            for idx, (subj_pub, resolved_item) in enumerate(zip(subj_pub_list, resolved_list)):
+                sid = subj_pub["id"]
+                if target_subjective_ids is not None and sid not in target_subjective_ids:
+                    continue
+                if sid in active_sids:
+                    raise ValueError(f"a Judge operation is already active for {sid}")
+                messages = v051_judge_messages(compiled, resolved_item, subj_pub, responses_map.get(sid, ""))
+                audit = {
+                    "v051_blind": True,
+                    "isolation": "no_tutor_or_assessment_mcq_or_other_subjective",
+                    "subjective_item_id": sid,
+                    "subjective_index": idx,
+                }
+                reserved_ids.append(self._reserve(db, session, attempt, item, "JUDGE", messages, V05SubjectiveJudgment, audit))
+            if commit:
+                db.commit()
+            return reserved_ids
+        active = db.scalar(select(LLMCall.id).where(
+            LLMCall.session_id == session.id, LLMCall.attempt_id == attempt.id, LLMCall.purpose == "JUDGE",
+            or_(LLMCall.status.in_(("STARTED", "SENDING")), and_(LLMCall.status == "RECEIVED", LLMCall.error_class.is_distinct_from("APPLICATION_FAILURE"))),
         ))
-        if active: raise ValueError("a Judge operation is already active")
-        resolved=(item.frozen_private_snapshot or {}).get("subjective_resolved")
-        if not resolved: raise ValueError("missing frozen subjective context")
-        compiled=self.runtime._compiled(db,session)
+        if active:
+            raise ValueError("a Judge operation is already active")
+        resolved = private_snap.get("subjective_resolved")
+        if not resolved:
+            raise ValueError("missing frozen subjective context")
+        compiled = self.runtime._compiled(db, session)
         if self.runtime._v051(compiled):
             from solo_harness.runtime.v051_assessment import v051_judge_messages
-            messages=v051_judge_messages(compiled,resolved,item.frozen_public_snapshot["subjective"]["prompt"],response.response_text)
-            schema=V05SubjectiveJudgment
-            audit={"v051_blind":True,"isolation":"no_tutor_or_assessment_mcq_inputs"}
+            messages = v051_judge_messages(compiled, resolved, public_snap["subjective"]["prompt"], response.response_text)
+            schema = V05SubjectiveJudgment
+            audit = {"v051_blind": True, "isolation": "no_tutor_or_assessment_mcq_inputs"}
         else:
-            schema=SubjectiveJudgment
-            messages=judge_messages(self._science(),resolved,item.frozen_public_snapshot["subjective"]["prompt"],response.response_text)
-            audit={"v04_blind":True}
-        call=self._reserve(db,session,attempt,item,"JUDGE",messages,schema,audit)
-        if commit: db.commit()
-        return call
+            schema = SubjectiveJudgment
+            messages = judge_messages(self._science(), resolved, public_snap["subjective"]["prompt"], response.response_text)
+            audit = {"v04_blind": True}
+        call = self._reserve(db, session, attempt, item, "JUDGE", messages, schema, audit)
+        if commit:
+            db.commit()
+        return [call]
+
+    def reserve_f1_judge(self, db, session_id, response, commit=True):
+        return self.reserve_f1_judges(db, session_id, response, commit=commit)[0]
     async def _call(self,role,messages,schema):
         raw=await self.client.send(self.client.prepare(self._request(role,messages,self.settings.judge_model if role=="JUDGE" else self.settings.tutor_model,schema,{}))); return schema.model_validate(_decode(raw.structured_candidate or raw.raw_response_text)),raw
     async def _freeze(self,db,call,session,attempt):
@@ -523,6 +562,37 @@ class AIExecutionRuntime:
             v05_judgment = isinstance(out, V05SubjectiveJudgment)
             gradable = (out.subjective_points is not None if v05_judgment else
                         out.gradable_status == "GRADABLE" and out.subjective_points is not None and not out.review_reason)
+            if v05_judgment and call.assessment_instance_id:
+                item_locked = db.scalar(select(AssessmentInstance).where(AssessmentInstance.id == call.assessment_instance_id).with_for_update())
+                if item_locked and isinstance((item_locked.frozen_private_snapshot or {}).get("subjectives_resolved"), list):
+                    if not gradable:
+                        call.error_class = "REVIEW_HOLD"
+                        call.error_message = out.reason
+                        db.commit()
+                        return
+                    subj_ids = [s["id"] for s in (item_locked.frozen_public_snapshot or {}).get("subjectives", [])]
+                    all_judges = db.scalars(
+                        select(LLMCall).where(
+                            LLMCall.assessment_instance_id == item_locked.id,
+                            LLMCall.purpose == "JUDGE",
+                        ).order_by(LLMCall.started_at.desc())
+                    ).all()
+                    results_by_id: dict[str, V05SubjectiveJudgment] = {}
+                    for jcall in all_judges:
+                        sid = ((jcall.request_payload or {}).get("audit") or {}).get("subjective_item_id")
+                        if sid and sid not in results_by_id and jcall.status == "SUCCEEDED" and jcall.error_class != "REVIEW_HOLD":
+                            parsed = V05SubjectiveJudgment.model_validate(jcall.parsed_response)
+                            if parsed.subjective_points is not None:
+                                results_by_id[sid] = parsed
+                    if all(sid in results_by_id for sid in subj_ids):
+                        from solo_harness.runtime.assessment_execution import finalize_assessment_evaluation
+                        if not db.scalar(select(V04Evaluation.id).join(AssessmentResponse, V04Evaluation.assessment_response_id == AssessmentResponse.id).where(AssessmentResponse.assessment_instance_id == item_locked.id)):
+                            finalize_assessment_evaluation(db, self.runtime, session.id, results_by_id, call.id)
+                        else:
+                            db.commit()
+                    else:
+                        db.commit()
+                    return
             if gradable:
                 if not v05_judgment:
                     from solo_harness.runtime.v04_native import validate_judge_quotes
@@ -630,7 +700,11 @@ class AIExecutionRuntime:
         elif session.phase=="ASSESSMENT_AWAITING_EVALUATION":
             response=db.scalar(select(AssessmentResponse).join(AssessmentInstance,AssessmentResponse.assessment_instance_id==AssessmentInstance.id).where(AssessmentInstance.attempt_id==attempt.id))
             if not response: raise ValueError("no submitted response to retry")
-            call=self.reserve_f1_judge(db,session_id,response,commit=False)
+            target_sid = ((previous.request_payload or {}).get("audit") or {}).get("subjective_item_id") if previous else None
+            if target_sid:
+                call = self.reserve_f1_judges(db, session_id, response, commit=False, target_subjective_ids=[target_sid])[0]
+            else:
+                call = self.reserve_f1_judge(db, session_id, response, commit=False)
         else: raise ValueError("no retryable operation")
         retry=db.get(LLMCall,call)
         retry.retry_group_id=previous.retry_group_id; retry.retry_number=previous.retry_number+1
