@@ -154,6 +154,15 @@
     .section-overview-area h3{margin:0 0 .3rem;font-size:.98rem;font-weight:670;line-height:1.4}
     .section-overview-area p{margin:0;font-size:.96rem;line-height:1.62;color:var(--muted)}
     .section-overview-explore{margin-top:.1rem;padding:1rem;border-radius:12px;background:var(--soft)}
+    .section-overview-steps{list-style:none;counter-reset:overview-step;margin:.45rem 0 0;padding:0}
+    .section-overview-steps li{counter-increment:overview-step;display:grid;grid-template-columns:1.65rem minmax(0,1fr);column-gap:.45rem;align-items:baseline;padding:.72rem 0;margin:0;line-height:1.58}
+    .section-overview-steps li + li{border-top:1px solid var(--line)}
+    .section-overview-steps li:first-child{padding-top:.25rem}
+    .section-overview-steps li:last-child{padding-bottom:.15rem}
+    .section-overview-steps li::before{content:counter(overview-step) ".";font-size:.9rem;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink)}
+    .section-overview-step-body{min-width:0}
+    .section-overview-step-body strong{display:block;margin-bottom:.18rem;color:var(--ink);font-weight:650;font-size:.94rem;line-height:1.38}
+    .section-overview-step-body span{display:block;color:var(--muted);font-size:.92rem;line-height:1.58}
     .section-overview-action{display:flex;flex-direction:column;align-items:center;text-align:center;gap:.65rem}
     .section-overview-action form{margin:0}
     .section-overview-action button{padding:.82rem 2rem;border-radius:999px;background:var(--ink);color:var(--accent-on)}

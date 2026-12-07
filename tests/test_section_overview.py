@@ -46,6 +46,16 @@ def test_each_section_uses_its_exact_authored_overview(section_number):
     assert f"Section {section_number} overview" in html
     assert "Learning objective" in html and "What you'll explore" in html
     assert "/session/actions/begin" in html
+    expected_steps = {1: 4, 2: 4, 3: 2, 4: 3}[section_number]
+    assert html.count('section-overview-step-body') == expected_steps
+    if section_number == 1:
+        assert "Even and odd parity rules" in html
+    elif section_number == 2:
+        assert "Detecting two-bit errors" in html
+    elif section_number == 3:
+        assert "Interpreting what results mean" in html
+    elif section_number == 4:
+        assert "Evaluating new arrangements" in html
 
 
 def test_same_section_repeated_activity_keeps_overview_copy_and_updates_activity_label():
