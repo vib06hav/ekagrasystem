@@ -1,0 +1,309 @@
+{
+  "C4.1-P1-M01": {
+    "complete": {
+      "plan": "Compact comparison: familiar valid single-parity frame 101101, full 2D grid 1010 / 0101 / 1111 with complete rows/columns, and a neutral line of selected transmitted positions with overlapping memberships. Full labels; no detection outcomes or new error examples.",
+      "rendered_context": "Checking groups\nSingle parity:\n1 1; 2 0; 3 1; 4 1; 5 0; 6 (parity) 1\nOne complete checking group.\nTwo-dimensional parity:\nColumns: Column 1, Column 2, Column 3, Column 4.\nRow 1: 1010.\nRow 2: 0101.\nRow 3: 1111.\nBlue data cells; green row parity, yellow column parity, purple corner.\nComplete rows and columns are checking groups.\nSelected transmitted positions:\nD1 1; D2 1; D3 0; D4 0; P (parity) 0; Q (parity) 1\nAgreed checking groups:\nGroup | Positions\nA | D1, D2, D3, P\nB | D2, D3, D4, Q\nEven parity"
+    }
+  },
+  "C4.1-P1-M02": {
+    "complete": {
+      "plan": "Data 1100 labelled D1–D4. Group A D1,D2,D3,P. Compare P=0: 1100, 2 ones, PASS with P=1: 1101, 3 ones, FAIL; label second as proposed invalid construction before transmission. D4 outside A.",
+      "rendered_context": "Checking groups\nData positions:\nD1 1; D2 1; D3 0; D4 0\nAgreed checking groups:\nGroup | Positions\nA | D1, D2, D3, P\nEven parity\nCorrect choice: P = 0:\nD1 1; D2 1; D3 0; P (parity) 0\n2 ones · PASS\nIncorrect choice: P = 1:\nD1 1; D2 1; D3 0; P (parity) 1\n3 ones · FAIL. Invalid construction before transmission.\nGroup A membership:\nD4 is outside Group A."
+    }
+  },
+  "C4.1-P1-M03": {
+    "complete": {
+      "plan": "Frame 110001 labelled D1–D4,P,Q; A: D1,D2,D3,P =1100 PASS; B: D2,D3,D4,Q =1001 PASS. Label shared D2,D3 and exclusive positions, P=0 Q=1.",
+      "rendered_context": "Checking groups\nTransmitted positions:\nD1 1; D2 1; D3 0; D4 0; P (parity) 0; Q (parity) 1\nAgreed checking groups:\nGroup | Positions\nA | D1, D2, D3, P\nB | D2, D3, D4, Q\nEven parity\nComplete groups:\nGroup | Bits | Result\nA | 1100 | PASS\nB | 1001 | PASS\nShared and separate positions:\nD2 and D3 belong to both groups.\nD1 and P belong only to Group A; D4 and Q only to Group B."
+    }
+  },
+  "C4.1-P1-M04": {
+    "complete": {
+      "plan": "Received 110001 only, with A and B agreed lists and extracted group bits 1100 and 1001, two ones each, PASS. No sent-frame comparison or changed position.",
+      "rendered_context": "Checking groups\nReceived transmission:\nD1 1; D2 1; D3 0; D4 0; P (parity) 0; Q (parity) 1\nAgreed checking groups:\nGroup | Positions\nA | D1, D2, D3, P\nB | D2, D3, D4, Q\nEven parity\nReceiver checks:\nGroup | Selected bits | Result\nA | 1100 | 2 ones · PASS\nB | 1001 | 2 ones · PASS"
+    }
+  },
+  "C4.1-P1-M05": {},
+  "C4.1-P2-M01": {
+    "prompt": {
+      "plan": "Familiar whole-frame and row/column diagrams plus a neutral line with two overlapping selections; no definition, agreement checklist or conclusion supplied.",
+      "rendered_context": "Checking groups\nSingle parity:\n1 1; 2 0; 3 1; 4 1; 5 0; 6 (parity) 1\nTwo-dimensional parity:\nColumns: Column 1, Column 2, Column 3, Column 4.\nRow 1: 1010.\nRow 2: 0101.\nRow 3: 1111.\nBlue data cells; green row parity, yellow column parity, purple corner.\nComplete rows and columns are checking groups.\nSelected transmitted positions:\nD1 1; D2 1; D3 0; D4 0; P (parity) 0; Q (parity) 1\nOverlapping selections:\nGroup | Positions\nA | D1, D2, D3, P\nB | D2, D3, D4, Q"
+    },
+    "complete": {
+      "plan": "Compact comparison: familiar valid single-parity frame 101101, full 2D grid 1010 / 0101 / 1111 with complete rows/columns, and a neutral line of selected transmitted positions with overlapping memberships. Full labels; no detection outcomes or new error examples.",
+      "rendered_context": "Checking groups\nSingle parity:\n1 1; 2 0; 3 1; 4 1; 5 0; 6 (parity) 1\nOne complete checking group.\nTwo-dimensional parity:\nColumns: Column 1, Column 2, Column 3, Column 4.\nRow 1: 1010.\nRow 2: 0101.\nRow 3: 1111.\nBlue data cells; green row parity, yellow column parity, purple corner.\nComplete rows and columns are checking groups.\nSelected transmitted positions:\nD1 1; D2 1; D3 0; D4 0; P (parity) 0; Q (parity) 1\nAgreed checking groups:\nGroup | Positions\nA | D1, D2, D3, P\nB | D2, D3, D4, Q\nEven parity"
+    }
+  },
+  "C4.1-P2-M02": {
+    "prompt": {
+      "plan": "Data 1100 labelled D1–D4; Group A D1,D2,D3,P; P shown as ?. Even parity; no count, chosen P, or result.",
+      "rendered_context": "Checking groups\nData positions:\nD1 1; D2 1; D3 0; D4 0\nAgreed checking groups:\nGroup | Positions\nA | D1, D2, D3, P\nEven parity\nChoose checking bit P:\nD1 1; D2 1; D3 0; P (parity) ?"
+    },
+    "complete": {
+      "plan": "Data 1100 labelled D1–D4. Group A D1,D2,D3,P. Compare P=0: 1100, 2 ones, PASS with P=1: 1101, 3 ones, FAIL; label second as proposed invalid construction before transmission. D4 outside A.",
+      "rendered_context": "Checking groups\nData positions:\nD1 1; D2 1; D3 0; D4 0\nAgreed checking groups:\nGroup | Positions\nA | D1, D2, D3, P\nEven parity\nCorrect choice: P = 0:\nD1 1; D2 1; D3 0; P (parity) 0\n2 ones · PASS\nIncorrect choice: P = 1:\nD1 1; D2 1; D3 0; P (parity) 1\n3 ones · FAIL. Invalid construction before transmission.\nGroup A membership:\nD4 is outside Group A."
+    }
+  },
+  "C4.1-P2-M03": {
+    "prompt": {
+      "plan": "Two membership lists A and B beside data 1100; P=0, Q=?; no highlighting of shared positions or B result/answer.",
+      "rendered_context": "Checking groups\nTransmitted positions:\nD1 1; D2 1; D3 0; D4 0; P (parity) 0; Q (parity) ?\nAgreed checking groups:\nGroup | Positions\nA | D1, D2, D3, P\nB | D2, D3, D4, Q\nEven parity"
+    },
+    "complete": {
+      "plan": "Frame 110001 labelled D1–D4,P,Q; A: D1,D2,D3,P =1100 PASS; B: D2,D3,D4,Q =1001 PASS. Label shared D2,D3 and exclusive positions, P=0 Q=1.",
+      "rendered_context": "Checking groups\nTransmitted positions:\nD1 1; D2 1; D3 0; D4 0; P (parity) 0; Q (parity) 1\nAgreed checking groups:\nGroup | Positions\nA | D1, D2, D3, P\nB | D2, D3, D4, Q\nEven parity\nComplete groups:\nGroup | Bits | Result\nA | 1100 | PASS\nB | 1001 | PASS\nShared and separate positions:\nD2 and D3 belong to both groups.\nD1 and P belong only to Group A; D4 and Q only to Group B."
+    }
+  },
+  "C4.1-P2-M04": {
+    "prompt": {
+      "plan": "Received 110001 with both agreed lists and even parity. No extracted B bits, ones counts, results or receiver-knowledge answer.",
+      "rendered_context": "Checking groups\nReceived transmission:\nD1 1; D2 1; D3 0; D4 0; P (parity) 0; Q (parity) 1\nAgreed checking groups:\nGroup | Positions\nA | D1, D2, D3, P\nB | D2, D3, D4, Q\nEven parity"
+    },
+    "complete": {
+      "plan": "Received 110001 only, with A and B agreed lists and extracted group bits 1100 and 1001, two ones each, PASS. No sent-frame comparison or changed position.",
+      "rendered_context": "Checking groups\nReceived transmission:\nD1 1; D2 1; D3 0; D4 0; P (parity) 0; Q (parity) 1\nAgreed checking groups:\nGroup | Positions\nA | D1, D2, D3, P\nB | D2, D3, D4, Q\nEven parity\nReceiver checks:\nGroup | Selected bits | Result\nA | 1100 | 2 ones · PASS\nB | 1001 | 2 ones · PASS"
+    }
+  },
+  "C4.1-P2-M05": {},
+  "C4.1-P3-M01": {
+    "complete": {
+      "plan": "Compact comparison: familiar valid single-parity frame 101101, full 2D grid 1010 / 0101 / 1111 with complete rows/columns, and a neutral line of selected transmitted positions with overlapping memberships. Full labels; no detection outcomes or new error examples.",
+      "rendered_context": "Checking groups\nSingle parity:\n1 1; 2 0; 3 1; 4 1; 5 0; 6 (parity) 1\nOne complete checking group.\nTwo-dimensional parity:\nColumns: Column 1, Column 2, Column 3, Column 4.\nRow 1: 1010.\nRow 2: 0101.\nRow 3: 1111.\nBlue data cells; green row parity, yellow column parity, purple corner.\nComplete rows and columns are checking groups.\nSelected transmitted positions:\nD1 1; D2 1; D3 0; D4 0; P (parity) 0; Q (parity) 1\nAgreed checking groups:\nGroup | Positions\nA | D1, D2, D3, P\nB | D2, D3, D4, Q\nEven parity"
+    }
+  },
+  "C4.1-P3-M02": {
+    "complete": {
+      "plan": "Data 1100 labelled D1–D4. Group A D1,D2,D3,P. Compare P=0: 1100, 2 ones, PASS with P=1: 1101, 3 ones, FAIL; label second as proposed invalid construction before transmission. D4 outside A.",
+      "rendered_context": "Checking groups\nData positions:\nD1 1; D2 1; D3 0; D4 0\nAgreed checking groups:\nGroup | Positions\nA | D1, D2, D3, P\nEven parity\nCorrect choice: P = 0:\nD1 1; D2 1; D3 0; P (parity) 0\n2 ones · PASS\nIncorrect choice: P = 1:\nD1 1; D2 1; D3 0; P (parity) 1\n3 ones · FAIL. Invalid construction before transmission.\nGroup A membership:\nD4 is outside Group A."
+    }
+  },
+  "C4.1-P3-M03": {
+    "complete": {
+      "plan": "Frame 110001 labelled D1–D4,P,Q; A: D1,D2,D3,P =1100 PASS; B: D2,D3,D4,Q =1001 PASS. Label shared D2,D3 and exclusive positions, P=0 Q=1.",
+      "rendered_context": "Checking groups\nTransmitted positions:\nD1 1; D2 1; D3 0; D4 0; P (parity) 0; Q (parity) 1\nAgreed checking groups:\nGroup | Positions\nA | D1, D2, D3, P\nB | D2, D3, D4, Q\nEven parity\nComplete groups:\nGroup | Bits | Result\nA | 1100 | PASS\nB | 1001 | PASS\nShared and separate positions:\nD2 and D3 belong to both groups.\nD1 and P belong only to Group A; D4 and Q only to Group B."
+    }
+  },
+  "C4.1-P3-M04": {
+    "complete": {
+      "plan": "Received 110001 only, with A and B agreed lists and extracted group bits 1100 and 1001, two ones each, PASS. No sent-frame comparison or changed position.",
+      "rendered_context": "Checking groups\nReceived transmission:\nD1 1; D2 1; D3 0; D4 0; P (parity) 0; Q (parity) 1\nAgreed checking groups:\nGroup | Positions\nA | D1, D2, D3, P\nB | D2, D3, D4, Q\nEven parity\nReceiver checks:\nGroup | Selected bits | Result\nA | 1100 | 2 ones · PASS\nB | 1001 | 2 ones · PASS"
+    }
+  },
+  "C4.1-P3-M05": {},
+  "C4.2-P1-M01": {
+    "complete": {
+      "plan": "Valid 110001 with D1–D4,P,Q labels and two membership lists A and B. Both groups pass; no changed frame or changed-frame outcome.",
+      "rendered_context": "Changes within checking groups\nInitially valid transmission:\nD1 1; D2 1; D3 0; D4 0; P (parity) 0; Q (parity) 1\nAgreed checking groups:\nGroup | Positions\nA | D1, D2, D3, P\nB | D2, D3, D4, Q\nEven parity\nInitially satisfied rules:\nGroup | Result\nA | PASS\nB | PASS"
+    }
+  },
+  "C4.2-P1-M02": {
+    "complete": {
+      "plan": "Instructor-constructed changes from valid 110001; order D1,D2,D3,D4,P,Q. Group A: D1,D2,D3,P. Group B: D2,D3,D4,Q. D1: 010001; Group A 0100, 1 flips, FAIL; Group B 1001, 0 flips, PASS | D2: 100001; Group A 1000, 1 flips, FAIL; Group B 0001, 1 flips, FAIL | P: 110011; Group A 1101, 1 flips, FAIL; Group B 1001, 0 flips, PASS.",
+      "rendered_context": "Changes within checking groups\nInitially valid transmission:\nD1 1; D2 1; D3 0; D4 0; P (parity) 0; Q (parity) 1\nAgreed checking groups:\nGroup | Positions\nA | D1, D2, D3, P\nB | D2, D3, D4, Q\nEven parity\nReceived after changes at D1:\nD1 0 (changed); D2 1; D3 0; D4 0; P (parity) 0; Q (parity) 1\nReceived after changes at D2:\nD1 1; D2 0 (changed); D3 0; D4 0; P (parity) 0; Q (parity) 1\nReceived after changes at P:\nD1 1; D2 1; D3 0; D4 0; P (parity) 1 (changed); Q (parity) 1\nChecking results:\nFlipped positions | Group A | Group B\nD1 | 0100 · 1 flip · FAIL | 1001 · 0 flips · PASS\nD2 | 1000 · 1 flip · FAIL | 0001 · 1 flip · FAIL\nP | 1101 · 1 flip · FAIL | 1001 · 0 flips · PASS\nOrange outline: changed bit."
+    }
+  },
+  "C4.2-P1-M03": {
+    "complete": {
+      "plan": "Instructor-constructed changes from valid 110001; order D1,D2,D3,D4,P,Q. Group A: D1,D2,D3,P. Group B: D2,D3,D4,Q. D1, D2: 000001; Group A 0000, 2 flips, PASS; Group B 0001, 1 flips, FAIL | D2, D3: 101001; Group A 1010, 2 flips, PASS; Group B 0101, 2 flips, PASS | D1, D2, D4: 000101; Group A 0000, 2 flips, PASS; Group B 0011, 2 flips, PASS.",
+      "rendered_context": "Changes within checking groups\nInitially valid transmission:\nD1 1; D2 1; D3 0; D4 0; P (parity) 0; Q (parity) 1\nAgreed checking groups:\nGroup | Positions\nA | D1, D2, D3, P\nB | D2, D3, D4, Q\nEven parity\nReceived after changes at D1, D2:\nD1 0 (changed); D2 0 (changed); D3 0; D4 0; P (parity) 0; Q (parity) 1\nReceived after changes at D2, D3:\nD1 1; D2 0 (changed); D3 1 (changed); D4 0; P (parity) 0; Q (parity) 1\nReceived after changes at D1, D2, D4:\nD1 0 (changed); D2 0 (changed); D3 0; D4 1 (changed); P (parity) 0; Q (parity) 1\nChecking results:\nFlipped positions | Group A | Group B\nD1, D2 | 0000 · 2 flips · PASS | 0001 · 1 flip · FAIL\nD2, D3 | 1010 · 2 flips · PASS | 0101 · 2 flips · PASS\nD1, D2, D4 | 0000 · 2 flips · PASS | 0011 · 2 flips · PASS\nOrange outline: changed bit."
+    }
+  },
+  "C4.2-P1-M04": {
+    "complete": {
+      "plan": "Compact count/result table only; valid 110001, original A and B lists unchanged. D1: Group A: 1 flips, FAIL; Group B: 0 flips, PASS | D2: Group A: 1 flips, FAIL; Group B: 1 flips, FAIL | P: Group A: 1 flips, FAIL; Group B: 0 flips, PASS | D1, D2: Group A: 2 flips, PASS; Group B: 1 flips, FAIL | D2, D3: Group A: 2 flips, PASS; Group B: 2 flips, PASS | D1, D2, D4: Group A: 2 flips, PASS; Group B: 2 flips, PASS. No duplicate frames or extracted group readings in this summary.",
+      "rendered_context": "Changes within checking groups\nAgreed checking groups:\nGroup | Positions\nA | D1, D2, D3, P\nB | D2, D3, D4, Q\nEven parity\nChanges from valid transmission 110001:\nFlipped positions | Group A | Group B\nD1 | 1 flip · FAIL | 0 flips · PASS\nD2 | 1 flip · FAIL | 1 flip · FAIL\nP | 1 flip · FAIL | 0 flips · PASS\nD1, D2 | 2 flips · PASS | 1 flip · FAIL\nD2, D3 | 2 flips · PASS | 2 flips · PASS\nD1, D2, D4 | 2 flips · PASS | 2 flips · PASS"
+    }
+  },
+  "C4.2-P1-M05": {
+    "complete": {
+      "plan": "Compact table of four claims and their named counterexamples, with group counts/results from Instructor-constructed changes from valid 110001; order D1,D2,D3,D4,P,Q. Group A: D1,D2,D3,P. Group B: D2,D3,D4,Q. D1, D2: 000001; Group A 0000, 2 flips, PASS; Group B 0001, 1 flips, FAIL | D2, D3: 101001; Group A 1010, 2 flips, PASS; Group B 0101, 2 flips, PASS | D1, D2, D4: 000101; Group A 0000, 2 flips, PASS; Group B 0011, 2 flips, PASS | D1, D2, D3: 001001; Group A 0010, 3 flips, FAIL; Group B 0101, 2 flips, PASS.",
+      "rendered_context": "Changes within checking groups\nAgreed checking groups:\nGroup | Positions\nA | D1, D2, D3, P\nB | D2, D3, D4, Q\nEven parity\nClaims and counterexamples:\nClaim | Flipped positions | Group A | Group B\nEvery two-bit error escapes | D1, D2 | 2 flips · PASS | 1 flips · FAIL\nEvery two-bit error is detected | D2, D3 | 2 flips · PASS | 2 flips · PASS\nEvery odd-total error is detected | D1, D2, D4 | 2 flips · PASS | 2 flips · PASS\nEvery three-bit error escapes | D1, D2, D3 | 3 flips · FAIL | 2 flips · PASS\nInitially valid transmission: 110001."
+    }
+  },
+  "C4.2-P2-M01": {
+    "prompt": {
+      "plan": "Valid 110001 with D1–D4,P,Q labels and two membership lists A and B. Both groups pass; no changed frame or changed-frame outcome.",
+      "rendered_context": "Changes within checking groups\nInitially valid transmission:\nD1 1; D2 1; D3 0; D4 0; P (parity) 0; Q (parity) 1\nAgreed checking groups:\nGroup | Positions\nA | D1, D2, D3, P\nB | D2, D3, D4, Q\nEven parity\nInitially satisfied rules:\nGroup | Result\nA | PASS\nB | PASS"
+    },
+    "complete": {
+      "plan": "Valid 110001 with D1–D4,P,Q labels and two membership lists A and B. Both groups pass; no changed frame or changed-frame outcome.",
+      "rendered_context": "Changes within checking groups\nInitially valid transmission:\nD1 1; D2 1; D3 0; D4 0; P (parity) 0; Q (parity) 1\nAgreed checking groups:\nGroup | Positions\nA | D1, D2, D3, P\nB | D2, D3, D4, Q\nEven parity\nInitially satisfied rules:\nGroup | Result\nA | PASS\nB | PASS"
+    }
+  },
+  "C4.2-P2-M02": {
+    "prompt": {
+      "plan": "Instructor-constructed changes from valid 110001; order D1,D2,D3,D4,P,Q. Group A: D1,D2,D3,P. Group B: D2,D3,D4,Q. D2: 100001. Show only named flips and received frames; no group counts, extracted group readings, results or detection labels.",
+      "rendered_context": "Changes within checking groups\nInitially valid transmission:\nD1 1; D2 1; D3 0; D4 0; P (parity) 0; Q (parity) 1\nAgreed checking groups:\nGroup | Positions\nA | D1, D2, D3, P\nB | D2, D3, D4, Q\nEven parity\nReceived after changes at D2:\nD1 1; D2 0 (changed); D3 0; D4 0; P (parity) 0; Q (parity) 1\nOrange outline: changed bit."
+    },
+    "complete": {
+      "plan": "Instructor-constructed changes from valid 110001; order D1,D2,D3,D4,P,Q. Group A: D1,D2,D3,P. Group B: D2,D3,D4,Q. D1: 010001; Group A 0100, 1 flips, FAIL; Group B 1001, 0 flips, PASS | D2: 100001; Group A 1000, 1 flips, FAIL; Group B 0001, 1 flips, FAIL | P: 110011; Group A 1101, 1 flips, FAIL; Group B 1001, 0 flips, PASS.",
+      "rendered_context": "Changes within checking groups\nInitially valid transmission:\nD1 1; D2 1; D3 0; D4 0; P (parity) 0; Q (parity) 1\nAgreed checking groups:\nGroup | Positions\nA | D1, D2, D3, P\nB | D2, D3, D4, Q\nEven parity\nReceived after changes at D1:\nD1 0 (changed); D2 1; D3 0; D4 0; P (parity) 0; Q (parity) 1\nReceived after changes at D2:\nD1 1; D2 0 (changed); D3 0; D4 0; P (parity) 0; Q (parity) 1\nReceived after changes at P:\nD1 1; D2 1; D3 0; D4 0; P (parity) 1 (changed); Q (parity) 1\nChecking results:\nFlipped positions | Group A | Group B\nD1 | 0100 · 1 flip · FAIL | 1001 · 0 flips · PASS\nD2 | 1000 · 1 flip · FAIL | 0001 · 1 flip · FAIL\nP | 1101 · 1 flip · FAIL | 1001 · 0 flips · PASS\nOrange outline: changed bit."
+    }
+  },
+  "C4.2-P2-M03": {
+    "prompt": {
+      "plan": "Instructor-constructed changes from valid 110001; order D1,D2,D3,D4,P,Q. Group A: D1,D2,D3,P. Group B: D2,D3,D4,Q. D1, D2: 000001 | D2, D3: 101001. Show only named flips and received frames; no group counts, extracted group readings, results or detection labels.",
+      "rendered_context": "Changes within checking groups\nInitially valid transmission:\nD1 1; D2 1; D3 0; D4 0; P (parity) 0; Q (parity) 1\nAgreed checking groups:\nGroup | Positions\nA | D1, D2, D3, P\nB | D2, D3, D4, Q\nEven parity\nReceived after changes at D1, D2:\nD1 0 (changed); D2 0 (changed); D3 0; D4 0; P (parity) 0; Q (parity) 1\nReceived after changes at D2, D3:\nD1 1; D2 0 (changed); D3 1 (changed); D4 0; P (parity) 0; Q (parity) 1\nOrange outline: changed bit."
+    },
+    "complete": {
+      "plan": "Instructor-constructed changes from valid 110001; order D1,D2,D3,D4,P,Q. Group A: D1,D2,D3,P. Group B: D2,D3,D4,Q. D1, D2: 000001; Group A 0000, 2 flips, PASS; Group B 0001, 1 flips, FAIL | D2, D3: 101001; Group A 1010, 2 flips, PASS; Group B 0101, 2 flips, PASS | D1, D2, D4: 000101; Group A 0000, 2 flips, PASS; Group B 0011, 2 flips, PASS.",
+      "rendered_context": "Changes within checking groups\nInitially valid transmission:\nD1 1; D2 1; D3 0; D4 0; P (parity) 0; Q (parity) 1\nAgreed checking groups:\nGroup | Positions\nA | D1, D2, D3, P\nB | D2, D3, D4, Q\nEven parity\nReceived after changes at D1, D2:\nD1 0 (changed); D2 0 (changed); D3 0; D4 0; P (parity) 0; Q (parity) 1\nReceived after changes at D2, D3:\nD1 1; D2 0 (changed); D3 1 (changed); D4 0; P (parity) 0; Q (parity) 1\nReceived after changes at D1, D2, D4:\nD1 0 (changed); D2 0 (changed); D3 0; D4 1 (changed); P (parity) 0; Q (parity) 1\nChecking results:\nFlipped positions | Group A | Group B\nD1, D2 | 0000 · 2 flips · PASS | 0001 · 1 flip · FAIL\nD2, D3 | 1010 · 2 flips · PASS | 0101 · 2 flips · PASS\nD1, D2, D4 | 0000 · 2 flips · PASS | 0011 · 2 flips · PASS\nOrange outline: changed bit."
+    }
+  },
+  "C4.2-P2-M04": {
+    "prompt": {
+      "plan": "Compact count/result table only; valid 110001, original A and B lists unchanged. D1: Group A: 1 flips, FAIL; Group B: 0 flips, PASS | D2: Group A: 1 flips, FAIL; Group B: 1 flips, FAIL | P: Group A: 1 flips, FAIL; Group B: 0 flips, PASS | D1, D2: Group A: 2 flips, PASS; Group B: 1 flips, FAIL | D2, D3: Group A: 2 flips, PASS; Group B: 2 flips, PASS | D1, D2, D4: Group A: 2 flips, PASS; Group B: 2 flips, PASS. No duplicate frames or extracted group readings in this summary. No generalized odd/even condition or conclusion printed.",
+      "rendered_context": "Changes within checking groups\nAgreed checking groups:\nGroup | Positions\nA | D1, D2, D3, P\nB | D2, D3, D4, Q\nEven parity\nChanges from valid transmission 110001:\nFlipped positions | Group A | Group B\nD1 | 1 flip · FAIL | 0 flips · PASS\nD2 | 1 flip · FAIL | 1 flip · FAIL\nP | 1 flip · FAIL | 0 flips · PASS\nD1, D2 | 2 flips · PASS | 1 flip · FAIL\nD2, D3 | 2 flips · PASS | 2 flips · PASS\nD1, D2, D4 | 2 flips · PASS | 2 flips · PASS"
+    },
+    "complete": {
+      "plan": "Compact count/result table only; valid 110001, original A and B lists unchanged. D1: Group A: 1 flips, FAIL; Group B: 0 flips, PASS | D2: Group A: 1 flips, FAIL; Group B: 1 flips, FAIL | P: Group A: 1 flips, FAIL; Group B: 0 flips, PASS | D1, D2: Group A: 2 flips, PASS; Group B: 1 flips, FAIL | D2, D3: Group A: 2 flips, PASS; Group B: 2 flips, PASS | D1, D2, D4: Group A: 2 flips, PASS; Group B: 2 flips, PASS. No duplicate frames or extracted group readings in this summary.",
+      "rendered_context": "Changes within checking groups\nAgreed checking groups:\nGroup | Positions\nA | D1, D2, D3, P\nB | D2, D3, D4, Q\nEven parity\nChanges from valid transmission 110001:\nFlipped positions | Group A | Group B\nD1 | 1 flip · FAIL | 0 flips · PASS\nD2 | 1 flip · FAIL | 1 flip · FAIL\nP | 1 flip · FAIL | 0 flips · PASS\nD1, D2 | 2 flips · PASS | 1 flip · FAIL\nD2, D3 | 2 flips · PASS | 2 flips · PASS\nD1, D2, D4 | 2 flips · PASS | 2 flips · PASS"
+    }
+  },
+  "C4.2-P2-M05": {
+    "complete": {
+      "plan": "Instructor-constructed changes from valid 110001; order D1,D2,D3,D4,P,Q. Group A: D1,D2,D3,P. Group B: D2,D3,D4,Q. D1, D2, D4: 000101; Group A 0000, 2 flips, PASS; Group B 0011, 2 flips, PASS | D1, D2, D3: 001001; Group A 0010, 3 flips, FAIL; Group B 0101, 2 flips, PASS.",
+      "rendered_context": "Changes within checking groups\nInitially valid transmission:\nD1 1; D2 1; D3 0; D4 0; P (parity) 0; Q (parity) 1\nAgreed checking groups:\nGroup | Positions\nA | D1, D2, D3, P\nB | D2, D3, D4, Q\nEven parity\nReceived after changes at D1, D2, D4:\nD1 0 (changed); D2 0 (changed); D3 0; D4 1 (changed); P (parity) 0; Q (parity) 1\nReceived after changes at D1, D2, D3:\nD1 0 (changed); D2 0 (changed); D3 1 (changed); D4 0; P (parity) 0; Q (parity) 1\nChecking results:\nFlipped positions | Group A | Group B\nD1, D2, D4 | 0000 · 2 flips · PASS | 0011 · 2 flips · PASS\nD1, D2, D3 | 0010 · 3 flips · FAIL | 0101 · 2 flips · PASS\nOrange outline: changed bit."
+    }
+  },
+  "C4.2-P3-M01": {
+    "complete": {
+      "plan": "Valid 110001 with D1–D4,P,Q labels and two membership lists A and B. Both groups pass; no changed frame or changed-frame outcome.",
+      "rendered_context": "Changes within checking groups\nInitially valid transmission:\nD1 1; D2 1; D3 0; D4 0; P (parity) 0; Q (parity) 1\nAgreed checking groups:\nGroup | Positions\nA | D1, D2, D3, P\nB | D2, D3, D4, Q\nEven parity\nInitially satisfied rules:\nGroup | Result\nA | PASS\nB | PASS"
+    }
+  },
+  "C4.2-P3-M02": {
+    "complete": {
+      "plan": "Instructor-constructed changes from valid 110001; order D1,D2,D3,D4,P,Q. Group A: D1,D2,D3,P. Group B: D2,D3,D4,Q. D1: 010001; Group A 0100, 1 flips, FAIL; Group B 1001, 0 flips, PASS | D2: 100001; Group A 1000, 1 flips, FAIL; Group B 0001, 1 flips, FAIL | P: 110011; Group A 1101, 1 flips, FAIL; Group B 1001, 0 flips, PASS.",
+      "rendered_context": "Changes within checking groups\nInitially valid transmission:\nD1 1; D2 1; D3 0; D4 0; P (parity) 0; Q (parity) 1\nAgreed checking groups:\nGroup | Positions\nA | D1, D2, D3, P\nB | D2, D3, D4, Q\nEven parity\nReceived after changes at D1:\nD1 0 (changed); D2 1; D3 0; D4 0; P (parity) 0; Q (parity) 1\nReceived after changes at D2:\nD1 1; D2 0 (changed); D3 0; D4 0; P (parity) 0; Q (parity) 1\nReceived after changes at P:\nD1 1; D2 1; D3 0; D4 0; P (parity) 1 (changed); Q (parity) 1\nChecking results:\nFlipped positions | Group A | Group B\nD1 | 0100 · 1 flip · FAIL | 1001 · 0 flips · PASS\nD2 | 1000 · 1 flip · FAIL | 0001 · 1 flip · FAIL\nP | 1101 · 1 flip · FAIL | 1001 · 0 flips · PASS\nOrange outline: changed bit."
+    }
+  },
+  "C4.2-P3-M03": {
+    "complete": {
+      "plan": "Instructor-constructed changes from valid 110001; order D1,D2,D3,D4,P,Q. Group A: D1,D2,D3,P. Group B: D2,D3,D4,Q. D1, D2: 000001; Group A 0000, 2 flips, PASS; Group B 0001, 1 flips, FAIL | D2, D3: 101001; Group A 1010, 2 flips, PASS; Group B 0101, 2 flips, PASS | D1, D2, D4: 000101; Group A 0000, 2 flips, PASS; Group B 0011, 2 flips, PASS.",
+      "rendered_context": "Changes within checking groups\nInitially valid transmission:\nD1 1; D2 1; D3 0; D4 0; P (parity) 0; Q (parity) 1\nAgreed checking groups:\nGroup | Positions\nA | D1, D2, D3, P\nB | D2, D3, D4, Q\nEven parity\nReceived after changes at D1, D2:\nD1 0 (changed); D2 0 (changed); D3 0; D4 0; P (parity) 0; Q (parity) 1\nReceived after changes at D2, D3:\nD1 1; D2 0 (changed); D3 1 (changed); D4 0; P (parity) 0; Q (parity) 1\nReceived after changes at D1, D2, D4:\nD1 0 (changed); D2 0 (changed); D3 0; D4 1 (changed); P (parity) 0; Q (parity) 1\nChecking results:\nFlipped positions | Group A | Group B\nD1, D2 | 0000 · 2 flips · PASS | 0001 · 1 flip · FAIL\nD2, D3 | 1010 · 2 flips · PASS | 0101 · 2 flips · PASS\nD1, D2, D4 | 0000 · 2 flips · PASS | 0011 · 2 flips · PASS\nOrange outline: changed bit."
+    }
+  },
+  "C4.2-P3-M04": {
+    "complete": {
+      "plan": "Compact count/result table only; valid 110001, original A and B lists unchanged. D1: Group A: 1 flips, FAIL; Group B: 0 flips, PASS | D2: Group A: 1 flips, FAIL; Group B: 1 flips, FAIL | P: Group A: 1 flips, FAIL; Group B: 0 flips, PASS | D1, D2: Group A: 2 flips, PASS; Group B: 1 flips, FAIL | D2, D3: Group A: 2 flips, PASS; Group B: 2 flips, PASS | D1, D2, D4: Group A: 2 flips, PASS; Group B: 2 flips, PASS. No duplicate frames or extracted group readings in this summary. Sort into detected and undetected histories; not merely by total flips.",
+      "rendered_context": "Changes within checking groups\nAgreed checking groups:\nGroup | Positions\nA | D1, D2, D3, P\nB | D2, D3, D4, Q\nEven parity\nDetected changes from 110001:\nFlipped positions | Group A | Group B\nD1 | 1 flip · FAIL | 0 flips · PASS\nD2 | 1 flip · FAIL | 1 flip · FAIL\nP | 1 flip · FAIL | 0 flips · PASS\nD1, D2 | 2 flips · PASS | 1 flip · FAIL\nUndetected changes from 110001:\nFlipped positions | Group A | Group B\nD2, D3 | 2 flips · PASS | 2 flips · PASS\nD1, D2, D4 | 2 flips · PASS | 2 flips · PASS"
+    }
+  },
+  "C4.2-P3-M05": {
+    "complete": {
+      "plan": "Instructor-constructed changes from valid 110001; order D1,D2,D3,D4,P,Q. Group A: D1,D2,D3,P. Group B: D2,D3,D4,Q. D1, D2, D4: 000101; Group A 0000, 2 flips, PASS; Group B 0011, 2 flips, PASS | D1, D2, D3: 001001; Group A 0010, 3 flips, FAIL; Group B 0101, 2 flips, PASS. Brief two-flip contrast: Instructor-constructed changes from valid 110001; order D1,D2,D3,D4,P,Q. Group A: D1,D2,D3,P. Group B: D2,D3,D4,Q. D1, D2: 000001; Group A 0000, 2 flips, PASS; Group B 0001, 1 flips, FAIL | D2, D3: 101001; Group A 1010, 2 flips, PASS; Group B 0101, 2 flips, PASS.",
+      "rendered_context": "Changes within checking groups\nInitially valid transmission:\nD1 1; D2 1; D3 0; D4 0; P (parity) 0; Q (parity) 1\nAgreed checking groups:\nGroup | Positions\nA | D1, D2, D3, P\nB | D2, D3, D4, Q\nEven parity\nReceived after changes at D1, D2, D4:\nD1 0 (changed); D2 0 (changed); D3 0; D4 1 (changed); P (parity) 0; Q (parity) 1\nReceived after changes at D1, D2, D3:\nD1 0 (changed); D2 0 (changed); D3 1 (changed); D4 0; P (parity) 0; Q (parity) 1\nChecking results:\nFlipped positions | Group A | Group B\nD1, D2, D4 | 0000 · 2 flips · PASS | 0011 · 2 flips · PASS\nD1, D2, D3 | 0010 · 3 flips · FAIL | 0101 · 2 flips · PASS\nOrange outline: changed bit."
+    }
+  },
+  "C4.3-P1-M01": {
+    "complete": {
+      "plan": "Instructor history 110001 → 101001, D2 and D3 highlighted; Group A and Group B membership and 2 flips each, both PASS. No added-group answer. Compact comparison for new group: neither flipped position (0 flips PASS), both (2 PASS), exactly one (1 FAIL); new checking bit unchanged, extended frame initially valid.",
+      "rendered_context": "Comparing checking arrangements\nInitially valid transmission:\nD1 1; D2 1; D3 0; D4 0; P (parity) 0; Q (parity) 1\nAgreed checking groups:\nGroup | Positions\nA | D1, D2, D3, P\nB | D2, D3, D4, Q\nEven parity\nReceived after changes at D2, D3:\nD1 1; D2 0 (changed); D3 1 (changed); D4 0; P (parity) 0; Q (parity) 1\nChecking results:\nFlipped positions | Group A | Group B\nD2, D3 | 1010 · 2 flips · PASS | 0101 · 2 flips · PASS\nPossible membership of the new group:\nFlipped positions included | New group result\nNeither | 0 flips · PASS\nBoth | 2 flips · PASS\nExactly one | 1 flip · FAIL\nExtended frame initially valid; new checking bit unchanged.\nOrange outline: changed bit."
+    }
+  },
+  "C4.3-P1-M02": {
+    "complete": {
+      "plan": "Candidate A only: new Group C D1,D2,D4,R, R=0. Valid 1100010 → received 1010010, D2 and D3 flipped, R unchanged. Group A and B 2 flips each PASS; C reads 1000, 1 flip, FAIL. One additional bit.",
+      "rendered_context": "Comparing checking arrangements\nCandidate A — initially valid:\nD1 1; D2 1; D3 0; D4 0; P (parity) 0; Q (parity) 1; R (parity) 0\nAgreed checking groups:\nGroup | Positions\nA | D1, D2, D3, P\nB | D2, D3, D4, Q\nC | D1, D2, D4, R\nEven parity\nReceived after D2 and D3 flip:\nD1 1; D2 0 (changed); D3 1 (changed); D4 0; P (parity) 0; Q (parity) 1; R (parity) 0\nR unchanged; one additional transmitted bit.\nChecking results:\nGroup | Flips and result\nA | 2 flips · PASS\nB | 2 flips · PASS\nC | 1000 · 1 flip · FAIL\nOrange outline: changed bit."
+    }
+  },
+  "C4.3-P1-M03": {
+    "complete": {
+      "plan": "Candidate B only: new Group C D2,D3,S, S=1. Valid 1100011 → received 1010011, D2 and D3 flipped, S unchanged. Group A/B 2 flips each PASS; C reads 011, 2 flips, PASS. One additional bit. Compare Candidate A C one flip FAIL.",
+      "rendered_context": "Comparing checking arrangements\nCandidate B — initially valid:\nD1 1; D2 1; D3 0; D4 0; P (parity) 0; Q (parity) 1; S (parity) 1\nAgreed checking groups:\nGroup | Positions\nA | D1, D2, D3, P\nB | D2, D3, D4, Q\nC | D2, D3, S\nEven parity\nReceived after D2 and D3 flip:\nD1 1; D2 0 (changed); D3 1 (changed); D4 0; P (parity) 0; Q (parity) 1; S (parity) 1\nS unchanged; one additional transmitted bit.\nChecking results:\nGroup | Flips and result\nA | 2 flips · PASS\nB | 2 flips · PASS\nC | 011 · 2 flips · PASS\nComparison with Candidate A:\nCandidate A: Group C has 1 flip · FAIL.\nOrange outline: changed bit."
+    }
+  },
+  "C4.3-P1-M04": {
+    "complete": {
+      "plan": "Compact two-design, two-pattern table. For D2/D3: Candidate A A/B/C counts 2,2,1 (PASS,PASS,FAIL), detected; Candidate B 2,2,2 all PASS, missed. For D1,D2,Q: Candidate A received 0000000, 2,2,2 all PASS, missed; Candidate B received 0000001, 2,2,1 PASS,PASS,FAIL, detected. Both add one transmitted bit. Instructor-known histories; added bits unchanged.",
+      "rendered_context": "Comparing checking arrangements\nAgreed checking groups:\nGroup | Positions\nCandidate A — Group C | D1, D2, D4, R\nCandidate B — Group C | D2, D3, S\nEven parity\nFlipped positions: D2, D3:\nDesign / received | Groups A and B (each) | Group C | Outcome\nCandidate A · 1010010 | 2 · PASS | 1 · FAIL | Detected\nCandidate B · 1010011 | 2 · PASS | 2 · PASS | Undetected\nCounts are for each group separately. Both designs add one bit; added bits unchanged.\nFlipped positions: D1, D2, Q:\nDesign / received | Groups A and B (each) | Group C | Outcome\nCandidate A · 0000000 | 2 · PASS | 2 · PASS | Undetected\nCandidate B · 0000001 | 2 · PASS | 1 · FAIL | Detected\nCounts are for each group separately. Both designs add one bit; added bits unchanged."
+    }
+  },
+  "C4.3-P1-M05": {
+    "complete": {
+      "plan": "Unfamiliar arrangement X1,X2,X3,X4,T,U, valid 100111; Group X X1,X3,T =101 PASS, Y X2,X3,X4,U=0011 PASS. Instructor-known X1 alone → 000111, X 1 flip FAIL, Y 0 PASS; X1,T → 000101, X 2 flips PASS, Y 0 PASS. Added group must contain exactly one of X1 and T (own new checking bit unchanged).",
+      "rendered_context": "Comparing checking arrangements\nUnfamiliar arrangement — initially valid:\nX1 1; X2 0; X3 0; X4 1; T (parity) 1; U (parity) 1\nAgreed checking groups:\nGroup | Positions\nX | X1, X3, T\nY | X2, X3, X4, U\nEven parity\nInitially satisfied groups:\nGroup | Bits | Result\nX | 101 | PASS\nY | 0011 | PASS\nReceived after changes at X1:\nX1 0 (changed); X2 0; X3 0; X4 1; T (parity) 1; U (parity) 1\nReceived after changes at X1, T:\nX1 0 (changed); X2 0; X3 0; X4 1; T (parity) 0 (changed); U (parity) 1\nChecking results:\nFlipped positions | Group X | Group Y\nX1 | 1 flip · FAIL | 0 flips · PASS\nX1, T | 2 flips · PASS | 0 flips · PASS\nAdditional checking group:\nInclude exactly one of X1 and T, assuming the new checking bit stays unchanged and the extended frame starts valid.\nOrange outline: changed bit."
+    }
+  },
+  "C4.3-P2-M01": {
+    "prompt": {
+      "plan": "Instructor history 110001 → 101001, D2 and D3 highlighted; Group A and Group B membership and 2 flips each, both PASS. No added-group answer.",
+      "rendered_context": "Comparing checking arrangements\nInitially valid transmission:\nD1 1; D2 1; D3 0; D4 0; P (parity) 0; Q (parity) 1\nAgreed checking groups:\nGroup | Positions\nA | D1, D2, D3, P\nB | D2, D3, D4, Q\nEven parity\nReceived after changes at D2, D3:\nD1 1; D2 0 (changed); D3 1 (changed); D4 0; P (parity) 0; Q (parity) 1\nChecking results:\nFlipped positions | Group A | Group B\nD2, D3 | 1010 · 2 flips · PASS | 0101 · 2 flips · PASS\nOrange outline: changed bit."
+    },
+    "complete": {
+      "plan": "Instructor history 110001 → 101001, D2 and D3 highlighted; Group A and Group B membership and 2 flips each, both PASS. No added-group answer. Compact comparison for new group: neither flipped position (0 flips PASS), both (2 PASS), exactly one (1 FAIL); new checking bit unchanged, extended frame initially valid.",
+      "rendered_context": "Comparing checking arrangements\nInitially valid transmission:\nD1 1; D2 1; D3 0; D4 0; P (parity) 0; Q (parity) 1\nAgreed checking groups:\nGroup | Positions\nA | D1, D2, D3, P\nB | D2, D3, D4, Q\nEven parity\nReceived after changes at D2, D3:\nD1 1; D2 0 (changed); D3 1 (changed); D4 0; P (parity) 0; Q (parity) 1\nChecking results:\nFlipped positions | Group A | Group B\nD2, D3 | 1010 · 2 flips · PASS | 0101 · 2 flips · PASS\nPossible membership of the new group:\nFlipped positions included | New group result\nNeither | 0 flips · PASS\nBoth | 2 flips · PASS\nExactly one | 1 flip · FAIL\nExtended frame initially valid; new checking bit unchanged.\nOrange outline: changed bit."
+    }
+  },
+  "C4.3-P2-M02": {
+    "prompt": {
+      "plan": "Candidate A only: new Group C D1,D2,D4,R, R=0. Valid 1100010 → received 1010010, D2 and D3 highlighted as instructor-known flips, R unchanged. Hide C extracted bits, flip count, check result and detection outcome.",
+      "rendered_context": "Comparing checking arrangements\nCandidate A — initially valid:\nD1 1; D2 1; D3 0; D4 0; P (parity) 0; Q (parity) 1; R (parity) 0\nAgreed checking groups:\nGroup | Positions\nA | D1, D2, D3, P\nB | D2, D3, D4, Q\nC | D1, D2, D4, R\nEven parity\nReceived after D2 and D3 flip:\nD1 1; D2 0 (changed); D3 1 (changed); D4 0; P (parity) 0; Q (parity) 1; R (parity) 0\nR unchanged; one additional transmitted bit.\nOrange outline: changed bit."
+    },
+    "complete": {
+      "plan": "Candidate A only: new Group C D1,D2,D4,R, R=0. Valid 1100010 → received 1010010, D2 and D3 flipped, R unchanged. Group A and B 2 flips each PASS; C reads 1000, 1 flip, FAIL. One additional bit.",
+      "rendered_context": "Comparing checking arrangements\nCandidate A — initially valid:\nD1 1; D2 1; D3 0; D4 0; P (parity) 0; Q (parity) 1; R (parity) 0\nAgreed checking groups:\nGroup | Positions\nA | D1, D2, D3, P\nB | D2, D3, D4, Q\nC | D1, D2, D4, R\nEven parity\nReceived after D2 and D3 flip:\nD1 1; D2 0 (changed); D3 1 (changed); D4 0; P (parity) 0; Q (parity) 1; R (parity) 0\nR unchanged; one additional transmitted bit.\nChecking results:\nGroup | Flips and result\nA | 2 flips · PASS\nB | 2 flips · PASS\nC | 1000 · 1 flip · FAIL\nOrange outline: changed bit."
+    }
+  },
+  "C4.3-P2-M03": {
+    "prompt": {
+      "plan": "Alternative Candidate B, not simultaneous with A: C D2,D3,S; S=1, valid 1100011 → 1010011, D2 and D3 flipped, S unchanged. Show Candidate A membership for comparison; hide B new-group count, reading, check result and detection outcome.",
+      "rendered_context": "Comparing checking arrangements\nCandidate B — initially valid:\nD1 1; D2 1; D3 0; D4 0; P (parity) 0; Q (parity) 1; S (parity) 1\nAgreed checking groups:\nGroup | Positions\nA | D1, D2, D3, P\nB | D2, D3, D4, Q\nC | D2, D3, S\nEven parity\nReceived after D2 and D3 flip:\nD1 1; D2 0 (changed); D3 1 (changed); D4 0; P (parity) 0; Q (parity) 1; S (parity) 1\nS unchanged; one additional transmitted bit.\nAgreed checking groups:\nGroup | Positions\nCandidate A — Group C | D1, D2, D4, R\nEven parity\nOrange outline: changed bit."
+    },
+    "complete": {
+      "plan": "Candidate B only: new Group C D2,D3,S, S=1. Valid 1100011 → received 1010011, D2 and D3 flipped, S unchanged. Group A/B 2 flips each PASS; C reads 011, 2 flips, PASS. One additional bit. Compare Candidate A C one flip FAIL.",
+      "rendered_context": "Comparing checking arrangements\nCandidate B — initially valid:\nD1 1; D2 1; D3 0; D4 0; P (parity) 0; Q (parity) 1; S (parity) 1\nAgreed checking groups:\nGroup | Positions\nA | D1, D2, D3, P\nB | D2, D3, D4, Q\nC | D2, D3, S\nEven parity\nReceived after D2 and D3 flip:\nD1 1; D2 0 (changed); D3 1 (changed); D4 0; P (parity) 0; Q (parity) 1; S (parity) 1\nS unchanged; one additional transmitted bit.\nChecking results:\nGroup | Flips and result\nA | 2 flips · PASS\nB | 2 flips · PASS\nC | 011 · 2 flips · PASS\nComparison with Candidate A:\nCandidate A: Group C has 1 flip · FAIL.\nOrange outline: changed bit."
+    }
+  },
+  "C4.3-P2-M04": {
+    "prompt": {
+      "plan": "For D2 and D3 flipping, two alternatives each cost one bit: Candidate A, C D1,D2,D4,R, new group 1 flip FAIL, detected; Candidate B, C D2,D3,S, new group 2 flips PASS, missed. Original A and B pass in both.",
+      "rendered_context": "Comparing checking arrangements\nAgreed checking groups:\nGroup | Positions\nCandidate A — Group C | D1, D2, D4, R\nCandidate B — Group C | D2, D3, S\nEven parity\nFlipped positions: D2, D3:\nDesign / received | Groups A and B (each) | Group C | Outcome\nCandidate A · 1010010 | 2 · PASS | 1 · FAIL | Detected\nCandidate B · 1010011 | 2 · PASS | 2 · PASS | Undetected\nCounts are for each group separately. Both designs add one bit; added bits unchanged."
+    },
+    "complete": {
+      "plan": "Compact two-design, two-pattern table. For D2/D3: Candidate A A/B/C counts 2,2,1 (PASS,PASS,FAIL), detected; Candidate B 2,2,2 all PASS, missed. For D1,D2,Q: Candidate A received 0000000, 2,2,2 all PASS, missed; Candidate B received 0000001, 2,2,1 PASS,PASS,FAIL, detected. Both add one transmitted bit. Instructor-known histories; added bits unchanged.",
+      "rendered_context": "Comparing checking arrangements\nAgreed checking groups:\nGroup | Positions\nCandidate A — Group C | D1, D2, D4, R\nCandidate B — Group C | D2, D3, S\nEven parity\nFlipped positions: D2, D3:\nDesign / received | Groups A and B (each) | Group C | Outcome\nCandidate A · 1010010 | 2 · PASS | 1 · FAIL | Detected\nCandidate B · 1010011 | 2 · PASS | 2 · PASS | Undetected\nCounts are for each group separately. Both designs add one bit; added bits unchanged.\nFlipped positions: D1, D2, Q:\nDesign / received | Groups A and B (each) | Group C | Outcome\nCandidate A · 0000000 | 2 · PASS | 2 · PASS | Undetected\nCandidate B · 0000001 | 2 · PASS | 1 · FAIL | Detected\nCounts are for each group separately. Both designs add one bit; added bits unchanged."
+    }
+  },
+  "C4.3-P2-M05": {
+    "prompt": {
+      "plan": "Unfamiliar arrangement: labelled X1,X2,X3,X4,T,U; valid 100111, Group X X1,X3,T, Group Y X2,X3,X4,U, even parity. Instructor flips X1,T → 000101. Hide both changed-frame outcomes and added group membership solution.",
+      "rendered_context": "Comparing checking arrangements\nUnfamiliar arrangement — initially valid:\nX1 1; X2 0; X3 0; X4 1; T (parity) 1; U (parity) 1\nAgreed checking groups:\nGroup | Positions\nX | X1, X3, T\nY | X2, X3, X4, U\nEven parity\nReceived after changes at X1, T:\nX1 0 (changed); X2 0; X3 0; X4 1; T (parity) 0 (changed); U (parity) 1\nOrange outline: changed bit."
+    },
+    "complete": {
+      "plan": "Unfamiliar arrangement X1,X2,X3,X4,T,U, valid 100111; Group X X1,X3,T =101 PASS, Y X2,X3,X4,U=0011 PASS. Instructor-known X1 alone → 000111, X 1 flip FAIL, Y 0 PASS; X1,T → 000101, X 2 flips PASS, Y 0 PASS. Added group must contain exactly one of X1 and T (own new checking bit unchanged).",
+      "rendered_context": "Comparing checking arrangements\nUnfamiliar arrangement — initially valid:\nX1 1; X2 0; X3 0; X4 1; T (parity) 1; U (parity) 1\nAgreed checking groups:\nGroup | Positions\nX | X1, X3, T\nY | X2, X3, X4, U\nEven parity\nInitially satisfied groups:\nGroup | Bits | Result\nX | 101 | PASS\nY | 0011 | PASS\nReceived after changes at X1:\nX1 0 (changed); X2 0; X3 0; X4 1; T (parity) 1; U (parity) 1\nReceived after changes at X1, T:\nX1 0 (changed); X2 0; X3 0; X4 1; T (parity) 0 (changed); U (parity) 1\nChecking results:\nFlipped positions | Group X | Group Y\nX1 | 1 flip · FAIL | 0 flips · PASS\nX1, T | 2 flips · PASS | 0 flips · PASS\nAdditional checking group:\nInclude exactly one of X1 and T, assuming the new checking bit stays unchanged and the extended frame starts valid.\nOrange outline: changed bit."
+    }
+  },
+  "C4.3-P3-M01": {
+    "complete": {
+      "plan": "Instructor history 110001 → 101001, D2 and D3 highlighted; Group A and Group B membership and 2 flips each, both PASS. No added-group answer. Compact comparison for new group: neither flipped position (0 flips PASS), both (2 PASS), exactly one (1 FAIL); new checking bit unchanged, extended frame initially valid.",
+      "rendered_context": "Comparing checking arrangements\nInitially valid transmission:\nD1 1; D2 1; D3 0; D4 0; P (parity) 0; Q (parity) 1\nAgreed checking groups:\nGroup | Positions\nA | D1, D2, D3, P\nB | D2, D3, D4, Q\nEven parity\nReceived after changes at D2, D3:\nD1 1; D2 0 (changed); D3 1 (changed); D4 0; P (parity) 0; Q (parity) 1\nChecking results:\nFlipped positions | Group A | Group B\nD2, D3 | 1010 · 2 flips · PASS | 0101 · 2 flips · PASS\nPossible membership of the new group:\nFlipped positions included | New group result\nNeither | 0 flips · PASS\nBoth | 2 flips · PASS\nExactly one | 1 flip · FAIL\nExtended frame initially valid; new checking bit unchanged.\nOrange outline: changed bit."
+    }
+  },
+  "C4.3-P3-M02": {
+    "complete": {
+      "plan": "Candidate A only: new Group C D1,D2,D4,R, R=0. Valid 1100010 → received 1010010, D2 and D3 flipped, R unchanged. Group A and B 2 flips each PASS; C reads 1000, 1 flip, FAIL. One additional bit. Also show original six-bit received frame 101001, A/B PASS, missed.",
+      "rendered_context": "Comparing checking arrangements\nInitially valid transmission:\nD1 1; D2 1; D3 0; D4 0; P (parity) 0; Q (parity) 1\nAgreed checking groups:\nGroup | Positions\nA | D1, D2, D3, P\nB | D2, D3, D4, Q\nEven parity\nReceived after changes at D2, D3:\nD1 1; D2 0 (changed); D3 1 (changed); D4 0; P (parity) 0; Q (parity) 1\nChecking results:\nFlipped positions | Group A | Group B\nD2, D3 | 1010 · 2 flips · PASS | 0101 · 2 flips · PASS\nCandidate A — initially valid:\nD1 1; D2 1; D3 0; D4 0; P (parity) 0; Q (parity) 1; R (parity) 0\nAgreed checking groups:\nGroup | Positions\nA | D1, D2, D3, P\nB | D2, D3, D4, Q\nC | D1, D2, D4, R\nEven parity\nReceived after D2 and D3 flip:\nD1 1; D2 0 (changed); D3 1 (changed); D4 0; P (parity) 0; Q (parity) 1; R (parity) 0\nR unchanged; one additional transmitted bit.\nChecking results:\nGroup | Flips and result\nA | 2 flips · PASS\nB | 2 flips · PASS\nC | 1000 · 1 flip · FAIL\nOrange outline: changed bit."
+    }
+  },
+  "C4.3-P3-M03": {
+    "complete": {
+      "plan": "For D2 and D3 flipping, two alternatives each cost one bit: Candidate A, C D1,D2,D4,R, new group 1 flip FAIL, detected; Candidate B, C D2,D3,S, new group 2 flips PASS, missed. Original A and B pass in both. New group readings: Candidate A 1000; Candidate B 011. Extended received frames 1010010 and 1010011 respectively.",
+      "rendered_context": "Comparing checking arrangements\nAgreed checking groups:\nGroup | Positions\nCandidate A — Group C | D1, D2, D4, R\nCandidate B — Group C | D2, D3, S\nEven parity\nD2 and D3 flip in each design:\nDesign / received | Group C bits | Group C result | Outcome\nCandidate A · 1010010 | 1000 | 1 · FAIL | Detected\nCandidate B · 1010011 | 011 | 2 · PASS | Undetected\nOriginal Groups A and B: 2 flips each, both PASS. One extra bit in either design."
+    }
+  },
+  "C4.3-P3-M04": {
+    "complete": {
+      "plan": "Compact two-design, two-pattern table. For D2/D3: Candidate A A/B/C counts 2,2,1 (PASS,PASS,FAIL), detected; Candidate B 2,2,2 all PASS, missed. For D1,D2,Q: Candidate A received 0000000, 2,2,2 all PASS, missed; Candidate B received 0000001, 2,2,1 PASS,PASS,FAIL, detected. Both add one transmitted bit. Instructor-known histories; added bits unchanged.",
+      "rendered_context": "Comparing checking arrangements\nAgreed checking groups:\nGroup | Positions\nCandidate A — Group C | D1, D2, D4, R\nCandidate B — Group C | D2, D3, S\nEven parity\nFlipped positions: D2, D3:\nDesign / received | Groups A and B (each) | Group C | Outcome\nCandidate A · 1010010 | 2 · PASS | 1 · FAIL | Detected\nCandidate B · 1010011 | 2 · PASS | 2 · PASS | Undetected\nCounts are for each group separately. Both designs add one bit; added bits unchanged.\nFlipped positions: D1, D2, Q:\nDesign / received | Groups A and B (each) | Group C | Outcome\nCandidate A · 0000000 | 2 · PASS | 2 · PASS | Undetected\nCandidate B · 0000001 | 2 · PASS | 1 · FAIL | Detected\nCounts are for each group separately. Both designs add one bit; added bits unchanged."
+    }
+  },
+  "C4.3-P3-M05": {
+    "complete": {
+      "plan": "Unfamiliar arrangement X1,X2,X3,X4,T,U, valid 100111; Group X X1,X3,T =101 PASS, Y X2,X3,X4,U=0011 PASS. Instructor-known X1 alone → 000111, X 1 flip FAIL, Y 0 PASS; X1,T → 000101, X 2 flips PASS, Y 0 PASS. Added group must contain exactly one of X1 and T (own new checking bit unchanged).",
+      "rendered_context": "Comparing checking arrangements\nUnfamiliar arrangement — initially valid:\nX1 1; X2 0; X3 0; X4 1; T (parity) 1; U (parity) 1\nAgreed checking groups:\nGroup | Positions\nX | X1, X3, T\nY | X2, X3, X4, U\nEven parity\nInitially satisfied groups:\nGroup | Bits | Result\nX | 101 | PASS\nY | 0011 | PASS\nReceived after changes at X1:\nX1 0 (changed); X2 0; X3 0; X4 1; T (parity) 1; U (parity) 1\nReceived after changes at X1, T:\nX1 0 (changed); X2 0; X3 0; X4 1; T (parity) 0 (changed); U (parity) 1\nChecking results:\nFlipped positions | Group X | Group Y\nX1 | 1 flip · FAIL | 0 flips · PASS\nX1, T | 2 flips · PASS | 0 flips · PASS\nAdditional checking group:\nInclude exactly one of X1 and T, assuming the new checking bit stays unchanged and the extended frame starts valid.\nOrange outline: changed bit."
+    }
+  }
+}

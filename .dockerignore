@@ -9,6 +9,7 @@ exports
 research-data
 artifacts
 local-artifacts
+untracked
 reports
 capture-runs
 tools/runtime

@@ -1,0 +1,60 @@
+{
+  "baseline_snapshot_files": 340,
+  "modified_baseline_files": [],
+  "normalized_functions_identical": 25,
+  "files": {
+    "runtime/controlled_c2_isolated_pilot.py": {
+      "function_count": 11,
+      "all_normalized_functions_identical": true,
+      "normalized_diff": [
+        "--- C2 normalized",
+        "+++ C4",
+        "@@ -19,9 +19,9 @@",
+        " ",
+        " ",
+        " # CHANGED: C4-specific adaptation of the validated C3 behavioral prompt blocks.",
+        "-TUTOR_RULES = \"\"\"Teach only the current C4 move using the approved teaching goal and verified scientific material. Speak to a learner who recently completed Class 12, and has learned the C1 foundations. Use short, direct sentences. Introduce unfamiliar terminology before relying on it. Explain the important scientific relationship rather than repeating every bit and label from a visual. Do not add introductions that teach nothing. Keep ordinary MOVE teaching within the word limit supplied for this move and stage; shorter is fine.",
+        "-",
+        "-In C4.1, explain the complete checked frame under the agreed parity convention. Distinguish number of ones from number of flipped transmitted positions. Detection is not localization or correction; a passing check does not prove no corruption occurred. Instructor comparisons are not extra received evidence. Teach the general flip rule only where the active goal requires it. In C4.2, use even parity and the specified construction stage. Distinguish original data, row checking bits, column checking bits and the shared corner when required. Do not test an incomplete group as though it were complete. Verify complete checking groups including checking cells. Do not introduce the failed-group intersection method. In C4.3, use the independent approved C4.3 example and preserve the order assumption, verification, localization, reversal and recheck. The receiver has the received grid and agreed rule, not the original grid. Exactly one changed transmitted cell is an assumption, not a finding from failed checks. Do not introduce localization or correction before the corresponding goal. A passing recheck alone does not prove restoration of the original. In C4.4, start from the valid full grid and use distinct flipped transmitted positions, including checking cells. Distinguish detection from unique localization or correction. Do not generalize beyond the guarantee required by the active goal. Identical failed checks do not mean identical received grids. Defer complex error histories, three-bit mimicry, four-corner undetected patterns and the integrated causal derivation to C3. Apply these boundaries to the active move; do not teach later moves prematurely.",
+        "+TUTOR_RULES = \"\"\"Teach only the current C4 move using the approved teaching goal and verified scientific material. Speak to a learner who recently completed Class 12, and has learned the C1, C2 and C3 foundations. Use short, direct sentences. Introduce unfamiliar terminology before relying on it. Explain the important scientific relationship rather than repeating every bit and label from a visual. Do not add introductions that teach nothing. Keep ordinary MOVE teaching within the word limit supplied for this move and stage; shorter is fine.",
+        "+",
+        "+In C4.1, generalize familiar parity arrangements to agreed sets of transmitted positions, including checking bits, under an agreed parity rule. Distinguish incorrect construction before transmission from a bit flip during transmission. Do not derive the detection condition before C4.2. In C4.2, start from initially satisfied rules; distinguish the total number of flipped positions, the number of flips within each complete group and the number of received ones. Include transmitted checking bits. Detection requires at least one group with an odd number of flips; an error escapes when every group has an even number. The receiver has the received bits, agreed memberships and rules, not the original bits or known error history. In C4.3, evaluate only the specified error patterns and alternative checking arrangements. Distinguish original Groups A and B from Candidate A and Candidate B. The candidates are alternatives with the same one-bit overhead, not simultaneous additions. For the specified two-position errors, an additional initially valid group detects the pattern if it contains exactly one of the two flipped positions, assuming the new checking bit stays unchanged. Pattern-specific effectiveness does not establish universal superiority or guaranteed correction. Introduce the unfamiliar arrangement only in its authored transfer move. Apply these boundaries to the active move; do not teach later moves prematurely.",
+        " ",
+        " For Worked Examples, demonstrate the required example: give the results and explain why, where the authored goal calls for an example. Do not ask the learner to supply an answer. For Contrasting Cases, explain both cases, what is the same, what differs, and why that difference matters. Make comparative consolidation recognizably connected to the preceding comparisons. Do not turn either pedagogy into a required quiz. If an authored goal says to name or identify a result, that directs your explanation, not a learner request.",
+        " ",
+        "@@ -79,7 +79,7 @@",
+        " ",
+        " For DOUBT_REVIEW, review the response to the actual pending post-approval doubt using the scoped dialogue and verified facts. Do not reopen or require redelivery of the already approved move.\"\"\"",
+        " ",
+        "-# CHANGED: C3 guided-review rules apply only to the eleven authored guided C4 moves.",
+        "+# CHANGED: C3 guided-review rules apply only to the fifteen authored guided C4 moves.",
+        " JUDGE_P2_RULES = \"\"\"For Guided Questioning, verify that the learner had an opportunity to answer the authored question before the final answer. If a learner was wrong or incomplete, the Tutor should offer an appropriate first hint, allow another attempt, then offer a different second hint if still needed. After the final learner attempt, or if the learner explicitly asks for the solution, the Tutor should give the full correct explanation. An adequate reply needs no hint. At HINT stages, reject feedback that falsely describes an incomplete answer as wholly correct, unnecessarily repeats an already established component instead of addressing the actual gap, or reveals the answer. A short answer is sufficient when it provides all that the authored question requests; do not demand an unasked explanation. Learner correctness is never an approval or progression requirement.",
+        " ",
+        " Judge the final Tutor explanation for the required scientific relationships. A concise correct explanation is sufficient. Check for premature answer reveals and incorrect hints.\"\"\""
+      ]
+    },
+    "runtime/controlled_c2_prompt_context.py": {
+      "function_count": 9,
+      "all_normalized_functions_identical": true,
+      "normalized_diff": []
+    },
+    "studies/controlled_c2.py": {
+      "function_count": 5,
+      "all_normalized_functions_identical": true,
+      "normalized_diff": []
+    }
+  },
+  "phase1_content_preserved_except_pinned_contract_id": true,
+  "phase2_all_authored_fields_preserved": true,
+  "visual_cases_pending": 55,
+  "contract_sha256": "031749cb3f938c05293984399e18ebc904aa789471237630ef426a0c1fd3a8d3",
+  "execution_overlay_sha256": "9a5381d150875b75c739b76549454e21e77c5f4c0d1ee22d7dc7c99494ed0dfc",
+  "production_file_sha256": {
+    "src/solo_harness/runtime/controlled_c4_isolated_pilot.py": "5982dfc6a400830a31f9c26223904962e6dd9f0f0dec1b66c926884559ede5cd",
+    "src/solo_harness/runtime/controlled_c4_prompt_context.py": "ae45fd988478676df9936221a684ff66ce55695fc17947eca5c78ec8bce0ae46",
+    "src/solo_harness/studies/controlled_c4.py": "5ce4287a3cb94a46b9bc568d5b7395baae0366aeb9c9e328ce61f021b33daf6b",
+    "src/solo_harness/studies/controlled_c4_isolated_contracts.json": "b9abcd962695c234ffb1196a6f1cebdb11518e5dd67d4bf4000ca4836a92b7bd",
+    "src/solo_harness/studies/controlled_c4_isolated_execution_overlay.json": "2f0cdbae67d9179b252a13b2c54b8a24275ed34989523a5bf0d2bb85cae9179e",
+    "src/solo_harness/studies/controlled_c4_isolated_pilot_overlay_v1.json": "59d6c907f10ad114e90c0eb015ca3d92e818f3f4f23c922301dcd0bcaacbac50"
+  }
+}

@@ -1,0 +1,2468 @@
+{
+  "pilot_version": "C2_ISOLATED_PROMPT_SEPARATION_V1",
+  "source_contract_id": "EKAGRAAI_C2_PHASE1_CONTENT_BASELINE_DRAFT_V1",
+  "source_contract_sha256": "d8b02cbecad15ac18b1ce8af3d3ad642e1340e6ca0d199085c7aa9d39f59dc0e",
+  "source_execution_overlay_sha256": "87cdf915e8c750dae39f37cc8e45b51ac7e5f9a3447dc7d95ba3e03e4039899f",
+  "moves": [
+    {
+      "move_id": "C2.1-P1-M01",
+      "pedagogy": "P1",
+      "learner_response_policy": "model",
+      "required_content_refs": [
+        "C2.1.O01"
+      ],
+      "tutor_goal": "Reconnect with even parity using 101101: payload 10110 at positions 1–5, appended 1 at position 6, four ones, all six positions checked. Number left to right; no new flip rule yet.",
+      "visual_delivery": {
+        "prompt": false,
+        "complete": true
+      },
+      "learner_visible_visual_context": {
+        "complete": "Single parity. Valid complete frame (parity bit included). Positions 1, 2, 3, 4, 5, 6: 1 0 1 1 0 1. Parity bit: position 6. Overall check: PASS, 4 ones."
+      },
+      "judge_requirements": {
+        "completion_evidence": "Valid baseline, convention and positions established.",
+        "source_instructional_action": "Reconnect briefly with C1 parity checking and establish a valid complete even-parity frame.",
+        "required_teaching": "Reconnect with even parity using 101101: payload 10110 at positions 1–5, appended 1 at position 6, four ones, all six positions checked. Number left to right; no new flip rule yet.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Reconnect with even parity using 101101: payload 10110 at positions 1–5, appended 1 at position 6, four ones, all six positions checked. Number left to right; no new flip rule yet.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "base"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "normal_delivery_word_cap": 40
+    },
+    {
+      "move_id": "C2.1-P1-M02",
+      "pedagogy": "P1",
+      "learner_response_policy": "model",
+      "required_content_refs": [
+        "C2.1.O02"
+      ],
+      "tutor_goal": "Demonstrate position 3 changing 1 to 0, producing 100101 with three ones, hence FAIL. Explain detection of violation, not knowledge of location from the check.",
+      "visual_delivery": {
+        "prompt": false,
+        "complete": true
+      },
+      "learner_visible_visual_context": {
+        "complete": "Single parity. Sent (valid). Positions 1, 2, 3, 4, 5, 6: 1 0 1 1 0 1. Parity bit: position 6. Received: position 3 flipped 1→0. Positions 1, 2, 3, 4, 5, 6: 1 0 0 1 0 1. Parity bit: position 6. Overall check: FAIL, 3 ones. position 3: changed bit Orange outline: changed bit"
+      },
+      "judge_requirements": {
+        "completion_evidence": "One-bit error and failed check accurately demonstrated.",
+        "source_instructional_action": "Work a one-bit flip and demonstrate detection without claiming localization.",
+        "required_teaching": "Demonstrate position 3 changing 1 to 0, producing 100101 with three ones, hence FAIL. Explain detection of violation, not knowledge of location from the check.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Demonstrate position 3 changing 1 to 0, producing 100101 with three ones, hence FAIL. Explain detection of violation, not knowledge of location from the check.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "base",
+          "one"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "normal_delivery_word_cap": 40
+    },
+    {
+      "move_id": "C2.1-P1-M03",
+      "pedagogy": "P1",
+      "learner_response_policy": "model",
+      "required_content_refs": [
+        "C2.1.O02"
+      ],
+      "tutor_goal": "Demonstrate positions 2 and 5 changing 0 to 1, giving 111111 with six ones and PASS despite corruption. Two flips can alter the ones count by minus two, zero or plus two; parity stays the same.",
+      "visual_delivery": {
+        "prompt": false,
+        "complete": true
+      },
+      "learner_visible_visual_context": {
+        "complete": "Single parity. Sent (valid). Positions 1, 2, 3, 4, 5, 6: 1 0 1 1 0 1. Parity bit: position 6. Received: positions 2 and 5 flipped 0→1. Positions 1, 2, 3, 4, 5, 6: 1 1 1 1 1 1. Parity bit: position 6. Overall check: PASS, 6 ones. position 2: changed bit position 5: changed bit Orange outline: changed bit"
+      },
+      "judge_requirements": {
+        "completion_evidence": "Two-flip example and passing result correct; pass is not proof of no error.",
+        "source_instructional_action": "Work a two-bit flip and show that the overall check remains satisfied.",
+        "required_teaching": "Demonstrate positions 2 and 5 changing 0 to 1, giving 111111 with six ones and PASS despite corruption. Two flips can alter the ones count by minus two, zero or plus two; parity stays the same.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Demonstrate positions 2 and 5 changing 0 to 1, giving 111111 with six ones and PASS despite corruption. Two flips can alter the ones count by minus two, zero or plus two; parity stays the same.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "base",
+          "two"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "normal_delivery_word_cap": 45
+    },
+    {
+      "move_id": "C2.1-P1-M04",
+      "pedagogy": "P1",
+      "learner_response_policy": "model",
+      "required_content_refs": [
+        "C2.1.O02"
+      ],
+      "tutor_goal": "Compare one, two and three flips in the fixed examples, including positions 1, 2, 5 for the three-flip case and five ones. State initially valid condition, odd flip counts fail and even counts pass for either convention; distinguish counts of flips from counts of ones.",
+      "visual_delivery": {
+        "prompt": false,
+        "complete": true
+      },
+      "pilot_visual_override": {
+        "source": null,
+        "approved": {
+          "component": "parity",
+          "mode": "isolated_c2_1_p1_m04"
+        }
+      },
+      "learner_visible_visual_context": {
+        "complete": "Single parity. 1 flip (position 3). Positions 1, 2, 3, 4, 5, 6: 1 0 0 1 0 1. Parity bit: position 6. Overall check: FAIL, 3 ones. position 3: changed bit 2 flips (positions 2, 5). Positions 1, 2, 3, 4, 5, 6: 1 1 1 1 1 1. Parity bit: position 6. Overall check: PASS, 6 ones. position 2: changed bit position 5: changed bit 3 flips (positions 1, 2, 5). Positions 1, 2, 3, 4, 5, 6: 0 1 1 1 1 1. Parity bit: position 6. Overall check: FAIL, 5 ones. position 1: changed bit position 2: changed bit position 5: changed bit Odd number of flips: FAIL. Even number: PASS (from a valid frame). Orange outline: changed bit"
+      },
+      "judge_requirements": {
+        "completion_evidence": "Odd/even flip-count rule and initial-validity condition stated correctly.",
+        "source_instructional_action": "Generalize from one-, two- and three-flip cases; distinguish flip count from count of 1s and briefly include odd parity.",
+        "required_teaching": "Compare one, two and three flips in the fixed examples, including positions 1, 2, 5 for the three-flip case and five ones. State initially valid condition, odd flip counts fail and even counts pass for either convention; distinguish counts of flips from counts of ones.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Compare one, two and three flips in the fixed examples, including positions 1, 2, 5 for the three-flip case and five ones. State initially valid condition, odd flip counts fail and even counts pass for either convention; distinguish counts of flips from counts of ones.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "base",
+          "one",
+          "two",
+          "three",
+          "rule"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "normal_delivery_word_cap": 60
+    },
+    {
+      "move_id": "C2.1-P1-M05",
+      "pedagogy": "P1",
+      "learner_response_policy": "model",
+      "required_content_refs": [
+        "C2.1.O03",
+        "C2.1.O04",
+        "C2.1.O05"
+      ],
+      "tutor_goal": "Show instructor alternatives 100101 from position 3 and 001101 from position 1; both fail. Receiver sees its own received frame and agreed rule, not original or both alternatives. Define detection, localization and correction; state both single-parity limitations.",
+      "visual_delivery": {
+        "prompt": false,
+        "complete": true
+      },
+      "pilot_visual_override": {
+        "source": null,
+        "approved": {
+          "component": "parity",
+          "mode": "isolated_c2_1_p1_m05"
+        }
+      },
+      "learner_visible_visual_context": {
+        "complete": "Single parity. Position 3 flipped. Positions 1, 2, 3, 4, 5, 6: 1 0 0 1 0 1. Parity bit: position 6. Overall check: FAIL, 3 ones. position 3: changed bit Position 1 flipped. Positions 1, 2, 3, 4, 5, 6: 0 0 1 1 0 1. Parity bit: position 6. Overall check: FAIL, 3 ones. position 1: changed bit Instructor examples: the receiver sees only one frame. Orange outline: changed bit"
+      },
+      "judge_requirements": {
+        "completion_evidence": "Same failed result and all three tasks/two limitations correctly distinguished.",
+        "source_instructional_action": "Compare different single-bit errors with the same overall check result; consolidate detection, localization, correction and both limitations.",
+        "required_teaching": "Show instructor alternatives 100101 from position 3 and 001101 from position 1; both fail. Receiver sees its own received frame and agreed rule, not original or both alternatives. Define detection, localization and correction; state both single-parity limitations.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Show instructor alternatives 100101 from position 3 and 001101 from position 1; both fail. Receiver sees its own received frame and agreed rule, not original or both alternatives. Define detection, localization and correction; state both single-parity limitations.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "base",
+          "one",
+          "alt",
+          "rule"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "normal_delivery_word_cap": 70
+    },
+    {
+      "move_id": "C2.1-P2-M01",
+      "pedagogy": "P2",
+      "learner_response_policy": "guided",
+      "required_content_refs": [
+        "C2.1.O01"
+      ],
+      "tutor_goal": "After guided response, explain full 101101, payload 10110 positions 1–5 and appended 1 at position 6, four ones and valid even parity. Receiver has received frame and agreed rule, not original.",
+      "visual_delivery": {
+        "prompt": true,
+        "complete": true
+      },
+      "learner_visible_visual_context": {
+        "prompt": "Single parity. Frame the receiver checks. Positions 1, 2, 3, 4, 5, 6: 1 0 1 1 0 1. Parity bit: position 6.",
+        "complete": "Single parity. Valid complete frame (parity bit included). Positions 1, 2, 3, 4, 5, 6: 1 0 1 1 0 1. Parity bit: position 6. Overall check: PASS, 4 ones."
+      },
+      "judge_requirements": {
+        "completion_evidence": "Response opportunity and complete-frame reminder provided.",
+        "source_instructional_action": "Reconnect with C1 and invite identification of the complete frame being checked.",
+        "required_teaching": "After guided response, explain full 101101, payload 10110 positions 1–5 and appended 1 at position 6, four ones and valid even parity. Receiver has received frame and agreed rule, not original.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "After guided response, explain full 101101, payload 10110 positions 1–5 and appended 1 at position 6, four ones and valid even parity. Receiver has received frame and agreed rule, not original.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "base"
+        ],
+        "first_guided_fact_keys": [
+          "C2.1-P2-M01_question_premises"
+        ],
+        "critical_checks": []
+      },
+      "guided_question": "Which sequence is the complete frame the receiver checks, and is the parity bit included?",
+      "stage_word_caps": {
+        "question": 25,
+        "hint_1": 20,
+        "hint_2": 25,
+        "final_explanation": 45
+      }
+    },
+    {
+      "move_id": "C2.1-P2-M02",
+      "pedagogy": "P2",
+      "learner_response_policy": "guided",
+      "required_content_refs": [
+        "C2.1.O02"
+      ],
+      "tutor_goal": "Explain position 3 changes 1 to 0, received 100101 with three ones, so even check fails. Failure detects a violation but cannot name the position by itself.",
+      "visual_delivery": {
+        "prompt": true,
+        "complete": true
+      },
+      "learner_visible_visual_context": {
+        "prompt": "Single parity. Valid frame, before the flip. Positions 1, 2, 3, 4, 5, 6: 1 0 1 1 0 1. Parity bit: position 6. position 3: given position Blue inset outline: given position",
+        "complete": "Single parity. Sent (valid). Positions 1, 2, 3, 4, 5, 6: 1 0 1 1 0 1. Parity bit: position 6. Received: position 3 flipped 1→0. Positions 1, 2, 3, 4, 5, 6: 1 0 0 1 0 1. Parity bit: position 6. Overall check: FAIL, 3 ones. position 3: changed bit Orange outline: changed bit"
+      },
+      "judge_requirements": {
+        "completion_evidence": "A genuine one-flip prediction opportunity and a correct Tutor explanation of 100101, three 1s and the FAIL result; hint only if needed.",
+        "source_instructional_action": "Guide prediction of a one-bit flip before revealing the result.",
+        "required_teaching": "Explain position 3 changes 1 to 0, received 100101 with three ones, so even check fails. Failure detects a violation but cannot name the position by itself.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Explain position 3 changes 1 to 0, received 100101 with three ones, so even check fails. Failure detects a violation but cannot name the position by itself.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "base",
+          "one"
+        ],
+        "first_guided_fact_keys": [
+          "C2.1-P2-M02_question_premises"
+        ],
+        "critical_checks": []
+      },
+      "guided_question": "If position 3 changes from 1 to 0, will the complete received frame pass or fail the even-parity check? Why?",
+      "stage_word_caps": {
+        "question": 30,
+        "hint_1": 25,
+        "hint_2": 30,
+        "final_explanation": 45
+      }
+    },
+    {
+      "move_id": "C2.1-P2-M03",
+      "pedagogy": "P2",
+      "learner_response_policy": "guided",
+      "required_content_refs": [
+        "C2.1.O02"
+      ],
+      "tutor_goal": "Explain positions 2 and 5 change 0 to 1, giving 111111 with six ones and PASS despite corruption. Two flips preserve parity; passing does not prove error-free transmission.",
+      "visual_delivery": {
+        "prompt": true,
+        "complete": true
+      },
+      "learner_visible_visual_context": {
+        "prompt": "Single parity. Valid frame, before the flips. Positions 1, 2, 3, 4, 5, 6: 1 0 1 1 0 1. Parity bit: position 6. position 2: given position position 5: given position Blue inset outline: given position",
+        "complete": "Single parity. Sent (valid). Positions 1, 2, 3, 4, 5, 6: 1 0 1 1 0 1. Parity bit: position 6. Received: positions 2 and 5 flipped 0→1. Positions 1, 2, 3, 4, 5, 6: 1 1 1 1 1 1. Parity bit: position 6. Overall check: PASS, 6 ones. position 2: changed bit position 5: changed bit Orange outline: changed bit"
+      },
+      "judge_requirements": {
+        "completion_evidence": "Prediction opportunity and correct interpretation provided.",
+        "source_instructional_action": "Guide prediction of a two-bit flip and explain the passing result.",
+        "required_teaching": "Explain positions 2 and 5 change 0 to 1, giving 111111 with six ones and PASS despite corruption. Two flips preserve parity; passing does not prove error-free transmission.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Explain positions 2 and 5 change 0 to 1, giving 111111 with six ones and PASS despite corruption. Two flips preserve parity; passing does not prove error-free transmission.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "base",
+          "two"
+        ],
+        "first_guided_fact_keys": [
+          "C2.1-P2-M03_question_premises"
+        ],
+        "critical_checks": []
+      },
+      "guided_question": "If positions 2 and 5 both change from 0 to 1, will the overall even-parity check pass or fail?",
+      "stage_word_caps": {
+        "question": 30,
+        "hint_1": 25,
+        "hint_2": 30,
+        "final_explanation": 45
+      }
+    },
+    {
+      "move_id": "C2.1-P2-M04",
+      "pedagogy": "P2",
+      "learner_response_policy": "guided",
+      "required_content_refs": [
+        "C2.1.O02"
+      ],
+      "tutor_goal": "Use one-, two-, three-flip examples 100101 FAIL, 111111 PASS, 011111 FAIL. State odd/even flip-count law from an initially valid frame under either convention; distinguish flip count from ones count.",
+      "visual_delivery": {
+        "prompt": true,
+        "complete": true
+      },
+      "pilot_visual_override": {
+        "source": null,
+        "approved": {
+          "component": "parity",
+          "mode": "isolated_c2_1_p2_m04"
+        }
+      },
+      "learner_visible_visual_context": {
+        "prompt": "Single parity. 1 flip (position 3). Positions 1, 2, 3, 4, 5, 6: 1 0 0 1 0 1. Parity bit: position 6. Overall check: FAIL, 3 ones. position 3: changed bit 2 flips (positions 2, 5). Positions 1, 2, 3, 4, 5, 6: 1 1 1 1 1 1. Parity bit: position 6. Overall check: PASS, 6 ones. position 2: changed bit position 5: changed bit 3 flips (positions 1, 2, 5). Positions 1, 2, 3, 4, 5, 6: 0 1 1 1 1 1. Parity bit: position 6. Overall check: FAIL, 5 ones. position 1: changed bit position 2: changed bit position 5: changed bit Orange outline: changed bit",
+        "complete": "Single parity. 1 flip (position 3). Positions 1, 2, 3, 4, 5, 6: 1 0 0 1 0 1. Parity bit: position 6. Overall check: FAIL, 3 ones. position 3: changed bit 2 flips (positions 2, 5). Positions 1, 2, 3, 4, 5, 6: 1 1 1 1 1 1. Parity bit: position 6. Overall check: PASS, 6 ones. position 2: changed bit position 5: changed bit 3 flips (positions 1, 2, 5). Positions 1, 2, 3, 4, 5, 6: 0 1 1 1 1 1. Parity bit: position 6. Overall check: FAIL, 5 ones. position 1: changed bit position 2: changed bit position 5: changed bit Odd number of flips: FAIL. Even number: PASS (from a valid frame). Orange outline: changed bit"
+      },
+      "judge_requirements": {
+        "completion_evidence": "Learner is invited to generalize; precise rule supplied regardless of response.",
+        "source_instructional_action": "Guide comparison of one, two and three flips to discover the odd/even rule.",
+        "required_teaching": "Use one-, two-, three-flip examples 100101 FAIL, 111111 PASS, 011111 FAIL. State odd/even flip-count law from an initially valid frame under either convention; distinguish flip count from ones count.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Use one-, two-, three-flip examples 100101 FAIL, 111111 PASS, 011111 FAIL. State odd/even flip-count law from an initially valid frame under either convention; distinguish flip count from ones count.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "base",
+          "one",
+          "two",
+          "three",
+          "rule"
+        ],
+        "first_guided_fact_keys": [
+          "C2.1-P2-M04_question_premises"
+        ],
+        "critical_checks": []
+      },
+      "guided_question": "Compare the one-flip, two-flip and three-flip cases. What pattern do you notice in the check results?",
+      "stage_word_caps": {
+        "question": 25,
+        "hint_1": 25,
+        "hint_2": 30,
+        "final_explanation": 60
+      }
+    },
+    {
+      "move_id": "C2.1-P2-M05",
+      "pedagogy": "P2",
+      "learner_response_policy": "guided",
+      "required_content_refs": [
+        "C2.1.O03",
+        "C2.1.O04",
+        "C2.1.O05"
+      ],
+      "tutor_goal": "Explain the two instructor alternatives differ in changed position (3 versus 1) but both fail; receiver has only its own received frame and rule. Define detection, localization and correction; consolidate both single-parity limitations.",
+      "visual_delivery": {
+        "prompt": true,
+        "complete": true
+      },
+      "pilot_visual_override": {
+        "source": null,
+        "approved": {
+          "component": "parity",
+          "mode": "isolated_c2_1_p2_m05"
+        }
+      },
+      "learner_visible_visual_context": {
+        "prompt": "Single parity. Received frame A. Positions 1, 2, 3, 4, 5, 6: 1 0 0 1 0 1. Parity bit: position 6. Overall check: FAIL, 3 ones. Received frame B. Positions 1, 2, 3, 4, 5, 6: 0 0 1 1 0 1. Parity bit: position 6. Overall check: FAIL, 3 ones.",
+        "complete": "Single parity. Position 3 flipped. Positions 1, 2, 3, 4, 5, 6: 1 0 0 1 0 1. Parity bit: position 6. Overall check: FAIL, 3 ones. position 3: changed bit Position 1 flipped. Positions 1, 2, 3, 4, 5, 6: 0 0 1 1 0 1. Parity bit: position 6. Overall check: FAIL, 3 ones. position 1: changed bit Instructor examples: the receiver sees only one frame. Orange outline: changed bit"
+      },
+      "judge_requirements": {
+        "completion_evidence": "Localization limit and both limitations explained even after incorrect/uncertain response.",
+        "source_instructional_action": "Guide comparison of two different single-bit errors and consolidate the three tasks and two limitations.",
+        "required_teaching": "Explain the two instructor alternatives differ in changed position (3 versus 1) but both fail; receiver has only its own received frame and rule. Define detection, localization and correction; consolidate both single-parity limitations.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Explain the two instructor alternatives differ in changed position (3 versus 1) but both fail; receiver has only its own received frame and rule. Define detection, localization and correction; consolidate both single-parity limitations.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "base",
+          "one",
+          "alt",
+          "rule"
+        ],
+        "first_guided_fact_keys": [
+          "C2.1-P2-M05_question_premises"
+        ],
+        "critical_checks": []
+      },
+      "guided_question": "Compare two possible received frames: 100101 and 001101. Both fail the overall parity check. Does that failed result by itself reveal which position changed?",
+      "stage_word_caps": {
+        "question": 35,
+        "hint_1": 25,
+        "hint_2": 30,
+        "final_explanation": 70
+      }
+    },
+    {
+      "move_id": "C2.1-P3-M01",
+      "pedagogy": "P3",
+      "learner_response_policy": "compare",
+      "required_content_refs": [
+        "C2.1.O01"
+      ],
+      "tutor_goal": "Establish common valid frame 101101, payload positions 1–5 and appended 1 at 6, four ones, left-to-right numbering. Contrast instructor knowledge of original and changes with receiver knowledge of received frame and rule.",
+      "visual_delivery": {
+        "prompt": false,
+        "complete": true
+      },
+      "learner_visible_visual_context": {
+        "complete": "Single parity. Valid complete frame (parity bit included). Positions 1, 2, 3, 4, 5, 6: 1 0 1 1 0 1. Parity bit: position 6. Overall check: PASS, 4 ones."
+      },
+      "judge_requirements": {
+        "completion_evidence": "Baseline and observer roles explicit.",
+        "source_instructional_action": "Establish a valid baseline and contrast instructor knowledge with receiver observations.",
+        "required_teaching": "Establish common valid frame 101101, payload positions 1–5 and appended 1 at 6, four ones, left-to-right numbering. Contrast instructor knowledge of original and changes with receiver knowledge of received frame and rule.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Establish common valid frame 101101, payload positions 1–5 and appended 1 at 6, four ones, left-to-right numbering. Contrast instructor knowledge of original and changes with receiver knowledge of received frame and rule.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "base"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "normal_delivery_word_cap": 45
+    },
+    {
+      "move_id": "C2.1-P3-M02",
+      "pedagogy": "P3",
+      "learner_response_policy": "compare",
+      "required_content_refs": [
+        "C2.1.O02"
+      ],
+      "tutor_goal": "Compare one flip at position 3 giving 100101 with three ones FAIL and two flips at positions 2 and 5 giving 111111 with six ones PASS. Same valid starting frame and even rule; different flip counts and outcomes.",
+      "visual_delivery": {
+        "prompt": false,
+        "complete": true
+      },
+      "learner_visible_visual_context": {
+        "complete": "Single parity. One flip. Positions 1, 2, 3, 4, 5, 6: 1 0 0 1 0 1. Parity bit: position 6. Overall check: FAIL, 3 ones. position 3: changed bit Two flips. Positions 1, 2, 3, 4, 5, 6: 1 1 1 1 1 1. Parity bit: position 6. Overall check: PASS, 6 ones. position 2: changed bit position 5: changed bit Both start from 101101. Orange outline: changed bit"
+      },
+      "judge_requirements": {
+        "completion_evidence": "Both cases and outcomes correct.",
+        "source_instructional_action": "Contrast a one-bit error with a two-bit error from the same valid frame.",
+        "required_teaching": "Compare one flip at position 3 giving 100101 with three ones FAIL and two flips at positions 2 and 5 giving 111111 with six ones PASS. Same valid starting frame and even rule; different flip counts and outcomes.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Compare one flip at position 3 giving 100101 with three ones FAIL and two flips at positions 2 and 5 giving 111111 with six ones PASS. Same valid starting frame and even rule; different flip counts and outcomes.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "base",
+          "one",
+          "two"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "normal_delivery_word_cap": 50
+    },
+    {
+      "move_id": "C2.1-P3-M03",
+      "pedagogy": "P3",
+      "learner_response_policy": "compare",
+      "required_content_refs": [
+        "C2.1.O02"
+      ],
+      "tutor_goal": "Contrast what FAIL on 100101 means (violation detected) with PASS on 111111 (rule satisfied but no proof of error-free transmission). Do not infer location from either.",
+      "visual_delivery": {
+        "prompt": false,
+        "complete": true
+      },
+      "pilot_visual_override": {
+        "source": null,
+        "approved": {
+          "component": "parity",
+          "mode": "isolated_c2_1_p3_m03"
+        }
+      },
+      "learner_visible_visual_context": {
+        "complete": "Single parity. Receiver sees: check FAILS. Positions 1, 2, 3, 4, 5, 6: 1 0 0 1 0 1. Parity bit: position 6. Overall check: FAIL, 3 ones. Receiver sees: check PASSES. Positions 1, 2, 3, 4, 5, 6: 1 1 1 1 1 1. Parity bit: position 6. Overall check: PASS, 6 ones."
+      },
+      "judge_requirements": {
+        "completion_evidence": "Pass/fail interpretations correctly bounded.",
+        "source_instructional_action": "Contrast failed and passed checks as receiver observations.",
+        "required_teaching": "Contrast what FAIL on 100101 means (violation detected) with PASS on 111111 (rule satisfied but no proof of error-free transmission). Do not infer location from either.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Contrast what FAIL on 100101 means (violation detected) with PASS on 111111 (rule satisfied but no proof of error-free transmission). Do not infer location from either.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "one",
+          "two"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "normal_delivery_word_cap": 35
+    },
+    {
+      "move_id": "C2.1-P3-M04",
+      "pedagogy": "P3",
+      "learner_response_policy": "compare",
+      "required_content_refs": [
+        "C2.1.O02"
+      ],
+      "tutor_goal": "Compare one, two and three flips from the same valid frame, show FAIL/PASS/FAIL, distinguish flip count from ones count, and generalize odd/even flip rule under either parity convention.",
+      "visual_delivery": {
+        "prompt": false,
+        "complete": true
+      },
+      "pilot_visual_override": {
+        "source": null,
+        "approved": {
+          "component": "parity",
+          "mode": "isolated_c2_1_p3_m04"
+        }
+      },
+      "learner_visible_visual_context": {
+        "complete": "Single parity. 1 flip (position 3). Positions 1, 2, 3, 4, 5, 6: 1 0 0 1 0 1. Parity bit: position 6. Overall check: FAIL, 3 ones. position 3: changed bit 2 flips (positions 2, 5). Positions 1, 2, 3, 4, 5, 6: 1 1 1 1 1 1. Parity bit: position 6. Overall check: PASS, 6 ones. position 2: changed bit position 5: changed bit 3 flips (positions 1, 2, 5). Positions 1, 2, 3, 4, 5, 6: 0 1 1 1 1 1. Parity bit: position 6. Overall check: FAIL, 5 ones. position 1: changed bit position 2: changed bit position 5: changed bit Odd number of flips: FAIL. Even number: PASS (from a valid frame). Orange outline: changed bit"
+      },
+      "judge_requirements": {
+        "completion_evidence": "Cases and general rule accurate.",
+        "source_instructional_action": "Contrast one-, two- and three-flip cases to establish the flip-count pattern.",
+        "required_teaching": "Compare one, two and three flips from the same valid frame, show FAIL/PASS/FAIL, distinguish flip count from ones count, and generalize odd/even flip rule under either parity convention.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Compare one, two and three flips from the same valid frame, show FAIL/PASS/FAIL, distinguish flip count from ones count, and generalize odd/even flip rule under either parity convention.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "base",
+          "one",
+          "two",
+          "three",
+          "rule"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "normal_delivery_word_cap": 60
+    },
+    {
+      "move_id": "C2.1-P3-M05",
+      "pedagogy": "P3",
+      "learner_response_policy": "compare",
+      "required_content_refs": [
+        "C2.1.O03",
+        "C2.1.O04",
+        "C2.1.O05"
+      ],
+      "tutor_goal": "Contrast 100101 and 001101 as instructor alternatives from the same valid frame; different single changed positions, same FAIL. Receiver sees its own frame and rule. Explain detection, localization, correction and both single-parity limitations.",
+      "visual_delivery": {
+        "prompt": false,
+        "complete": true
+      },
+      "pilot_visual_override": {
+        "source": null,
+        "approved": {
+          "component": "parity",
+          "mode": "isolated_c2_1_p3_m05"
+        }
+      },
+      "learner_visible_visual_context": {
+        "complete": "Single parity. Position 3 flipped. Positions 1, 2, 3, 4, 5, 6: 1 0 0 1 0 1. Parity bit: position 6. Overall check: FAIL, 3 ones. position 3: changed bit Position 1 flipped. Positions 1, 2, 3, 4, 5, 6: 0 0 1 1 0 1. Parity bit: position 6. Overall check: FAIL, 3 ones. position 1: changed bit Instructor examples: the receiver sees only one frame. Orange outline: changed bit"
+      },
+      "judge_requirements": {
+        "completion_evidence": "Same result demonstrates localization limit; both limitations stated.",
+        "source_instructional_action": "Contrast different single-bit positions producing the same failed result; consolidate the limitations.",
+        "required_teaching": "Contrast 100101 and 001101 as instructor alternatives from the same valid frame; different single changed positions, same FAIL. Receiver sees its own frame and rule. Explain detection, localization, correction and both single-parity limitations.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Contrast 100101 and 001101 as instructor alternatives from the same valid frame; different single changed positions, same FAIL. Receiver sees its own frame and rule. Explain detection, localization, correction and both single-parity limitations.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "base",
+          "one",
+          "alt",
+          "rule"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "normal_delivery_word_cap": 70
+    },
+    {
+      "move_id": "C2.2-P1-M01",
+      "pedagogy": "P1",
+      "learner_response_policy": "model",
+      "required_content_refs": [
+        "C2.2.O01",
+        "C2.2.O02"
+      ],
+      "tutor_goal": "Motivate multiple smaller checking groups rather than one overall check. Arrange six original data bits in rows 101 and 010; checking cells will lie outside the data block. Even parity; no localization.",
+      "visual_delivery": {
+        "prompt": false,
+        "complete": true
+      },
+      "learner_visible_visual_context": {
+        "complete": "Two-dimensional parity. The six data bits as rows and columns. Column labels: Column 1; Column 2; Column 3. Row 1: 1 0 1. Row 2: 0 1 0. Blue cells: data bits"
+      },
+      "judge_requirements": {
+        "completion_evidence": "Motivation and arrangement clear.",
+        "source_instructional_action": "Motivate multiple checking groups and arrange six data bits in rows and columns.",
+        "required_teaching": "Motivate multiple smaller checking groups rather than one overall check. Arrange six original data bits in rows 101 and 010; checking cells will lie outside the data block. Even parity; no localization.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Motivate multiple smaller checking groups rather than one overall check. Arrange six original data bits in rows 101 and 010; checking cells will lie outside the data block. Even parity; no localization.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "data"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "normal_delivery_word_cap": 40
+    },
+    {
+      "move_id": "C2.2-P1-M02",
+      "pedagogy": "P1",
+      "learner_response_policy": "model",
+      "required_content_refs": [
+        "C2.2.O03",
+        "C2.2.O05"
+      ],
+      "tutor_goal": "Work both row calculations: 101 has two ones so append 0; 010 has one so append 1; extended rows 1010 and 0101 each even.",
+      "visual_delivery": {
+        "prompt": false,
+        "complete": true
+      },
+      "learner_visible_visual_context": {
+        "complete": "Two-dimensional parity. Row-parity bits. Column labels: Column 1; Column 2; Column 3; Column 4 (row parity). Row 1: 1 0 1 0. Row 2: 0 1 0 1. Row 1 check: PASS, 2 ones. Row 2 check: PASS, 2 ones. Blue cells: data bits Green cells: row checking bits"
+      },
+      "judge_requirements": {
+        "completion_evidence": "Both row bits and counts correct.",
+        "source_instructional_action": "Calculate and append each row parity bit, explaining complete-row even parity.",
+        "required_teaching": "Work both row calculations: 101 has two ones so append 0; 010 has one so append 1; extended rows 1010 and 0101 each even.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Work both row calculations: 101 has two ones so append 0; 010 has one so append 1; extended rows 1010 and 0101 each even.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "data",
+          "row"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "normal_delivery_word_cap": 40
+    },
+    {
+      "move_id": "C2.2-P1-M03",
+      "pedagogy": "P1",
+      "learner_response_policy": "model",
+      "required_content_refs": [
+        "C2.2.O03",
+        "C2.2.O05"
+      ],
+      "tutor_goal": "Work all three data columns 10,01,10; each has one one and needs appended 1, giving 1,1,1 below data. Do not complete the corner yet.",
+      "visual_delivery": {
+        "prompt": false,
+        "complete": true
+      },
+      "learner_visible_visual_context": {
+        "complete": "Two-dimensional parity. Column-parity bits. Column labels: Column 1; Column 2; Column 3; Column 4 (row parity). Row 1: 1 0 1 0. Row 2: 0 1 0 1. Row 3 (column parity): 1 1 1 [not added yet]. Row 1 check: PASS, 2 ones. Row 2 check: PASS, 2 ones. Column 1 check: PASS, 2 ones. Column 2 check: PASS, 2 ones. Column 3 check: PASS, 2 ones. Blue cells: data bits Green cells: row checking bits Yellow cells: column checking bits"
+      },
+      "judge_requirements": {
+        "completion_evidence": "All column bits correct.",
+        "source_instructional_action": "Calculate the three column parity bits and append below the columns.",
+        "required_teaching": "Work all three data columns 10,01,10; each has one one and needs appended 1, giving 1,1,1 below data. Do not complete the corner yet.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Work all three data columns 10,01,10; each has one one and needs appended 1, giving 1,1,1 below data. Do not complete the corner yet.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "data",
+          "row",
+          "col"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "normal_delivery_word_cap": 40
+    },
+    {
+      "move_id": "C2.2-P1-M04",
+      "pedagogy": "P1",
+      "learner_response_policy": "model",
+      "required_content_refs": [
+        "C2.2.O04",
+        "C2.2.O05"
+      ],
+      "tutor_goal": "Explain corner 1 makes bottom row 1111 (four ones) and rightmost column 011 (two ones) even; one bit completes both. Present full 1010 / 0101 / 1111, all seven groups PASS; distinguish six data cells, two row bits, three column bits and shared row 3, column 4.",
+      "visual_delivery": {
+        "prompt": false,
+        "complete": true
+      },
+      "learner_visible_visual_context": {
+        "complete": "Two-dimensional parity. Complete grid. Column labels: Column 1; Column 2; Column 3; Column 4 (row parity). Row 1: 1 0 1 0. Row 2: 0 1 0 1. Row 3 (column parity): 1 1 1 1. Row 1 check: PASS, 2 ones. Row 2 check: PASS, 2 ones. Row 3 check: PASS, 4 ones. Column 1 check: PASS, 2 ones. Column 2 check: PASS, 2 ones. Column 3 check: PASS, 2 ones. Column 4 check: PASS, 2 ones. One shared corner bit. Column 4: 0, 1 → add 1. Row 3: 1, 1, 1 → add 1. Blue cells: data bits Green cells: row checking bits Yellow cells: column checking bits Purple cell: shared corner bit"
+      },
+      "judge_requirements": {
+        "completion_evidence": "Dual corner role, complete grid and seven passing checks shown.",
+        "source_instructional_action": "Calculate the shared corner bit, assemble the complete grid and verify all complete rows and columns.",
+        "required_teaching": "Explain corner 1 makes bottom row 1111 (four ones) and rightmost column 011 (two ones) even; one bit completes both. Present full 1010 / 0101 / 1111, all seven groups PASS; distinguish six data cells, two row bits, three column bits and shared row 3, column 4.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Explain corner 1 makes bottom row 1111 (four ones) and rightmost column 011 (two ones) even; one bit completes both. Present full 1010 / 0101 / 1111, all seven groups PASS; distinguish six data cells, two row bits, three column bits and shared row 3, column 4.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "data",
+          "row",
+          "col",
+          "corner",
+          "full",
+          "roles"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "normal_delivery_word_cap": 80
+    },
+    {
+      "move_id": "C2.2-P1-M05",
+      "pedagogy": "P1",
+      "learner_response_policy": "model",
+      "required_content_refs": [
+        "C2.2.O06"
+      ],
+      "tutor_goal": "Demonstrate instructor row 1, column 2 change 0 to 1, received 1110 / 0101 / 1111. Row 1 and column 2 each have three ones and fail; other five pass. Receiver checks all three complete rows and four complete columns including check bits; defer localization.",
+      "visual_delivery": {
+        "prompt": false,
+        "complete": true
+      },
+      "learner_visible_visual_context": {
+        "complete": "Two-dimensional parity. Received grid. Column labels: Column 1; Column 2; Column 3; Column 4 (row parity). Row 1: 1 1 1 0. Row 2: 0 1 0 1. Row 3 (column parity): 1 1 1 1. Row 1 check: FAIL, 3 ones. Row 2 check: PASS, 2 ones. Row 3 check: PASS, 4 ones. Column 1 check: PASS, 2 ones. Column 2 check: FAIL, 3 ones. Column 3 check: PASS, 2 ones. Column 4 check: PASS, 2 ones. row 1, column 2: changed bit Blue cells: data bits Green cells: row checking bits Yellow cells: column checking bits Purple cell: shared corner bit Orange outline: changed bit"
+      },
+      "judge_requirements": {
+        "completion_evidence": "All seven outcomes correct; localization deferred.",
+        "source_instructional_action": "Demonstrate receiver verification of all seven groups on a corrupted grid; stop before localization.",
+        "required_teaching": "Demonstrate instructor row 1, column 2 change 0 to 1, received 1110 / 0101 / 1111. Row 1 and column 2 each have three ones and fail; other five pass. Receiver checks all three complete rows and four complete columns including check bits; defer localization.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Demonstrate instructor row 1, column 2 change 0 to 1, received 1110 / 0101 / 1111. Row 1 and column 2 each have three ones and fail; other five pass. Receiver checks all three complete rows and four complete columns including check bits; defer localization.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "full",
+          "corrupt",
+          "roles"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "normal_delivery_word_cap": 55
+    },
+    {
+      "move_id": "C2.2-P2-M01",
+      "pedagogy": "P2",
+      "learner_response_policy": "guided",
+      "required_content_refs": [
+        "C2.2.O01",
+        "C2.2.O02"
+      ],
+      "tutor_goal": "Arrange six data bits as rows 101 and 010 in a 2×3 block; explain separate row and column checks and the planned right edge, bottom edge and shared corner. No actual parity values or localization yet.",
+      "visual_delivery": {
+        "prompt": true,
+        "complete": true
+      },
+      "learner_visible_visual_context": {
+        "prompt": "Two-dimensional parity. The six data bits in one line. Positions 1, 2, 3, 4, 5, 6: 1 0 1 0 1 0.",
+        "complete": "Two-dimensional parity. The six data bits as rows and columns. Column labels: Column 1; Column 2; Column 3. Row 1: 1 0 1. Row 2: 0 1 0. Blue cells: data bits"
+      },
+      "judge_requirements": {
+        "completion_evidence": "One learner response opportunity and a correct Tutor arrangement of the 2×3 original data cells and checking-group motivation; hint only if needed.",
+        "source_instructional_action": "Guide why multiple checking groups are useful and arrange the fixed data into rows and columns.",
+        "required_teaching": "Arrange six data bits as rows 101 and 010 in a 2×3 block; explain separate row and column checks and the planned right edge, bottom edge and shared corner. No actual parity values or localization yet.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Arrange six data bits as rows 101 and 010 in a 2×3 block; explain separate row and column checks and the planned right edge, bottom edge and shared corner. No actual parity values or localization yet.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "data",
+          "roles"
+        ],
+        "first_guided_fact_keys": [
+          "C2.2-P2-M01_question_premises"
+        ],
+        "critical_checks": []
+      },
+      "guided_question": "How could we check smaller groups of the data instead of relying on one overall check?",
+      "stage_word_caps": {
+        "question": 25,
+        "hint_1": 20,
+        "hint_2": 25,
+        "final_explanation": 45
+      }
+    },
+    {
+      "move_id": "C2.2-P2-M02",
+      "pedagogy": "P2",
+      "learner_response_policy": "guided",
+      "required_content_refs": [
+        "C2.2.O03",
+        "C2.2.O05"
+      ],
+      "tutor_goal": "Explain both counts and row bits: 101 two ones append 0; 010 one one append 1. Extended rows 1010 and 0101 both pass.",
+      "visual_delivery": {
+        "prompt": true,
+        "complete": true
+      },
+      "learner_visible_visual_context": {
+        "prompt": "Two-dimensional parity. Row-parity bits. Column labels: Column 1; Column 2; Column 3; Column 4 (row parity). Row 1: 1 0 1 ?. Row 2: 0 1 0 ?. Row 1 check: result not yet shown. Row 2 check: result not yet shown. Blue cells: data bits Green cells: row checking bits ? not yet shown",
+        "complete": "Two-dimensional parity. Row-parity bits. Column labels: Column 1; Column 2; Column 3; Column 4 (row parity). Row 1: 1 0 1 0. Row 2: 0 1 0 1. Row 1 check: PASS, 2 ones. Row 2 check: PASS, 2 ones. Blue cells: data bits Green cells: row checking bits"
+      },
+      "judge_requirements": {
+        "completion_evidence": "A learner response opportunity and correct Tutor explanation of both row-bit calculations and complete rows; hint only if needed.",
+        "source_instructional_action": "Guide row parity calculation with count-first questions and hints.",
+        "required_teaching": "Explain both counts and row bits: 101 two ones append 0; 010 one one append 1. Extended rows 1010 and 0101 both pass.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Explain both counts and row bits: 101 two ones append 0; 010 one one append 1. Extended rows 1010 and 0101 both pass.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "data",
+          "row"
+        ],
+        "first_guided_fact_keys": [
+          "C2.2-P2-M02_question_premises"
+        ],
+        "critical_checks": []
+      },
+      "guided_question": "For row 101, how many 1s are present, and which parity bit makes the complete row even? Repeat for row 010.",
+      "stage_word_caps": {
+        "question": 30,
+        "hint_1": 30,
+        "hint_2": 35,
+        "final_explanation": 45
+      }
+    },
+    {
+      "move_id": "C2.2-P2-M03",
+      "pedagogy": "P2",
+      "learner_response_policy": "guided",
+      "required_content_refs": [
+        "C2.2.O03",
+        "C2.2.O05"
+      ],
+      "tutor_goal": "Explain each of 10,01,10 has one one; add 1 to each, making each completed data column even. All three bits are 1; corner not yet added.",
+      "visual_delivery": {
+        "prompt": true,
+        "complete": true
+      },
+      "learner_visible_visual_context": {
+        "prompt": "Two-dimensional parity. Column-parity bits. Column labels: Column 1; Column 2; Column 3; Column 4 (row parity). Row 1: 1 0 1 0. Row 2: 0 1 0 1. Row 3 (column parity): ? ? ? [not added yet]. Row 1 check: PASS, 2 ones. Row 2 check: PASS, 2 ones. Column 1 check: result not yet shown. Column 2 check: result not yet shown. Column 3 check: result not yet shown. Blue cells: data bits Green cells: row checking bits Yellow cells: column checking bits ? not yet shown",
+        "complete": "Two-dimensional parity. Column-parity bits. Column labels: Column 1; Column 2; Column 3; Column 4 (row parity). Row 1: 1 0 1 0. Row 2: 0 1 0 1. Row 3 (column parity): 1 1 1 [not added yet]. Row 1 check: PASS, 2 ones. Row 2 check: PASS, 2 ones. Column 1 check: PASS, 2 ones. Column 2 check: PASS, 2 ones. Column 3 check: PASS, 2 ones. Blue cells: data bits Green cells: row checking bits Yellow cells: column checking bits"
+      },
+      "judge_requirements": {
+        "completion_evidence": "One learner response opportunity and correct Tutor explanation of the 1,1,1 column parity bits and their counts; hint only if needed.",
+        "source_instructional_action": "Guide calculation of each column parity bit.",
+        "required_teaching": "Explain each of 10,01,10 has one one; add 1 to each, making each completed data column even. All three bits are 1; corner not yet added.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Explain each of 10,01,10 has one one; add 1 to each, making each completed data column even. All three bits are 1; corner not yet added.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "data",
+          "row",
+          "col"
+        ],
+        "first_guided_fact_keys": [
+          "C2.2-P2-M03_question_premises"
+        ],
+        "critical_checks": []
+      },
+      "guided_question": "What parity bit should be added below each of the three columns: 10, 01 and 10?",
+      "stage_word_caps": {
+        "question": 25,
+        "hint_1": 25,
+        "hint_2": 30,
+        "final_explanation": 45
+      }
+    },
+    {
+      "move_id": "C2.2-P2-M04",
+      "pedagogy": "P2",
+      "learner_response_policy": "guided",
+      "required_content_refs": [
+        "C2.2.O04",
+        "C2.2.O05"
+      ],
+      "tutor_goal": "Explain shared responsibility for bottom row and rightmost column. Both require corner 1: bottom 1111 has four ones, rightmost 011 has two. Full grid 1010 / 0101 / 1111, all seven pass. Identify all data/checking roles including shared corner.",
+      "visual_delivery": {
+        "prompt": true,
+        "complete": true
+      },
+      "learner_visible_visual_context": {
+        "prompt": "Two-dimensional parity. Corner bit. Column labels: Column 1; Column 2; Column 3; Column 4 (row parity). Row 1: 1 0 1 0. Row 2: 0 1 0 1. Row 3 (column parity): 1 1 1 ?. Row 1 check: PASS, 2 ones. Row 2 check: PASS, 2 ones. Row 3 check: result not yet shown. Column 1 check: PASS, 2 ones. Column 2 check: PASS, 2 ones. Column 3 check: PASS, 2 ones. Column 4 check: result not yet shown. Blue cells: data bits Green cells: row checking bits Yellow cells: column checking bits Purple cell: shared corner bit ? not yet shown",
+        "complete": "Two-dimensional parity. Complete grid. Column labels: Column 1; Column 2; Column 3; Column 4 (row parity). Row 1: 1 0 1 0. Row 2: 0 1 0 1. Row 3 (column parity): 1 1 1 1. Row 1 check: PASS, 2 ones. Row 2 check: PASS, 2 ones. Row 3 check: PASS, 4 ones. Column 1 check: PASS, 2 ones. Column 2 check: PASS, 2 ones. Column 3 check: PASS, 2 ones. Column 4 check: PASS, 2 ones. One shared corner bit. Column 4: 0, 1 → add 1. Row 3: 1, 1, 1 → add 1. Blue cells: data bits Green cells: row checking bits Yellow cells: column checking bits Purple cell: shared corner bit"
+      },
+      "judge_requirements": {
+        "completion_evidence": "One learner response opportunity and complete Tutor explanation of the shared corner, position roles and all seven valid checks; hint only if needed.",
+        "source_instructional_action": "Guide discovery of the corner bit's dual responsibility, then assemble and verify the grid.",
+        "required_teaching": "Explain shared responsibility for bottom row and rightmost column. Both require corner 1: bottom 1111 has four ones, rightmost 011 has two. Full grid 1010 / 0101 / 1111, all seven pass. Identify all data/checking roles including shared corner.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Explain shared responsibility for bottom row and rightmost column. Both require corner 1: bottom 1111 has four ones, rightmost 011 has two. Full grid 1010 / 0101 / 1111, all seven pass. Identify all data/checking roles including shared corner.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "data",
+          "row",
+          "col",
+          "corner",
+          "full",
+          "roles"
+        ],
+        "first_guided_fact_keys": [
+          "C2.2-P2-M04_question_premises"
+        ],
+        "critical_checks": []
+      },
+      "guided_question": "After adding the row and column parity bits, what must the bottom-right corner bit accomplish?",
+      "stage_word_caps": {
+        "question": 25,
+        "hint_1": 25,
+        "hint_2": 30,
+        "final_explanation": 80
+      }
+    },
+    {
+      "move_id": "C2.2-P2-M05",
+      "pedagogy": "P2",
+      "learner_response_policy": "guided",
+      "required_content_refs": [
+        "C2.2.O06"
+      ],
+      "tutor_goal": "Explain given row 1, column 2 change produces 1110 / 0101 / 1111; row 1 and column 2 each have three ones and fail, row 2, row 3, columns 1,3,4 pass. Receiver checks all seven complete groups including checking-bit cells. No intersection method.",
+      "visual_delivery": {
+        "prompt": true,
+        "complete": true
+      },
+      "learner_visible_visual_context": {
+        "prompt": "Two-dimensional parity. Received grid. Column labels: Column 1; Column 2; Column 3; Column 4 (row parity). Row 1: 1 1 1 0. Row 2: 0 1 0 1. Row 3 (column parity): 1 1 1 1. Row 1 check: result not yet shown. Row 2 check: result not yet shown. Row 3 check: result not yet shown. Column 1 check: result not yet shown. Column 2 check: result not yet shown. Column 3 check: result not yet shown. Column 4 check: result not yet shown. row 1, column 2: changed bit Blue cells: data bits Green cells: row checking bits Yellow cells: column checking bits Purple cell: shared corner bit Orange outline: changed bit",
+        "complete": "Two-dimensional parity. Received grid. Column labels: Column 1; Column 2; Column 3; Column 4 (row parity). Row 1: 1 1 1 0. Row 2: 0 1 0 1. Row 3 (column parity): 1 1 1 1. Row 1 check: FAIL, 3 ones. Row 2 check: PASS, 2 ones. Row 3 check: PASS, 4 ones. Column 1 check: PASS, 2 ones. Column 2 check: FAIL, 3 ones. Column 3 check: PASS, 2 ones. Column 4 check: PASS, 2 ones. row 1, column 2: changed bit Blue cells: data bits Green cells: row checking bits Yellow cells: column checking bits Purple cell: shared corner bit Orange outline: changed bit"
+      },
+      "judge_requirements": {
+        "completion_evidence": "One learner response opportunity plus correct Tutor explanation of all seven check outcomes, checking-cell scope and localization deferral; hint only if needed.",
+        "source_instructional_action": "Ask learner to predict failed checks after a specified corruption, then reveal complete receiver verification.",
+        "required_teaching": "Explain given row 1, column 2 change produces 1110 / 0101 / 1111; row 1 and column 2 each have three ones and fail, row 2, row 3, columns 1,3,4 pass. Receiver checks all seven complete groups including checking-bit cells. No intersection method.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Explain given row 1, column 2 change produces 1110 / 0101 / 1111; row 1 and column 2 each have three ones and fail, row 2, row 3, columns 1,3,4 pass. Receiver checks all seven complete groups including checking-bit cells. No intersection method.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "full",
+          "corrupt",
+          "roles"
+        ],
+        "first_guided_fact_keys": [
+          "C2.2-P2-M05_question_premises"
+        ],
+        "critical_checks": []
+      },
+      "guided_question": "If the bit at row 1, column 2 changes from 0 to 1, which complete rows and columns will fail their parity checks?",
+      "stage_word_caps": {
+        "question": 25,
+        "hint_1": 25,
+        "hint_2": 30,
+        "final_explanation": 60
+      }
+    },
+    {
+      "move_id": "C2.2-P3-M01",
+      "pedagogy": "P3",
+      "learner_response_policy": "compare",
+      "required_content_refs": [
+        "C2.2.O01",
+        "C2.2.O02"
+      ],
+      "tutor_goal": "Contrast one overall check on the six data bits with separate row/column groups for the same 101 / 010 data. Explain six data positions and future external checking positions; no localization or constructed values yet.",
+      "visual_delivery": {
+        "prompt": false,
+        "complete": true
+      },
+      "learner_visible_visual_context": {
+        "complete": "Two-dimensional parity. One overall check. Column labels: Column 1; Column 2; Column 3. Row 1: 1 0 1. Row 2: 0 1 0. All 6 bits form a single group. Separate row and column checks. Column labels: Column 1; Column 2; Column 3; Column 4 (row parity). Row 1: 1 0 1 ?. Row 2: 0 1 0 ?. Row 3 (column parity): ? ? ? [not added yet]. Each row and each column gets its own check cell (added next). Blue cells: data bits Green cells: row checking bits Yellow cells: column checking bits ? not yet shown"
+      },
+      "judge_requirements": {
+        "completion_evidence": "Motivation and arrangement accurately contrasted.",
+        "source_instructional_action": "Contrast one overall check with separate row and column checking groups; arrange the fixed data.",
+        "required_teaching": "Contrast one overall check on the six data bits with separate row/column groups for the same 101 / 010 data. Explain six data positions and future external checking positions; no localization or constructed values yet.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Contrast one overall check on the six data bits with separate row/column groups for the same 101 / 010 data. Explain six data positions and future external checking positions; no localization or constructed values yet.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "data",
+          "roles"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "normal_delivery_word_cap": 45
+    },
+    {
+      "move_id": "C2.2-P3-M02",
+      "pedagogy": "P3",
+      "learner_response_policy": "compare",
+      "required_content_refs": [
+        "C2.2.O03",
+        "C2.2.O05"
+      ],
+      "tutor_goal": "Contrast both choices for each row: 1010 two ones PASS versus 1011 three FAIL; 0101 two PASS versus 0100 one FAIL. Correct checking bits make each complete row even; do not check incomplete rightmost column.",
+      "visual_delivery": {
+        "prompt": false,
+        "complete": true
+      },
+      "learner_visible_visual_context": {
+        "complete": "Two-dimensional parity. Correct row-parity bits. Column labels: Column 1; Column 2; Column 3; Column 4 (row parity). Row 1: 1 0 1 0. Row 2: 0 1 0 1. Row 1 check: PASS, 2 ones. Row 2 check: PASS, 2 ones. row 1, column 4: different checking bit row 2, column 4: different checking bit Incorrect row-parity bits. Column labels: Column 1; Column 2; Column 3; Column 4 (row parity). Row 1: 1 0 1 1. Row 2: 0 1 0 0. Row 1 check: FAIL, 3 ones. Row 2 check: FAIL, 1 one. row 1, column 4: different checking bit row 2, column 4: different checking bit Blue cells: data bits Green cells: row checking bits Blue inset outline: different checking bit"
+      },
+      "judge_requirements": {
+        "completion_evidence": "Both correct-versus-incorrect row-bit contrasts, counts, and row pass/fail results are explained without premature full-grid claims.",
+        "source_instructional_action": "Contrast correct and incorrect row parity choices while the row-checking cells are being constructed; reserve their effect on the complete rightmost column until the full grid is assembled.",
+        "required_teaching": "Contrast both choices for each row: 1010 two ones PASS versus 1011 three FAIL; 0101 two PASS versus 0100 one FAIL. Correct checking bits make each complete row even; do not check incomplete rightmost column.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Contrast both choices for each row: 1010 two ones PASS versus 1011 three FAIL; 0101 two PASS versus 0100 one FAIL. Correct checking bits make each complete row even; do not check incomplete rightmost column.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "data",
+          "row"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "normal_delivery_word_cap": 60
+    },
+    {
+      "move_id": "C2.2-P3-M03",
+      "pedagogy": "P3",
+      "learner_response_policy": "compare",
+      "required_content_refs": [
+        "C2.2.O03",
+        "C2.2.O05"
+      ],
+      "tutor_goal": "All three data columns 10,01,10 have one one, so each needs 1. Contrast first column appended 1 giving 101 two ones PASS versus 100 one FAIL. Bottom row requires corner next.",
+      "visual_delivery": {
+        "prompt": false,
+        "complete": true
+      },
+      "learner_visible_visual_context": {
+        "complete": "Two-dimensional parity. Correct bit. Column labels: Column 1. Row 1: 1. Row 2: 0. Row 3 (column parity): 1. Column 1 check: PASS, 2 ones. row 3, column 1: different checking bit Incorrect bit. Column labels: Column 1. Row 1: 1. Row 2: 0. Row 3 (column parity): 0. Column 1 check: FAIL, 1 one. row 3, column 1: different checking bit All three correct column parity bits: 1, 1, 1. Blue cells: data bits Yellow cells: column checking bits Blue inset outline: different checking bit"
+      },
+      "judge_requirements": {
+        "completion_evidence": "All three column bits and a correct-versus-incorrect column result are explained; bottom-row checking is deferred until the corner is present.",
+        "source_instructional_action": "Contrast correct versus incorrect column checking-bit choices while constructing the bottom checking row; defer implications for the complete bottom-row check until the corner is added.",
+        "required_teaching": "All three data columns 10,01,10 have one one, so each needs 1. Contrast first column appended 1 giving 101 two ones PASS versus 100 one FAIL. Bottom row requires corner next.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "All three data columns 10,01,10 have one one, so each needs 1. Contrast first column appended 1 giving 101 two ones PASS versus 100 one FAIL. Bottom row requires corner next.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "data",
+          "col"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "normal_delivery_word_cap": 50
+    },
+    {
+      "move_id": "C2.2-P3-M04",
+      "pedagogy": "P3",
+      "learner_response_policy": "compare",
+      "required_content_refs": [
+        "C2.2.O04",
+        "C2.2.O05"
+      ],
+      "tutor_goal": "With same data and existing row/column bits, contrast corner 1 (bottom 1111, rightmost 011 both even) with 0 (1110 and 010 both odd). Present valid full grid, identify data, row bits, column bits and row 3, column 4. Explain one shared corner.",
+      "visual_delivery": {
+        "prompt": false,
+        "complete": true
+      },
+      "learner_visible_visual_context": {
+        "complete": "Two-dimensional parity. Corner = 1. Column labels: Column 1; Column 2; Column 3; Column 4 (row parity). Row 1: 1 0 1 0. Row 2: 0 1 0 1. Row 3 (column parity): 1 1 1 1. Row 1 check: PASS, 2 ones. Row 2 check: PASS, 2 ones. Row 3 check: PASS, 4 ones. Column 1 check: PASS, 2 ones. Column 2 check: PASS, 2 ones. Column 3 check: PASS, 2 ones. Column 4 check: PASS, 2 ones. row 3, column 4: different checking bit Corner = 0. Column labels: Column 1; Column 2; Column 3; Column 4 (row parity). Row 1: 1 0 1 0. Row 2: 0 1 0 1. Row 3 (column parity): 1 1 1 0. Row 1 check: PASS, 2 ones. Row 2 check: PASS, 2 ones. Row 3 check: FAIL, 3 ones. Column 1 check: PASS, 2 ones. Column 2 check: PASS, 2 ones. Column 3 check: PASS, 2 ones. Column 4 check: FAIL, 1 one. row 3, column 4: different checking bit Blue cells: data bits Green cells: row checking bits Yellow cells: column checking bits Purple cell: shared corner bit Blue inset outline: different checking bit"
+      },
+      "judge_requirements": {
+        "completion_evidence": "One corner bit correctly shown completing both groups.",
+        "source_instructional_action": "Contrast both corner values and explain the corner's shared responsibility.",
+        "required_teaching": "With same data and existing row/column bits, contrast corner 1 (bottom 1111, rightmost 011 both even) with 0 (1110 and 010 both odd). Present valid full grid, identify data, row bits, column bits and row 3, column 4. Explain one shared corner.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "With same data and existing row/column bits, contrast corner 1 (bottom 1111, rightmost 011 both even) with 0 (1110 and 010 both odd). Present valid full grid, identify data, row bits, column bits and row 3, column 4. Explain one shared corner.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "data",
+          "row",
+          "col",
+          "corner",
+          "full",
+          "roles"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "normal_delivery_word_cap": 80
+    },
+    {
+      "move_id": "C2.2-P3-M05",
+      "pedagogy": "P3",
+      "learner_response_policy": "compare",
+      "required_content_refs": [
+        "C2.2.O06"
+      ],
+      "tutor_goal": "Compare valid grid all seven pass with row 1, column 2 changed to 1 producing 1110 / 0101 / 1111, row 1 and column 2 fail, other five pass. Same complete groups checked including checking cells; no localization.",
+      "visual_delivery": {
+        "prompt": false,
+        "complete": true
+      },
+      "learner_visible_visual_context": {
+        "complete": "Two-dimensional parity. Valid grid. Column labels: Column 1; Column 2; Column 3; Column 4 (row parity). Row 1: 1 0 1 0. Row 2: 0 1 0 1. Row 3 (column parity): 1 1 1 1. Row 1 check: PASS, 2 ones. Row 2 check: PASS, 2 ones. Row 3 check: PASS, 4 ones. Column 1 check: PASS, 2 ones. Column 2 check: PASS, 2 ones. Column 3 check: PASS, 2 ones. Column 4 check: PASS, 2 ones. Received grid. Column labels: Column 1; Column 2; Column 3; Column 4 (row parity). Row 1: 1 1 1 0. Row 2: 0 1 0 1. Row 3 (column parity): 1 1 1 1. Row 1 check: FAIL, 3 ones. Row 2 check: PASS, 2 ones. Row 3 check: PASS, 4 ones. Column 1 check: PASS, 2 ones. Column 2 check: FAIL, 3 ones. Column 3 check: PASS, 2 ones. Column 4 check: PASS, 2 ones. row 1, column 2: changed bit Blue cells: data bits Green cells: row checking bits Yellow cells: column checking bits Purple cell: shared corner bit Orange outline: changed bit"
+      },
+      "judge_requirements": {
+        "completion_evidence": "All outcomes correct and localization deferred.",
+        "source_instructional_action": "Contrast valid and corrupted grids and compare all receiver check outcomes.",
+        "required_teaching": "Compare valid grid all seven pass with row 1, column 2 changed to 1 producing 1110 / 0101 / 1111, row 1 and column 2 fail, other five pass. Same complete groups checked including checking cells; no localization.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Compare valid grid all seven pass with row 1, column 2 changed to 1 producing 1110 / 0101 / 1111, row 1 and column 2 fail, other five pass. Same complete groups checked including checking cells; no localization.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "full",
+          "corrupt",
+          "roles"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "normal_delivery_word_cap": 55
+    },
+    {
+      "move_id": "C2.3-P1-M01",
+      "pedagogy": "P1",
+      "learner_response_policy": "model",
+      "required_content_refs": [
+        "C2.3.O01"
+      ],
+      "tutor_goal": "Introduce a NEW transmission of initially valid 1010 / 0101 / 1111 with exactly one distinct transmitted cell flipped, unknown to receiver. Identify data block and checking edges including corner; all 12 eligible. Defer actual changed cell and intersection.",
+      "visual_delivery": {
+        "prompt": false,
+        "complete": true
+      },
+      "learner_visible_visual_context": {
+        "complete": "Locating and correcting one flipped cell. Valid grid before transmission. Column labels: Column 1; Column 2; Column 3; Column 4 (row parity). Row 1: 1 0 1 0. Row 2: 0 1 0 1. Row 3 (column parity): 1 1 1 1. Row 1 check: PASS, 2 ones. Row 2 check: PASS, 2 ones. Row 3 check: PASS, 4 ones. Column 1 check: PASS, 2 ones. Column 2 check: PASS, 2 ones. Column 3 check: PASS, 2 ones. Column 4 check: PASS, 2 ones. Assume exactly one of the twelve transmitted bits flipped. Blue cells: data bits Green cells: row checking bits Yellow cells: column checking bits Purple cell: shared corner bit"
+      },
+      "judge_requirements": {
+        "completion_evidence": "Grid and assumption explicit.",
+        "source_instructional_action": "Reconnect with the valid full 2D grid and establish the exactly-one-flipped-cell case.",
+        "required_teaching": "Introduce a NEW transmission of initially valid 1010 / 0101 / 1111 with exactly one distinct transmitted cell flipped, unknown to receiver. Identify data block and checking edges including corner; all 12 eligible. Defer actual changed cell and intersection.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Introduce a NEW transmission of initially valid 1010 / 0101 / 1111 with exactly one distinct transmitted cell flipped, unknown to receiver. Identify data block and checking edges including corner; all 12 eligible. Defer actual changed cell and intersection.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "initial",
+          "assumption",
+          "roles"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "normal_delivery_word_cap": 45
+    },
+    {
+      "move_id": "C2.3-P1-M02",
+      "pedagogy": "P1",
+      "learner_response_policy": "model",
+      "required_content_refs": [
+        "C2.3.O01",
+        "C2.3.O02"
+      ],
+      "tutor_goal": "Show received 1010 / 0111 / 1111 after instructor row 2, column 3 0 to 1 change. Row 2 and column 3 each have three ones and fail; other five pass. Keep receiver separate from instructor knowledge; defer intersection.",
+      "visual_delivery": {
+        "prompt": false,
+        "complete": true
+      },
+      "learner_visible_visual_context": {
+        "complete": "Locating and correcting one flipped cell. Received grid. Column labels: Column 1; Column 2; Column 3; Column 4 (row parity). Row 1: 1 0 1 0. Row 2: 0 1 1 1. Row 3 (column parity): 1 1 1 1. Row 1 check: PASS, 2 ones. Row 2 check: FAIL, 3 ones. Row 3 check: PASS, 4 ones. Column 1 check: PASS, 2 ones. Column 2 check: PASS, 2 ones. Column 3 check: FAIL, 3 ones. Column 4 check: PASS, 2 ones. Blue cells: data bits Green cells: row checking bits Yellow cells: column checking bits Purple cell: shared corner bit"
+      },
+      "judge_requirements": {
+        "completion_evidence": "Received grid and failed checks correct.",
+        "source_instructional_action": "Demonstrate a single-cell corruption and identify failed row and column checks.",
+        "required_teaching": "Show received 1010 / 0111 / 1111 after instructor row 2, column 3 0 to 1 change. Row 2 and column 3 each have three ones and fail; other five pass. Keep receiver separate from instructor knowledge; defer intersection.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Show received 1010 / 0111 / 1111 after instructor row 2, column 3 0 to 1 change. Row 2 and column 3 each have three ones and fail; other five pass. Keep receiver separate from instructor knowledge; defer intersection.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "received",
+          "checks",
+          "assumption",
+          "instructor_flip"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "normal_delivery_word_cap": 45
+    },
+    {
+      "move_id": "C2.3-P1-M03",
+      "pedagogy": "P1",
+      "learner_response_policy": "model",
+      "required_content_refs": [
+        "C2.3.O02",
+        "C2.3.O03",
+        "C2.3.O05"
+      ],
+      "tutor_goal": "Failed row 2 and column 3 intersect at row 2, column 3. This is the changed cell only under exactly-one-flip assumption, including checking cells. Receiver has received grid and rule, not original; failed checks do not establish error count.",
+      "visual_delivery": {
+        "prompt": false,
+        "complete": true
+      },
+      "learner_visible_visual_context": {
+        "complete": "Locating and correcting one flipped cell. Received grid. Column labels: Column 1; Column 2; Column 3; Column 4 (row parity). Row 1: 1 0 1 0. Row 2: 0 1 1 1. Row 3 (column parity): 1 1 1 1. Row 1 check: PASS, 2 ones. Row 2 check: FAIL, 3 ones. Row 3 check: PASS, 4 ones. Column 1 check: PASS, 2 ones. Column 2 check: PASS, 2 ones. Column 3 check: FAIL, 3 ones. Column 4 check: PASS, 2 ones. row 2, column 3: located cell Located cell only under the exactly-one-error assumption. Blue cells: data bits Green cells: row checking bits Yellow cells: column checking bits Purple cell: shared corner bit Blue inset outline: located cell"
+      },
+      "judge_requirements": {
+        "completion_evidence": "Intersection, assumption and check-cell scope explicit.",
+        "source_instructional_action": "Use the failed row/column intersection to locate the changed cell under the exactly-one-error assumption.",
+        "required_teaching": "Failed row 2 and column 3 intersect at row 2, column 3. This is the changed cell only under exactly-one-flip assumption, including checking cells. Receiver has received grid and rule, not original; failed checks do not establish error count.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Failed row 2 and column 3 intersect at row 2, column 3. This is the changed cell only under exactly-one-flip assumption, including checking cells. Receiver has received grid and rule, not original; failed checks do not establish error count.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "received",
+          "checks",
+          "location",
+          "assumption",
+          "roles"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "normal_delivery_word_cap": 60
+    },
+    {
+      "move_id": "C2.3-P1-M04",
+      "pedagogy": "P1",
+      "learner_response_policy": "model",
+      "required_content_refs": [
+        "C2.3.O04"
+      ],
+      "tutor_goal": "Under the stated exactly-one-flip assumption reverse row 2, column 3 received 1 to 0, restoring 1010 / 0101 / 1111. Verify all seven pass; passing recheck alone is not proof of original.",
+      "visual_delivery": {
+        "prompt": false,
+        "complete": true
+      },
+      "learner_visible_visual_context": {
+        "complete": "Locating and correcting one flipped cell. Before correction. Column labels: Column 1; Column 2; Column 3; Column 4 (row parity). Row 1: 1 0 1 0. Row 2: 0 1 1 1. Row 3 (column parity): 1 1 1 1. Row 1 check: PASS, 2 ones. Row 2 check: FAIL, 3 ones. Row 3 check: PASS, 4 ones. Column 1 check: PASS, 2 ones. Column 2 check: PASS, 2 ones. Column 3 check: FAIL, 3 ones. Column 4 check: PASS, 2 ones. row 2, column 3: located cell After reversing the received value. Column labels: Column 1; Column 2; Column 3; Column 4 (row parity). Row 1: 1 0 1 0. Row 2: 0 1 0 1. Row 3 (column parity): 1 1 1 1. Row 1 check: PASS, 2 ones. Row 2 check: PASS, 2 ones. Row 3 check: PASS, 4 ones. Column 1 check: PASS, 2 ones. Column 2 check: PASS, 2 ones. Column 3 check: PASS, 2 ones. Column 4 check: PASS, 2 ones. row 2, column 3: corrected bit Under the exactly-one-error assumption, reversing this bit restores the original grid. Blue cells: data bits Green cells: row checking bits Yellow cells: column checking bits Purple cell: shared corner bit Blue inset outline: located cell Blue inset outline: corrected bit"
+      },
+      "judge_requirements": {
+        "completion_evidence": "Reversal and re-verification correct.",
+        "source_instructional_action": "Reverse the received value at the identified cell and reverify.",
+        "required_teaching": "Under the stated exactly-one-flip assumption reverse row 2, column 3 received 1 to 0, restoring 1010 / 0101 / 1111. Verify all seven pass; passing recheck alone is not proof of original.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Under the stated exactly-one-flip assumption reverse row 2, column 3 received 1 to 0, restoring 1010 / 0101 / 1111. Verify all seven pass; passing recheck alone is not proof of original.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "received",
+          "checks",
+          "location",
+          "correction",
+          "assumption"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "normal_delivery_word_cap": 50
+    },
+    {
+      "move_id": "C2.3-P1-M05",
+      "pedagogy": "P1",
+      "learner_response_policy": "model",
+      "required_content_refs": [
+        "C2.3.O05",
+        "C2.3.O06"
+      ],
+      "tutor_goal": "Consolidate exactly-one-transmitted-flip conditional localization and correction, including checking cells. Single parity cannot locate; one failed row and column do not establish the assumption. No complex error histories.",
+      "visual_delivery": {
+        "prompt": false,
+        "complete": true
+      },
+      "pilot_visual_override": {
+        "source": null,
+        "approved": {
+          "component": "parity_grid",
+          "mode": "isolated_c2_3_p1_m05"
+        }
+      },
+      "learner_visible_visual_context": {
+        "complete": "Locating and correcting one flipped cell. What the checks can and cannot show. Given exactly one flipped bit: locate and correct it. Failed checks alone do not prove exactly one bit flipped."
+      },
+      "judge_requirements": {
+        "completion_evidence": "Conditional capability and C3 boundary stated.",
+        "source_instructional_action": "Consolidate conditional correction and contrast with single parity; warn that the check pattern alone does not prove one error.",
+        "required_teaching": "Consolidate exactly-one-transmitted-flip conditional localization and correction, including checking cells. Single parity cannot locate; one failed row and column do not establish the assumption. No complex error histories.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Consolidate exactly-one-transmitted-flip conditional localization and correction, including checking cells. Single parity cannot locate; one failed row and column do not establish the assumption. No complex error histories.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "assumption",
+          "scope",
+          "condition"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "normal_delivery_word_cap": 50
+    },
+    {
+      "move_id": "C2.3-P2-M01",
+      "pedagogy": "P2",
+      "learner_response_policy": "guided",
+      "required_content_refs": [
+        "C2.3.O01"
+      ],
+      "tutor_goal": "Explain one flipped transmitted cell changes the parity of its complete row and column, so receiver checks all rows and columns. Exactly one is the example assumption, not established by receiver. All twelve positions eligible, including checking cells; no intersection method yet.",
+      "visual_delivery": {
+        "prompt": true,
+        "complete": true
+      },
+      "learner_visible_visual_context": {
+        "prompt": "Locating and correcting one flipped cell. Valid grid before transmission. Column labels: Column 1; Column 2; Column 3; Column 4 (row parity). Row 1: 1 0 1 0. Row 2: 0 1 0 1. Row 3 (column parity): 1 1 1 1. Row 1 check: PASS, 2 ones. Row 2 check: PASS, 2 ones. Row 3 check: PASS, 4 ones. Column 1 check: PASS, 2 ones. Column 2 check: PASS, 2 ones. Column 3 check: PASS, 2 ones. Column 4 check: PASS, 2 ones. Blue cells: data bits Green cells: row checking bits Yellow cells: column checking bits Purple cell: shared corner bit",
+        "complete": "Locating and correcting one flipped cell. Valid grid before transmission. Column labels: Column 1; Column 2; Column 3; Column 4 (row parity). Row 1: 1 0 1 0. Row 2: 0 1 0 1. Row 3 (column parity): 1 1 1 1. Row 1 check: PASS, 2 ones. Row 2 check: PASS, 2 ones. Row 3 check: PASS, 4 ones. Column 1 check: PASS, 2 ones. Column 2 check: PASS, 2 ones. Column 3 check: PASS, 2 ones. Column 4 check: PASS, 2 ones. Assume exactly one of the twelve transmitted bits flipped. Blue cells: data bits Green cells: row checking bits Yellow cells: column checking bits Purple cell: shared corner bit"
+      },
+      "judge_requirements": {
+        "completion_evidence": "One learner response opportunity and correct Tutor explanation of the exactly-one-flipped-transmitted-cell assumption and affected groups; hint only if needed.",
+        "source_instructional_action": "Reconnect with valid grid and invite prediction about the checks affected by one flipped cell.",
+        "required_teaching": "Explain one flipped transmitted cell changes the parity of its complete row and column, so receiver checks all rows and columns. Exactly one is the example assumption, not established by receiver. All twelve positions eligible, including checking cells; no intersection method yet.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Explain one flipped transmitted cell changes the parity of its complete row and column, so receiver checks all rows and columns. Exactly one is the example assumption, not established by receiver. All twelve positions eligible, including checking cells; no intersection method yet.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "initial",
+          "assumption",
+          "roles"
+        ],
+        "first_guided_fact_keys": [
+          "C2.3-P2-M01_question_premises"
+        ],
+        "critical_checks": []
+      },
+      "guided_question": "If exactly one transmitted cell has flipped but the receiver does not know where, which checking groups could reveal that something changed?",
+      "stage_word_caps": {
+        "question": 30,
+        "hint_1": 25,
+        "hint_2": 30,
+        "final_explanation": 55
+      }
+    },
+    {
+      "move_id": "C2.3-P2-M02",
+      "pedagogy": "P2",
+      "learner_response_policy": "guided",
+      "required_content_refs": [
+        "C2.3.O01",
+        "C2.3.O02"
+      ],
+      "tutor_goal": "Explain received grid 1010 / 0111 / 1111: row 2 and column 3 have three ones and fail; row 1, row 3 and columns 1,2,4 pass. Verify all seven; no intersection yet.",
+      "visual_delivery": {
+        "prompt": true,
+        "complete": true
+      },
+      "learner_visible_visual_context": {
+        "prompt": "Locating and correcting one flipped cell. Received grid. Column labels: Column 1; Column 2; Column 3; Column 4 (row parity). Row 1: 1 0 1 0. Row 2: 0 1 1 1. Row 3 (column parity): 1 1 1 1. Row 1 check: result not yet shown. Row 2 check: result not yet shown. Row 3 check: result not yet shown. Column 1 check: result not yet shown. Column 2 check: result not yet shown. Column 3 check: result not yet shown. Column 4 check: result not yet shown. Blue cells: data bits Green cells: row checking bits Yellow cells: column checking bits Purple cell: shared corner bit",
+        "complete": "Locating and correcting one flipped cell. Received grid. Column labels: Column 1; Column 2; Column 3; Column 4 (row parity). Row 1: 1 0 1 0. Row 2: 0 1 1 1. Row 3 (column parity): 1 1 1 1. Row 1 check: PASS, 2 ones. Row 2 check: FAIL, 3 ones. Row 3 check: PASS, 4 ones. Column 1 check: PASS, 2 ones. Column 2 check: PASS, 2 ones. Column 3 check: FAIL, 3 ones. Column 4 check: PASS, 2 ones. Blue cells: data bits Green cells: row checking bits Yellow cells: column checking bits Purple cell: shared corner bit"
+      },
+      "judge_requirements": {
+        "completion_evidence": "A learner response opportunity and the correct Tutor explanation of the seven complete row/column check results; hint only if needed.",
+        "source_instructional_action": "Guide verification of the received grid row by row and column by column.",
+        "required_teaching": "Explain received grid 1010 / 0111 / 1111: row 2 and column 3 have three ones and fail; row 1, row 3 and columns 1,2,4 pass. Verify all seven; no intersection yet.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Explain received grid 1010 / 0111 / 1111: row 2 and column 3 have three ones and fail; row 1, row 3 and columns 1,2,4 pass. Verify all seven; no intersection yet.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "received",
+          "checks",
+          "assumption"
+        ],
+        "first_guided_fact_keys": [
+          "C2.3-P2-M02_question_premises"
+        ],
+        "critical_checks": []
+      },
+      "guided_question": "In the received grid 1010 / 0111 / 1111, which complete row fails? Which complete column fails?",
+      "stage_word_caps": {
+        "question": 25,
+        "hint_1": 25,
+        "hint_2": 30,
+        "final_explanation": 50
+      }
+    },
+    {
+      "move_id": "C2.3-P2-M03",
+      "pedagogy": "P2",
+      "learner_response_policy": "guided",
+      "required_content_refs": [
+        "C2.3.O02",
+        "C2.3.O03",
+        "C2.3.O05"
+      ],
+      "tutor_goal": "Identify the intersection at row 2, column 3, conditional on exactly one transmitted cell flipped. Any transmitted checking cell can be the location. Receiver has received grid and rule, not original; checks alone do not establish number of flips.",
+      "visual_delivery": {
+        "prompt": true,
+        "complete": true
+      },
+      "learner_visible_visual_context": {
+        "prompt": "Locating and correcting one flipped cell. Received grid. Column labels: Column 1; Column 2; Column 3; Column 4 (row parity). Row 1: 1 0 1 0. Row 2: 0 1 1 1. Row 3 (column parity): 1 1 1 1. Row 1 check: PASS, 2 ones. Row 2 check: FAIL, 3 ones. Row 3 check: PASS, 4 ones. Column 1 check: PASS, 2 ones. Column 2 check: PASS, 2 ones. Column 3 check: FAIL, 3 ones. Column 4 check: PASS, 2 ones. Blue cells: data bits Green cells: row checking bits Yellow cells: column checking bits Purple cell: shared corner bit",
+        "complete": "Locating and correcting one flipped cell. Received grid. Column labels: Column 1; Column 2; Column 3; Column 4 (row parity). Row 1: 1 0 1 0. Row 2: 0 1 1 1. Row 3 (column parity): 1 1 1 1. Row 1 check: PASS, 2 ones. Row 2 check: FAIL, 3 ones. Row 3 check: PASS, 4 ones. Column 1 check: PASS, 2 ones. Column 2 check: PASS, 2 ones. Column 3 check: FAIL, 3 ones. Column 4 check: PASS, 2 ones. row 2, column 3: located cell Located cell only under the exactly-one-error assumption. Blue cells: data bits Green cells: row checking bits Yellow cells: column checking bits Purple cell: shared corner bit Blue inset outline: located cell"
+      },
+      "judge_requirements": {
+        "completion_evidence": "One learner response opportunity and correct Tutor explanation of the intersection cell, conditional assumption and checking-cell scope; hint only if needed.",
+        "source_instructional_action": "Guide the learner to identify the failed row/column intersection under the stated assumption.",
+        "required_teaching": "Identify the intersection at row 2, column 3, conditional on exactly one transmitted cell flipped. Any transmitted checking cell can be the location. Receiver has received grid and rule, not original; checks alone do not establish number of flips.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Identify the intersection at row 2, column 3, conditional on exactly one transmitted cell flipped. Any transmitted checking cell can be the location. Receiver has received grid and rule, not original; checks alone do not establish number of flips.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "received",
+          "checks",
+          "location",
+          "assumption",
+          "roles"
+        ],
+        "first_guided_fact_keys": [
+          "C2.3-P2-M03_question_premises"
+        ],
+        "critical_checks": []
+      },
+      "guided_question": "Which cell lies at the intersection of failed row 2 and failed column 3?",
+      "stage_word_caps": {
+        "question": 25,
+        "hint_1": 20,
+        "hint_2": 25,
+        "final_explanation": 60
+      }
+    },
+    {
+      "move_id": "C2.3-P2-M04",
+      "pedagogy": "P2",
+      "learner_response_policy": "guided",
+      "required_content_refs": [
+        "C2.3.O04"
+      ],
+      "tutor_goal": "Reverse received 1 to 0 at row 2, column 3 under exactly-one-error assumption, restoring 1010 / 0101 / 1111; all seven pass on recheck. Passing alone is not proof of original.",
+      "visual_delivery": {
+        "prompt": true,
+        "complete": true
+      },
+      "learner_visible_visual_context": {
+        "prompt": "Locating and correcting one flipped cell. Before correction. Column labels: Column 1; Column 2; Column 3; Column 4 (row parity). Row 1: 1 0 1 0. Row 2: 0 1 1 1. Row 3 (column parity): 1 1 1 1. Row 1 check: PASS, 2 ones. Row 2 check: FAIL, 3 ones. Row 3 check: PASS, 4 ones. Column 1 check: PASS, 2 ones. Column 2 check: PASS, 2 ones. Column 3 check: FAIL, 3 ones. Column 4 check: PASS, 2 ones. row 2, column 3: given position Blue cells: data bits Green cells: row checking bits Yellow cells: column checking bits Purple cell: shared corner bit Blue inset outline: given position",
+        "complete": "Locating and correcting one flipped cell. Before correction. Column labels: Column 1; Column 2; Column 3; Column 4 (row parity). Row 1: 1 0 1 0. Row 2: 0 1 1 1. Row 3 (column parity): 1 1 1 1. Row 1 check: PASS, 2 ones. Row 2 check: FAIL, 3 ones. Row 3 check: PASS, 4 ones. Column 1 check: PASS, 2 ones. Column 2 check: PASS, 2 ones. Column 3 check: FAIL, 3 ones. Column 4 check: PASS, 2 ones. row 2, column 3: located cell After reversing the received value. Column labels: Column 1; Column 2; Column 3; Column 4 (row parity). Row 1: 1 0 1 0. Row 2: 0 1 0 1. Row 3 (column parity): 1 1 1 1. Row 1 check: PASS, 2 ones. Row 2 check: PASS, 2 ones. Row 3 check: PASS, 4 ones. Column 1 check: PASS, 2 ones. Column 2 check: PASS, 2 ones. Column 3 check: PASS, 2 ones. Column 4 check: PASS, 2 ones. row 2, column 3: corrected bit Under the exactly-one-error assumption, reversing this bit restores the original grid. Blue cells: data bits Green cells: row checking bits Yellow cells: column checking bits Purple cell: shared corner bit Blue inset outline: located cell Blue inset outline: corrected bit"
+      },
+      "judge_requirements": {
+        "completion_evidence": "One learner response opportunity and correct Tutor explanation of reversing the located cell and rechecking all seven complete groups; hint only if needed.",
+        "source_instructional_action": "Guide reversal of the received value and verification of the corrected grid.",
+        "required_teaching": "Reverse received 1 to 0 at row 2, column 3 under exactly-one-error assumption, restoring 1010 / 0101 / 1111; all seven pass on recheck. Passing alone is not proof of original.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Reverse received 1 to 0 at row 2, column 3 under exactly-one-error assumption, restoring 1010 / 0101 / 1111; all seven pass on recheck. Passing alone is not proof of original.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "received",
+          "checks",
+          "location",
+          "correction",
+          "assumption"
+        ],
+        "first_guided_fact_keys": [
+          "C2.3-P2-M04_question_premises"
+        ],
+        "critical_checks": []
+      },
+      "guided_question": "The received bit at row 2, column 3 is 1. Under the exactly-one-error assumption, what should the receiver do?",
+      "stage_word_caps": {
+        "question": 30,
+        "hint_1": 20,
+        "hint_2": 25,
+        "final_explanation": 50
+      }
+    },
+    {
+      "move_id": "C2.3-P2-M05",
+      "pedagogy": "P2",
+      "learner_response_policy": "guided",
+      "required_content_refs": [
+        "C2.3.O05",
+        "C2.3.O06"
+      ],
+      "tutor_goal": "Explain exactly one transmitted cell flipped is the assumption needed to justify location/correction; one failed row and column alone do not prove it. Contrast with single parity inability to locate; defer complex histories.",
+      "visual_delivery": {
+        "prompt": true,
+        "complete": true
+      },
+      "pilot_visual_override": {
+        "source": null,
+        "approved": {
+          "component": "parity_grid",
+          "mode": "isolated_c2_3_p2_m05"
+        }
+      },
+      "learner_visible_visual_context": {
+        "prompt": "Locating and correcting one flipped cell. One failed row and one failed column. Column labels: Column 1; Column 2; Column 3; Column 4 (row parity). Row 1: 1 0 1 0. Row 2: 0 1 1 1. Row 3 (column parity): 1 1 1 1. Row 1 check: PASS, 2 ones. Row 2 check: FAIL, 3 ones. Row 3 check: PASS, 4 ones. Column 1 check: PASS, 2 ones. Column 2 check: PASS, 2 ones. Column 3 check: FAIL, 3 ones. Column 4 check: PASS, 2 ones. Blue cells: data bits Green cells: row checking bits Yellow cells: column checking bits Purple cell: shared corner bit",
+        "complete": "Locating and correcting one flipped cell. What the checks can and cannot show. Given exactly one flipped bit: locate and correct it. Failed checks alone do not prove exactly one bit flipped."
+      },
+      "judge_requirements": {
+        "completion_evidence": "Correct caveat and C3 boundary supplied regardless of response.",
+        "source_instructional_action": "Prompt distinction between conditional localization and an unsupported conclusion; consolidate advantage over single parity.",
+        "required_teaching": "Explain exactly one transmitted cell flipped is the assumption needed to justify location/correction; one failed row and column alone do not prove it. Contrast with single parity inability to locate; defer complex histories.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Explain exactly one transmitted cell flipped is the assumption needed to justify location/correction; one failed row and column alone do not prove it. Contrast with single parity inability to locate; defer complex histories.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "assumption",
+          "scope",
+          "condition"
+        ],
+        "first_guided_fact_keys": [
+          "C2.3-P2-M05_question_premises"
+        ],
+        "critical_checks": []
+      },
+      "guided_question": "The failed row and column pointed to row 2, column 3, but what did we have to assume about how many cells flipped for that to be right?",
+      "stage_word_caps": {
+        "question": 35,
+        "hint_1": 25,
+        "hint_2": 30,
+        "final_explanation": 50
+      }
+    },
+    {
+      "move_id": "C2.3-P3-M01",
+      "pedagogy": "P3",
+      "learner_response_policy": "compare",
+      "required_content_refs": [
+        "C2.3.O01"
+      ],
+      "tutor_goal": "Contrast instructor's intact 1010 / 0101 / 1111 with new transmission received 1010 / 0111 / 1111 under exactly-one-flip assumption, row 2, column 3 0 to 1 known to instructor. Receiver sees only its received grid and rule; all 12 eligible. No intersection yet.",
+      "visual_delivery": {
+        "prompt": false,
+        "complete": true
+      },
+      "learner_visible_visual_context": {
+        "complete": "Locating and correcting one flipped cell. Instructor's intact grid. Column labels: Column 1; Column 2; Column 3; Column 4 (row parity). Row 1: 1 0 1 0. Row 2: 0 1 0 1. Row 3 (column parity): 1 1 1 1. Receiver's received grid. Column labels: Column 1; Column 2; Column 3; Column 4 (row parity). Row 1: 1 0 1 0. Row 2: 0 1 1 1. Row 3 (column parity): 1 1 1 1. The instructor can compare both grids; the receiver has only the received grid. Blue cells: data bits Green cells: row checking bits Yellow cells: column checking bits Purple cell: shared corner bit"
+      },
+      "judge_requirements": {
+        "completion_evidence": "Matched cases and assumption clear.",
+        "source_instructional_action": "Contrast intact grid with a received grid containing exactly one flipped cell.",
+        "required_teaching": "Contrast instructor's intact 1010 / 0101 / 1111 with new transmission received 1010 / 0111 / 1111 under exactly-one-flip assumption, row 2, column 3 0 to 1 known to instructor. Receiver sees only its received grid and rule; all 12 eligible. No intersection yet.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Contrast instructor's intact 1010 / 0101 / 1111 with new transmission received 1010 / 0111 / 1111 under exactly-one-flip assumption, row 2, column 3 0 to 1 known to instructor. Receiver sees only its received grid and rule; all 12 eligible. No intersection yet.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "initial",
+          "received",
+          "assumption",
+          "roles",
+          "instructor_flip"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "normal_delivery_word_cap": 55
+    },
+    {
+      "move_id": "C2.3-P3-M02",
+      "pedagogy": "P3",
+      "learner_response_policy": "compare",
+      "required_content_refs": [
+        "C2.3.O02"
+      ],
+      "tutor_goal": "Contrast passing original groups with received row 2 and column 3 (three ones each) failing, other five passing. Keep scope to verification; do not localize yet.",
+      "visual_delivery": {
+        "prompt": false,
+        "complete": true
+      },
+      "learner_visible_visual_context": {
+        "complete": "Locating and correcting one flipped cell. Received grid. Column labels: Column 1; Column 2; Column 3; Column 4 (row parity). Row 1: 1 0 1 0. Row 2: 0 1 1 1. Row 3 (column parity): 1 1 1 1. Row 1 check: PASS, 2 ones. Row 2 check: FAIL, 3 ones. Row 3 check: PASS, 4 ones. Column 1 check: PASS, 2 ones. Column 2 check: PASS, 2 ones. Column 3 check: FAIL, 3 ones. Column 4 check: PASS, 2 ones. Blue cells: data bits Green cells: row checking bits Yellow cells: column checking bits Purple cell: shared corner bit"
+      },
+      "judge_requirements": {
+        "completion_evidence": "All seven outcomes correct.",
+        "source_instructional_action": "Contrast passing and failing checks in the received grid.",
+        "required_teaching": "Contrast passing original groups with received row 2 and column 3 (three ones each) failing, other five passing. Keep scope to verification; do not localize yet.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Contrast passing original groups with received row 2 and column 3 (three ones each) failing, other five passing. Keep scope to verification; do not localize yet.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "initial",
+          "received",
+          "checks"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "normal_delivery_word_cap": 45
+    },
+    {
+      "move_id": "C2.3-P3-M03",
+      "pedagogy": "P3",
+      "learner_response_policy": "compare",
+      "required_content_refs": [
+        "C2.3.O02",
+        "C2.3.O03",
+        "C2.3.O05",
+        "C2.3.O06"
+      ],
+      "tutor_goal": "Contrast single overall check's lack of location with failed row 2 and column 3 intersection row 2, column 3 under exactly-one-transmitted-flip assumption. All checking cells eligible. Receiver has received grid and rule, not original; failures do not establish flip count.",
+      "visual_delivery": {
+        "prompt": false,
+        "complete": true
+      },
+      "learner_visible_visual_context": {
+        "complete": "Locating and correcting one flipped cell. One overall check. Positions 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12: 1 0 1 0 0 1 1 1 1 1 1 1. Overall check: FAIL, 9 ones. Row and column checks. Column labels: Column 1; Column 2; Column 3; Column 4 (row parity). Row 1: 1 0 1 0. Row 2: 0 1 1 1. Row 3 (column parity): 1 1 1 1. Row 1 check: PASS, 2 ones. Row 2 check: FAIL, 3 ones. Row 3 check: PASS, 4 ones. Column 1 check: PASS, 2 ones. Column 2 check: PASS, 2 ones. Column 3 check: FAIL, 3 ones. Column 4 check: PASS, 2 ones. row 2, column 3: located cell Located cell only under the exactly-one-error assumption. Blue cells: data bits Green cells: row checking bits Yellow cells: column checking bits Purple cell: shared corner bit Blue inset outline: located cell"
+      },
+      "judge_requirements": {
+        "completion_evidence": "Additional localization information and condition explicit.",
+        "source_instructional_action": "Contrast one overall parity failure with paired row/column clues and their intersection.",
+        "required_teaching": "Contrast single overall check's lack of location with failed row 2 and column 3 intersection row 2, column 3 under exactly-one-transmitted-flip assumption. All checking cells eligible. Receiver has received grid and rule, not original; failures do not establish flip count.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Contrast single overall check's lack of location with failed row 2 and column 3 intersection row 2, column 3 under exactly-one-transmitted-flip assumption. All checking cells eligible. Receiver has received grid and rule, not original; failures do not establish flip count.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "received",
+          "checks",
+          "location",
+          "assumption",
+          "roles"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "normal_delivery_word_cap": 65
+    },
+    {
+      "move_id": "C2.3-P3-M04",
+      "pedagogy": "P3",
+      "learner_response_policy": "compare",
+      "required_content_refs": [
+        "C2.3.O04"
+      ],
+      "tutor_goal": "Compare received 1010 / 0111 / 1111 and corrected 1010 / 0101 / 1111 after row 2, column 3 1 to 0 under exactly-one-error assumption; all seven pass after reversal. Passing alone does not prove original.",
+      "visual_delivery": {
+        "prompt": false,
+        "complete": true
+      },
+      "learner_visible_visual_context": {
+        "complete": "Locating and correcting one flipped cell. Before correction. Column labels: Column 1; Column 2; Column 3; Column 4 (row parity). Row 1: 1 0 1 0. Row 2: 0 1 1 1. Row 3 (column parity): 1 1 1 1. Row 1 check: PASS, 2 ones. Row 2 check: FAIL, 3 ones. Row 3 check: PASS, 4 ones. Column 1 check: PASS, 2 ones. Column 2 check: PASS, 2 ones. Column 3 check: FAIL, 3 ones. Column 4 check: PASS, 2 ones. row 2, column 3: located cell After reversing the received value. Column labels: Column 1; Column 2; Column 3; Column 4 (row parity). Row 1: 1 0 1 0. Row 2: 0 1 0 1. Row 3 (column parity): 1 1 1 1. Row 1 check: PASS, 2 ones. Row 2 check: PASS, 2 ones. Row 3 check: PASS, 4 ones. Column 1 check: PASS, 2 ones. Column 2 check: PASS, 2 ones. Column 3 check: PASS, 2 ones. Column 4 check: PASS, 2 ones. row 2, column 3: corrected bit Under the exactly-one-error assumption, reversing this bit restores the original grid. Blue cells: data bits Green cells: row checking bits Yellow cells: column checking bits Purple cell: shared corner bit Blue inset outline: located cell Blue inset outline: corrected bit"
+      },
+      "judge_requirements": {
+        "completion_evidence": "Correction and re-verification correct.",
+        "source_instructional_action": "Contrast corrupted and corrected grids and verify the reversal.",
+        "required_teaching": "Compare received 1010 / 0111 / 1111 and corrected 1010 / 0101 / 1111 after row 2, column 3 1 to 0 under exactly-one-error assumption; all seven pass after reversal. Passing alone does not prove original.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Compare received 1010 / 0111 / 1111 and corrected 1010 / 0101 / 1111 after row 2, column 3 1 to 0 under exactly-one-error assumption; all seven pass after reversal. Passing alone does not prove original.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "received",
+          "checks",
+          "location",
+          "correction",
+          "assumption"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "normal_delivery_word_cap": 55
+    },
+    {
+      "move_id": "C2.3-P3-M05",
+      "pedagogy": "P3",
+      "learner_response_policy": "compare",
+      "required_content_refs": [
+        "C2.3.O05",
+        "C2.3.O06"
+      ],
+      "tutor_goal": "Contrast justified conditional localization/correction under exactly-one-error assumption with unsupported inference that one failed row and column prove exactly one error. Single parity cannot locate; no complex patterns.",
+      "visual_delivery": {
+        "prompt": false,
+        "complete": true
+      },
+      "pilot_visual_override": {
+        "source": null,
+        "approved": {
+          "component": "parity_grid",
+          "mode": "isolated_c2_3_p3_m05"
+        }
+      },
+      "learner_visible_visual_context": {
+        "complete": "Locating and correcting one flipped cell. What the checks can and cannot show. Given exactly one flipped bit: locate and correct it. Failed checks alone do not prove exactly one bit flipped."
+      },
+      "judge_requirements": {
+        "completion_evidence": "Conditional claim and inference boundary clear.",
+        "source_instructional_action": "Contrast a valid conditional claim with an unsupported universal claim about one failed row and column.",
+        "required_teaching": "Contrast justified conditional localization/correction under exactly-one-error assumption with unsupported inference that one failed row and column prove exactly one error. Single parity cannot locate; no complex patterns.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Contrast justified conditional localization/correction under exactly-one-error assumption with unsupported inference that one failed row and column prove exactly one error. Single parity cannot locate; no complex patterns.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "assumption",
+          "scope",
+          "condition"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "normal_delivery_word_cap": 50
+    },
+    {
+      "move_id": "C2.4-P1-M01",
+      "pedagogy": "P1",
+      "learner_response_policy": "model",
+      "required_content_refs": [
+        "C2.4.O01",
+        "C2.4.O06"
+      ],
+      "tutor_goal": "Establish valid 1010 / 0101 / 1111 even grid and scope: two distinct transmitted cells may flip, both data, both checking, or one of each, all 12 eligible. Defer the three results and guarantee proof.",
+      "visual_delivery": {
+        "prompt": false,
+        "complete": true
+      },
+      "learner_visible_visual_context": {
+        "complete": "Two flipped cells. Valid grid. Column labels: Column 1; Column 2; Column 3; Column 4 (row parity). Row 1: 1 0 1 0. Row 2: 0 1 0 1. Row 3 (column parity): 1 1 1 1. Row 1 check: PASS, 2 ones. Row 2 check: PASS, 2 ones. Row 3 check: PASS, 4 ones. Column 1 check: PASS, 2 ones. Column 2 check: PASS, 2 ones. Column 3 check: PASS, 2 ones. Column 4 check: PASS, 2 ones. One overall check versus separate row and column checks. Blue cells: data bits Green cells: row checking bits Yellow cells: column checking bits Purple cell: shared corner bit"
+      },
+      "judge_requirements": {
+        "completion_evidence": "Two distinct cells and full-grid scope clear.",
+        "source_instructional_action": "Reconnect with full 2D parity and conditional single-error correction; introduce two distinct flipped transmitted cells.",
+        "required_teaching": "Establish valid 1010 / 0101 / 1111 even grid and scope: two distinct transmitted cells may flip, both data, both checking, or one of each, all 12 eligible. Defer the three results and guarantee proof.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Establish valid 1010 / 0101 / 1111 even grid and scope: two distinct transmitted cells may flip, both data, both checking, or one of each, all 12 eligible. Defer the three results and guarantee proof.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "initial",
+          "roles"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "normal_delivery_word_cap": 40
+    },
+    {
+      "move_id": "C2.4-P1-M02",
+      "pedagogy": "P1",
+      "learner_response_policy": "model",
+      "required_content_refs": [
+        "C2.4.O01",
+        "C2.4.O02",
+        "C2.4.O03"
+      ],
+      "tutor_goal": "Compare single parity remaining satisfied after two flips with full 2D same-row case row 1, column 1 and row 1, column 2: row 1 passes, columns 1,2 fail, other groups pass. Explain two in row versus one in each affected column; corruption detected.",
+      "visual_delivery": {
+        "prompt": false,
+        "complete": true
+      },
+      "learner_visible_visual_context": {
+        "complete": "Two flipped cells. Original (valid) grid. Column labels: Column 1; Column 2; Column 3; Column 4 (row parity). Row 1: 1 0 1 0. Row 2: 0 1 0 1. Row 3 (column parity): 1 1 1 1. row 1, column 1: given position row 1, column 2: given position Received: same row. Column labels: Column 1; Column 2; Column 3; Column 4 (row parity). Row 1: 0 1 1 0. Row 2: 0 1 0 1. Row 3 (column parity): 1 1 1 1. Row 1 check: PASS, 2 ones. Row 2 check: PASS, 2 ones. Row 3 check: PASS, 4 ones. Column 1 check: FAIL, 1 one. Column 2 check: FAIL, 3 ones. Column 3 check: PASS, 2 ones. Column 4 check: PASS, 2 ones. row 1, column 1: changed bit row 1, column 2: changed bit Blue cells: data bits Green cells: row checking bits Yellow cells: column checking bits Purple cell: shared corner bit Orange outline: changed bit Blue inset outline: given position"
+      },
+      "judge_requirements": {
+        "completion_evidence": "Same-row results and comparison correct.",
+        "source_instructional_action": "Contrast single parity with full 2D parity and demonstrate two flips in the same row.",
+        "required_teaching": "Compare single parity remaining satisfied after two flips with full 2D same-row case row 1, column 1 and row 1, column 2: row 1 passes, columns 1,2 fail, other groups pass. Explain two in row versus one in each affected column; corruption detected.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Compare single parity remaining satisfied after two flips with full 2D same-row case row 1, column 1 and row 1, column 2: row 1 passes, columns 1,2 fail, other groups pass. Explain two in row versus one in each affected column; corruption detected.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "initial",
+          "same_row",
+          "single"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "normal_delivery_word_cap": 50
+    },
+    {
+      "move_id": "C2.4-P1-M03",
+      "pedagogy": "P1",
+      "learner_response_policy": "model",
+      "required_content_refs": [
+        "C2.4.O01",
+        "C2.4.O02"
+      ],
+      "tutor_goal": "Work row 1, column 1 and row 2, column 1: rows 1,2 fail (one flip each), column 1 passes (two flips), remaining groups pass; corruption detected.",
+      "visual_delivery": {
+        "prompt": false,
+        "complete": true
+      },
+      "learner_visible_visual_context": {
+        "complete": "Two flipped cells. Original (valid) grid. Column labels: Column 1; Column 2; Column 3; Column 4 (row parity). Row 1: 1 0 1 0. Row 2: 0 1 0 1. Row 3 (column parity): 1 1 1 1. row 1, column 1: given position row 2, column 1: given position Received: same column. Column labels: Column 1; Column 2; Column 3; Column 4 (row parity). Row 1: 0 0 1 0. Row 2: 1 1 0 1. Row 3 (column parity): 1 1 1 1. Row 1 check: FAIL, 1 one. Row 2 check: FAIL, 3 ones. Row 3 check: PASS, 4 ones. Column 1 check: PASS, 2 ones. Column 2 check: PASS, 2 ones. Column 3 check: PASS, 2 ones. Column 4 check: PASS, 2 ones. row 1, column 1: changed bit row 2, column 1: changed bit Blue cells: data bits Green cells: row checking bits Yellow cells: column checking bits Purple cell: shared corner bit Orange outline: changed bit Blue inset outline: given position"
+      },
+      "judge_requirements": {
+        "completion_evidence": "Same-column outcomes correct.",
+        "source_instructional_action": "Demonstrate two flips in the same column.",
+        "required_teaching": "Work row 1, column 1 and row 2, column 1: rows 1,2 fail (one flip each), column 1 passes (two flips), remaining groups pass; corruption detected.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Work row 1, column 1 and row 2, column 1: rows 1,2 fail (one flip each), column 1 passes (two flips), remaining groups pass; corruption detected.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "initial",
+          "same_column"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "normal_delivery_word_cap": 45
+    },
+    {
+      "move_id": "C2.4-P1-M04",
+      "pedagogy": "P1",
+      "learner_response_policy": "model",
+      "required_content_refs": [
+        "C2.4.O01",
+        "C2.4.O02"
+      ],
+      "tutor_goal": "Work row 1, column 1 and row 2, column 2: rows 1,2 and columns 1,2 fail, other groups pass. Alternate row 1, column 2 and row 2, column 1 yields same four failed checks; detection does not identify the actual pair. Do not equate received grids.",
+      "visual_delivery": {
+        "prompt": false,
+        "complete": true
+      },
+      "learner_visible_visual_context": {
+        "complete": "Two flipped cells. Original (valid) grid. Column labels: Column 1; Column 2; Column 3; Column 4 (row parity). Row 1: 1 0 1 0. Row 2: 0 1 0 1. Row 3 (column parity): 1 1 1 1. row 1, column 1: given position row 2, column 2: given position Received: different rows and columns. Column labels: Column 1; Column 2; Column 3; Column 4 (row parity). Row 1: 0 0 1 0. Row 2: 0 0 0 1. Row 3 (column parity): 1 1 1 1. Row 1 check: FAIL, 1 one. Row 2 check: FAIL, 1 one. Row 3 check: PASS, 4 ones. Column 1 check: FAIL, 1 one. Column 2 check: FAIL, 1 one. Column 3 check: PASS, 2 ones. Column 4 check: PASS, 2 ones. row 1, column 1: changed bit row 2, column 2: changed bit The same failed checks also fit flips at row 1, column 2 and row 2, column 1. The two changed cells are not uniquely identified. Blue cells: data bits Green cells: row checking bits Yellow cells: column checking bits Purple cell: shared corner bit Orange outline: changed bit Blue inset outline: given position"
+      },
+      "judge_requirements": {
+        "completion_evidence": "Different-row/different-column outcomes correct; the other pair that fits the same four failed groups is stated.",
+        "source_instructional_action": "Demonstrate two flips in different rows and different columns, including that the same failed groups also fit a different pair of cells.",
+        "required_teaching": "Work row 1, column 1 and row 2, column 2: rows 1,2 and columns 1,2 fail, other groups pass. Alternate row 1, column 2 and row 2, column 1 yields same four failed checks; detection does not identify the actual pair. Do not equate received grids.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Work row 1, column 1 and row 2, column 2: rows 1,2 and columns 1,2 fail, other groups pass. Alternate row 1, column 2 and row 2, column 1 yields same four failed checks; detection does not identify the actual pair. Do not equate received grids.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "initial",
+          "different_rows_and_columns",
+          "ambiguity"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "normal_delivery_word_cap": 65
+    },
+    {
+      "move_id": "C2.4-P1-M05",
+      "pedagogy": "P1",
+      "learner_response_policy": "model",
+      "required_content_refs": [
+        "C2.4.O02",
+        "C2.4.O03",
+        "C2.4.O04",
+        "C2.4.O05",
+        "C2.4.O06"
+      ],
+      "tutor_goal": "In order: every pair of distinct transmitted cells including checking bits is same row, same column or different rows and columns; each case fails at least one check, hence full 2D detects every two-bit pattern from a valid grid, while single parity misses them; alternative pairs show no guaranteed unique localization/correction, unlike conditional exactly-one correction. No C3 proof.",
+      "visual_delivery": {
+        "prompt": false,
+        "complete": true
+      },
+      "pilot_visual_override": {
+        "source": null,
+        "approved": {
+          "component": "parity_grid",
+          "mode": "isolated_c2_4_p1_m05"
+        }
+      },
+      "learner_visible_visual_context": {
+        "complete": "Two flipped cells. Two-cell errors: what the checks show. Table columns: Arrangement; Failed groups; Detected. Same row; columns 1 and 2; Yes. Same column; row 1 and row 2; Yes. Different rows and columns; row 1, row 2 and columns 1 and 2; Yes. Two-bit detection is guaranteed, not unique correction. Single-bit correction assumes exactly one flip."
+      },
+      "judge_requirements": {
+        "completion_evidence": "Three arrangements, detection guarantee, single-parity contrast, non-unique localization and the conditional one-bit contrast stated correctly and in order, without a C3-level causal proof.",
+        "source_instructional_action": "Consolidate in three ordered steps: the three exhaustive arrangements, the detection guarantee with the single-parity contrast, and why detection does not give unique localization or correction; then contrast with conditional one-bit correction. Use the summary table; add no new example.",
+        "required_teaching": "In order: every pair of distinct transmitted cells including checking bits is same row, same column or different rows and columns; each case fails at least one check, hence full 2D detects every two-bit pattern from a valid grid, while single parity misses them; alternative pairs show no guaranteed unique localization/correction, unlike conditional exactly-one correction. No C3 proof.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "In order: every pair of distinct transmitted cells including checking bits is same row, same column or different rows and columns; each case fails at least one check, hence full 2D detects every two-bit pattern from a valid grid, while single parity misses them; alternative pairs show no guaranteed unique localization/correction, unlike conditional exactly-one correction. No C3 proof.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "initial",
+          "same_row",
+          "same_column",
+          "different_rows_and_columns",
+          "guarantee",
+          "single",
+          "limitation",
+          "ambiguity",
+          "prior_single_error_condition"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "normal_delivery_word_cap": 80
+    },
+    {
+      "move_id": "C2.4-P2-M01",
+      "pedagogy": "P2",
+      "learner_response_policy": "guided",
+      "required_content_refs": [
+        "C2.4.O01",
+        "C2.4.O03",
+        "C2.4.O06"
+      ],
+      "tutor_goal": "Explain two distinct flips preserve an initially valid single parity check, so every two-bit pattern is missed there; 2D checks separate complete rows/columns. Scope any two of 12 transmitted cells, including check bits. Defer arrangement outcomes.",
+      "visual_delivery": {
+        "prompt": true,
+        "complete": true
+      },
+      "learner_visible_visual_context": {
+        "prompt": "Two flipped cells. Valid grid. Column labels: Column 1; Column 2; Column 3; Column 4 (row parity). Row 1: 1 0 1 0. Row 2: 0 1 0 1. Row 3 (column parity): 1 1 1 1. Row 1 check: PASS, 2 ones. Row 2 check: PASS, 2 ones. Row 3 check: PASS, 4 ones. Column 1 check: PASS, 2 ones. Column 2 check: PASS, 2 ones. Column 3 check: PASS, 2 ones. Column 4 check: PASS, 2 ones. Blue cells: data bits Green cells: row checking bits Yellow cells: column checking bits Purple cell: shared corner bit",
+        "complete": "Two flipped cells. Valid grid. Column labels: Column 1; Column 2; Column 3; Column 4 (row parity). Row 1: 1 0 1 0. Row 2: 0 1 0 1. Row 3 (column parity): 1 1 1 1. Row 1 check: PASS, 2 ones. Row 2 check: PASS, 2 ones. Row 3 check: PASS, 4 ones. Column 1 check: PASS, 2 ones. Column 2 check: PASS, 2 ones. Column 3 check: PASS, 2 ones. Column 4 check: PASS, 2 ones. One overall check versus separate row and column checks. Blue cells: data bits Green cells: row checking bits Yellow cells: column checking bits Purple cell: shared corner bit"
+      },
+      "judge_requirements": {
+        "completion_evidence": "One learner response opportunity plus correct Tutor explanation of single parity missing every two-flip pattern and 2D parity using additional complete checks; hint only if needed.",
+        "source_instructional_action": "Reconnect with single-error correction and ask how single parity responds to two flips.",
+        "required_teaching": "Explain two distinct flips preserve an initially valid single parity check, so every two-bit pattern is missed there; 2D checks separate complete rows/columns. Scope any two of 12 transmitted cells, including check bits. Defer arrangement outcomes.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Explain two distinct flips preserve an initially valid single parity check, so every two-bit pattern is missed there; 2D checks separate complete rows/columns. Scope any two of 12 transmitted cells, including check bits. Defer arrangement outcomes.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "initial",
+          "roles",
+          "single"
+        ],
+        "first_guided_fact_keys": [
+          "C2.4-P2-M01_question_premises"
+        ],
+        "critical_checks": []
+      },
+      "guided_question": "If two transmitted bits flip, what happens to a single overall parity check?",
+      "stage_word_caps": {
+        "question": 25,
+        "hint_1": 20,
+        "hint_2": 25,
+        "final_explanation": 45
+      }
+    },
+    {
+      "move_id": "C2.4-P2-M02",
+      "pedagogy": "P2",
+      "learner_response_policy": "guided",
+      "required_content_refs": [
+        "C2.4.O01",
+        "C2.4.O02"
+      ],
+      "tutor_goal": "Explain row 1, column 1 and row 1, column 2 both flip: row 1 passes with two, columns 1,2 each one and fail, other groups pass. Full 2D detects this corruption.",
+      "visual_delivery": {
+        "prompt": true,
+        "complete": true
+      },
+      "learner_visible_visual_context": {
+        "prompt": "Two flipped cells. Original (valid) grid. Column labels: Column 1; Column 2; Column 3; Column 4 (row parity). Row 1: 1 0 1 0. Row 2: 0 1 0 1. Row 3 (column parity): 1 1 1 1. row 1, column 1: given position row 1, column 2: given position Blue cells: data bits Green cells: row checking bits Yellow cells: column checking bits Purple cell: shared corner bit Blue inset outline: given position",
+        "complete": "Two flipped cells. Original (valid) grid. Column labels: Column 1; Column 2; Column 3; Column 4 (row parity). Row 1: 1 0 1 0. Row 2: 0 1 0 1. Row 3 (column parity): 1 1 1 1. row 1, column 1: given position row 1, column 2: given position Received: same row. Column labels: Column 1; Column 2; Column 3; Column 4 (row parity). Row 1: 0 1 1 0. Row 2: 0 1 0 1. Row 3 (column parity): 1 1 1 1. Row 1 check: PASS, 2 ones. Row 2 check: PASS, 2 ones. Row 3 check: PASS, 4 ones. Column 1 check: FAIL, 1 one. Column 2 check: FAIL, 3 ones. Column 3 check: PASS, 2 ones. Column 4 check: PASS, 2 ones. row 1, column 1: changed bit row 1, column 2: changed bit Blue cells: data bits Green cells: row checking bits Yellow cells: column checking bits Purple cell: shared corner bit Orange outline: changed bit Blue inset outline: given position"
+      },
+      "judge_requirements": {
+        "completion_evidence": "One learner response opportunity plus correct Tutor explanation of same-row two-flip outcomes (R1 passes, C1/C2 fail); hint only if needed.",
+        "source_instructional_action": "Guide prediction of failed checks for two flips in the same row.",
+        "required_teaching": "Explain row 1, column 1 and row 1, column 2 both flip: row 1 passes with two, columns 1,2 each one and fail, other groups pass. Full 2D detects this corruption.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Explain row 1, column 1 and row 1, column 2 both flip: row 1 passes with two, columns 1,2 each one and fail, other groups pass. Full 2D detects this corruption.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "initial",
+          "same_row"
+        ],
+        "first_guided_fact_keys": [
+          "C2.4-P2-M02_question_premises"
+        ],
+        "critical_checks": []
+      },
+      "guided_question": "If the bits at row 1, column 1 and row 1, column 2 both flip, does row 1 fail? Which columns are affected?",
+      "stage_word_caps": {
+        "question": 25,
+        "hint_1": 25,
+        "hint_2": 30,
+        "final_explanation": 50
+      }
+    },
+    {
+      "move_id": "C2.4-P2-M03",
+      "pedagogy": "P2",
+      "learner_response_policy": "guided",
+      "required_content_refs": [
+        "C2.4.O01",
+        "C2.4.O02"
+      ],
+      "tutor_goal": "Explain row 1, column 1 and row 2, column 1 flip: rows 1,2 each one and fail; column 1 contains two and passes, other groups pass. Detection by row failures.",
+      "visual_delivery": {
+        "prompt": true,
+        "complete": true
+      },
+      "learner_visible_visual_context": {
+        "prompt": "Two flipped cells. Original (valid) grid. Column labels: Column 1; Column 2; Column 3; Column 4 (row parity). Row 1: 1 0 1 0. Row 2: 0 1 0 1. Row 3 (column parity): 1 1 1 1. row 1, column 1: given position row 2, column 1: given position Blue cells: data bits Green cells: row checking bits Yellow cells: column checking bits Purple cell: shared corner bit Blue inset outline: given position",
+        "complete": "Two flipped cells. Original (valid) grid. Column labels: Column 1; Column 2; Column 3; Column 4 (row parity). Row 1: 1 0 1 0. Row 2: 0 1 0 1. Row 3 (column parity): 1 1 1 1. row 1, column 1: given position row 2, column 1: given position Received: same column. Column labels: Column 1; Column 2; Column 3; Column 4 (row parity). Row 1: 0 0 1 0. Row 2: 1 1 0 1. Row 3 (column parity): 1 1 1 1. Row 1 check: FAIL, 1 one. Row 2 check: FAIL, 3 ones. Row 3 check: PASS, 4 ones. Column 1 check: PASS, 2 ones. Column 2 check: PASS, 2 ones. Column 3 check: PASS, 2 ones. Column 4 check: PASS, 2 ones. row 1, column 1: changed bit row 2, column 1: changed bit Blue cells: data bits Green cells: row checking bits Yellow cells: column checking bits Purple cell: shared corner bit Orange outline: changed bit Blue inset outline: given position"
+      },
+      "judge_requirements": {
+        "completion_evidence": "One learner response opportunity plus correct Tutor explanation of same-column two-flip outcomes (R1/R2 fail, C1 passes); hint only if needed.",
+        "source_instructional_action": "Guide prediction of failed checks for two flips in the same column.",
+        "required_teaching": "Explain row 1, column 1 and row 2, column 1 flip: rows 1,2 each one and fail; column 1 contains two and passes, other groups pass. Detection by row failures.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Explain row 1, column 1 and row 2, column 1 flip: rows 1,2 each one and fail; column 1 contains two and passes, other groups pass. Detection by row failures.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "initial",
+          "same_column"
+        ],
+        "first_guided_fact_keys": [
+          "C2.4-P2-M03_question_premises"
+        ],
+        "critical_checks": []
+      },
+      "guided_question": "If the bits at row 1, column 1 and row 2, column 1 both flip, what happens to rows 1 and 2, and what happens to column 1?",
+      "stage_word_caps": {
+        "question": 30,
+        "hint_1": 25,
+        "hint_2": 30,
+        "final_explanation": 50
+      }
+    },
+    {
+      "move_id": "C2.4-P2-M04",
+      "pedagogy": "P2",
+      "learner_response_policy": "guided",
+      "required_content_refs": [
+        "C2.4.O01",
+        "C2.4.O02"
+      ],
+      "tutor_goal": "Explain row 1, column 1 and row 2, column 2 occupy different rows/columns, one each in rows 1,2 and columns 1,2; four checks fail, rest pass. Then show alternate row 1, column 2 and row 2, column 1 has same failed checks, so actual pair not identified. Do not claim identical received grids.",
+      "visual_delivery": {
+        "prompt": true,
+        "complete": true
+      },
+      "learner_visible_visual_context": {
+        "prompt": "Two flipped cells. Original (valid) grid. Column labels: Column 1; Column 2; Column 3; Column 4 (row parity). Row 1: 1 0 1 0. Row 2: 0 1 0 1. Row 3 (column parity): 1 1 1 1. row 1, column 1: given position row 2, column 2: given position Blue cells: data bits Green cells: row checking bits Yellow cells: column checking bits Purple cell: shared corner bit Blue inset outline: given position",
+        "complete": "Two flipped cells. Original (valid) grid. Column labels: Column 1; Column 2; Column 3; Column 4 (row parity). Row 1: 1 0 1 0. Row 2: 0 1 0 1. Row 3 (column parity): 1 1 1 1. row 1, column 1: given position row 2, column 2: given position Received: different rows and columns. Column labels: Column 1; Column 2; Column 3; Column 4 (row parity). Row 1: 0 0 1 0. Row 2: 0 0 0 1. Row 3 (column parity): 1 1 1 1. Row 1 check: FAIL, 1 one. Row 2 check: FAIL, 1 one. Row 3 check: PASS, 4 ones. Column 1 check: FAIL, 1 one. Column 2 check: FAIL, 1 one. Column 3 check: PASS, 2 ones. Column 4 check: PASS, 2 ones. row 1, column 1: changed bit row 2, column 2: changed bit The same failed checks also fit flips at row 1, column 2 and row 2, column 1. The two changed cells are not uniquely identified. Blue cells: data bits Green cells: row checking bits Yellow cells: column checking bits Purple cell: shared corner bit Orange outline: changed bit Blue inset outline: given position"
+      },
+      "judge_requirements": {
+        "completion_evidence": "One learner response opportunity plus correct Tutor explanation of four failed groups for distributed two-flip positions, and that the same groups also fit another pair of cells; hint only if needed.",
+        "source_instructional_action": "Guide prediction of failed checks for two flips in different rows and columns.",
+        "required_teaching": "Explain row 1, column 1 and row 2, column 2 occupy different rows/columns, one each in rows 1,2 and columns 1,2; four checks fail, rest pass. Then show alternate row 1, column 2 and row 2, column 1 has same failed checks, so actual pair not identified. Do not claim identical received grids.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Explain row 1, column 1 and row 2, column 2 occupy different rows/columns, one each in rows 1,2 and columns 1,2; four checks fail, rest pass. Then show alternate row 1, column 2 and row 2, column 1 has same failed checks, so actual pair not identified. Do not claim identical received grids.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "initial",
+          "different_rows_and_columns",
+          "ambiguity"
+        ],
+        "first_guided_fact_keys": [
+          "C2.4-P2-M04_question_premises"
+        ],
+        "critical_checks": []
+      },
+      "guided_question": "If the bits at row 1, column 1 and row 2, column 2 flip, which rows and columns contain one changed cell each?",
+      "stage_word_caps": {
+        "question": 25,
+        "hint_1": 25,
+        "hint_2": 30,
+        "final_explanation": 70
+      }
+    },
+    {
+      "move_id": "C2.4-P2-M05",
+      "pedagogy": "P2",
+      "learner_response_policy": "guided",
+      "required_content_refs": [
+        "C2.4.O02",
+        "C2.4.O03",
+        "C2.4.O04",
+        "C2.4.O05",
+        "C2.4.O06"
+      ],
+      "tutor_goal": "In order: three arrangements exhaust distinct transmitted pairs including checking bits; each fails at least one check, so full 2D detects every two-bit pattern from valid grid, single parity misses them; same failed checks fit another pair, no guaranteed unique localization/correction, contrast exactly-one conditional correction. No C3 proof.",
+      "visual_delivery": {
+        "prompt": true,
+        "complete": true
+      },
+      "pilot_visual_override": {
+        "source": null,
+        "approved": {
+          "component": "parity_grid",
+          "mode": "isolated_c2_4_p2_m05"
+        }
+      },
+      "learner_visible_visual_context": {
+        "prompt": "Two flipped cells. Two-cell errors: what the checks show. Table columns: Arrangement; Failed groups. Same row; columns 1 and 2. Same column; row 1 and row 2. Different rows and columns; row 1, row 2 and columns 1 and 2.",
+        "complete": "Two flipped cells. Two-cell errors: what the checks show. Table columns: Arrangement; Failed groups; Detected. Same row; columns 1 and 2; Yes. Same column; row 1 and row 2; Yes. Different rows and columns; row 1, row 2 and columns 1 and 2; Yes. Two-bit detection is guaranteed, not unique correction. Single-bit correction assumes exactly one flip."
+      },
+      "judge_requirements": {
+        "completion_evidence": "One learner response opportunity plus correct Tutor explanation, in order, of the exhaustive positional cases, the two-bit detection guarantee, and the non-unique localization already demonstrated in the previous case; hint only if needed.",
+        "source_instructional_action": "Guide a look back over the three demonstrated cases and distinguish what 2D parity guarantees (detection) from what the failed checks alone cannot tell (which two cells changed).",
+        "required_teaching": "In order: three arrangements exhaust distinct transmitted pairs including checking bits; each fails at least one check, so full 2D detects every two-bit pattern from valid grid, single parity misses them; same failed checks fit another pair, no guaranteed unique localization/correction, contrast exactly-one conditional correction. No C3 proof.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "In order: three arrangements exhaust distinct transmitted pairs including checking bits; each fails at least one check, so full 2D detects every two-bit pattern from valid grid, single parity misses them; same failed checks fit another pair, no guaranteed unique localization/correction, contrast exactly-one conditional correction. No C3 proof.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "initial",
+          "same_row",
+          "same_column",
+          "different_rows_and_columns",
+          "guarantee",
+          "single",
+          "limitation",
+          "ambiguity",
+          "prior_single_error_condition"
+        ],
+        "first_guided_fact_keys": [
+          "C2.4-P2-M05_question_premises"
+        ],
+        "critical_checks": []
+      },
+      "guided_question": "Looking back at the same-row, same-column and different-row/different-column cases: what does full 2D parity guarantee when two cells flip, and what can the failed checks alone not tell you?",
+      "stage_word_caps": {
+        "question": 40,
+        "hint_1": 30,
+        "hint_2": 35,
+        "final_explanation": 85
+      }
+    },
+    {
+      "move_id": "C2.4-P3-M01",
+      "pedagogy": "P3",
+      "learner_response_policy": "compare",
+      "required_content_refs": [
+        "C2.4.O01",
+        "C2.4.O03"
+      ],
+      "tutor_goal": "Contrast a single overall check versus seven complete 2D checks over all transmitted bits: two flips preserve single parity, full 2D has separate row/column groups. Include checking bits and distinct pair scope; defer arrangement outcomes.",
+      "visual_delivery": {
+        "prompt": false,
+        "complete": true
+      },
+      "learner_visible_visual_context": {
+        "complete": "Two flipped cells. Single parity: one check over all 12 bits. Positions 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12: 1 0 1 0 0 1 0 1 1 1 1 1. Overall check: PASS, 8 ones. 2-D parity: seven separate checks. Column labels: Column 1; Column 2; Column 3; Column 4 (row parity). Row 1: 1 0 1 0. Row 2: 0 1 0 1. Row 3 (column parity): 1 1 1 1. Row 1 check: PASS, 2 ones. Row 2 check: PASS, 2 ones. Row 3 check: PASS, 4 ones. Column 1 check: PASS, 2 ones. Column 2 check: PASS, 2 ones. Column 3 check: PASS, 2 ones. Column 4 check: PASS, 2 ones. Same twelve bits; one overall check versus seven checks. Blue cells: data bits Green cells: row checking bits Yellow cells: column checking bits Purple cell: shared corner bit"
+      },
+      "judge_requirements": {
+        "completion_evidence": "The two arrangements correctly contrasted.",
+        "source_instructional_action": "Contrast single parity's response to two flips with the additional checks in full 2D parity.",
+        "required_teaching": "Contrast a single overall check versus seven complete 2D checks over all transmitted bits: two flips preserve single parity, full 2D has separate row/column groups. Include checking bits and distinct pair scope; defer arrangement outcomes.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Contrast a single overall check versus seven complete 2D checks over all transmitted bits: two flips preserve single parity, full 2D has separate row/column groups. Include checking bits and distinct pair scope; defer arrangement outcomes.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "initial",
+          "roles",
+          "single"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "normal_delivery_word_cap": 45
+    },
+    {
+      "move_id": "C2.4-P3-M02",
+      "pedagogy": "P3",
+      "learner_response_policy": "compare",
+      "required_content_refs": [
+        "C2.4.O01",
+        "C2.4.O02"
+      ],
+      "tutor_goal": "Compare same-row row 1, column 1 and row 1, column 2 versus same-column row 1, column 1 and row 2, column 1: first row 1 passes, columns 1,2 fail; second column 1 passes, rows 1,2 fail. Other groups pass; both detected. Same two flips, different placement.",
+      "visual_delivery": {
+        "prompt": false,
+        "complete": true
+      },
+      "learner_visible_visual_context": {
+        "complete": "Two flipped cells. Same row. Column labels: Column 1; Column 2; Column 3; Column 4 (row parity). Row 1: 0 1 1 0. Row 2: 0 1 0 1. Row 3 (column parity): 1 1 1 1. Row 1 check: PASS, 2 ones. Row 2 check: PASS, 2 ones. Row 3 check: PASS, 4 ones. Column 1 check: FAIL, 1 one. Column 2 check: FAIL, 3 ones. Column 3 check: PASS, 2 ones. Column 4 check: PASS, 2 ones. row 1, column 1: changed bit row 1, column 2: changed bit Same column. Column labels: Column 1; Column 2; Column 3; Column 4 (row parity). Row 1: 0 0 1 0. Row 2: 1 1 0 1. Row 3 (column parity): 1 1 1 1. Row 1 check: FAIL, 1 one. Row 2 check: FAIL, 3 ones. Row 3 check: PASS, 4 ones. Column 1 check: PASS, 2 ones. Column 2 check: PASS, 2 ones. Column 3 check: PASS, 2 ones. Column 4 check: PASS, 2 ones. row 1, column 1: changed bit row 2, column 1: changed bit Blue cells: data bits Green cells: row checking bits Yellow cells: column checking bits Purple cell: shared corner bit Orange outline: changed bit"
+      },
+      "judge_requirements": {
+        "completion_evidence": "Both arrangements and outcomes correct.",
+        "source_instructional_action": "Contrast same-row and same-column two-bit cases and their different outcomes.",
+        "required_teaching": "Compare same-row row 1, column 1 and row 1, column 2 versus same-column row 1, column 1 and row 2, column 1: first row 1 passes, columns 1,2 fail; second column 1 passes, rows 1,2 fail. Other groups pass; both detected. Same two flips, different placement.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Compare same-row row 1, column 1 and row 1, column 2 versus same-column row 1, column 1 and row 2, column 1: first row 1 passes, columns 1,2 fail; second column 1 passes, rows 1,2 fail. Other groups pass; both detected. Same two flips, different placement.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "initial",
+          "same_row",
+          "same_column"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "normal_delivery_word_cap": 60
+    },
+    {
+      "move_id": "C2.4-P3-M03",
+      "pedagogy": "P3",
+      "learner_response_policy": "compare",
+      "required_content_refs": [
+        "C2.4.O01",
+        "C2.4.O02"
+      ],
+      "tutor_goal": "Compare distributed row 1, column 1 and row 2, column 2 with the two aligned arrangements: four failed groups (rows 1,2 and columns 1,2), others pass, also detected. Alternate row 1, column 2 and row 2, column 1 has identical failed checks, so not unique location; no claim same received grid.",
+      "visual_delivery": {
+        "prompt": false,
+        "complete": true
+      },
+      "learner_visible_visual_context": {
+        "complete": "Two flipped cells. Same row. Column labels: Column 1; Column 2; Column 3; Column 4 (row parity). Row 1: 0 1 1 0. Row 2: 0 1 0 1. Row 3 (column parity): 1 1 1 1. Row 1 check: PASS, 2 ones. Row 2 check: PASS, 2 ones. Row 3 check: PASS, 4 ones. Column 1 check: FAIL, 1 one. Column 2 check: FAIL, 3 ones. Column 3 check: PASS, 2 ones. Column 4 check: PASS, 2 ones. row 1, column 1: changed bit row 1, column 2: changed bit Same column. Column labels: Column 1; Column 2; Column 3; Column 4 (row parity). Row 1: 0 0 1 0. Row 2: 1 1 0 1. Row 3 (column parity): 1 1 1 1. Row 1 check: FAIL, 1 one. Row 2 check: FAIL, 3 ones. Row 3 check: PASS, 4 ones. Column 1 check: PASS, 2 ones. Column 2 check: PASS, 2 ones. Column 3 check: PASS, 2 ones. Column 4 check: PASS, 2 ones. row 1, column 1: changed bit row 2, column 1: changed bit Different rows and columns. Column labels: Column 1; Column 2; Column 3; Column 4 (row parity). Row 1: 0 0 1 0. Row 2: 0 0 0 1. Row 3 (column parity): 1 1 1 1. Row 1 check: FAIL, 1 one. Row 2 check: FAIL, 1 one. Row 3 check: PASS, 4 ones. Column 1 check: FAIL, 1 one. Column 2 check: FAIL, 1 one. Column 3 check: PASS, 2 ones. Column 4 check: PASS, 2 ones. row 1, column 1: changed bit row 2, column 2: changed bit The same failed checks also fit flips at row 1, column 2 and row 2, column 1. The two changed cells are not uniquely identified. Blue cells: data bits Green cells: row checking bits Yellow cells: column checking bits Purple cell: shared corner bit Orange outline: changed bit"
+      },
+      "judge_requirements": {
+        "completion_evidence": "Four failed checks correctly identified, and the other pair that fits them stated.",
+        "source_instructional_action": "Contrast different-row/different-column case with aligned cases.",
+        "required_teaching": "Compare distributed row 1, column 1 and row 2, column 2 with the two aligned arrangements: four failed groups (rows 1,2 and columns 1,2), others pass, also detected. Alternate row 1, column 2 and row 2, column 1 has identical failed checks, so not unique location; no claim same received grid.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Compare distributed row 1, column 1 and row 2, column 2 with the two aligned arrangements: four failed groups (rows 1,2 and columns 1,2), others pass, also detected. Alternate row 1, column 2 and row 2, column 1 has identical failed checks, so not unique location; no claim same received grid.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "initial",
+          "same_row",
+          "same_column",
+          "different_rows_and_columns",
+          "ambiguity"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "normal_delivery_word_cap": 70
+    },
+    {
+      "move_id": "C2.4-P3-M04",
+      "pedagogy": "P3",
+      "learner_response_policy": "compare",
+      "required_content_refs": [
+        "C2.4.O02",
+        "C2.4.O03"
+      ],
+      "tutor_goal": "Compare all three exhaustive positional arrangements: same-row two columns fail, same-column two rows fail, distributed two rows/two columns fail. Each detects, so full 2D guarantees detection of any two distinct transmitted flips from a valid grid; single parity misses every pair. No C3 derivation.",
+      "visual_delivery": {
+        "prompt": false,
+        "complete": true
+      },
+      "pilot_visual_override": {
+        "source": null,
+        "approved": {
+          "component": "parity_grid",
+          "mode": "isolated_c2_4_p3_m04"
+        }
+      },
+      "learner_visible_visual_context": {
+        "complete": "Two flipped cells. Two-cell errors: what the checks show. Table columns: Arrangement; Flipped cells; Failed groups; Detected. Same row; row 1, column 1, row 1, column 2; columns 1 and 2; Yes. Same column; row 1, column 1, row 2, column 1; row 1 and row 2; Yes. Different rows and columns; row 1, column 1, row 2, column 2; row 1, row 2 and columns 1 and 2; Yes. These three arrangements cover every pair of distinct cells."
+      },
+      "judge_requirements": {
+        "completion_evidence": "The outcome of each arrangement stated correctly, and the guarantee supported at C2's level.",
+        "source_instructional_action": "Compare the three demonstrated arrangements side by side, in order, to state the two-bit detection guarantee, without a unified causal proof.",
+        "required_teaching": "Compare all three exhaustive positional arrangements: same-row two columns fail, same-column two rows fail, distributed two rows/two columns fail. Each detects, so full 2D guarantees detection of any two distinct transmitted flips from a valid grid; single parity misses every pair. No C3 derivation.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Compare all three exhaustive positional arrangements: same-row two columns fail, same-column two rows fail, distributed two rows/two columns fail. Each detects, so full 2D guarantees detection of any two distinct transmitted flips from a valid grid; single parity misses every pair. No C3 derivation.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "initial",
+          "same_row",
+          "same_column",
+          "different_rows_and_columns",
+          "guarantee",
+          "single"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "normal_delivery_word_cap": 65
+    },
+    {
+      "move_id": "C2.4-P3-M05",
+      "pedagogy": "P3",
+      "learner_response_policy": "compare",
+      "required_content_refs": [
+        "C2.4.O04",
+        "C2.4.O05",
+        "C2.4.O06"
+      ],
+      "tutor_goal": "Contrast guaranteed two-bit detection without guaranteed unique localization/correction with exactly-one-error conditional correction. Refer to the demonstrated alternative pairs; no deeper ambiguity examples.",
+      "visual_delivery": {
+        "prompt": false,
+        "complete": true
+      },
+      "pilot_visual_override": {
+        "source": null,
+        "approved": {
+          "component": "parity_grid",
+          "mode": "isolated_c2_4_p3_m05"
+        }
+      },
+      "learner_visible_visual_context": {
+        "complete": "Two flipped cells. Compare the capabilities. One changed bit: locate and correct under the exactly-one-error assumption. Two changed bits: detection guaranteed; unique correction not guaranteed."
+      },
+      "judge_requirements": {
+        "completion_evidence": "Detection, correction limits and single-error condition distinguished.",
+        "source_instructional_action": "Contrast guaranteed detection with guaranteed unique localization/correction; compare with the single-error case.",
+        "required_teaching": "Contrast guaranteed two-bit detection without guaranteed unique localization/correction with exactly-one-error conditional correction. Refer to the demonstrated alternative pairs; no deeper ambiguity examples.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Contrast guaranteed two-bit detection without guaranteed unique localization/correction with exactly-one-error conditional correction. Refer to the demonstrated alternative pairs; no deeper ambiguity examples.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "guarantee",
+          "limitation",
+          "ambiguity",
+          "prior_single_error_condition"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "normal_delivery_word_cap": 50
+    }
+  ]
+}
