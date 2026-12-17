@@ -28,12 +28,30 @@
   var form = document.getElementById('join-form');
   var body = document.getElementById('consent-body');
   var title = document.getElementById('consent-title');
+  var foot = modal ? modal.querySelector('.modal-foot') : null;
+  var scrollCue = document.getElementById('consent-scroll-cue');
   if (!modal || !ack || !confirmButton || !welcomeStep || !detailsStep || !introStep || !overviewStep || !structureStep || !introContinue || !overviewContinue || !structureContinue || !form || !idInput) return;
 
   var consentTimestamp = consentTimestampInput && consentTimestampInput.value ? consentTimestampInput.value : '';
   var acknowledged = Boolean(ack.checked && consentTimestamp);
   var hasConsent = function () { return Boolean(acknowledged && ack.checked && consentTimestamp); };
-  var sync = function () { confirmButton.disabled = !ack.checked; };
+  var updateScrollCue = function () {
+    if (!body || !scrollCue) return;
+    var remaining = body.scrollHeight - body.clientHeight - body.scrollTop;
+    var atBottom = remaining <= 24;
+    if (foot) foot.classList.toggle('has-more-below', !atBottom);
+    if (ack.checked) {
+      scrollCue.textContent = 'Acknowledgement checked. Select "I agree - continue" to proceed.';
+      scrollCue.classList.add('is-ready');
+    } else if (atBottom) {
+      scrollCue.textContent = 'Please check the acknowledgement box in Section 04 above to continue.';
+      scrollCue.classList.remove('is-ready');
+    } else {
+      scrollCue.textContent = 'Scroll down to Section 04 at the end of this document to check the acknowledgement box.';
+      scrollCue.classList.remove('is-ready');
+    }
+  };
+  var sync = function () { confirmButton.disabled = !ack.checked; updateScrollCue(); };
 
   var persistConsentState = function (consented, ts) {
     if (typeof window.fetch !== 'function') return;
@@ -55,6 +73,10 @@
     if (typeof modal.showModal === 'function') modal.showModal(); else modal.setAttribute('open', '');
     if (body) body.scrollTop = 0;
     if (title) title.focus();
+    updateScrollCue();
+    if (typeof window.requestAnimationFrame === 'function') {
+      window.requestAnimationFrame(function () { if (body) body.scrollTop = 0; updateScrollCue(); });
+    }
   };
   var hide = function () {
     if (typeof modal.close === 'function') modal.close(); else { modal.removeAttribute('open'); onClosed(); }
@@ -169,6 +191,8 @@
     if (typeof form.requestSubmit === 'function') form.requestSubmit(); else form.submit();
   });
 
+  if (body) body.addEventListener('scroll', updateScrollCue, { passive: true });
+  window.addEventListener('resize', updateScrollCue);
   [cancelButton, closeButton].forEach(function (button) { if (button) button.addEventListener('click', hide); });
   modal.addEventListener('close', onClosed); // also covers the Escape key
   sync();

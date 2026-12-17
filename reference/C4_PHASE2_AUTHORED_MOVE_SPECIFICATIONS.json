@@ -1,0 +1,2479 @@
+{
+  "status": "PHASE2_AUTHORING_DRAFT_NOT_RUNTIME_OVERLAY",
+  "source_phase1_sha256": "e8c8417a8f8eb5ab13de54c52388dea364ef14bb6a1c478f1b17b219967d9fb9",
+  "source_contract_id": "EKAGRAAI_CONTROLLED_C4_V1",
+  "reference": "Committed C2 pilot structure from current snapshot inside c4-inspection.zip. No new live fields or mechanisms. Final contract/overlay hashes and learner_visible_visual_context populated in Phases 3–4 from actual authored implementation.",
+  "moves": [
+    {
+      "move_id": "C4.1-P1-M01",
+      "pedagogy": "P1",
+      "learner_response_policy": "model",
+      "required_content_refs": [
+        "C4.1.O01",
+        "C4.1.O02",
+        "C4.1.O05"
+      ],
+      "tutor_goal": "Recall single parity as one complete group and full 2D parity as overlapping complete rows and columns. Define a checking group as an agreed set of transmitted positions including its checking information, satisfying an agreed even or odd parity rule. Geometry is optional; sender and receiver agree membership and rule. This is still parity checking; effectiveness is a separate question.",
+      "visual_delivery": {
+        "prompt": false,
+        "complete": true
+      },
+      "judge_requirements": {
+        "completion_evidence": "Single parity and full 2D parity linked to agreed sets of transmitted positions; complete groups include participating checking bits; even or odd parity convention agreed; group selection need not follow geometry; defining groups does not establish detection effectiveness; no detection claim.",
+        "source_instructional_action": "Connect single parity (one complete group) and full 2D parity (complete overlapping rows and columns), then define an agreed checking group without requiring a grid. Distinguish group definition from detection effectiveness; no new detection law.",
+        "required_teaching": "Recall single parity as one complete group and full 2D parity as overlapping complete rows and columns. Define a checking group as an agreed set of transmitted positions including its checking information, satisfying an agreed even or odd parity rule. Geometry is optional; sender and receiver agree membership and rule. This is still parity checking; effectiveness is a separate question.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Recall single parity as one complete group and full 2D parity as overlapping complete rows and columns. Define a checking group as an agreed set of transmitted positions including its checking information, satisfying an agreed even or odd parity rule. Geometry is optional; sender and receiver agree membership and rule. This is still parity checking; effectiveness is a separate question.",
+        "avoid": "Do not derive detection conditions.",
+        "verified_fact_keys": [
+          "structure"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "normal_delivery_word_cap": 75
+    },
+    {
+      "move_id": "C4.1-P1-M02",
+      "pedagogy": "P1",
+      "learner_response_policy": "model",
+      "required_content_refs": [
+        "C4.1.O02",
+        "C4.1.O04"
+      ],
+      "tutor_goal": "Introduce D1–D4 as data-position labels with values 1100. Work Group A (D1,D2,D3,P): two data ones, so P=0; 1100 passes. D4 is excluded. Contrast P=1, 1101 with three ones, failing before transmission: incorrect construction, not a transmission error.",
+      "visual_delivery": {
+        "prompt": false,
+        "complete": true
+      },
+      "judge_requirements": {
+        "completion_evidence": "Original data positions, exact Group A membership, reason for P=0, exclusion of D4, complete even-parity verification modeled, and the P=1 case explained as a wrongly built group before transmission rather than a transmission error.",
+        "source_instructional_action": "Model creation of the first non-grid group using the given data and rule-determined checking bit, then contrast the invalid P=1 construction as a wrongly built group made before transmission, not a transmission error.",
+        "required_teaching": "Introduce D1–D4 as data-position labels with values 1100. Work Group A (D1,D2,D3,P): two data ones, so P=0; 1100 passes. D4 is excluded. Contrast P=1, 1101 with three ones, failing before transmission: incorrect construction, not a transmission error.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Introduce D1–D4 as data-position labels with values 1100. Work Group A (D1,D2,D3,P): two data ones, so P=0; 1100 passes. D4 is excluded. Contrast P=1, 1101 with three ones, failing before transmission: incorrect construction, not a transmission error.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "data",
+          "group_a"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "normal_delivery_word_cap": 80
+    },
+    {
+      "move_id": "C4.1-P1-M03",
+      "pedagogy": "P1",
+      "learner_response_policy": "model",
+      "required_content_refs": [
+        "C4.1.O02",
+        "C4.1.O03",
+        "C4.1.O04"
+      ],
+      "tutor_goal": "Construct Group B from D2,D3,D4,Q: data 100 has one one, so Q=1; 1001 passes. Group A also passes. Transmit 110001 in D1,D2,D3,D4,P,Q order. Explain D2/D3 shared, D1/P only A, D4/Q only B; overlap means counting the same position in both rules.",
+      "visual_delivery": {
+        "prompt": false,
+        "complete": true
+      },
+      "judge_requirements": {
+        "completion_evidence": "Q=1 calculated from Group B, both complete groups pass, and D2/D3 overlap and separate check-bit roles made explicit.",
+        "source_instructional_action": "Model a second valid overlapping checking group and contrast its membership with A.",
+        "required_teaching": "Construct Group B from D2,D3,D4,Q: data 100 has one one, so Q=1; 1001 passes. Group A also passes. Transmit 110001 in D1,D2,D3,D4,P,Q order. Explain D2/D3 shared, D1/P only A, D4/Q only B; overlap means counting the same position in both rules.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Construct Group B from D2,D3,D4,Q: data 100 has one one, so Q=1; 1001 passes. Group A also passes. Transmit 110001 in D1,D2,D3,D4,P,Q order. Explain D2/D3 shared, D1/P only A, D4/Q only B; overlap means counting the same position in both rules.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "data",
+          "group_a",
+          "group_b"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "normal_delivery_word_cap": 85
+    },
+    {
+      "move_id": "C4.1-P1-M04",
+      "pedagogy": "P1",
+      "learner_response_policy": "model",
+      "required_content_refs": [
+        "C4.1.O03",
+        "C4.1.O04"
+      ],
+      "tutor_goal": "Work receiver verification on received 110001 using agreed even parity and both lists. A selects 1100 including P, B selects 1001 including Q; each has two ones and passes. The receiver needs received bits and agreed memberships and rule, not an original copy. Passing checks alone do not prove unchanged transmission.",
+      "visual_delivery": {
+        "prompt": false,
+        "complete": true
+      },
+      "judge_requirements": {
+        "completion_evidence": "Both receiver checks including P/Q, two-even results, and the receiver information boundary explicitly explained.",
+        "source_instructional_action": "Work receiver verification from the complete received sequence with the agreed membership rules.",
+        "required_teaching": "Work receiver verification on received 110001 using agreed even parity and both lists. A selects 1100 including P, B selects 1001 including Q; each has two ones and passes. The receiver needs received bits and agreed memberships and rule, not an original copy. Passing checks alone do not prove unchanged transmission.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Work receiver verification on received 110001 using agreed even parity and both lists. A selects 1100 including P, B selects 1001 including Q; each has two ones and passes. The receiver needs received bits and agreed memberships and rule, not an original copy. Passing checks alone do not prove unchanged transmission.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "receiver"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "normal_delivery_word_cap": 75
+    },
+    {
+      "move_id": "C4.1-P1-M05",
+      "pedagogy": "P1",
+      "learner_response_policy": "model",
+      "required_content_refs": [
+        "C4.1.O01",
+        "C4.1.O02",
+        "C4.1.O03",
+        "C4.1.O04",
+        "C4.1.O05"
+      ],
+      "tutor_goal": "Generalize across single parity, complete 2D rows/columns and selected A/B groups. The membership arrangement changes; sender and receiver agree lists and parity, sender chooses checking information and receiver checks each complete list. Explain overlap where relevant. Leave detection effectiveness to the next subsection.",
+      "visual_delivery": {
+        "prompt": false,
+        "complete": false
+      },
+      "judge_requirements": {
+        "completion_evidence": "Explicit cross-system generalization of membership, checking information, receiver verification and scope boundary delivered, ending by noting that what the checks can miss has not yet been addressed.",
+        "source_instructional_action": "Model a concise generalization linking one whole-sequence group, multiple grid groups and non-grid selected overlapping groups.",
+        "required_teaching": "Generalize across single parity, complete 2D rows/columns and selected A/B groups. The membership arrangement changes; sender and receiver agree lists and parity, sender chooses checking information and receiver checks each complete list. Explain overlap where relevant. Leave detection effectiveness to the next subsection.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Generalize across single parity, complete 2D rows/columns and selected A/B groups. The membership arrangement changes; sender and receiver agree lists and parity, sender chooses checking information and receiver checks each complete list. Explain overlap where relevant. Leave detection effectiveness to the next subsection.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "structure",
+          "group_b",
+          "receiver"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "normal_delivery_word_cap": 65
+    },
+    {
+      "move_id": "C4.1-P2-M01",
+      "pedagogy": "P2",
+      "learner_response_policy": "guided",
+      "required_content_refs": [
+        "C4.1.O01",
+        "C4.1.O02",
+        "C4.1.O05"
+      ],
+      "tutor_goal": "Briefly recall familiar group arrangements and ask the stored question before defining the new concept. After the response explain agreement on membership (what to count) and parity rule (what is valid), including transmitted checking information. Define checking group; groups may overlap and need not follow geometry. Separate definition from detection effectiveness.",
+      "visual_delivery": {
+        "prompt": true,
+        "complete": true
+      },
+      "judge_requirements": {
+        "completion_evidence": "One genuine open response opportunity about what sender and receiver must agree; the correct explanation (agreed list plus parity rule) given afterwards without mastery gating; checking group defined as an agreed selection of positions; explicit statement that detection effectiveness is a separate question; no detection claim.",
+        "source_instructional_action": "Describe checks covering selected positions of a line of bits (single parity and 2D parity recalled as context), then ask one open question about what sender and receiver must settle in advance; after the response define a checking group as an agreed list of positions and state that whether a choice of groups detects errors effectively is a separate question. Make no detection claim.",
+        "required_teaching": "Briefly recall familiar group arrangements and ask the stored question before defining the new concept. After the response explain agreement on membership (what to count) and parity rule (what is valid), including transmitted checking information. Define checking group; groups may overlap and need not follow geometry. Separate definition from detection effectiveness.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Briefly recall familiar group arrangements and ask the stored question before defining the new concept. After the response explain agreement on membership (what to count) and parity rule (what is valid), including transmitted checking information. Define checking group; groups may overlap and need not follow geometry. Separate definition from detection effectiveness.",
+        "avoid": "Do not reveal the requested answer before the response. ",
+        "verified_fact_keys": [
+          "structure"
+        ],
+        "first_guided_fact_keys": [
+          "C4.1-P2-M01_question_premises"
+        ],
+        "critical_checks": []
+      },
+      "guided_question": "What would the sender and receiver need to settle before sending for such checks to work, and why does each thing matter?",
+      "stage_word_caps": {
+        "question": 45,
+        "hint_1": 25,
+        "hint_2": 30,
+        "final_explanation": 70
+      }
+    },
+    {
+      "move_id": "C4.1-P2-M02",
+      "pedagogy": "P2",
+      "learner_response_policy": "guided",
+      "required_content_refs": [
+        "C4.1.O02",
+        "C4.1.O04"
+      ],
+      "tutor_goal": "Ask the stored value-and-reason question with P unknown. After the response explain two ones in selected data 110, P=0, 1100 PASS; D4 is not a member. Proposed P=1 gives three ones in 1101 and fails before transmission, so this is a construction mistake rather than a transmission error.",
+      "visual_delivery": {
+        "prompt": true,
+        "complete": true
+      },
+      "judge_requirements": {
+        "completion_evidence": "One guided value-selection opportunity followed by P=0, even count of Group A, D4-exclusion explanation and the statement that P=1 would be a construction mistake, not a transmission error; no compulsory hint or correctness test.",
+        "source_instructional_action": "Guide the value of P in an explicitly provided non-grid Group A, with answer hidden before response; after the response explain P=0 and that P=1 would be a wrongly built group made before transmission, not a transmission error.",
+        "required_teaching": "Ask the stored value-and-reason question with P unknown. After the response explain two ones in selected data 110, P=0, 1100 PASS; D4 is not a member. Proposed P=1 gives three ones in 1101 and fails before transmission, so this is a construction mistake rather than a transmission error.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Ask the stored value-and-reason question with P unknown. After the response explain two ones in selected data 110, P=0, 1100 PASS; D4 is not a member. Proposed P=1 gives three ones in 1101 and fails before transmission, so this is a construction mistake rather than a transmission error.",
+        "avoid": "Do not reveal the requested answer before the response. ",
+        "verified_fact_keys": [
+          "data",
+          "group_a"
+        ],
+        "first_guided_fact_keys": [
+          "C4.1-P2-M02_question_premises"
+        ],
+        "critical_checks": []
+      },
+      "guided_question": "The sender must choose P before transmitting. What value would you give P, and what is your reasoning?",
+      "stage_word_caps": {
+        "question": 45,
+        "hint_1": 25,
+        "hint_2": 30,
+        "final_explanation": 65
+      }
+    },
+    {
+      "move_id": "C4.1-P2-M03",
+      "pedagogy": "P2",
+      "learner_response_policy": "guided",
+      "required_content_refs": [
+        "C4.1.O02",
+        "C4.1.O03",
+        "C4.1.O04"
+      ],
+      "tutor_goal": "Ask the stored overlap question. After the response identify D2 and D3 as members counted in both checks, D1/P only A, D4/Q only B. Explain Q=1 from one one in 100, complete B=1001 PASS, A also passes, and full transmission 110001. Do not demand the value of Q from the learner.",
+      "visual_delivery": {
+        "prompt": true,
+        "complete": true
+      },
+      "judge_requirements": {
+        "completion_evidence": "One overlap question, correct identification D2/D3, calculation Q=1 and accurate comparison of A/B memberships delivered.",
+        "source_instructional_action": "Guide recognition of overlapping membership, then explain Group B construction in full.",
+        "required_teaching": "Ask the stored overlap question. After the response identify D2 and D3 as members counted in both checks, D1/P only A, D4/Q only B. Explain Q=1 from one one in 100, complete B=1001 PASS, A also passes, and full transmission 110001. Do not demand the value of Q from the learner.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Ask the stored overlap question. After the response identify D2 and D3 as members counted in both checks, D1/P only A, D4/Q only B. Explain Q=1 from one one in 100, complete B=1001 PASS, A also passes, and full transmission 110001. Do not demand the value of Q from the learner.",
+        "avoid": "Do not reveal the requested answer before the response. ",
+        "verified_fact_keys": [
+          "data",
+          "group_a",
+          "group_b"
+        ],
+        "first_guided_fact_keys": [
+          "C4.1-P2-M03_question_premises"
+        ],
+        "critical_checks": []
+      },
+      "guided_question": "Look at the two lists side by side. What do you notice about how they relate, and what does that mean for how the bits are used?",
+      "stage_word_caps": {
+        "question": 45,
+        "hint_1": 25,
+        "hint_2": 30,
+        "final_explanation": 75
+      }
+    },
+    {
+      "move_id": "C4.1-P2-M04",
+      "pedagogy": "P2",
+      "learner_response_policy": "guided",
+      "required_content_refs": [
+        "C4.1.O03",
+        "C4.1.O04"
+      ],
+      "tutor_goal": "Ask the stored receiver-verification question. After the response show B selecting D2,D3,D4,Q as 1001 and A selecting D1,D2,D3,P as 1100; two ones each, PASS. Explain received bits and agreed lists/rule suffice to verify; no pristine original is required or presumed. Do not infer no corruption.",
+      "visual_delivery": {
+        "prompt": true,
+        "complete": true
+      },
+      "judge_requirements": {
+        "completion_evidence": "One receiver-membership question, complete A/B checks and correct receiver evidence limits delivered.",
+        "source_instructional_action": "Guide receiver membership selection for B, then demonstrate both complete receiver checks.",
+        "required_teaching": "Ask the stored receiver-verification question. After the response show B selecting D2,D3,D4,Q as 1001 and A selecting D1,D2,D3,P as 1100; two ones each, PASS. Explain received bits and agreed lists/rule suffice to verify; no pristine original is required or presumed. Do not infer no corruption.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Ask the stored receiver-verification question. After the response show B selecting D2,D3,D4,Q as 1001 and A selecting D1,D2,D3,P as 1100; two ones each, PASS. Explain received bits and agreed lists/rule suffice to verify; no pristine original is required or presumed. Do not infer no corruption.",
+        "avoid": "Do not reveal the requested answer before the response. ",
+        "verified_fact_keys": [
+          "receiver"
+        ],
+        "first_guided_fact_keys": [
+          "C4.1-P2-M04_question_premises"
+        ],
+        "critical_checks": []
+      },
+      "guided_question": "How does the receiver decide whether Group B's rule holds, and what does it need, and not need, in order to do that?",
+      "stage_word_caps": {
+        "question": 45,
+        "hint_1": 25,
+        "hint_2": 30,
+        "final_explanation": 70
+      }
+    },
+    {
+      "move_id": "C4.1-P2-M05",
+      "pedagogy": "P2",
+      "learner_response_policy": "guided",
+      "required_content_refs": [
+        "C4.1.O01",
+        "C4.1.O02",
+        "C4.1.O03",
+        "C4.1.O04",
+        "C4.1.O05"
+      ],
+      "tutor_goal": "Ask the stored synthesis question referring to single parity, full 2D parity and selected A/B lists. After the response explain shared agreed membership, parity rule, checking information and receiver verification; the arrangement and overlap change. Do not require recall of every example value. Leave what checks can miss to the next subsection.",
+      "visual_delivery": {
+        "prompt": false,
+        "complete": false
+      },
+      "judge_requirements": {
+        "completion_evidence": "One open synthesis opportunity and an accurate general explanation of group membership, overlap, shared rule and verification delivered, ending by noting that what the checks can miss has not yet been addressed.",
+        "source_instructional_action": "Guide synthesis of what single parity, 2D parity and the A/B lists share and what changes between them with one open question, then provide a complete explanation after the response without any detection claim.",
+        "required_teaching": "Ask the stored synthesis question referring to single parity, full 2D parity and selected A/B lists. After the response explain shared agreed membership, parity rule, checking information and receiver verification; the arrangement and overlap change. Do not require recall of every example value. Leave what checks can miss to the next subsection.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Ask the stored synthesis question referring to single parity, full 2D parity and selected A/B lists. After the response explain shared agreed membership, parity rule, checking information and receiver verification; the arrangement and overlap change. Do not require recall of every example value. Leave what checks can miss to the next subsection.",
+        "avoid": "Do not reveal the requested answer before the response. ",
+        "verified_fact_keys": [
+          "structure",
+          "group_b",
+          "receiver"
+        ],
+        "first_guided_fact_keys": [
+          "C4.1-P2-M05_question_premises"
+        ],
+        "critical_checks": []
+      },
+      "guided_question": "These three arrangements look very different. What do they share, and what really changes between them?",
+      "stage_word_caps": {
+        "question": 35,
+        "hint_1": 25,
+        "hint_2": 30,
+        "final_explanation": 65
+      }
+    },
+    {
+      "move_id": "C4.1-P3-M01",
+      "pedagogy": "P3",
+      "learner_response_policy": "compare",
+      "required_content_refs": [
+        "C4.1.O01",
+        "C4.1.O02",
+        "C4.1.O05"
+      ],
+      "tutor_goal": "Contrast one whole-frame group, complete row/column groups and selected non-grid groups. Hold the agreed parity principle fixed; membership geometry and overlap differ. Define complete checking group including checking information; agree list and convention before checking. This is not a new algorithm, and group definition alone says nothing about effectiveness.",
+      "visual_delivery": {
+        "prompt": false,
+        "complete": true
+      },
+      "judge_requirements": {
+        "completion_evidence": "Single parity, 2D parity and agreed selections compared with explicit what-changes and what-stays-the-same; clear checking-group definition; explicit statement that detection effectiveness of a choice of groups is a separate question; no detection claim.",
+        "source_instructional_action": "Compare single parity, 2D parity and agreed selections on a line as ways of choosing group lists under one even-parity rule, stating what changes and what stays the same, and define a checking group before any calculation. State that whether a choice of groups detects errors effectively is a separate question. Make no detection claim.",
+        "required_teaching": "Contrast one whole-frame group, complete row/column groups and selected non-grid groups. Hold the agreed parity principle fixed; membership geometry and overlap differ. Define complete checking group including checking information; agree list and convention before checking. This is not a new algorithm, and group definition alone says nothing about effectiveness.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Contrast one whole-frame group, complete row/column groups and selected non-grid groups. Hold the agreed parity principle fixed; membership geometry and overlap differ. Define complete checking group including checking information; agree list and convention before checking. This is not a new algorithm, and group definition alone says nothing about effectiveness.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "structure"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "normal_delivery_word_cap": 75
+    },
+    {
+      "move_id": "C4.1-P3-M02",
+      "pedagogy": "P3",
+      "learner_response_policy": "compare",
+      "required_content_refs": [
+        "C4.1.O02",
+        "C4.1.O04"
+      ],
+      "tutor_goal": "Contrast proposed P=0 and P=1 for Group A with fixed data 1100, members D1,D2,D3,P and even rule. The selected data have two ones; P=0 makes 1100 PASS, P=1 makes 1101 FAIL with three ones. Only checking-bit value changes; D4 is excluded. Invalid construction precedes transmission.",
+      "visual_delivery": {
+        "prompt": false,
+        "complete": true
+      },
+      "judge_requirements": {
+        "completion_evidence": "Both matched constructions, correct counts, fixed members, what stays the same versus what changes, and why one satisfies the agreed rule, with the invalid one labelled a construction mistake rather than a transmission error.",
+        "source_instructional_action": "Compare two proposed checking-bit values for identical selected data in Group A, stating what stays the same and what changes, and identifying the invalid value as a construction mistake before transmission, not a transmission error.",
+        "required_teaching": "Contrast proposed P=0 and P=1 for Group A with fixed data 1100, members D1,D2,D3,P and even rule. The selected data have two ones; P=0 makes 1100 PASS, P=1 makes 1101 FAIL with three ones. Only checking-bit value changes; D4 is excluded. Invalid construction precedes transmission.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Contrast proposed P=0 and P=1 for Group A with fixed data 1100, members D1,D2,D3,P and even rule. The selected data have two ones; P=0 makes 1100 PASS, P=1 makes 1101 FAIL with three ones. Only checking-bit value changes; D4 is excluded. Invalid construction precedes transmission.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "data",
+          "group_a"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "normal_delivery_word_cap": 65
+    },
+    {
+      "move_id": "C4.1-P3-M03",
+      "pedagogy": "P3",
+      "learner_response_policy": "compare",
+      "required_content_refs": [
+        "C4.1.O02",
+        "C4.1.O03",
+        "C4.1.O04"
+      ],
+      "tutor_goal": "Contrast A and B on the same data and even rule, each with its own checking bit. A data 110 has two ones so P=0, B data 100 has one so Q=1; 1100 and 1001 both pass. Different memberships cause different checking values; D2/D3 shared, D1/P only A, D4/Q only B.",
+      "visual_delivery": {
+        "prompt": false,
+        "complete": true
+      },
+      "judge_requirements": {
+        "completion_evidence": "Membership, P/Q values, shared D2/D3 positions and common even-parity rule contrasted accurately, including why the two checking-bit values differ (each is set from its own list).",
+        "source_instructional_action": "Compare Group A and Group B built from the same data, stating what stays the same (even parity, each group's own checking bit, both groups passing) and what changes (the member lists, and so the checking-bit values P=0 and Q=1, each set from its own list), with D2 and D3 shared; keep the explanation to group construction and make no detection claim.",
+        "required_teaching": "Contrast A and B on the same data and even rule, each with its own checking bit. A data 110 has two ones so P=0, B data 100 has one so Q=1; 1100 and 1001 both pass. Different memberships cause different checking values; D2/D3 shared, D1/P only A, D4/Q only B.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Contrast A and B on the same data and even rule, each with its own checking bit. A data 110 has two ones so P=0, B data 100 has one so Q=1; 1100 and 1001 both pass. Different memberships cause different checking values; D2/D3 shared, D1/P only A, D4/Q only B.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "data",
+          "group_a",
+          "group_b"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "normal_delivery_word_cap": 80
+    },
+    {
+      "move_id": "C4.1-P3-M04",
+      "pedagogy": "P3",
+      "learner_response_policy": "compare",
+      "required_content_refs": [
+        "C4.1.O03",
+        "C4.1.O04"
+      ],
+      "tutor_goal": "Contrast sender choosing P=0 and Q=1 to satisfy each group with receiver testing received 110001 by selecting A=1100 and B=1001. Same agreed lists and even rule; different task, construction versus verification. Both checks pass. Receiver has no original copy or known history and does not reconstruct it merely by checking.",
+      "visual_delivery": {
+        "prompt": false,
+        "complete": true
+      },
+      "judge_requirements": {
+        "completion_evidence": "Sender and receiver tasks contrasted under the same lists and rule, including separate checking bits and absence of an original-message oracle.",
+        "source_instructional_action": "Contrast the sender's task (choose each checking bit from its group's data) with the receiver's task (test each group from the received bits and agreed lists) under the same rule, while keeping the receiver's information boundary unchanged.",
+        "required_teaching": "Contrast sender choosing P=0 and Q=1 to satisfy each group with receiver testing received 110001 by selecting A=1100 and B=1001. Same agreed lists and even rule; different task, construction versus verification. Both checks pass. Receiver has no original copy or known history and does not reconstruct it merely by checking.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Contrast sender choosing P=0 and Q=1 to satisfy each group with receiver testing received 110001 by selecting A=1100 and B=1001. Same agreed lists and even rule; different task, construction versus verification. Both checks pass. Receiver has no original copy or known history and does not reconstruct it merely by checking.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "group_a",
+          "group_b",
+          "receiver"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "normal_delivery_word_cap": 70
+    },
+    {
+      "move_id": "C4.1-P3-M05",
+      "pedagogy": "P3",
+      "learner_response_policy": "compare",
+      "required_content_refs": [
+        "C4.1.O01",
+        "C4.1.O02",
+        "C4.1.O03",
+        "C4.1.O04",
+        "C4.1.O05"
+      ],
+      "tutor_goal": "Compare all three arrangements: sender and receiver agree lists, choose/check complete bits under the same parity principle. Single parity selects whole frame; 2D selects complete rows and columns; A/B selects named positions. Overlap differs (none between groups in single parity, row/column overlap in 2D, D2/D3 shared in A/B). Detection effectiveness comes next.",
+      "visual_delivery": {
+        "prompt": false,
+        "complete": false
+      },
+      "judge_requirements": {
+        "completion_evidence": "Explicit invariant-versus-variable comparison across all three checking arrangements on the four questions, ending by noting that what the checks can miss has not yet been addressed.",
+        "source_instructional_action": "Compare the three arrangements on who decides the lists, how positions are chosen, where groups overlap and what the receiver does, establishing the invariant checking structure without leaking C4.2 detection conditions.",
+        "required_teaching": "Compare all three arrangements: sender and receiver agree lists, choose/check complete bits under the same parity principle. Single parity selects whole frame; 2D selects complete rows and columns; A/B selects named positions. Overlap differs (none between groups in single parity, row/column overlap in 2D, D2/D3 shared in A/B). Detection effectiveness comes next.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Compare all three arrangements: sender and receiver agree lists, choose/check complete bits under the same parity principle. Single parity selects whole frame; 2D selects complete rows and columns; A/B selects named positions. Overlap differs (none between groups in single parity, row/column overlap in 2D, D2/D3 shared in A/B). Detection effectiveness comes next.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "structure",
+          "group_b",
+          "receiver"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "normal_delivery_word_cap": 75
+    },
+    {
+      "move_id": "C4.2-P1-M01",
+      "pedagogy": "P1",
+      "learner_response_policy": "model",
+      "required_content_refs": [
+        "C4.2.O01",
+        "C4.2.O02"
+      ],
+      "tutor_goal": "Recall valid 110001, both groups passing. Define a flip as a bit changing value during transmission, not invalid sender construction. Identify D1 and checking bit P as members of A only; D2 belongs to both. The instructor knows constructed changes; the receiver has received bits and agreed lists/rule. Do not give changed-frame results.",
+      "visual_delivery": {
+        "prompt": false,
+        "complete": true
+      },
+      "judge_requirements": {
+        "completion_evidence": "Valid frame and both passing groups recalled; a flip defined as a change in transit and distinguished from a construction mistake; membership of D1 (A only), D2 (A and B) and P (A only) stated; the instructor-versus-receiver information boundary stated; no check outcome for any changed frame given yet.",
+        "source_instructional_action": "Recall the valid frame 110001 with both groups passing, define a bit flip as a transmitted position changing value in transit (distinct from a sender building a group wrongly), and work out which groups' lists contain D1, D2 and the checking bit P, noting that the instructor knows the change while the receiver sees only the received frame and lists.",
+        "required_teaching": "Recall valid 110001, both groups passing. Define a flip as a bit changing value during transmission, not invalid sender construction. Identify D1 and checking bit P as members of A only; D2 belongs to both. The instructor knows constructed changes; the receiver has received bits and agreed lists/rule. Do not give changed-frame results.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Recall valid 110001, both groups passing. Define a flip as a bit changing value during transmission, not invalid sender construction. Identify D1 and checking bit P as members of A only; D2 belongs to both. The instructor knows constructed changes; the receiver has received bits and agreed lists/rule. Do not give changed-frame results.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "base",
+          "receiver"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "normal_delivery_word_cap": 65
+    },
+    {
+      "move_id": "C4.2-P1-M02",
+      "pedagogy": "P1",
+      "learner_response_policy": "model",
+      "required_content_refs": [
+        "C4.2.O01",
+        "C4.2.O02",
+        "C4.2.O03"
+      ],
+      "tutor_goal": "Work the three separate single flips from valid 110001. Give received frame and each complete group reading/result for D1 (A FAIL/B PASS), D2 (both FAIL), P (A FAIL/B PASS). Explain that one flip reverses parity in every containing group, including a checking bit. Distinguish instructor history from receiver evidence.",
+      "visual_delivery": {
+        "prompt": false,
+        "complete": true
+      },
+      "judge_requirements": {
+        "completion_evidence": "Received frames 010001, 100001 and 110011 with each group's reading and result (A FAIL/B PASS; A FAIL/B FAIL; A FAIL/B PASS), the one-flip-reverses-parity explanation, checking bits shown not immune, and the receiver having the received bits and agreed rules, not the known flip history.",
+        "source_instructional_action": "Work three single-flip changes (D1, D2 and the checking bit P) from the valid frame 110001, giving each received frame and each group's reading and PASS/FAIL, and conclude that one flipped member turns a group's even count odd so every group containing it fails.",
+        "required_teaching": "Work the three separate single flips from valid 110001. Give received frame and each complete group reading/result for D1 (A FAIL/B PASS), D2 (both FAIL), P (A FAIL/B PASS). Explain that one flip reverses parity in every containing group, including a checking bit. Distinguish instructor history from receiver evidence.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Work the three separate single flips from valid 110001. Give received frame and each complete group reading/result for D1 (A FAIL/B PASS), D2 (both FAIL), P (A FAIL/B PASS). Explain that one flip reverses parity in every containing group, including a checking bit. Distinguish instructor history from receiver evidence.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "base",
+          "receiver",
+          "case_A",
+          "case_B",
+          "case_C"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "normal_delivery_word_cap": 95
+    },
+    {
+      "move_id": "C4.2-P1-M03",
+      "pedagogy": "P1",
+      "learner_response_policy": "model",
+      "required_content_refs": [
+        "C4.2.O01",
+        "C4.2.O02",
+        "C4.2.O03",
+        "C4.2.O04"
+      ],
+      "tutor_goal": "Work the two-flip cases D1 and D2, D2 and D3, then D1,D2,D4. Give each received frame, per-group flip count, group reading and result. First is detected (A2 passes, B1 fails); second and third missed (two flips in each group). Explicitly note three flips can escape; total alone does not decide.",
+      "visual_delivery": {
+        "prompt": false,
+        "complete": true
+      },
+      "judge_requirements": {
+        "completion_evidence": "Received frames 000001, 101001 and 000101 with per-group flip counts (A2/B1; A2/B2; A2/B2), each group's reading and PASS/FAIL, detected for D and undetected for E and F, and an explicit statement that the three-flip change F goes undetected.",
+        "source_instructional_action": "Work two-flip changes D1+D2 (detected) and D2+D3 (undetected) and a three-flip change D1+D2+D4 (undetected) from the valid frame, counting flips inside each group, reading each group and stating the detection conclusion, noting that the total number of flips alone does not decide the outcome.",
+        "required_teaching": "Work the two-flip cases D1 and D2, D2 and D3, then D1,D2,D4. Give each received frame, per-group flip count, group reading and result. First is detected (A2 passes, B1 fails); second and third missed (two flips in each group). Explicitly note three flips can escape; total alone does not decide.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Work the two-flip cases D1 and D2, D2 and D3, then D1,D2,D4. Give each received frame, per-group flip count, group reading and result. First is detected (A2 passes, B1 fails); second and third missed (two flips in each group). Explicitly note three flips can escape; total alone does not decide.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "base",
+          "receiver",
+          "case_D",
+          "case_E",
+          "case_F"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "normal_delivery_word_cap": 100
+    },
+    {
+      "move_id": "C4.2-P1-M04",
+      "pedagogy": "P1",
+      "learner_response_policy": "model",
+      "required_content_refs": [
+        "C4.2.O01",
+        "C4.2.O02",
+        "C4.2.O03",
+        "C4.2.O04",
+        "C4.2.O05"
+      ],
+      "tutor_goal": "Use all six previously worked histories. State each pair of group flip counts and explain odd flips reverse a satisfied parity, even preserve it. Derive detection iff some group has an odd count, non-detection of corruption iff all have even counts, for either initially valid parity convention. Count flipped positions within each group including checking bits, not total flips or received ones.",
+      "visual_delivery": {
+        "prompt": false,
+        "complete": true
+      },
+      "judge_requirements": {
+        "completion_evidence": "Per-group counts for all six cases given; failed groups shown to hold odd counts and passing changed groups even counts; both conditions stated (detected iff some group holds an odd number of flips; undetected iff every group holds an even number); parity-convention scope and count-inside-each-group (not total flips or ones) stated.",
+        "source_instructional_action": "Tabulate the flip count inside each group for the six cases seen (D1, D2, P, D1+D2, D2+D3, D1+D2+D4), observe that failures coincide with odd counts and passes with even counts, and state the detection and non-detection conditions, including that the same holds for either parity convention and that checking bits count.",
+        "required_teaching": "Use all six previously worked histories. State each pair of group flip counts and explain odd flips reverse a satisfied parity, even preserve it. Derive detection iff some group has an odd count, non-detection of corruption iff all have even counts, for either initially valid parity convention. Count flipped positions within each group including checking bits, not total flips or received ones.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Use all six previously worked histories. State each pair of group flip counts and explain odd flips reverse a satisfied parity, even preserve it. Derive detection iff some group has an odd count, non-detection of corruption iff all have even counts, for either initially valid parity convention. Count flipped positions within each group including checking bits, not total flips or received ones.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "base",
+          "case_A",
+          "case_B",
+          "case_C",
+          "case_D",
+          "case_E",
+          "case_F",
+          "rule"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "normal_delivery_word_cap": 95
+    },
+    {
+      "move_id": "C4.2-P1-M05",
+      "pedagogy": "P1",
+      "learner_response_policy": "model",
+      "required_content_refs": [
+        "C4.2.O03",
+        "C4.2.O04",
+        "C4.2.O05",
+        "C4.2.O06"
+      ],
+      "tutor_goal": "Refute four claims with named counterexamples: D1/D2 detected disproves all two-flip errors missed; D2/D3 missed disproves all two-flip errors caught; D1/D2/D4 missed disproves odd-total always caught; D1/D2/D3 detected (A reads 0010) disproves all three-flip errors missed. Detection means a violated rule, undetected corruption means all satisfied despite change; all passing never proves unchanged.",
+      "visual_delivery": {
+        "prompt": false,
+        "complete": true
+      },
+      "judge_requirements": {
+        "completion_evidence": "All four claims refuted with the named counterexamples (including D1+D2+D3 caught with A reading 0, 0, 1, 0), the detected/undetected definitions stated, and the statement that all-passing shows rules hold, not that the frame is unchanged.",
+        "source_instructional_action": "Test four claims against the cases (every two-flip change escapes; overlapping groups catch every two-flip change; odd totals are always caught; three flips always escape) using counterexamples D1+D2, D2+D3, D1+D2+D4 and D1+D2+D3, and state what is warranted.",
+        "required_teaching": "Refute four claims with named counterexamples: D1/D2 detected disproves all two-flip errors missed; D2/D3 missed disproves all two-flip errors caught; D1/D2/D4 missed disproves odd-total always caught; D1/D2/D3 detected (A reads 0010) disproves all three-flip errors missed. Detection means a violated rule, undetected corruption means all satisfied despite change; all passing never proves unchanged.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Refute four claims with named counterexamples: D1/D2 detected disproves all two-flip errors missed; D2/D3 missed disproves all two-flip errors caught; D1/D2/D4 missed disproves odd-total always caught; D1/D2/D3 detected (A reads 0010) disproves all three-flip errors missed. Detection means a violated rule, undetected corruption means all satisfied despite change; all passing never proves unchanged.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "case_D",
+          "case_E",
+          "case_F",
+          "case_G",
+          "rule"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "normal_delivery_word_cap": 95
+    },
+    {
+      "move_id": "C4.2-P2-M01",
+      "pedagogy": "P2",
+      "learner_response_policy": "guided",
+      "required_content_refs": [
+        "C4.2.O01",
+        "C4.2.O02"
+      ],
+      "tutor_goal": "Recall initially valid frame and define bit flip versus construction mistake, then ask the stored membership question. After the response explain the position must belong to a group for its flip to affect that group; D1/P only A, D2 both. Establish instructor-versus-receiver knowledge; no changed-frame outcome yet.",
+      "visual_delivery": {
+        "prompt": true,
+        "complete": true
+      },
+      "judge_requirements": {
+        "completion_evidence": "One genuine open response opportunity about what determines which checks a flip affects; afterwards the correct explanation (which lists contain the position), membership of D1, D2 and P, and the instructor-versus-receiver boundary delivered without a correctness gate; no check outcome for a changed frame given.",
+        "source_instructional_action": "Recall the valid frame and groups and define a bit flip as a change in transit (distinct from a construction mistake), then ask one open question about what must be known about a position to predict which checks its flip could affect; after the response explain membership of D1, D2 and P and the receiver's information boundary. Show no check outcome for a changed frame.",
+        "required_teaching": "Recall initially valid frame and define bit flip versus construction mistake, then ask the stored membership question. After the response explain the position must belong to a group for its flip to affect that group; D1/P only A, D2 both. Establish instructor-versus-receiver knowledge; no changed-frame outcome yet.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Recall initially valid frame and define bit flip versus construction mistake, then ask the stored membership question. After the response explain the position must belong to a group for its flip to affect that group; D1/P only A, D2 both. Establish instructor-versus-receiver knowledge; no changed-frame outcome yet.",
+        "avoid": "Do not reveal the requested answer before the response. ",
+        "verified_fact_keys": [
+          "base",
+          "receiver"
+        ],
+        "first_guided_fact_keys": [
+          "C4.2-P2-M01_question_premises"
+        ],
+        "critical_checks": []
+      },
+      "guided_question": "Before we look at any received frame, what do you need to know about a position to predict which parity checks its flip could affect, and why?",
+      "stage_word_caps": {
+        "question": 50,
+        "hint_1": 25,
+        "hint_2": 30,
+        "final_explanation": 65
+      }
+    },
+    {
+      "move_id": "C4.2-P2-M02",
+      "pedagogy": "P2",
+      "learner_response_policy": "guided",
+      "required_content_refs": [
+        "C4.2.O01",
+        "C4.2.O02",
+        "C4.2.O03"
+      ],
+      "tutor_goal": "Ask the stored prediction for the D2 flip. After the response show both groups fail with one flip each: A reads 1000, B reads 0001. Compare separate D1 and P flips, giving received frames 010001 and 110011 with only A failing. Checking bits count as members. Receiver knows received frame and agreed rules, not the constructed history.",
+      "visual_delivery": {
+        "prompt": true,
+        "complete": true
+      },
+      "judge_requirements": {
+        "completion_evidence": "One genuine open response opportunity; afterwards A FAIL and B FAIL explained by D2 being on both lists with one flip each, with the D1 and P single-flip contrasts and the receiver boundary delivered, with no correctness gate.",
+        "source_instructional_action": "Present the constructed D2 flip (received 100001) with results hidden, ask one open question about what each check will report and why, then explain after the response and contrast D1 and P single flips.",
+        "required_teaching": "Ask the stored prediction for the D2 flip. After the response show both groups fail with one flip each: A reads 1000, B reads 0001. Compare separate D1 and P flips, giving received frames 010001 and 110011 with only A failing. Checking bits count as members. Receiver knows received frame and agreed rules, not the constructed history.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Ask the stored prediction for the D2 flip. After the response show both groups fail with one flip each: A reads 1000, B reads 0001. Compare separate D1 and P flips, giving received frames 010001 and 110011 with only A failing. Checking bits count as members. Receiver knows received frame and agreed rules, not the constructed history.",
+        "avoid": "Do not reveal the requested answer before the response. ",
+        "verified_fact_keys": [
+          "base",
+          "receiver",
+          "case_A",
+          "case_B",
+          "case_C"
+        ],
+        "first_guided_fact_keys": [
+          "C4.2-P2-M02_question_premises"
+        ],
+        "critical_checks": []
+      },
+      "guided_question": "What will each of the two parity checks report for this received frame, and how do you know?",
+      "stage_word_caps": {
+        "question": 45,
+        "hint_1": 30,
+        "hint_2": 35,
+        "final_explanation": 85
+      }
+    },
+    {
+      "move_id": "C4.2-P2-M03",
+      "pedagogy": "P2",
+      "learner_response_policy": "guided",
+      "required_content_refs": [
+        "C4.2.O02",
+        "C4.2.O03",
+        "C4.2.O04",
+        "C4.2.O06"
+      ],
+      "tutor_goal": "Ask the stored question comparing only D1/D2 and D2/D3. After the response explain D1/D2 yields 000001 with A2 PASS/B1 FAIL, detected; D2/D3 yields 101001 with A2/B2 both PASS, missed. Then show D1/D2/D4 yields 000101, two flips in each group, missed despite three total. Placement matters, not total. No second required question.",
+      "visual_delivery": {
+        "prompt": true,
+        "complete": true
+      },
+      "judge_requirements": {
+        "completion_evidence": "One genuine open response opportunity comparing D and E; afterwards per-group flip counts and results (A2 PASS/B1 FAIL; A2/B2 PASS; A2/B2 PASS) explained, including the undetected three-flip change and that placement of flips, not the total, decides, with no correctness gate.",
+        "source_instructional_action": "Guide a comparison of two specified two-flip cases D and E, with their results hidden. After the response explain both cases and add the three-flip case F as a worked contrast, not another required question.",
+        "required_teaching": "Ask the stored question comparing only D1/D2 and D2/D3. After the response explain D1/D2 yields 000001 with A2 PASS/B1 FAIL, detected; D2/D3 yields 101001 with A2/B2 both PASS, missed. Then show D1/D2/D4 yields 000101, two flips in each group, missed despite three total. Placement matters, not total. No second required question.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Ask the stored question comparing only D1/D2 and D2/D3. After the response explain D1/D2 yields 000001 with A2 PASS/B1 FAIL, detected; D2/D3 yields 101001 with A2/B2 both PASS, missed. Then show D1/D2/D4 yields 000101, two flips in each group, missed despite three total. Placement matters, not total. No second required question.",
+        "avoid": "Do not reveal the requested answer before the response. ",
+        "verified_fact_keys": [
+          "base",
+          "receiver",
+          "case_D",
+          "case_E",
+          "case_F"
+        ],
+        "first_guided_fact_keys": [
+          "C4.2-P2-M03_question_premises"
+        ],
+        "critical_checks": []
+      },
+      "guided_question": "Which of these two changes would escape both checks, and why?",
+      "stage_word_caps": {
+        "question": 45,
+        "hint_1": 30,
+        "hint_2": 35,
+        "final_explanation": 95
+      }
+    },
+    {
+      "move_id": "C4.2-P2-M04",
+      "pedagogy": "P2",
+      "learner_response_policy": "guided",
+      "required_content_refs": [
+        "C4.2.O01",
+        "C4.2.O02",
+        "C4.2.O03",
+        "C4.2.O04",
+        "C4.2.O05"
+      ],
+      "tutor_goal": "Recall six cases and which were caught/missed; ask the stored pattern question without giving the general rule. After the response give all six per-group count pairs; explain odd flips reverse and even preserve an initially satisfied check. State both general conditions, either parity convention, and checking-bit inclusion. Count flips inside each group, not total flips or received ones.",
+      "visual_delivery": {
+        "prompt": true,
+        "complete": true
+      },
+      "judge_requirements": {
+        "completion_evidence": "One genuine open response opportunity; afterwards the pattern explained with per-group counts for the six cases, both conditions stated (detected iff some group holds an odd number of flips; undetected iff every group holds an even number), with the convention scope and count-inside-each-group clarification, and no correctness gate.",
+        "source_instructional_action": "Recall the six cases and which two slipped past both checks, ask one open question about what pattern separates them from the caught cases, then explain the per-group parity condition after the response.",
+        "required_teaching": "Recall six cases and which were caught/missed; ask the stored pattern question without giving the general rule. After the response give all six per-group count pairs; explain odd flips reverse and even preserve an initially satisfied check. State both general conditions, either parity convention, and checking-bit inclusion. Count flips inside each group, not total flips or received ones.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Recall six cases and which were caught/missed; ask the stored pattern question without giving the general rule. After the response give all six per-group count pairs; explain odd flips reverse and even preserve an initially satisfied check. State both general conditions, either parity convention, and checking-bit inclusion. Count flips inside each group, not total flips or received ones.",
+        "avoid": "Do not reveal the requested answer before the response. ",
+        "verified_fact_keys": [
+          "base",
+          "case_A",
+          "case_B",
+          "case_C",
+          "case_D",
+          "case_E",
+          "case_F",
+          "rule"
+        ],
+        "first_guided_fact_keys": [
+          "C4.2-P2-M04_question_premises"
+        ],
+        "critical_checks": []
+      },
+      "guided_question": "What pattern separates the two changes that slipped past both checks from the four that were caught?",
+      "stage_word_caps": {
+        "question": 45,
+        "hint_1": 30,
+        "hint_2": 35,
+        "final_explanation": 95
+      }
+    },
+    {
+      "move_id": "C4.2-P2-M05",
+      "pedagogy": "P2",
+      "learner_response_policy": "guided",
+      "required_content_refs": [
+        "C4.2.O03",
+        "C4.2.O04",
+        "C4.2.O05",
+        "C4.2.O06"
+      ],
+      "tutor_goal": "Present the odd-total claim and ask the stored question. After the response use D1/D2/D4 (A2/B2, both PASS) to refute it; contrast D1/D2/D3 (A3 FAIL/B2 PASS), detected. Define detected versus undetected corruption and state that all passing means rules hold, not proof of unchanged transmission. No need to identify an unseen case in the reply.",
+      "visual_delivery": {
+        "prompt": false,
+        "complete": true
+      },
+      "judge_requirements": {
+        "completion_evidence": "One genuine open response opportunity; afterwards the claim shown unwarranted via D1+D2+D4 (A2/B2 both PASS), D1+D2+D3 shown caught, definitions of detected/undetected and the all-passing caveat delivered, with no correctness gate.",
+        "source_instructional_action": "State the claim that an odd number of flips is always caught, ask one open question about how to test it against the seen cases, then explain the counterexample D1+D2+D4 and the caught three-flip case D1+D2+D3 after the response.",
+        "required_teaching": "Present the odd-total claim and ask the stored question. After the response use D1/D2/D4 (A2/B2, both PASS) to refute it; contrast D1/D2/D3 (A3 FAIL/B2 PASS), detected. Define detected versus undetected corruption and state that all passing means rules hold, not proof of unchanged transmission. No need to identify an unseen case in the reply.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Present the odd-total claim and ask the stored question. After the response use D1/D2/D4 (A2/B2, both PASS) to refute it; contrast D1/D2/D3 (A3 FAIL/B2 PASS), detected. Define detected versus undetected corruption and state that all passing means rules hold, not proof of unchanged transmission. No need to identify an unseen case in the reply.",
+        "avoid": "Do not reveal the requested answer before the response. ",
+        "verified_fact_keys": [
+          "case_F",
+          "case_G",
+          "rule"
+        ],
+        "first_guided_fact_keys": [
+          "C4.2-P2-M05_question_premises"
+        ],
+        "critical_checks": []
+      },
+      "guided_question": "How would you test this claim against the changes we have seen, and what do you conclude?",
+      "stage_word_caps": {
+        "question": 35,
+        "hint_1": 25,
+        "hint_2": 30,
+        "final_explanation": 80
+      }
+    },
+    {
+      "move_id": "C4.2-P3-M01",
+      "pedagogy": "P3",
+      "learner_response_policy": "compare",
+      "required_content_refs": [
+        "C4.2.O01",
+        "C4.2.O02"
+      ],
+      "tutor_goal": "Compare D1, D2 and checking bit P as possible changed positions. Hold valid frame, lists and even rule fixed; membership differs: D1/P only A, D2 both. Checking bits are transmitted members too. Distinguish a flip in transit from construction error; no changed-frame result yet.",
+      "visual_delivery": {
+        "prompt": false,
+        "complete": true
+      },
+      "judge_requirements": {
+        "completion_evidence": "Positions compared by how many lists contain them with an explicit what-changes and what-stays-the-same; checking bits stated to be counted like data bits; changes in transit distinguished from construction mistakes; no check outcome for a changed frame given.",
+        "source_instructional_action": "Compare D1 (A only), D2 (A and B) and the checking bit P (A only) as positions that could change, holding the valid frame, lists and rule fixed, stating what changes and what stays the same and distinguishing changes in transit from construction mistakes; flip nothing yet.",
+        "required_teaching": "Compare D1, D2 and checking bit P as possible changed positions. Hold valid frame, lists and even rule fixed; membership differs: D1/P only A, D2 both. Checking bits are transmitted members too. Distinguish a flip in transit from construction error; no changed-frame result yet.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Compare D1, D2 and checking bit P as possible changed positions. Hold valid frame, lists and even rule fixed; membership differs: D1/P only A, D2 both. Checking bits are transmitted members too. Distinguish a flip in transit from construction error; no changed-frame result yet.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "base",
+          "receiver"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "normal_delivery_word_cap": 65
+    },
+    {
+      "move_id": "C4.2-P3-M02",
+      "pedagogy": "P3",
+      "learner_response_policy": "compare",
+      "required_content_refs": [
+        "C4.2.O01",
+        "C4.2.O02",
+        "C4.2.O03"
+      ],
+      "tutor_goal": "Contrast D1, D2 and P single flips (010001,100001,110011). Fixed valid frame, rule and one flip; changed position/membership differs. D1 and P each affect only A (A FAIL/B PASS), D2 affects both (both FAIL). One flip reverses each containing check; role as data or checking bit does not determine the outcome.",
+      "visual_delivery": {
+        "prompt": false,
+        "complete": true
+      },
+      "judge_requirements": {
+        "completion_evidence": "D1-only versus D2-only (and P-only) contrasted with results (A FAIL/B PASS; A FAIL/B FAIL; A FAIL/B PASS), what stays the same versus what changes stated, and membership identified as the deciding factor rather than data-versus-checking role or flip count.",
+        "source_instructional_action": "Compare the single-flip cases D1 (010001) and D2 (100001), and the checking-bit flip P (110011), holding frame, lists and rule fixed, identifying membership as what changes the outcome.",
+        "required_teaching": "Contrast D1, D2 and P single flips (010001,100001,110011). Fixed valid frame, rule and one flip; changed position/membership differs. D1 and P each affect only A (A FAIL/B PASS), D2 affects both (both FAIL). One flip reverses each containing check; role as data or checking bit does not determine the outcome.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Contrast D1, D2 and P single flips (010001,100001,110011). Fixed valid frame, rule and one flip; changed position/membership differs. D1 and P each affect only A (A FAIL/B PASS), D2 affects both (both FAIL). One flip reverses each containing check; role as data or checking bit does not determine the outcome.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "base",
+          "case_A",
+          "case_B",
+          "case_C"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "normal_delivery_word_cap": 85
+    },
+    {
+      "move_id": "C4.2-P3-M03",
+      "pedagogy": "P3",
+      "learner_response_policy": "compare",
+      "required_content_refs": [
+        "C4.2.O01",
+        "C4.2.O02",
+        "C4.2.O03",
+        "C4.2.O04",
+        "C4.2.O06"
+      ],
+      "tutor_goal": "Contrast D1/D2 with D2/D3: same two flips, different counts per group (2,1 versus 2,2), detected versus missed. Contrast D2/D3 with D1/D2/D4: different totals, same counts (2,2), both missed. Hold valid frame, memberships and even rule fixed; explain why per-group counts, not total, determine outcome.",
+      "visual_delivery": {
+        "prompt": false,
+        "complete": true
+      },
+      "judge_requirements": {
+        "completion_evidence": "Three cases contrasted with per-group flip counts and results; D versus E and E versus F contrasts stated explicitly; conclusion that the per-group count, not the total number of flips, decides detection.",
+        "source_instructional_action": "Contrast D1+D2 (detected), D2+D3 (undetected) and D1+D2+D4 (undetected) holding frame, lists and rule fixed: D versus E (same total, different distribution) and E versus F (same per-group counts, different total).",
+        "required_teaching": "Contrast D1/D2 with D2/D3: same two flips, different counts per group (2,1 versus 2,2), detected versus missed. Contrast D2/D3 with D1/D2/D4: different totals, same counts (2,2), both missed. Hold valid frame, memberships and even rule fixed; explain why per-group counts, not total, determine outcome.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Contrast D1/D2 with D2/D3: same two flips, different counts per group (2,1 versus 2,2), detected versus missed. Contrast D2/D3 with D1/D2/D4: different totals, same counts (2,2), both missed. Hold valid frame, memberships and even rule fixed; explain why per-group counts, not total, determine outcome.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "base",
+          "case_D",
+          "case_E",
+          "case_F"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "normal_delivery_word_cap": 95
+    },
+    {
+      "move_id": "C4.2-P3-M04",
+      "pedagogy": "P3",
+      "learner_response_policy": "compare",
+      "required_content_refs": [
+        "C4.2.O03",
+        "C4.2.O04",
+        "C4.2.O05"
+      ],
+      "tutor_goal": "Compare the six cases in detected and missed groups, giving all six count pairs. Hold initial validity and agreed rule fixed; what differs is whether any group has an odd flip count, not total flips. Derive odd reverses/even preserves, both detection conditions, applicability to either initially satisfied parity convention and checking-bit inclusion.",
+      "visual_delivery": {
+        "prompt": false,
+        "complete": true
+      },
+      "judge_requirements": {
+        "completion_evidence": "Two columns with per-group counts for all six cases, what changes (whether any group's count is odd) versus what does not separate them (the total), and the parity-convention and checking-bit scope stated.",
+        "source_instructional_action": "Sort the six cases into 'some group holds an odd number of flips' (detected) and 'every group holds an even number of flips' (undetected), showing that the total number of flips does not separate the columns, and state the condition with its scope.",
+        "required_teaching": "Compare the six cases in detected and missed groups, giving all six count pairs. Hold initial validity and agreed rule fixed; what differs is whether any group has an odd flip count, not total flips. Derive odd reverses/even preserves, both detection conditions, applicability to either initially satisfied parity convention and checking-bit inclusion.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Compare the six cases in detected and missed groups, giving all six count pairs. Hold initial validity and agreed rule fixed; what differs is whether any group has an odd flip count, not total flips. Derive odd reverses/even preserves, both detection conditions, applicability to either initially satisfied parity convention and checking-bit inclusion.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "base",
+          "case_A",
+          "case_B",
+          "case_C",
+          "case_D",
+          "case_E",
+          "case_F",
+          "rule"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "normal_delivery_word_cap": 95
+    },
+    {
+      "move_id": "C4.2-P3-M05",
+      "pedagogy": "P3",
+      "learner_response_policy": "compare",
+      "required_content_refs": [
+        "C4.2.O03",
+        "C4.2.O04",
+        "C4.2.O05",
+        "C4.2.O06"
+      ],
+      "tutor_goal": "Contrast D1/D2/D4 and D1/D2/D3: both three flips, same arrangement/rule, different membership counts (2,2 passes versus 3,2 with A failing). Reject odd-total guarantee; cite two-flip D1/D2 detected and D2/D3 missed too. State warranted condition of at least one failed rule, and all-passing caveat.",
+      "visual_delivery": {
+        "prompt": false,
+        "complete": true
+      },
+      "judge_requirements": {
+        "completion_evidence": "Two three-flip cases contrasted (A2/B2 PASS PASS versus A3/B2 FAIL PASS), the invalid claim rejected, what stays the same versus changes stated, two-flip D/E cited, and the all-passing caveat delivered.",
+        "source_instructional_action": "Contrast the warranted claim (detected iff some group fails) with the invalid odd-total claim using the two three-flip changes D1+D2+D4 (undetected) and D1+D2+D3 (detected), stating what stays the same and what changes.",
+        "required_teaching": "Contrast D1/D2/D4 and D1/D2/D3: both three flips, same arrangement/rule, different membership counts (2,2 passes versus 3,2 with A failing). Reject odd-total guarantee; cite two-flip D1/D2 detected and D2/D3 missed too. State warranted condition of at least one failed rule, and all-passing caveat.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Contrast D1/D2/D4 and D1/D2/D3: both three flips, same arrangement/rule, different membership counts (2,2 passes versus 3,2 with A failing). Reject odd-total guarantee; cite two-flip D1/D2 detected and D2/D3 missed too. State warranted condition of at least one failed rule, and all-passing caveat.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "case_D",
+          "case_E",
+          "case_F",
+          "case_G",
+          "rule"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "normal_delivery_word_cap": 90
+    },
+    {
+      "move_id": "C4.3-P1-M01",
+      "pedagogy": "P1",
+      "learner_response_policy": "model",
+      "required_content_refs": [
+        "C4.3.O03",
+        "C4.3.O04"
+      ],
+      "tutor_goal": "Recall D2 and D3 flip to 101001; A and B each contain two flips and pass. A useful added group for this pattern must fail. Starting valid with its new checking bit unchanged, including neither or both flipped positions keeps it even; exactly one makes it fail. More groups alone do not guarantee detection, as A and B show.",
+      "visual_delivery": {
+        "prompt": false,
+        "complete": true
+      },
+      "judge_requirements": {
+        "completion_evidence": "D2+D3 gap shown with A and B each holding two flips and passing; the condition that an added group must contain exactly one of D2 and D3 to fail stated and justified by the odd-count principle; explicit statement that adding checks does not automatically help; the existing two groups cited as showing that the number of groups alone does not guarantee detection.",
+        "source_instructional_action": "Recall that flipping D2 and D3 (received 101001) leaves A and B each holding two flips and passing, then state that an added group helps against this change only if it fails for it, i.e. holds an odd number of the flipped positions, so it must contain exactly one of D2 and D3 (own checking bit assumed unflipped); more groups do not help automatically and membership decides.",
+        "required_teaching": "Recall D2 and D3 flip to 101001; A and B each contain two flips and pass. A useful added group for this pattern must fail. Starting valid with its new checking bit unchanged, including neither or both flipped positions keeps it even; exactly one makes it fail. More groups alone do not guarantee detection, as A and B show.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Recall D2 and D3 flip to 101001; A and B each contain two flips and pass. A useful added group for this pattern must fail. Starting valid with its new checking bit unchanged, including neither or both flipped positions keeps it even; exactly one makes it fail. More groups alone do not guarantee detection, as A and B show.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "base",
+          "target",
+          "criterion",
+          "rule"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "normal_delivery_word_cap": 75
+    },
+    {
+      "move_id": "C4.3-P1-M02",
+      "pedagogy": "P1",
+      "learner_response_policy": "model",
+      "required_content_refs": [
+        "C4.3.O04",
+        "C4.3.O07"
+      ],
+      "tutor_goal": "Work Candidate A as an alternative design: C contains D1,D2,D4,R, data 110 has two ones so R=0; valid 1100010. With D2 and D3 flipped and R unchanged, received 1010010. A and B pass, C has one flipped member (D2), reads 1000 and fails. It detects this pattern at cost of one bit, not every pattern.",
+      "visual_delivery": {
+        "prompt": false,
+        "complete": true
+      },
+      "judge_requirements": {
+        "completion_evidence": "R=0 and 1100010 derived; received 1010010; C containing only D2 (one flip) reading 1000 and FAILING with A and B passing; odd-count link stated; conclusion limited to this change with no universal claim.",
+        "source_instructional_action": "Work Candidate A (new Group C = D1, D2, D4, R with R=0, frame 1100010) against the D2+D3 change (received 1010010), showing C holds exactly one flip, reads 1, 0, 0, 0 and fails while A and B still pass, linking this to the odd-count condition and limiting the conclusion to this change.",
+        "required_teaching": "Work Candidate A as an alternative design: C contains D1,D2,D4,R, data 110 has two ones so R=0; valid 1100010. With D2 and D3 flipped and R unchanged, received 1010010. A and B pass, C has one flipped member (D2), reads 1000 and fails. It detects this pattern at cost of one bit, not every pattern.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Work Candidate A as an alternative design: C contains D1,D2,D4,R, data 110 has two ones so R=0; valid 1100010. With D2 and D3 flipped and R unchanged, received 1010010. A and B pass, C has one flipped member (D2), reads 1000 and fails. It detects this pattern at cost of one bit, not every pattern.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "base",
+          "candidate_A_construction",
+          "candidate_A_target",
+          "rule"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "normal_delivery_word_cap": 85
+    },
+    {
+      "move_id": "C4.3-P1-M03",
+      "pedagogy": "P1",
+      "learner_response_policy": "model",
+      "required_content_refs": [
+        "C4.3.O04",
+        "C4.3.O05",
+        "C4.3.O03"
+      ],
+      "tutor_goal": "Work alternative Candidate B, not simultaneous with A. C contains D2,D3,S; data 10 has one one so S=1, valid 1100011. D2/D3 flip, S unchanged, received 1010011. C reads 011, two flipped members, PASS; A/B also pass. Same extra-bit cost, but this extra check misses the target, refuting any-added-group guarantee. Not globally useless.",
+      "visual_delivery": {
+        "prompt": false,
+        "complete": true
+      },
+      "judge_requirements": {
+        "completion_evidence": "S=1 and 1100011 derived; received 1010011; C holding both flips reading 011 and PASSING with A and B passing; even-count explanation and the point that for this change the new group adds no detection given; explicit statement that B is not useless for every change; Candidate B stated as the counterexample to the claim that any added group catches the change.",
+        "source_instructional_action": "Work Candidate B (alternative to A: new Group C = D2, D3, S with S=1, frame 1100011) against the same D2+D3 change (received 1010011), showing C holds both flips, reads 0, 1, 1 and passes so the change is still missed, explained by the even count, without implying B is useless in general.",
+        "required_teaching": "Work alternative Candidate B, not simultaneous with A. C contains D2,D3,S; data 10 has one one so S=1, valid 1100011. D2/D3 flip, S unchanged, received 1010011. C reads 011, two flipped members, PASS; A/B also pass. Same extra-bit cost, but this extra check misses the target, refuting any-added-group guarantee. Not globally useless.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Work alternative Candidate B, not simultaneous with A. C contains D2,D3,S; data 10 has one one so S=1, valid 1100011. D2/D3 flip, S unchanged, received 1010011. C reads 011, two flipped members, PASS; A/B also pass. Same extra-bit cost, but this extra check misses the target, refuting any-added-group guarantee. Not globally useless.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "base",
+          "candidate_B_construction",
+          "candidate_B_target",
+          "comparison",
+          "rule"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "normal_delivery_word_cap": 90
+    },
+    {
+      "move_id": "C4.3-P1-M04",
+      "pedagogy": "P1",
+      "learner_response_policy": "model",
+      "required_content_refs": [
+        "C4.3.O04",
+        "C4.3.O05",
+        "C4.3.O06",
+        "C4.3.O07"
+      ],
+      "tutor_goal": "Evaluate both designs at equal one-bit overhead. Candidate A catches D2/D3 and B misses. For D1,D2,Q flipping with added bits unchanged, A receives 0000000 (A/B/C two flips each, all pass), B receives 0000001 (A/B two each, C one, fails). The second pattern reverses effectiveness. Neither is universally better or shown optimal; judge designs against specified patterns.",
+      "visual_delivery": {
+        "prompt": false,
+        "complete": true
+      },
+      "judge_requirements": {
+        "completion_evidence": "Equal one-bit overhead stated; D2+D3 result for both candidates; D1+D2+Q worked on both with per-group flip counts (A: 2, 2, 2 all PASS; B: A 2, B 2, C 1 FAIL); conclusion that neither design is better for every change, that none is shown optimal, and that design claims need evidence about named changes.",
+        "source_instructional_action": "Evaluate Candidate A and Candidate B fairly: equal one-bit cost, A catches D2+D3 and B does not, then apply a second named change D1+D2+Q to both (A misses it with two flips in every group; B's group holds one flip and catches it), concluding that neither is better for every change and neither is shown optimal.",
+        "required_teaching": "Evaluate both designs at equal one-bit overhead. Candidate A catches D2/D3 and B misses. For D1,D2,Q flipping with added bits unchanged, A receives 0000000 (A/B/C two flips each, all pass), B receives 0000001 (A/B two each, C one, fails). The second pattern reverses effectiveness. Neither is universally better or shown optimal; judge designs against specified patterns.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Evaluate both designs at equal one-bit overhead. Candidate A catches D2/D3 and B misses. For D1,D2,Q flipping with added bits unchanged, A receives 0000000 (A/B/C two flips each, all pass), B receives 0000001 (A/B two each, C one, fails). The second pattern reverses effectiveness. Neither is universally better or shown optimal; judge designs against specified patterns.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "comparison",
+          "reverse"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "normal_delivery_word_cap": 90
+    },
+    {
+      "move_id": "C4.3-P1-M05",
+      "pedagogy": "P1",
+      "learner_response_policy": "model",
+      "required_content_refs": [
+        "C4.3.O01",
+        "C4.3.O02",
+        "C4.3.O03",
+        "C4.3.O07"
+      ],
+      "tutor_goal": "Introduce X1–X4 data, T/U checking bits; valid 100111, even parity, X=(X1,X3,T) reads 101, Y=(X2,X3,X4,U) reads 0011, both pass. Work X1 alone (000111, X one flip FAIL/Y zero PASS) and X1/T (000101, X two PASS/Y zero PASS). Explain same principle transfers without geometry; added group catches second pattern only with exactly one of X1/T and its own new checking bit unchanged.",
+      "visual_delivery": {
+        "prompt": false,
+        "complete": true
+      },
+      "judge_requirements": {
+        "completion_evidence": "X/Y definition and valid readings (101 and 0011, both PASS); X1-only 000111 with X FAIL and Y PASS; X1 and T 000101 with X holding two flips and both PASS; same principle with new labels; the condition that an added group must contain exactly one of X1 and T. The added-group condition assumes that its own new checking bit is not flipped.",
+        "source_instructional_action": "Apply the per-group principle to the unfamiliar X/Y arrangement (valid frame 100111): X1 alone fails X (detected), X1 and T together leave X holding two flips and both groups passing (undetected); then state that a new group would catch the second change only if it held exactly one of X1 and T (own checking bit assumed unflipped).",
+        "required_teaching": "Introduce X1–X4 data, T/U checking bits; valid 100111, even parity, X=(X1,X3,T) reads 101, Y=(X2,X3,X4,U) reads 0011, both pass. Work X1 alone (000111, X one flip FAIL/Y zero PASS) and X1/T (000101, X two PASS/Y zero PASS). Explain same principle transfers without geometry; added group catches second pattern only with exactly one of X1/T and its own new checking bit unchanged.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Introduce X1–X4 data, T/U checking bits; valid 100111, even parity, X=(X1,X3,T) reads 101, Y=(X2,X3,X4,U) reads 0011, both pass. Work X1 alone (000111, X one flip FAIL/Y zero PASS) and X1/T (000101, X two PASS/Y zero PASS). Explain same principle transfers without geometry; added group catches second pattern only with exactly one of X1/T and its own new checking bit unchanged.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "transfer_base",
+          "transfer_one",
+          "transfer_two",
+          "transfer_criterion",
+          "rule"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "normal_delivery_word_cap": 100
+    },
+    {
+      "move_id": "C4.3-P2-M01",
+      "pedagogy": "P2",
+      "learner_response_policy": "guided",
+      "required_content_refs": [
+        "C4.3.O03",
+        "C4.3.O04"
+      ],
+      "tutor_goal": "Ask the stored design question for the missed D2/D3 pattern. After the response explain an added initially valid group must fail for this pattern; with its new bit unchanged it must include exactly one of D2/D3. Neither or both gives an even count. Existing A/B both pass, showing extra checks do not automatically help.",
+      "visual_delivery": {
+        "prompt": true,
+        "complete": true
+      },
+      "judge_requirements": {
+        "completion_evidence": "One genuine open response opportunity; afterwards the condition that an added group must fail for the change, i.e. contain exactly one of D2 and D3, justified by the odd-count principle, with the statement that adding checks does not help by itself, delivered with no correctness gate; the existing two groups cited as showing that the number of groups alone does not guarantee detection.",
+        "source_instructional_action": "Recall the D2+D3 change (received 101001) with A and B each holding two flips and passing, ask one open question about what a new group would have to do and which positions it should include, then explain the odd-count condition after the response.",
+        "required_teaching": "Ask the stored design question for the missed D2/D3 pattern. After the response explain an added initially valid group must fail for this pattern; with its new bit unchanged it must include exactly one of D2/D3. Neither or both gives an even count. Existing A/B both pass, showing extra checks do not automatically help.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Ask the stored design question for the missed D2/D3 pattern. After the response explain an added initially valid group must fail for this pattern; with its new bit unchanged it must include exactly one of D2/D3. Neither or both gives an even count. Existing A/B both pass, showing extra checks do not automatically help.",
+        "avoid": "Do not reveal the requested answer before the response. ",
+        "verified_fact_keys": [
+          "base",
+          "target",
+          "criterion",
+          "rule"
+        ],
+        "first_guided_fact_keys": [
+          "C4.3-P2-M01_question_premises"
+        ],
+        "critical_checks": []
+      },
+      "guided_question": "What would the new group have to do when this change happens, and what does that tell you about which positions it should include?",
+      "stage_word_caps": {
+        "question": 45,
+        "hint_1": 30,
+        "hint_2": 35,
+        "final_explanation": 70
+      }
+    },
+    {
+      "move_id": "C4.3-P2-M02",
+      "pedagogy": "P2",
+      "learner_response_policy": "guided",
+      "required_content_refs": [
+        "C4.3.O04",
+        "C4.3.O07"
+      ],
+      "tutor_goal": "Ask the stored prediction about Candidate A Group C. After the response explain selected data 110 gives R=0 and initially valid 1100010; received 1010010. C includes D2 not D3, one flip, reads 1000, FAIL; A/B still pass. This detects the specified pattern at cost of one extra bit, not a universal guarantee.",
+      "visual_delivery": {
+        "prompt": true,
+        "complete": true
+      },
+      "judge_requirements": {
+        "completion_evidence": "One genuine open prediction opportunity; afterwards C containing D2 but not D3, reading 1000 and FAILING with A and B still passing, linked to the odd-count condition and limited to this change, with no correctness gate.",
+        "source_instructional_action": "Define Candidate A and the D2+D3 change (frame 1100010 to 1010010) with the new group's outcome hidden, ask one open question predicting what Group C will report and why, then explain the one-flip failure after the response.",
+        "required_teaching": "Ask the stored prediction about Candidate A Group C. After the response explain selected data 110 gives R=0 and initially valid 1100010; received 1010010. C includes D2 not D3, one flip, reads 1000, FAIL; A/B still pass. This detects the specified pattern at cost of one extra bit, not a universal guarantee.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Ask the stored prediction about Candidate A Group C. After the response explain selected data 110 gives R=0 and initially valid 1100010; received 1010010. C includes D2 not D3, one flip, reads 1000, FAIL; A/B still pass. This detects the specified pattern at cost of one extra bit, not a universal guarantee.",
+        "avoid": "Do not reveal the requested answer before the response. ",
+        "verified_fact_keys": [
+          "base",
+          "candidate_A_construction",
+          "candidate_A_target",
+          "rule"
+        ],
+        "first_guided_fact_keys": [
+          "C4.3-P2-M02_question_premises"
+        ],
+        "critical_checks": []
+      },
+      "guided_question": "What do you predict Group C will report for this change, and what is your reasoning?",
+      "stage_word_caps": {
+        "question": 45,
+        "hint_1": 30,
+        "hint_2": 35,
+        "final_explanation": 70
+      }
+    },
+    {
+      "move_id": "C4.3-P2-M03",
+      "pedagogy": "P2",
+      "learner_response_policy": "guided",
+      "required_content_refs": [
+        "C4.3.O04",
+        "C4.3.O05",
+        "C4.3.O03"
+      ],
+      "tutor_goal": "Ask the stored comparison and prediction for Candidate B. After the response explain B is alternative, S=1 from selected data 10, initially valid 1100011, received 1010011. C contains both flips, reads 011, two ones, PASS, as do A/B; A had one flip in C and detected. Both cost one extra bit. Added group does not always catch target; B is not globally useless.",
+      "visual_delivery": {
+        "prompt": true,
+        "complete": true
+      },
+      "judge_requirements": {
+        "completion_evidence": "One genuine open response opportunity; afterwards B's group holding both flips, reading 011 and PASSING, contrasted with A's single-flip failure, both costing one bit, and the statement that B is not useless for every change, with no correctness gate; Candidate B stated as the counterexample to the claim that any added group catches the change.",
+        "source_instructional_action": "Define Candidate B as an alternative to A with the D2+D3 change (frame 1100011 to 1010011) and its outcome hidden, ask one open question comparing its membership with Candidate A's and what it will report, then explain the two-flip pass after the response.",
+        "required_teaching": "Ask the stored comparison and prediction for Candidate B. After the response explain B is alternative, S=1 from selected data 10, initially valid 1100011, received 1010011. C contains both flips, reads 011, two ones, PASS, as do A/B; A had one flip in C and detected. Both cost one extra bit. Added group does not always catch target; B is not globally useless.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Ask the stored comparison and prediction for Candidate B. After the response explain B is alternative, S=1 from selected data 10, initially valid 1100011, received 1010011. C contains both flips, reads 011, two ones, PASS, as do A/B; A had one flip in C and detected. Both cost one extra bit. Added group does not always catch target; B is not globally useless.",
+        "avoid": "Do not reveal the requested answer before the response. ",
+        "verified_fact_keys": [
+          "base",
+          "candidate_B_construction",
+          "candidate_B_target",
+          "comparison",
+          "rule"
+        ],
+        "first_guided_fact_keys": [
+          "C4.3-P2-M03_question_premises"
+        ],
+        "critical_checks": []
+      },
+      "guided_question": "Compare this new group's membership with Candidate A's. What do you expect it to report for this change, and why?",
+      "stage_word_caps": {
+        "question": 50,
+        "hint_1": 30,
+        "hint_2": 35,
+        "final_explanation": 80
+      }
+    },
+    {
+      "move_id": "C4.3-P2-M04",
+      "pedagogy": "P2",
+      "learner_response_policy": "guided",
+      "required_content_refs": [
+        "C4.3.O04",
+        "C4.3.O05",
+        "C4.3.O06",
+        "C4.3.O07"
+      ],
+      "tutor_goal": "Present the claim and ask the stored evaluation question. A proposal to compare both designs on a different common error pattern is a useful response; do not require invention of the specific counterexample. In FINAL work D1,D2,Q: A receives 0000000 (2,2,2 all pass); B 0000001 (A/B two each pass, C one fails). Both cost one bit. Reverse outcome refutes universal superiority; neither shown optimal.",
+      "visual_delivery": {
+        "prompt": true,
+        "complete": true
+      },
+      "judge_requirements": {
+        "completion_evidence": "One genuine open response opportunity; afterwards the counterexample D1+D2+Q explained with per-group flip counts for both designs (A misses, B catches), the conclusion that neither is better for every change or shown optimal, and the cost of each extra bit, with no correctness gate.",
+        "source_instructional_action": "Recall the one-bit cost and the D2+D3 outcomes, present a teammate's claim that Candidate A is simply better, ask one open question about how to test it, then explain the D1+D2+Q counterexample after the response.",
+        "required_teaching": "Present the claim and ask the stored evaluation question. A proposal to compare both designs on a different common error pattern is a useful response; do not require invention of the specific counterexample. In FINAL work D1,D2,Q: A receives 0000000 (2,2,2 all pass); B 0000001 (A/B two each pass, C one fails). Both cost one bit. Reverse outcome refutes universal superiority; neither shown optimal.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Present the claim and ask the stored evaluation question. A proposal to compare both designs on a different common error pattern is a useful response; do not require invention of the specific counterexample. In FINAL work D1,D2,Q: A receives 0000000 (2,2,2 all pass); B 0000001 (A/B two each pass, C one fails). Both cost one bit. Reverse outcome refutes universal superiority; neither shown optimal.",
+        "avoid": "Do not reveal the requested answer before the response. ",
+        "verified_fact_keys": [
+          "comparison",
+          "reverse"
+        ],
+        "first_guided_fact_keys": [
+          "C4.3-P2-M04_question_premises"
+        ],
+        "critical_checks": []
+      },
+      "guided_question": "A teammate says Candidate A is simply the better design. How would you test that claim, and what would count as evidence?",
+      "stage_word_caps": {
+        "question": 45,
+        "hint_1": 30,
+        "hint_2": 35,
+        "final_explanation": 90
+      }
+    },
+    {
+      "move_id": "C4.3-P2-M05",
+      "pedagogy": "P2",
+      "learner_response_policy": "guided",
+      "required_content_refs": [
+        "C4.3.O01",
+        "C4.3.O02",
+        "C4.3.O03",
+        "C4.3.O07"
+      ],
+      "tutor_goal": "Introduce unfamiliar X/Y arrangement fully before asking the stored prediction/design question. After the response explain X1/T flips give 000101; X has two flips, reads 000 PASS; Y zero, reads 0011 PASS, so missed. A new initially valid group needs exactly one of X1 and T with its own bit unchanged. Contrast X1 alone, 000111, X FAIL/Y PASS. General principle transfers without rows or columns.",
+      "visual_delivery": {
+        "prompt": true,
+        "complete": true
+      },
+      "judge_requirements": {
+        "completion_evidence": "One genuine open response opportunity; afterwards X holding both flips (PASS), Y holding none (PASS), the change undetected, the condition that an added group must contain exactly one of X1 and T, and the X1-only contrast, delivered with no correctness gate. The added-group condition assumes that its own new checking bit is not flipped.",
+        "source_instructional_action": "Define the unfamiliar X/Y arrangement and the X1+T change (000101) with outcomes hidden, ask one open question about what the checks will report and what a new group would need to contain to catch the change, then explain after the response.",
+        "required_teaching": "Introduce unfamiliar X/Y arrangement fully before asking the stored prediction/design question. After the response explain X1/T flips give 000101; X has two flips, reads 000 PASS; Y zero, reads 0011 PASS, so missed. A new initially valid group needs exactly one of X1 and T with its own bit unchanged. Contrast X1 alone, 000111, X FAIL/Y PASS. General principle transfers without rows or columns.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Introduce unfamiliar X/Y arrangement fully before asking the stored prediction/design question. After the response explain X1/T flips give 000101; X has two flips, reads 000 PASS; Y zero, reads 0011 PASS, so missed. A new initially valid group needs exactly one of X1 and T with its own bit unchanged. Contrast X1 alone, 000111, X FAIL/Y PASS. General principle transfers without rows or columns.",
+        "avoid": "Do not reveal the requested answer before the response. ",
+        "verified_fact_keys": [
+          "transfer_base",
+          "transfer_one",
+          "transfer_two",
+          "transfer_criterion",
+          "rule"
+        ],
+        "first_guided_fact_keys": [
+          "C4.3-P2-M05_question_premises"
+        ],
+        "critical_checks": []
+      },
+      "guided_question": "What will the two checks report for this change, and what would a new group need to contain in order to catch it?",
+      "stage_word_caps": {
+        "question": 60,
+        "hint_1": 30,
+        "hint_2": 35,
+        "final_explanation": 95
+      }
+    },
+    {
+      "move_id": "C4.3-P3-M01",
+      "pedagogy": "P3",
+      "learner_response_policy": "compare",
+      "required_content_refs": [
+        "C4.3.O03",
+        "C4.3.O04"
+      ],
+      "tutor_goal": "Hold valid 110001, D2/D3 flip to 101001 and even rule fixed. Existing A/B each have two flips and pass. Compare an initially valid new group with neither (0 PASS), both (2 PASS), exactly one (1 FAIL), its new checking bit unchanged. Membership changes the result; more groups alone do not guarantee detection.",
+      "visual_delivery": {
+        "prompt": false,
+        "complete": true
+      },
+      "judge_requirements": {
+        "completion_evidence": "Existing groups' results with two flips each; new-group cases (zero flips PASS, two flips PASS, one flip FAIL) contrasted; what-changes and what-stays-the-same stated; membership identified as what decides whether an added group helps; the existing two groups cited as showing that the number of groups alone does not guarantee detection.",
+        "source_instructional_action": "Compare, for the D2+D3 change on frame 110001, what the existing groups report (both pass, two flips each) and what a new group containing neither, both or exactly one of the flipped positions would report, stating what changes (how many flipped positions the group contains) and what stays the same.",
+        "required_teaching": "Hold valid 110001, D2/D3 flip to 101001 and even rule fixed. Existing A/B each have two flips and pass. Compare an initially valid new group with neither (0 PASS), both (2 PASS), exactly one (1 FAIL), its new checking bit unchanged. Membership changes the result; more groups alone do not guarantee detection.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Hold valid 110001, D2/D3 flip to 101001 and even rule fixed. Existing A/B each have two flips and pass. Compare an initially valid new group with neither (0 PASS), both (2 PASS), exactly one (1 FAIL), its new checking bit unchanged. Membership changes the result; more groups alone do not guarantee detection.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "base",
+          "target",
+          "criterion",
+          "rule"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "normal_delivery_word_cap": 80
+    },
+    {
+      "move_id": "C4.3-P3-M02",
+      "pedagogy": "P3",
+      "learner_response_policy": "compare",
+      "required_content_refs": [
+        "C4.3.O04",
+        "C4.3.O07"
+      ],
+      "tutor_goal": "Contrast original 101001 (A/B both pass, missed) with Candidate A extended 1100010 → 1010010 under the same D2/D3 change and even rule. C=(D1,D2,D4,R), R=0, contains one flip, reads 1000 FAIL. Original groups unchanged; added group changes outcome at one-bit cost. Detection is for this pattern only.",
+      "visual_delivery": {
+        "prompt": false,
+        "complete": true
+      },
+      "judge_requirements": {
+        "completion_evidence": "Original result (A and B pass, change missed) versus Candidate A result (C holds one flip, reads 1000, FAILS) contrasted; one extra bit noted; difference attributed to C's membership; conclusion limited to this change.",
+        "source_instructional_action": "Contrast the original six-bit system with Candidate A under the same D2+D3 change (missed versus detected), stating what changes (one added group and its membership) and what stays the same, including the one-bit cost.",
+        "required_teaching": "Contrast original 101001 (A/B both pass, missed) with Candidate A extended 1100010 → 1010010 under the same D2/D3 change and even rule. C=(D1,D2,D4,R), R=0, contains one flip, reads 1000 FAIL. Original groups unchanged; added group changes outcome at one-bit cost. Detection is for this pattern only.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Contrast original 101001 (A/B both pass, missed) with Candidate A extended 1100010 → 1010010 under the same D2/D3 change and even rule. C=(D1,D2,D4,R), R=0, contains one flip, reads 1000 FAIL. Original groups unchanged; added group changes outcome at one-bit cost. Detection is for this pattern only.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "base",
+          "target",
+          "candidate_A_construction",
+          "candidate_A_target",
+          "rule"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "normal_delivery_word_cap": 80
+    },
+    {
+      "move_id": "C4.3-P3-M03",
+      "pedagogy": "P3",
+      "learner_response_policy": "compare",
+      "required_content_refs": [
+        "C4.3.O04",
+        "C4.3.O05",
+        "C4.3.O06"
+      ],
+      "tutor_goal": "Contrast alternative designs with the same D2/D3 flips, original groups passing, even rule and one-bit cost. A adds R=0, C=(D1,D2,D4,R), one flip, reads 1000 FAIL; B adds S=1, C=(D2,D3,S), two flips, reads 011 PASS. Membership changes effectiveness; B refutes any added group catching this target, not evidence of global uselessness.",
+      "visual_delivery": {
+        "prompt": false,
+        "complete": true
+      },
+      "judge_requirements": {
+        "completion_evidence": "Both candidates' new-group readings and results contrasted (1, 0, 0, 0 FAIL versus 0, 1, 1 PASS); one-versus-two flipped positions identified as the difference; B's group seeing an even count and adding no detection for this change; no claim about B overall; Candidate B stated as the counterexample to the claim that any added group catches the change.",
+        "source_instructional_action": "Contrast Candidate A and Candidate B under the same D2+D3 change, stating what stays the same (change, original groups passing, one extra bit) and what changes (one flipped position in the new group versus two), and that the finding concerns this change only.",
+        "required_teaching": "Contrast alternative designs with the same D2/D3 flips, original groups passing, even rule and one-bit cost. A adds R=0, C=(D1,D2,D4,R), one flip, reads 1000 FAIL; B adds S=1, C=(D2,D3,S), two flips, reads 011 PASS. Membership changes effectiveness; B refutes any added group catching this target, not evidence of global uselessness.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Contrast alternative designs with the same D2/D3 flips, original groups passing, even rule and one-bit cost. A adds R=0, C=(D1,D2,D4,R), one flip, reads 1000 FAIL; B adds S=1, C=(D2,D3,S), two flips, reads 011 PASS. Membership changes effectiveness; B refutes any added group catching this target, not evidence of global uselessness.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "candidate_A_construction",
+          "candidate_A_target",
+          "candidate_B_construction",
+          "candidate_B_target",
+          "comparison",
+          "rule"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "normal_delivery_word_cap": 90
+    },
+    {
+      "move_id": "C4.3-P3-M04",
+      "pedagogy": "P3",
+      "learner_response_policy": "compare",
+      "required_content_refs": [
+        "C4.3.O03",
+        "C4.3.O04",
+        "C4.3.O05",
+        "C4.3.O06",
+        "C4.3.O07"
+      ],
+      "tutor_goal": "Compare both designs under D2/D3 and D1,D2,Q flips, holding original groups, even rule and one-bit cost fixed. First pattern: A counts 2,2,1 (detects), B 2,2,2 (misses). Second: A 2,2,2 (misses), B 2,2,1 (detects). Membership interacts with pattern; which design detects changes. Neither general superiority claim nor optimality is warranted.",
+      "visual_delivery": {
+        "prompt": false,
+        "complete": true
+      },
+      "judge_requirements": {
+        "completion_evidence": "Both changes contrasted for both designs with per-group flip counts and outcomes; what stays the same (cost, rule) and what changes (which design catches the change) stated; both 'A is better' and 'B is better' rejected as general claims; no optimality claim.",
+        "source_instructional_action": "Contrast Candidate A and Candidate B against two named changes (D2+D3 and D1+D2+Q) holding cost and rule fixed, showing the winner reverses, and conclude that superiority claims are justified only for named changes and that neither design is shown optimal.",
+        "required_teaching": "Compare both designs under D2/D3 and D1,D2,Q flips, holding original groups, even rule and one-bit cost fixed. First pattern: A counts 2,2,1 (detects), B 2,2,2 (misses). Second: A 2,2,2 (misses), B 2,2,1 (detects). Membership interacts with pattern; which design detects changes. Neither general superiority claim nor optimality is warranted.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Compare both designs under D2/D3 and D1,D2,Q flips, holding original groups, even rule and one-bit cost fixed. First pattern: A counts 2,2,1 (detects), B 2,2,2 (misses). Second: A 2,2,2 (misses), B 2,2,1 (detects). Membership interacts with pattern; which design detects changes. Neither general superiority claim nor optimality is warranted.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "comparison",
+          "reverse"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "normal_delivery_word_cap": 95
+    },
+    {
+      "move_id": "C4.3-P3-M05",
+      "pedagogy": "P3",
+      "learner_response_policy": "compare",
+      "required_content_refs": [
+        "C4.3.O01",
+        "C4.3.O02",
+        "C4.3.O03",
+        "C4.3.O07"
+      ],
+      "tutor_goal": "Define unfamiliar valid even-parity X/Y arrangement with data X1–X4, T/U, frame 100111, X=(X1,X3,T), Y=(X2,X3,X4,U). Contrast X1 alone (000111, Group X: one flip FAIL; Group Y: zero PASS) with X1/T (000101, Group X: two flips PASS; Group Y: zero PASS). Hold rule, arrangement and X1 flip fixed; second flip makes X even. Unlike D2/D3 in both original groups, both flips are only in X. Added group needs exactly one of X1/T, own new bit unchanged.",
+      "visual_delivery": {
+        "prompt": false,
+        "complete": true
+      },
+      "judge_requirements": {
+        "completion_evidence": "Both X/Y changes contrasted with results and per-group flip counts (X1 alone: X one flip FAIL; X1 and T: X two flips PASS, Y none PASS); the same-group versus both-groups distinction stated; the added-group condition stated. The added-group condition assumes that its own new checking bit is not flipped.",
+        "source_instructional_action": "Contrast X1 alone (detected) with X1 and T (undetected) in the unfamiliar X/Y arrangement, stating what stays the same and what changes (whether the second flip joins X1 in the same group), noting the contrast with D2+D3 (both flips in both groups) and the condition for an added group.",
+        "required_teaching": "Define unfamiliar valid even-parity X/Y arrangement with data X1–X4, T/U, frame 100111, X=(X1,X3,T), Y=(X2,X3,X4,U). Contrast X1 alone (000111, Group X: one flip FAIL; Group Y: zero PASS) with X1/T (000101, Group X: two flips PASS; Group Y: zero PASS). Hold rule, arrangement and X1 flip fixed; second flip makes X even. Unlike D2/D3 in both original groups, both flips are only in X. Added group needs exactly one of X1/T, own new bit unchanged.",
+        "critical_checks": [],
+        "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
+      },
+      "source_delivery_controls": {
+        "focus": "Define unfamiliar valid even-parity X/Y arrangement with data X1–X4, T/U, frame 100111, X=(X1,X3,T), Y=(X2,X3,X4,U). Contrast X1 alone (000111, Group X: one flip FAIL; Group Y: zero PASS) with X1/T (000101, Group X: two flips PASS; Group Y: zero PASS). Hold rule, arrangement and X1 flip fixed; second flip makes X even. Unlike D2/D3 in both original groups, both flips are only in X. Added group needs exactly one of X1/T, own new bit unchanged.",
+        "avoid": "",
+        "verified_fact_keys": [
+          "transfer_base",
+          "transfer_one",
+          "transfer_two",
+          "transfer_criterion",
+          "rule"
+        ],
+        "first_guided_fact_keys": null,
+        "critical_checks": []
+      },
+      "normal_delivery_word_cap": 100
+    }
+  ],
+  "verified_fact_library": {
+    "C4.1": {
+      "structure": "Single parity checks one complete group of transmitted bits. Full 2D parity checks complete rows and columns, including checking cells and the shared corner. A checking group is an explicitly agreed set of transmitted positions whose complete bits must satisfy an agreed even- or odd-parity rule. Groups need not follow geometry and may overlap. Sender and receiver agree membership and rule; this is still parity checking, not a new algorithm. Defining groups does not establish detection effectiveness.",
+      "data": "Even parity. Original data 1100 at positions D1, D2, D3, D4 respectively (D labels name data positions).",
+      "group_a": "Group A contains D1, D2, D3 and checking bit P, not D4. Data 110 has two ones; P=0 makes complete group 1100, two ones, PASS. Proposed P=1 would make 1101, three ones, FAIL before transmission: a construction mistake, not a transmission error.",
+      "group_b": "Group B contains D2, D3, D4 and its checking bit Q. Data 100 has one one; Q=1 makes complete group 1001, two ones, PASS. Group A (D1,D2,D3,P) is 1100, two ones, PASS. D2 and D3 belong to both groups; D1 and P only to A; D4 and Q only to B. Transmit D1,D2,D3,D4,P,Q in that order: 110001.",
+      "receiver": "Received frame 110001; agreed even parity and lists A=(D1,D2,D3,P), B=(D2,D3,D4,Q). Receiver selects A=1100 and B=1001, each two ones, PASS. It has received bits, agreed membership and rule, not a pristine original or known flip history. Sender chooses checking values; receiver checks received values. All checks passing shows rules hold, not proof of unchanged transmission.",
+      "C4.1-P2-M01_question_premises": "Single parity checks a complete frame; full 2D parity checks each complete row and column. Now imagine checks covering different selections of positions along a line, with some positions in more than one selection.",
+      "C4.1-P2-M02_question_premises": "Even parity. Data positions D1,D2,D3,D4 contain 1,1,0,0. Group A contains D1,D2,D3 and checking bit P; D4 is excluded.",
+      "C4.1-P2-M03_question_premises": "Even parity. Data D1,D2,D3,D4 = 1100. A lists D1,D2,D3,P with P=0. A second group B lists D2,D3,D4 and its checking bit Q, whose value is not yet shown.",
+      "C4.1-P2-M04_question_premises": "Receiver gets 110001 in order D1,D2,D3,D4,P,Q. Even parity; A lists D1,D2,D3,P; B lists D2,D3,D4,Q.",
+      "C4.1-P2-M05_question_premises": "Recall single parity, full two-dimensional parity and the selected A/B lists. Refer to these three arrangements by name."
+    },
+    "C4.2": {
+      "base": "Initially valid even-parity frame 110001 in order D1,D2,D3,D4,P,Q; D1–D4 data, P and Q checking bits. A=(D1,D2,D3,P) reads 1100, B=(D2,D3,D4,Q) reads 1001; two ones each, PASS. D1/P belong only to A, D2/D3 to both, D4/Q only to B.",
+      "receiver": "A flip is a transmitted position changing from 0 to 1 or 1 to 0 in transit, not a sender construction mistake. The instructor knows the constructed history; the receiver has the received bits and agreed group memberships and parity rules, not the pristine original or the known history.",
+      "rule": "Starting from satisfied parity rules (even or odd), an odd count of flipped transmitted positions in a complete group reverses its parity and makes it fail; an even count preserves it. A nonzero error pattern is detected exactly when at least one group fails (odd flip count); it escapes exactly when every group passes (even flip count). Count flips per group, including checking bits, not total flips or number of received ones. All passing does not prove unchanged transmission.",
+      "case_A": "Instructor constructs flips at D1 from valid 110001, received 010001. Group A: 0100, 1 ones, 1 flipped positions, FAIL. Group B: 1001, 2 ones, 0 flipped positions, PASS. Corruption detected.",
+      "case_B": "Instructor constructs flips at D2 from valid 110001, received 100001. Group A: 1000, 1 ones, 1 flipped positions, FAIL. Group B: 0001, 1 ones, 1 flipped positions, FAIL. Corruption detected.",
+      "case_C": "Instructor constructs flips at P from valid 110001, received 110011. Group A: 1101, 3 ones, 1 flipped positions, FAIL. Group B: 1001, 2 ones, 0 flipped positions, PASS. Corruption detected.",
+      "case_D": "Instructor constructs flips at D1, D2 from valid 110001, received 000001. Group A: 0000, 0 ones, 2 flipped positions, PASS. Group B: 0001, 1 ones, 1 flipped positions, FAIL. Corruption detected.",
+      "case_E": "Instructor constructs flips at D2, D3 from valid 110001, received 101001. Group A: 1010, 2 ones, 2 flipped positions, PASS. Group B: 0101, 2 ones, 2 flipped positions, PASS. Corruption undetected.",
+      "case_F": "Instructor constructs flips at D1, D2, D4 from valid 110001, received 000101. Group A: 0000, 0 ones, 2 flipped positions, PASS. Group B: 0011, 2 ones, 2 flipped positions, PASS. Corruption undetected.",
+      "case_G": "Instructor constructs flips at D1, D2, D3 from valid 110001, received 001001. Group A: 0010, 1 ones, 3 flipped positions, FAIL. Group B: 0101, 2 ones, 2 flipped positions, PASS. Corruption detected.",
+      "C4.2-P2-M01_question_premises": "Valid even-parity 110001, both checks pass. A=(D1,D2,D3,P), B=(D2,D3,D4,Q). A flip is a transmitted bit changing value in transit, not a sender construction mistake.",
+      "C4.2-P2-M02_question_premises": "Even parity; A=(D1,D2,D3,P), B=(D2,D3,D4,Q). Instructor flips D2 from 1 to 0 in valid 110001, giving 100001.",
+      "C4.2-P2-M03_question_premises": "Both cases start from valid even-parity 110001. A=(D1,D2,D3,P), B=(D2,D3,D4,Q). First change flips D1 and D2, giving 000001; second flips D2 and D3, giving 101001.",
+      "C4.2-P2-M04_question_premises": "Six previous changes: D1 alone, D2 alone, P alone, D1 and D2 were caught; D2 and D3, D1 and D2 and D4 were missed. The supplied comparison gives their per-group counts and results but not the generalized rule.",
+      "C4.2-P2-M05_question_premises": "A classmate claims: If an odd number of bits flip, the checks will always catch it. Refer to previously worked examples; do not supply the counterexample before the response."
+    },
+    "C4.3": {
+      "base": "Initially valid even-parity frame 110001 in order D1,D2,D3,D4,P,Q; D1–D4 data, P and Q checking bits. A=(D1,D2,D3,P) reads 1100, B=(D2,D3,D4,Q) reads 1001; two ones each, PASS. D1/P belong only to A, D2/D3 to both, D4/Q only to B.",
+      "receiver": "A flip is a transmitted position changing from 0 to 1 or 1 to 0 in transit, not a sender construction mistake. The instructor knows the constructed history; the receiver has the received bits and agreed group memberships and parity rules, not the pristine original or the known history.",
+      "rule": "Starting from satisfied parity rules (even or odd), an odd count of flipped transmitted positions in a complete group reverses its parity and makes it fail; an even count preserves it. A nonzero error pattern is detected exactly when at least one group fails (odd flip count); it escapes exactly when every group passes (even flip count). Count flips per group, including checking bits, not total flips or number of received ones. All passing does not prove unchanged transmission.",
+      "target": "Instructor flips D2 and D3, valid 110001 becomes 101001; A and B each contain two flips and pass. Corruption escapes both checks.",
+      "criterion": "For the specified D2 and D3 error, an added complete initially valid group must contain exactly one of D2 and D3 to fail, assuming its own new checking bit does not flip. Neither (zero flips) or both (two flips) preserves parity. Adding checks alone does not guarantee improved detection.",
+      "candidate_A_construction": "Candidate A is an alternative design adding one transmitted checking bit R and even-parity Group C = D1, D2, D4, R. Its selected data bits are 110, 2 ones, so R=0. Complete group 1100 passes, valid extended frame 1100010. Original groups A and B unchanged.",
+      "candidate_A_target": "Instructor flips D2 and D3 with R unchanged: 1100010 becomes 1010010. Original A and B each contain two flips and pass. New Group C contains 1 flipped position(s), reads 1000 with 1 ones, FAIL. This pattern is detected.",
+      "candidate_B_construction": "Candidate B is an alternative design adding one transmitted checking bit S and even-parity Group C = D2, D3, S. Its selected data bits are 10, 1 ones, so S=1. Complete group 101 passes, valid extended frame 1100011. Original groups A and B unchanged.",
+      "candidate_B_target": "Instructor flips D2 and D3 with S unchanged: 1100011 becomes 1010011. Original A and B each contain two flips and pass. New Group C contains 2 flipped position(s), reads 011 with 2 ones, PASS. This pattern is undetected; not evidence of global uselessness.",
+      "comparison": "Candidate A and Candidate B are mutually exclusive alternatives, not simultaneous additions. Both add one bit. For D2 and D3 flipping, Candidate A detects (Group C one flip, FAIL); Candidate B misses (Group C two flips, PASS). Same original groups and pattern, different added membership. No universal superiority or optimality follows.",
+      "reverse": "For the same second pattern, instructor flips D1, D2 and Q with added bits unchanged. Candidate A: 1100010 becomes 0000000, A/B/C each two flips, all PASS, missed. Candidate B: 1100011 becomes 0000001, A and B two flips each PASS, C one flip (D2) FAIL, detected. The winner reverses; both cost one bit. Neither is shown universally better or optimal.",
+      "transfer_base": "Unfamiliar even-parity arrangement: X1,X2,X3,X4 are data and T,U checking bits. Order X1,X2,X3,X4,T,U; valid frame 100111. Group X=(X1,X3,T) reads 101; Group Y=(X2,X3,X4,U) reads 0011; both two ones, PASS.",
+      "transfer_one": "Instructor flips X1 only: 100111 becomes 000111. X one flip reads 001, FAIL; Y zero flips reads 0011, PASS; detected.",
+      "transfer_two": "Instructor flips X1 and T: 100111 becomes 000101. X two flips reads 000, PASS; Y zero flips reads 0011, PASS; undetected. Both flips in X and neither in Y, unlike D2/D3 in both original groups.",
+      "transfer_criterion": "To catch the specified X1 and T pattern, an additional initially valid group must contain exactly one of X1 and T, assuming its new checking bit stays unchanged. The same per-group principle applies in the unfamiliar arrangement.",
+      "C4.3-P2-M01_question_premises": "Valid even-parity 110001 changes to 101001 when D2 and D3 flip. A and B each hold two flips and pass. Designers plan one new group; its own checking bit will not flip.",
+      "C4.3-P2-M02_question_premises": "Candidate A adds R=0 and even-parity Group C=(D1,D2,D4,R), valid 1100010. Instructor flips D2 and D3, R unchanged, received 1010010.",
+      "C4.3-P2-M03_question_premises": "Alternative Candidate B adds S=1 and even-parity C=(D2,D3,S), valid 1100011. D2 and D3 flip with S unchanged, received 1010011. Candidate A C=(D1,D2,D4,R).",
+      "C4.3-P2-M04_question_premises": "Both alternative designs add one transmitted bit. For D2 and D3 flipping, Candidate A detects and Candidate B misses. Do not provide the second error pattern before the response.",
+      "C4.3-P2-M05_question_premises": "Even parity. Data X1,X2,X3,X4 and checking bits T,U, in that order; valid 100111. Group X=(X1,X3,T), Group Y=(X2,X3,X4,U), both initially pass. Instructor flips X1 and T, giving 000101. Assume any new checking bit stays unchanged."
+    }
+  },
+  "visual_information_review_only": {
+    "C4.1-P1-M01": {
+      "original_visual": null,
+      "consolidated_visual": {
+        "component": "checking_groups",
+        "mode": "grid_bridge"
+      },
+      "prompt": null,
+      "complete": "Compact comparison: familiar valid single-parity frame 101101, full 2D grid 1010 / 0101 / 1111 with complete rows/columns, and a neutral line of selected transmitted positions with overlapping memberships. Full labels; no detection outcomes or new error examples."
+    },
+    "C4.1-P1-M02": {
+      "original_visual": {
+        "component": "checking_groups",
+        "mode": "group_a_construction"
+      },
+      "consolidated_visual": {
+        "component": "checking_groups",
+        "mode": "group_a_construction"
+      },
+      "prompt": null,
+      "complete": "Data 1100 labelled D1–D4. Group A D1,D2,D3,P. Compare P=0: 1100, 2 ones, PASS with P=1: 1101, 3 ones, FAIL; label second as proposed invalid construction before transmission. D4 outside A."
+    },
+    "C4.1-P1-M03": {
+      "original_visual": {
+        "component": "checking_groups",
+        "mode": "group_a_vs_b"
+      },
+      "consolidated_visual": {
+        "component": "checking_groups",
+        "mode": "group_a_vs_b"
+      },
+      "prompt": null,
+      "complete": "Frame 110001 labelled D1–D4,P,Q; A: D1,D2,D3,P =1100 PASS; B: D2,D3,D4,Q =1001 PASS. Label shared D2,D3 and exclusive positions, P=0 Q=1."
+    },
+    "C4.1-P1-M04": {
+      "original_visual": {
+        "component": "checking_groups",
+        "mode": "receiver_checks"
+      },
+      "consolidated_visual": {
+        "component": "checking_groups",
+        "mode": "receiver_checks"
+      },
+      "prompt": null,
+      "complete": "Received 110001 only, with A and B agreed lists and extracted group bits 1100 and 1001, two ones each, PASS. No sent-frame comparison or changed position."
+    },
+    "C4.1-P1-M05": {
+      "original_visual": null,
+      "consolidated_visual": {
+        "component": "checking_groups",
+        "mode": "arrangements_summary"
+      },
+      "prompt": null,
+      "complete": null
+    },
+    "C4.1-P2-M01": {
+      "original_visual": null,
+      "consolidated_visual": {
+        "component": "checking_groups",
+        "mode": "grid_bridge"
+      },
+      "prompt": "Familiar whole-frame and row/column diagrams plus a neutral line with two overlapping selections; no definition, agreement checklist or conclusion supplied.",
+      "complete": "Compact comparison: familiar valid single-parity frame 101101, full 2D grid 1010 / 0101 / 1111 with complete rows/columns, and a neutral line of selected transmitted positions with overlapping memberships. Full labels; no detection outcomes or new error examples."
+    },
+    "C4.1-P2-M02": {
+      "original_visual": {
+        "component": "checking_groups",
+        "mode": "group_a_prompt"
+      },
+      "consolidated_visual": {
+        "component": "checking_groups",
+        "mode": "group_a_prompt"
+      },
+      "prompt": "Data 1100 labelled D1–D4; Group A D1,D2,D3,P; P shown as ?. Even parity; no count, chosen P, or result.",
+      "complete": "Data 1100 labelled D1–D4. Group A D1,D2,D3,P. Compare P=0: 1100, 2 ones, PASS with P=1: 1101, 3 ones, FAIL; label second as proposed invalid construction before transmission. D4 outside A."
+    },
+    "C4.1-P2-M03": {
+      "original_visual": {
+        "component": "checking_groups",
+        "mode": "group_a_vs_b_prompt"
+      },
+      "consolidated_visual": {
+        "component": "checking_groups",
+        "mode": "group_a_vs_b_prompt"
+      },
+      "prompt": "Two membership lists A and B beside data 1100; P=0, Q=?; no highlighting of shared positions or B result/answer.",
+      "complete": "Frame 110001 labelled D1–D4,P,Q; A: D1,D2,D3,P =1100 PASS; B: D2,D3,D4,Q =1001 PASS. Label shared D2,D3 and exclusive positions, P=0 Q=1."
+    },
+    "C4.1-P2-M04": {
+      "original_visual": {
+        "component": "checking_groups",
+        "mode": "receiver_checks_prompt"
+      },
+      "consolidated_visual": {
+        "component": "checking_groups",
+        "mode": "receiver_checks_prompt"
+      },
+      "prompt": "Received 110001 with both agreed lists and even parity. No extracted B bits, ones counts, results or receiver-knowledge answer.",
+      "complete": "Received 110001 only, with A and B agreed lists and extracted group bits 1100 and 1001, two ones each, PASS. No sent-frame comparison or changed position."
+    },
+    "C4.1-P2-M05": {
+      "original_visual": null,
+      "consolidated_visual": {
+        "component": "checking_groups",
+        "mode": "arrangements_summary"
+      },
+      "prompt": null,
+      "complete": null
+    },
+    "C4.1-P3-M01": {
+      "original_visual": null,
+      "consolidated_visual": {
+        "component": "checking_groups",
+        "mode": "grid_bridge"
+      },
+      "prompt": null,
+      "complete": "Compact comparison: familiar valid single-parity frame 101101, full 2D grid 1010 / 0101 / 1111 with complete rows/columns, and a neutral line of selected transmitted positions with overlapping memberships. Full labels; no detection outcomes or new error examples."
+    },
+    "C4.1-P3-M02": {
+      "original_visual": {
+        "component": "checking_groups",
+        "mode": "group_a_valid_vs_invalid"
+      },
+      "consolidated_visual": {
+        "component": "checking_groups",
+        "mode": "group_a_valid_vs_invalid"
+      },
+      "prompt": null,
+      "complete": "Data 1100 labelled D1–D4. Group A D1,D2,D3,P. Compare P=0: 1100, 2 ones, PASS with P=1: 1101, 3 ones, FAIL; label second as proposed invalid construction before transmission. D4 outside A."
+    },
+    "C4.1-P3-M03": {
+      "original_visual": {
+        "component": "checking_groups",
+        "mode": "group_a_vs_b"
+      },
+      "consolidated_visual": {
+        "component": "checking_groups",
+        "mode": "group_a_vs_b"
+      },
+      "prompt": null,
+      "complete": "Frame 110001 labelled D1–D4,P,Q; A: D1,D2,D3,P =1100 PASS; B: D2,D3,D4,Q =1001 PASS. Label shared D2,D3 and exclusive positions, P=0 Q=1."
+    },
+    "C4.1-P3-M04": {
+      "original_visual": {
+        "component": "checking_groups",
+        "mode": "receiver_checks"
+      },
+      "consolidated_visual": {
+        "component": "checking_groups",
+        "mode": "receiver_checks"
+      },
+      "prompt": null,
+      "complete": "Received 110001 only, with A and B agreed lists and extracted group bits 1100 and 1001, two ones each, PASS. No sent-frame comparison or changed position."
+    },
+    "C4.1-P3-M05": {
+      "original_visual": null,
+      "consolidated_visual": {
+        "component": "checking_groups",
+        "mode": "arrangements_summary"
+      },
+      "prompt": null,
+      "complete": null
+    },
+    "C4.2-P1-M01": {
+      "original_visual": {
+        "component": "checking_groups",
+        "mode": "group_membership_baseline"
+      },
+      "consolidated_visual": {
+        "component": "checking_groups",
+        "mode": "group_membership_baseline"
+      },
+      "prompt": null,
+      "complete": "Valid 110001 with D1–D4,P,Q labels and two membership lists A and B. Both groups pass; no changed frame or changed-frame outcome."
+    },
+    "C4.2-P1-M02": {
+      "original_visual": {
+        "component": "checking_groups",
+        "mode": "single_flips_worked"
+      },
+      "consolidated_visual": {
+        "component": "checking_groups",
+        "mode": "single_flips_worked"
+      },
+      "prompt": null,
+      "complete": "Instructor-constructed changes from valid 110001; order D1,D2,D3,D4,P,Q. Group A: D1,D2,D3,P. Group B: D2,D3,D4,Q. D1: 010001; Group A 0100, 1 flips, FAIL; Group B 1001, 0 flips, PASS | D2: 100001; Group A 1000, 1 flips, FAIL; Group B 0001, 1 flips, FAIL | P: 110011; Group A 1101, 1 flips, FAIL; Group B 1001, 0 flips, PASS."
+    },
+    "C4.2-P1-M03": {
+      "original_visual": {
+        "component": "checking_groups",
+        "mode": "two_flip_worked"
+      },
+      "consolidated_visual": {
+        "component": "checking_groups",
+        "mode": "multi_flip_worked"
+      },
+      "prompt": null,
+      "complete": "Instructor-constructed changes from valid 110001; order D1,D2,D3,D4,P,Q. Group A: D1,D2,D3,P. Group B: D2,D3,D4,Q. D1, D2: 000001; Group A 0000, 2 flips, PASS; Group B 0001, 1 flips, FAIL | D2, D3: 101001; Group A 1010, 2 flips, PASS; Group B 0101, 2 flips, PASS | D1, D2, D4: 000101; Group A 0000, 2 flips, PASS; Group B 0011, 2 flips, PASS."
+    },
+    "C4.2-P1-M04": {
+      "original_visual": null,
+      "consolidated_visual": {
+        "component": "checking_groups",
+        "mode": "group_flip_tally"
+      },
+      "prompt": null,
+      "complete": "Compact count/result table only; valid 110001, original A and B lists unchanged. D1: Group A: 1 flips, FAIL; Group B: 0 flips, PASS | D2: Group A: 1 flips, FAIL; Group B: 1 flips, FAIL | P: Group A: 1 flips, FAIL; Group B: 0 flips, PASS | D1, D2: Group A: 2 flips, PASS; Group B: 1 flips, FAIL | D2, D3: Group A: 2 flips, PASS; Group B: 2 flips, PASS | D1, D2, D4: Group A: 2 flips, PASS; Group B: 2 flips, PASS. No duplicate frames or extracted group readings in this summary."
+    },
+    "C4.2-P1-M05": {
+      "original_visual": null,
+      "consolidated_visual": {
+        "component": "checking_groups",
+        "mode": "detected_vs_undetected_summary"
+      },
+      "prompt": null,
+      "complete": "Compact table of four claims and their named counterexamples, with group counts/results from Instructor-constructed changes from valid 110001; order D1,D2,D3,D4,P,Q. Group A: D1,D2,D3,P. Group B: D2,D3,D4,Q. D1, D2: 000001; Group A 0000, 2 flips, PASS; Group B 0001, 1 flips, FAIL | D2, D3: 101001; Group A 1010, 2 flips, PASS; Group B 0101, 2 flips, PASS | D1, D2, D4: 000101; Group A 0000, 2 flips, PASS; Group B 0011, 2 flips, PASS | D1, D2, D3: 001001; Group A 0010, 3 flips, FAIL; Group B 0101, 2 flips, PASS."
+    },
+    "C4.2-P2-M01": {
+      "original_visual": {
+        "component": "checking_groups",
+        "mode": "group_membership_prompt"
+      },
+      "consolidated_visual": {
+        "component": "checking_groups",
+        "mode": "group_membership_prompt"
+      },
+      "prompt": "Valid 110001 with D1–D4,P,Q labels and two membership lists A and B. Both groups pass; no changed frame or changed-frame outcome.",
+      "complete": "Valid 110001 with D1–D4,P,Q labels and two membership lists A and B. Both groups pass; no changed frame or changed-frame outcome."
+    },
+    "C4.2-P2-M02": {
+      "original_visual": {
+        "component": "checking_groups",
+        "mode": "single_flip_prompt"
+      },
+      "consolidated_visual": {
+        "component": "checking_groups",
+        "mode": "single_flip_prompt"
+      },
+      "prompt": "Instructor-constructed changes from valid 110001; order D1,D2,D3,D4,P,Q. Group A: D1,D2,D3,P. Group B: D2,D3,D4,Q. D2: 100001. Show only named flips and received frames; no group counts, extracted group readings, results or detection labels.",
+      "complete": "Instructor-constructed changes from valid 110001; order D1,D2,D3,D4,P,Q. Group A: D1,D2,D3,P. Group B: D2,D3,D4,Q. D1: 010001; Group A 0100, 1 flips, FAIL; Group B 1001, 0 flips, PASS | D2: 100001; Group A 1000, 1 flips, FAIL; Group B 0001, 1 flips, FAIL | P: 110011; Group A 1101, 1 flips, FAIL; Group B 1001, 0 flips, PASS."
+    },
+    "C4.2-P2-M03": {
+      "original_visual": {
+        "component": "checking_groups",
+        "mode": "two_flip_prompt"
+      },
+      "consolidated_visual": {
+        "component": "checking_groups",
+        "mode": "multi_flip_prompt"
+      },
+      "prompt": "Instructor-constructed changes from valid 110001; order D1,D2,D3,D4,P,Q. Group A: D1,D2,D3,P. Group B: D2,D3,D4,Q. D1, D2: 000001 | D2, D3: 101001. Show only named flips and received frames; no group counts, extracted group readings, results or detection labels.",
+      "complete": "Instructor-constructed changes from valid 110001; order D1,D2,D3,D4,P,Q. Group A: D1,D2,D3,P. Group B: D2,D3,D4,Q. D1, D2: 000001; Group A 0000, 2 flips, PASS; Group B 0001, 1 flips, FAIL | D2, D3: 101001; Group A 1010, 2 flips, PASS; Group B 0101, 2 flips, PASS | D1, D2, D4: 000101; Group A 0000, 2 flips, PASS; Group B 0011, 2 flips, PASS."
+    },
+    "C4.2-P2-M04": {
+      "original_visual": null,
+      "consolidated_visual": {
+        "component": "checking_groups",
+        "mode": "group_flip_tally"
+      },
+      "prompt": "Compact count/result table only; valid 110001, original A and B lists unchanged. D1: Group A: 1 flips, FAIL; Group B: 0 flips, PASS | D2: Group A: 1 flips, FAIL; Group B: 1 flips, FAIL | P: Group A: 1 flips, FAIL; Group B: 0 flips, PASS | D1, D2: Group A: 2 flips, PASS; Group B: 1 flips, FAIL | D2, D3: Group A: 2 flips, PASS; Group B: 2 flips, PASS | D1, D2, D4: Group A: 2 flips, PASS; Group B: 2 flips, PASS. No duplicate frames or extracted group readings in this summary. No generalized odd/even condition or conclusion printed.",
+      "complete": "Compact count/result table only; valid 110001, original A and B lists unchanged. D1: Group A: 1 flips, FAIL; Group B: 0 flips, PASS | D2: Group A: 1 flips, FAIL; Group B: 1 flips, FAIL | P: Group A: 1 flips, FAIL; Group B: 0 flips, PASS | D1, D2: Group A: 2 flips, PASS; Group B: 1 flips, FAIL | D2, D3: Group A: 2 flips, PASS; Group B: 2 flips, PASS | D1, D2, D4: Group A: 2 flips, PASS; Group B: 2 flips, PASS. No duplicate frames or extracted group readings in this summary."
+    },
+    "C4.2-P2-M05": {
+      "original_visual": null,
+      "consolidated_visual": {
+        "component": "checking_groups",
+        "mode": "detected_vs_undetected_summary"
+      },
+      "prompt": null,
+      "complete": "Instructor-constructed changes from valid 110001; order D1,D2,D3,D4,P,Q. Group A: D1,D2,D3,P. Group B: D2,D3,D4,Q. D1, D2, D4: 000101; Group A 0000, 2 flips, PASS; Group B 0011, 2 flips, PASS | D1, D2, D3: 001001; Group A 0010, 3 flips, FAIL; Group B 0101, 2 flips, PASS."
+    },
+    "C4.2-P3-M01": {
+      "original_visual": {
+        "component": "checking_groups",
+        "mode": "d1_vs_d2_membership"
+      },
+      "consolidated_visual": {
+        "component": "checking_groups",
+        "mode": "d1_vs_d2_membership"
+      },
+      "prompt": null,
+      "complete": "Valid 110001 with D1–D4,P,Q labels and two membership lists A and B. Both groups pass; no changed frame or changed-frame outcome."
+    },
+    "C4.2-P3-M02": {
+      "original_visual": {
+        "component": "checking_groups",
+        "mode": "single_flip_contrast"
+      },
+      "consolidated_visual": {
+        "component": "checking_groups",
+        "mode": "single_flip_contrast"
+      },
+      "prompt": null,
+      "complete": "Instructor-constructed changes from valid 110001; order D1,D2,D3,D4,P,Q. Group A: D1,D2,D3,P. Group B: D2,D3,D4,Q. D1: 010001; Group A 0100, 1 flips, FAIL; Group B 1001, 0 flips, PASS | D2: 100001; Group A 1000, 1 flips, FAIL; Group B 0001, 1 flips, FAIL | P: 110011; Group A 1101, 1 flips, FAIL; Group B 1001, 0 flips, PASS."
+    },
+    "C4.2-P3-M03": {
+      "original_visual": {
+        "component": "checking_groups",
+        "mode": "two_flip_contrast"
+      },
+      "consolidated_visual": {
+        "component": "checking_groups",
+        "mode": "multi_flip_contrast"
+      },
+      "prompt": null,
+      "complete": "Instructor-constructed changes from valid 110001; order D1,D2,D3,D4,P,Q. Group A: D1,D2,D3,P. Group B: D2,D3,D4,Q. D1, D2: 000001; Group A 0000, 2 flips, PASS; Group B 0001, 1 flips, FAIL | D2, D3: 101001; Group A 1010, 2 flips, PASS; Group B 0101, 2 flips, PASS | D1, D2, D4: 000101; Group A 0000, 2 flips, PASS; Group B 0011, 2 flips, PASS."
+    },
+    "C4.2-P3-M04": {
+      "original_visual": null,
+      "consolidated_visual": {
+        "component": "checking_groups",
+        "mode": "group_flip_tally"
+      },
+      "prompt": null,
+      "complete": "Compact count/result table only; valid 110001, original A and B lists unchanged. D1: Group A: 1 flips, FAIL; Group B: 0 flips, PASS | D2: Group A: 1 flips, FAIL; Group B: 1 flips, FAIL | P: Group A: 1 flips, FAIL; Group B: 0 flips, PASS | D1, D2: Group A: 2 flips, PASS; Group B: 1 flips, FAIL | D2, D3: Group A: 2 flips, PASS; Group B: 2 flips, PASS | D1, D2, D4: Group A: 2 flips, PASS; Group B: 2 flips, PASS. No duplicate frames or extracted group readings in this summary. Sort into detected and undetected histories; not merely by total flips."
+    },
+    "C4.2-P3-M05": {
+      "original_visual": null,
+      "consolidated_visual": {
+        "component": "checking_groups",
+        "mode": "detected_vs_undetected_summary"
+      },
+      "prompt": null,
+      "complete": "Instructor-constructed changes from valid 110001; order D1,D2,D3,D4,P,Q. Group A: D1,D2,D3,P. Group B: D2,D3,D4,Q. D1, D2, D4: 000101; Group A 0000, 2 flips, PASS; Group B 0011, 2 flips, PASS | D1, D2, D3: 001001; Group A 0010, 3 flips, FAIL; Group B 0101, 2 flips, PASS. Brief two-flip contrast: Instructor-constructed changes from valid 110001; order D1,D2,D3,D4,P,Q. Group A: D1,D2,D3,P. Group B: D2,D3,D4,Q. D1, D2: 000001; Group A 0000, 2 flips, PASS; Group B 0001, 1 flips, FAIL | D2, D3: 101001; Group A 1010, 2 flips, PASS; Group B 0101, 2 flips, PASS."
+    },
+    "C4.3-P1-M01": {
+      "original_visual": {
+        "component": "checking_groups",
+        "mode": "undetected_target"
+      },
+      "consolidated_visual": {
+        "component": "checking_groups",
+        "mode": "new_group_membership_criterion"
+      },
+      "prompt": null,
+      "complete": "Instructor history 110001 → 101001, D2 and D3 highlighted; Group A and Group B membership and 2 flips each, both PASS. No added-group answer. Compact comparison for new group: neither flipped position (0 flips PASS), both (2 PASS), exactly one (1 FAIL); new checking bit unchanged, extended frame initially valid."
+    },
+    "C4.3-P1-M02": {
+      "original_visual": {
+        "component": "checking_groups",
+        "mode": "candidate_a_worked"
+      },
+      "consolidated_visual": {
+        "component": "checking_groups",
+        "mode": "candidate_a_worked"
+      },
+      "prompt": null,
+      "complete": "Candidate A only: new Group C D1,D2,D4,R, R=0. Valid 1100010 → received 1010010, D2 and D3 flipped, R unchanged. Group A and B 2 flips each PASS; C reads 1000, 1 flip, FAIL. One additional bit."
+    },
+    "C4.3-P1-M03": {
+      "original_visual": {
+        "component": "checking_groups",
+        "mode": "candidate_a_vs_b"
+      },
+      "consolidated_visual": {
+        "component": "checking_groups",
+        "mode": "candidate_a_vs_b"
+      },
+      "prompt": null,
+      "complete": "Candidate B only: new Group C D2,D3,S, S=1. Valid 1100011 → received 1010011, D2 and D3 flipped, S unchanged. Group A/B 2 flips each PASS; C reads 011, 2 flips, PASS. One additional bit. Compare Candidate A C one flip FAIL."
+    },
+    "C4.3-P1-M04": {
+      "original_visual": null,
+      "consolidated_visual": {
+        "component": "checking_groups",
+        "mode": "design_comparison_two_changes"
+      },
+      "prompt": null,
+      "complete": "Compact two-design, two-pattern table. For D2/D3: Candidate A A/B/C counts 2,2,1 (PASS,PASS,FAIL), detected; Candidate B 2,2,2 all PASS, missed. For D1,D2,Q: Candidate A received 0000000, 2,2,2 all PASS, missed; Candidate B received 0000001, 2,2,1 PASS,PASS,FAIL, detected. Both add one transmitted bit. Instructor-known histories; added bits unchanged."
+    },
+    "C4.3-P1-M05": {
+      "original_visual": {
+        "component": "checking_groups",
+        "mode": "transfer_worked"
+      },
+      "consolidated_visual": {
+        "component": "checking_groups",
+        "mode": "transfer_worked"
+      },
+      "prompt": null,
+      "complete": "Unfamiliar arrangement X1,X2,X3,X4,T,U, valid 100111; Group X X1,X3,T =101 PASS, Y X2,X3,X4,U=0011 PASS. Instructor-known X1 alone → 000111, X 1 flip FAIL, Y 0 PASS; X1,T → 000101, X 2 flips PASS, Y 0 PASS. Added group must contain exactly one of X1 and T (own new checking bit unchanged)."
+    },
+    "C4.3-P2-M01": {
+      "original_visual": {
+        "component": "checking_groups",
+        "mode": "undetected_target"
+      },
+      "consolidated_visual": {
+        "component": "checking_groups",
+        "mode": "new_group_membership_criterion"
+      },
+      "prompt": "Instructor history 110001 → 101001, D2 and D3 highlighted; Group A and Group B membership and 2 flips each, both PASS. No added-group answer.",
+      "complete": "Instructor history 110001 → 101001, D2 and D3 highlighted; Group A and Group B membership and 2 flips each, both PASS. No added-group answer. Compact comparison for new group: neither flipped position (0 flips PASS), both (2 PASS), exactly one (1 FAIL); new checking bit unchanged, extended frame initially valid."
+    },
+    "C4.3-P2-M02": {
+      "original_visual": {
+        "component": "checking_groups",
+        "mode": "candidate_a_prompt"
+      },
+      "consolidated_visual": {
+        "component": "checking_groups",
+        "mode": "candidate_a_prompt"
+      },
+      "prompt": "Candidate A only: new Group C D1,D2,D4,R, R=0. Valid 1100010 → received 1010010, D2 and D3 highlighted as instructor-known flips, R unchanged. Hide C extracted bits, flip count, check result and detection outcome.",
+      "complete": "Candidate A only: new Group C D1,D2,D4,R, R=0. Valid 1100010 → received 1010010, D2 and D3 flipped, R unchanged. Group A and B 2 flips each PASS; C reads 1000, 1 flip, FAIL. One additional bit."
+    },
+    "C4.3-P2-M03": {
+      "original_visual": {
+        "component": "checking_groups",
+        "mode": "candidate_a_vs_b_prompt"
+      },
+      "consolidated_visual": {
+        "component": "checking_groups",
+        "mode": "candidate_a_vs_b_prompt"
+      },
+      "prompt": "Alternative Candidate B, not simultaneous with A: C D2,D3,S; S=1, valid 1100011 → 1010011, D2 and D3 flipped, S unchanged. Show Candidate A membership for comparison; hide B new-group count, reading, check result and detection outcome.",
+      "complete": "Candidate B only: new Group C D2,D3,S, S=1. Valid 1100011 → received 1010011, D2 and D3 flipped, S unchanged. Group A/B 2 flips each PASS; C reads 011, 2 flips, PASS. One additional bit. Compare Candidate A C one flip FAIL."
+    },
+    "C4.3-P2-M04": {
+      "original_visual": null,
+      "consolidated_visual": {
+        "component": "checking_groups",
+        "mode": "design_comparison_two_changes"
+      },
+      "prompt": "For D2 and D3 flipping, two alternatives each cost one bit: Candidate A, C D1,D2,D4,R, new group 1 flip FAIL, detected; Candidate B, C D2,D3,S, new group 2 flips PASS, missed. Original A and B pass in both.",
+      "complete": "Compact two-design, two-pattern table. For D2/D3: Candidate A A/B/C counts 2,2,1 (PASS,PASS,FAIL), detected; Candidate B 2,2,2 all PASS, missed. For D1,D2,Q: Candidate A received 0000000, 2,2,2 all PASS, missed; Candidate B received 0000001, 2,2,1 PASS,PASS,FAIL, detected. Both add one transmitted bit. Instructor-known histories; added bits unchanged."
+    },
+    "C4.3-P2-M05": {
+      "original_visual": {
+        "component": "checking_groups",
+        "mode": "transfer_prompt"
+      },
+      "consolidated_visual": {
+        "component": "checking_groups",
+        "mode": "transfer_prompt"
+      },
+      "prompt": "Unfamiliar arrangement: labelled X1,X2,X3,X4,T,U; valid 100111, Group X X1,X3,T, Group Y X2,X3,X4,U, even parity. Instructor flips X1,T → 000101. Hide both changed-frame outcomes and added group membership solution.",
+      "complete": "Unfamiliar arrangement X1,X2,X3,X4,T,U, valid 100111; Group X X1,X3,T =101 PASS, Y X2,X3,X4,U=0011 PASS. Instructor-known X1 alone → 000111, X 1 flip FAIL, Y 0 PASS; X1,T → 000101, X 2 flips PASS, Y 0 PASS. Added group must contain exactly one of X1 and T (own new checking bit unchanged)."
+    },
+    "C4.3-P3-M01": {
+      "original_visual": {
+        "component": "checking_groups",
+        "mode": "baseline_vs_corrupted"
+      },
+      "consolidated_visual": {
+        "component": "checking_groups",
+        "mode": "new_group_membership_criterion"
+      },
+      "prompt": null,
+      "complete": "Instructor history 110001 → 101001, D2 and D3 highlighted; Group A and Group B membership and 2 flips each, both PASS. No added-group answer. Compact comparison for new group: neither flipped position (0 flips PASS), both (2 PASS), exactly one (1 FAIL); new checking bit unchanged, extended frame initially valid."
+    },
+    "C4.3-P3-M02": {
+      "original_visual": {
+        "component": "checking_groups",
+        "mode": "baseline_vs_candidate_a"
+      },
+      "consolidated_visual": {
+        "component": "checking_groups",
+        "mode": "baseline_vs_candidate_a"
+      },
+      "prompt": null,
+      "complete": "Candidate A only: new Group C D1,D2,D4,R, R=0. Valid 1100010 → received 1010010, D2 and D3 flipped, R unchanged. Group A and B 2 flips each PASS; C reads 1000, 1 flip, FAIL. One additional bit. Also show original six-bit received frame 101001, A/B PASS, missed."
+    },
+    "C4.3-P3-M03": {
+      "original_visual": {
+        "component": "checking_groups",
+        "mode": "candidate_a_vs_b"
+      },
+      "consolidated_visual": {
+        "component": "checking_groups",
+        "mode": "candidate_a_vs_b"
+      },
+      "prompt": null,
+      "complete": "For D2 and D3 flipping, two alternatives each cost one bit: Candidate A, C D1,D2,D4,R, new group 1 flip FAIL, detected; Candidate B, C D2,D3,S, new group 2 flips PASS, missed. Original A and B pass in both. New group readings: Candidate A 1000; Candidate B 011. Extended received frames 1010010 and 1010011 respectively."
+    },
+    "C4.3-P3-M04": {
+      "original_visual": null,
+      "consolidated_visual": {
+        "component": "checking_groups",
+        "mode": "design_comparison_two_changes"
+      },
+      "prompt": null,
+      "complete": "Compact two-design, two-pattern table. For D2/D3: Candidate A A/B/C counts 2,2,1 (PASS,PASS,FAIL), detected; Candidate B 2,2,2 all PASS, missed. For D1,D2,Q: Candidate A received 0000000, 2,2,2 all PASS, missed; Candidate B received 0000001, 2,2,1 PASS,PASS,FAIL, detected. Both add one transmitted bit. Instructor-known histories; added bits unchanged."
+    },
+    "C4.3-P3-M05": {
+      "original_visual": {
+        "component": "checking_groups",
+        "mode": "transfer_contrast"
+      },
+      "consolidated_visual": {
+        "component": "checking_groups",
+        "mode": "transfer_contrast"
+      },
+      "prompt": null,
+      "complete": "Unfamiliar arrangement X1,X2,X3,X4,T,U, valid 100111; Group X X1,X3,T =101 PASS, Y X2,X3,X4,U=0011 PASS. Instructor-known X1 alone → 000111, X 1 flip FAIL, Y 0 PASS; X1,T → 000101, X 2 flips PASS, Y 0 PASS. Added group must contain exactly one of X1 and T (own new checking bit unchanged)."
+    }
+  },
+  "word_cap_comparison": {
+    "C1": {
+      "P1": {
+        "moves": 16,
+        "guided_moves": 0,
+        "max_words": 645,
+        "without_hints": 645,
+        "mean_cap_per_move": 40.3,
+        "ordinary_range": [
+          25,
+          60
+        ]
+      },
+      "P2": {
+        "moves": 20,
+        "guided_moves": 11,
+        "max_words": 1680,
+        "without_hints": 1135,
+        "mean_cap_per_move": 84.0,
+        "ordinary_range": [
+          25,
+          50
+        ],
+        "guided_ranges": {
+          "question": [
+            15,
+            40
+          ],
+          "hint_1": [
+            20,
+            25
+          ],
+          "hint_2": [
+            20,
+            30
+          ],
+          "final_explanation": [
+            25,
+            65
+          ]
+        }
+      },
+      "P3": {
+        "moves": 16,
+        "guided_moves": 0,
+        "max_words": 700,
+        "without_hints": 700,
+        "mean_cap_per_move": 43.8,
+        "ordinary_range": [
+          25,
+          65
+        ]
+      }
+    },
+    "C2": {
+      "P1": {
+        "moves": 20,
+        "guided_moves": 0,
+        "max_words": 1040,
+        "without_hints": 1040,
+        "mean_cap_per_move": 52.0,
+        "ordinary_range": [
+          40,
+          80
+        ]
+      },
+      "P2": {
+        "moves": 20,
+        "guided_moves": 20,
+        "max_words": 2740,
+        "without_hints": 1670,
+        "mean_cap_per_move": 137.0,
+        "guided_ranges": {
+          "question": [
+            25,
+            40
+          ],
+          "hint_1": [
+            20,
+            30
+          ],
+          "hint_2": [
+            25,
+            35
+          ],
+          "final_explanation": [
+            45,
+            85
+          ]
+        }
+      },
+      "P3": {
+        "moves": 20,
+        "guided_moves": 0,
+        "max_words": 1110,
+        "without_hints": 1110,
+        "mean_cap_per_move": 55.5,
+        "ordinary_range": [
+          35,
+          80
+        ]
+      }
+    },
+    "C3": {
+      "P1": {
+        "moves": 10,
+        "guided_moves": 0,
+        "max_words": 835,
+        "without_hints": 835,
+        "mean_cap_per_move": 83.5,
+        "ordinary_range": [
+          70,
+          100
+        ]
+      },
+      "P2": {
+        "moves": 10,
+        "guided_moves": 10,
+        "max_words": 1895,
+        "without_hints": 1195,
+        "mean_cap_per_move": 189.5,
+        "guided_ranges": {
+          "question": [
+            40,
+            45
+          ],
+          "hint_1": [
+            35,
+            35
+          ],
+          "hint_2": [
+            35,
+            35
+          ],
+          "final_explanation": [
+            65,
+            100
+          ]
+        }
+      },
+      "P3": {
+        "moves": 10,
+        "guided_moves": 0,
+        "max_words": 870,
+        "without_hints": 870,
+        "mean_cap_per_move": 87.0,
+        "ordinary_range": [
+          75,
+          100
+        ]
+      }
+    },
+    "C4": {
+      "P1": {
+        "moves": 15,
+        "guided_moves": 0,
+        "max_words": 1270,
+        "without_hints": 1270,
+        "mean_cap_per_move": 84.7,
+        "ordinary_range": [
+          65,
+          100
+        ]
+      },
+      "P2": {
+        "moves": 15,
+        "guided_moves": 15,
+        "max_words": 2755,
+        "without_hints": 1850,
+        "mean_cap_per_move": 183.7,
+        "guided_ranges": {
+          "question": [
+            35,
+            60
+          ],
+          "hint_1": [
+            25,
+            30
+          ],
+          "hint_2": [
+            30,
+            35
+          ],
+          "final_explanation": [
+            65,
+            95
+          ]
+        }
+      },
+      "P3": {
+        "moves": 15,
+        "guided_moves": 0,
+        "max_words": 1240,
+        "without_hints": 1240,
+        "mean_cap_per_move": 82.7,
+        "ordinary_range": [
+          65,
+          100
+        ]
+      }
+    }
+  },
+  "visual_summary": {
+    "original_visual_moves": 30,
+    "authored_visual_moves": 42,
+    "new_visual_overrides": [
+      "C4.1-P1-M01",
+      "C4.1-P2-M01",
+      "C4.1-P3-M01",
+      "C4.2-P1-M04",
+      "C4.2-P1-M05",
+      "C4.2-P2-M04",
+      "C4.2-P2-M05",
+      "C4.2-P3-M04",
+      "C4.2-P3-M05",
+      "C4.3-P1-M04",
+      "C4.3-P2-M04",
+      "C4.3-P3-M04"
+    ],
+    "prompt_phases": 13,
+    "complete_phases": 42
+  },
+  "decisions": [
+    "Use exact C2 scaffold in Phase 3; this review envelope is not the runtime overlay.",
+    "Question premises are scoped facts using the existing C2 first-guided-turn selector; Tutor goal is still sent as in C2. No experimental question prompt, additional answer rubric or fixed hints.",
+    "Preserve all Phase 1 completion evidence and scientific case selections. C4.2 P2 M03 presents two cases, then teaches third in FINAL.",
+    "Omit redundant C4.1 M05 panels for all pedagogies; C4.2 P2 M05 question is text-only to support recall/counterexample reasoning, then complete contrast displayed.",
+    "Keep full scientific position names; no internal case identifiers on learner-facing visuals. Phase 4 must author actual descriptions from rendered information, not treat visual plans as already displayed.",
+    "C4.3 added group conclusions require initially valid rule and unchanged new checking bit; distinguish Group A/B from Candidate A/B.",
+    "C4.1 P2 M01 and M05 use concise recalled premises; no cross-move transcript context.",
+    "Caps are ceilings, not measured teaching length; live performance remains untested."
+  ]
+}
