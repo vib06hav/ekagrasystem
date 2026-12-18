@@ -32,9 +32,10 @@
     </div>
     <noscript><p class="error" role="alert">JavaScript is required to continue. Please enable it in your browser.</p></noscript>
     {% if error and not consented %}<p class="error" role="alert">{{ error }}</p>{% endif %}
-    <div class="step-actions step-actions-single">
+    <form class="step-actions step-actions-split" method="post" action="/slot/back">
+      <button type="submit" class="back-btn" id="back-to-slot">Back</button>
       <button type="button" id="start-details" aria-haspopup="dialog" aria-controls="consent-modal">Get started</button>
-    </div>
+    </form>
   </section>
   <section class="entry" id="id-entry" aria-labelledby="entry-heading" data-journey-step="details"{% if not (error and consented) %} hidden{% endif %}>
     <header class="entry-head">

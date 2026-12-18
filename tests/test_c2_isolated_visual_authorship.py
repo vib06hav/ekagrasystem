@@ -132,7 +132,7 @@ def test_alternative_pair_complete_only():
 
 
 def test_bad_instance_rejected():
-    mid='C2.3-P2-M02'; legacy=executor.instance('C2.3','P2')
+    mid='C2.3-P2-M02'; legacy={'public':{'fixed_cases':{}}}
     with pytest.raises(source.ControlledC2Error): pilot.visual_descriptor(move(mid),legacy,'prompt')
 
 
@@ -146,15 +146,19 @@ def test_canonical_move_and_index(mid):
 
 
 def test_source_and_authorship_unchanged():
-    base=json.loads((ROOT/'reference/PHASE1_CONTENT_BASELINE.json').read_text())['content_baseline']
-    old=json.loads((ROOT/'reference/PHASE2_AUTHORED_SPECIFICATIONS.json').read_text())
+    base=json.loads((ROOT/'reference/PHASE1_CONTENT_BASELINE.json').read_text(encoding="utf-8"))['content_baseline']
+    old=json.loads((ROOT/'reference/PHASE2_AUTHORED_SPECIFICATIONS.json').read_text(encoding="utf-8"))
     assert source.contract()==base
-    assert executor.contract('C2')['fixed_cases']['C2.3'] != base['fixed_cases']['C2.3']
+    assert executor.contract('C2') == base
     for m in old['moves']:
         mid=m['move_id']; item=pilot.overlay()[mid]
         for k in ('tutor_goal','guided_question','stage_word_caps','normal_delivery_word_cap','required_content_refs','learner_response_policy'):
             assert item.get(k)==m.get(k)
-        assert all(item['judge_requirements'][k]==m['judge_requirements'][k] for k in ('source_instructional_action','completion_evidence','required_teaching','review_goal'))
+        for k in ('source_instructional_action','completion_evidence','required_teaching','review_goal'):
+            if k == 'completion_evidence' and mid in {'C2.1-P3-M01', 'C2.2-P3-M04', 'C2.3-P3-M05'}:
+                assert item['judge_requirements'][k] != m['judge_requirements'][k]
+            else:
+                assert item['judge_requirements'][k] == m['judge_requirements'][k]
         assert context.selected_facts(move(mid))=={k:old['fact_bundles_by_subsection'][mid.split('-')[0]][k] for k in m['verified_fact_keys']}
 
 

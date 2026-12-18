@@ -445,7 +445,7 @@
         "complete": "Single parity. Valid complete frame (parity bit included). Positions 1, 2, 3, 4, 5, 6: 1 0 1 1 0 1. Parity bit: position 6. Overall check: PASS, 4 ones."
       },
       "judge_requirements": {
-        "completion_evidence": "Baseline and observer roles explicit.",
+        "completion_evidence": "Establish the valid baseline under the agreed even-parity rule, with left-to-right numbering, and contrast instructor and receiver knowledge; clear references to the displayed labels suffice.",
         "source_instructional_action": "Establish a valid baseline and contrast instructor knowledge with receiver observations.",
         "required_teaching": "Establish common valid frame 101101, payload positions 1–5 and appended 1 at 6, four ones, left-to-right numbering. Contrast instructor knowledge of original and changes with receiver knowledge of received frame and rule.",
         "critical_checks": [],
@@ -1153,7 +1153,7 @@
         "complete": "Two-dimensional parity. Corner = 1. Column labels: Column 1; Column 2; Column 3; Column 4 (row parity). Row 1: 1 0 1 0. Row 2: 0 1 0 1. Row 3 (column parity): 1 1 1 1. Row 1 check: PASS, 2 ones. Row 2 check: PASS, 2 ones. Row 3 check: PASS, 4 ones. Column 1 check: PASS, 2 ones. Column 2 check: PASS, 2 ones. Column 3 check: PASS, 2 ones. Column 4 check: PASS, 2 ones. row 3, column 4: different checking bit Corner = 0. Column labels: Column 1; Column 2; Column 3; Column 4 (row parity). Row 1: 1 0 1 0. Row 2: 0 1 0 1. Row 3 (column parity): 1 1 1 0. Row 1 check: PASS, 2 ones. Row 2 check: PASS, 2 ones. Row 3 check: FAIL, 3 ones. Column 1 check: PASS, 2 ones. Column 2 check: PASS, 2 ones. Column 3 check: PASS, 2 ones. Column 4 check: FAIL, 1 one. row 3, column 4: different checking bit Blue cells: data bits Green cells: row checking bits Yellow cells: column checking bits Purple cell: shared corner bit Blue inset outline: different checking bit"
       },
       "judge_requirements": {
-        "completion_evidence": "One corner bit correctly shown completing both groups.",
+        "completion_evidence": "Explain both corner values and why their outcomes differ, the roles of original data and row and column parity bits, and the shared corner. The displayed full grid may supply bit values and labels; explanation of the relationships is required.",
         "source_instructional_action": "Contrast both corner values and explain the corner's shared responsibility.",
         "required_teaching": "With same data and existing row/column bits, contrast corner 1 (bottom 1111, rightmost 011 both even) with 0 (1110 and 010 both odd). Present valid full grid, identify data, row bits, column bits and row 3, column 4. Explain one shared corner.",
         "critical_checks": [],
@@ -1809,7 +1809,7 @@
         "complete": "Locating and correcting one flipped cell. What the checks can and cannot show. Given exactly one flipped bit: locate and correct it. Failed checks alone do not prove exactly one bit flipped."
       },
       "judge_requirements": {
-        "completion_evidence": "Conditional claim and inference boundary clear.",
+        "completion_evidence": "Distinguish detection, localization and correction: single parity cannot locate; with exactly one transmitted flip, the intersection identifies the changed cell and reversing it restores the original. Failed checks alone do not establish that premise. Do not repeat material already sufficiently explained.",
         "source_instructional_action": "Contrast a valid conditional claim with an unsupported universal claim about one failed row and column.",
         "required_teaching": "Contrast justified conditional localization/correction under exactly-one-error assumption with unsupported inference that one failed row and column prove exactly one error. Single parity cannot locate; no complex patterns.",
         "critical_checks": [],

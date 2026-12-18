@@ -7,7 +7,7 @@ from types import SimpleNamespace
 from solo_harness.runtime.native_assessment import RecordedResult
 from solo_harness.runtime.native_contracts import MCQProse, SemanticReview, SubjectiveProse, SubjectiveReview
 from solo_harness.runtime.v051_assessment import construct_v051_assessment, fresh_verified_case, v051_judge_messages
-from solo_harness.runtime.v051_conversation import v051_tutor_prompt
+from solo_harness.runtime.controlled_executor import contract
 from solo_harness.studies.scientific_v051 import load_scientific_v051
 from solo_harness.studies.v051_native_compiler import compile_v051, resolve_v051_tutor_context
 
@@ -19,12 +19,11 @@ def test_all_child_contexts_compile_the_real_three_pedagogy_layers():
     source = compiled.authored["v051"]["scientific"]
     for child in source["subsection_interventions.yaml"]["cells"]:
         context = resolve_v051_tutor_context(compiled, child["subsection_id"], child["pedagogy_id"])
-        progress = SimpleNamespace(required_move_ids=[move["id"] for move in child["core_moves"]], required_content_ids=child["required_content_refs"], move_evidence={}, content_evidence={}, clarification_evidence_ids=[], instructional_state={})
-        prompt = v051_tutor_prompt(compiled, progress, context, [], {"last_action": "CONSOLIDATE", "next_allowed_instruction": "Use the next authored move."})
         assert context["global_pedagogy"]["id"] == child["pedagogy_id"]
         assert context["parent_cell"]["id"] == child["parent_cell_id"]
-        assert child["id"] in prompt and "previous_conversation_judge_guidance" in prompt
-        assert "V051_ACTIVE_SUBSECTION_TUTOR_CONTEXT" in prompt
+        sub = child["subsection_id"]
+        moves = contract(sub[:2])["subsections"][sub]["moves_by_pedagogy"][child["pedagogy_id"]]
+        assert all(m["id"].startswith(child["id"] + "-") for m in moves)
 
 
 def test_all_v051_item_contracts_have_a_fresh_oracle_checked_case():

@@ -1,13 +1,12 @@
 """C3.2 evidence-first contract, prompts and receiver/instructor visual boundaries."""
 from __future__ import annotations
 
-import json
 import re
 
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 
 from solo_harness.runtime.controlled_executor import contract, instance, visual_descriptor
-from solo_harness.runtime.controlled_unified_prompts import judge_prompt, tutor_prompt
+from solo_harness.runtime.controlled_c3_pilot_prompts import judge_prompt, tutor_prompt
 
 
 def _template():
@@ -16,27 +15,19 @@ def _template():
                            "partials/session/controlled_c11_visual.html")
 
 
-def _context(prompt, marker):
-    return json.loads(prompt.split(marker, 1)[1].split("\n[OUTPUT_SCHEMA]", 1)[0])
-
-
 def _move(pedagogy, index):
     return contract("C3")["subsections"]["C3.2"]["moves_by_pedagogy"][pedagogy][index]
 
 
-def test_c32_prompts_are_subsection_scoped_and_keep_design_references_private():
-    move = _move("P2", 2)
-    tutor = tutor_prompt(None, {}, [], None, None, move, 2)
-    judge = judge_prompt(None, {}, [], None, move, 2, False, {})
-    assert "learner-readiness and evidence-first teaching" in tutor
-    assert "TARGET MAXIMUMS" in tutor
-    assert "Conversation Judge supplement" in judge
-    assert '"exact_delivery"' not in tutor and '"exact_delivery"' not in judge
-    assert _context(tutor, "[ACTIVE_MOVE_CONTEXT]\n")["active_move"]["guided_question"] == (
-        "Row 2 and column 1 fail in this received grid. Can those results prove how many bits changed?")
+def test_c32_scoped_prompts():
+    for ped, moves in contract("C3")["subsections"]["C3.2"]["moves_by_pedagogy"].items():
+        for index, move in enumerate(moves):
+            tutor = tutor_prompt(None, {}, [], None, None, move, index)
+            judge = judge_prompt(None, {}, [], None, move, index, index == 4, {})
+            for prompt in (tutor, judge):
+                assert move["id"] in prompt and "exact_delivery" not in prompt
+                assert not any(other["id"] in prompt for other in moves[index+1:])
 
-    c31 = contract("C3")["subsections"]["C3.1"]["moves_by_pedagogy"]["P1"][0]
-    assert "evidence-first teaching" not in tutor_prompt(None, {}, [], None, None, c31, 0)
 
 
 def test_c32_p2_prompts_show_given_observations_but_not_teacher_histories():

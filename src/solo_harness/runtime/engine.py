@@ -1,7 +1,7 @@
 """Deterministic Version-1 experiment engine; no provider or prompt implementation."""
 from dataclasses import dataclass
 from datetime import datetime, timezone
-import random
+from solo_harness.studies.participant_slots import SECTIONS, assignment, schedule_for
 import secrets
 import uuid
 
@@ -125,20 +125,6 @@ class SessionRuntime:
             result.append((order, subsection_id, child))
         return result
 
-    @staticmethod
-    def _initial_v051_instructional_state(compiled, session, subsection_id):
-        config = session.runtime_config_snapshot or {}
-        # CHANGED: retain C1's original pilot toggle; unified sessions use
-        # contract-ledger state for every subsection of all four sections.
-        unified = bool(config.get("unified_controlled_study"))
-        if not unified and not config.get("controlled_c11_pilot"):
-            return {}
-        if not unified and subsection_id != "C1.1" and not config.get("controlled_c1_full_pilot"):
-            return {}
-        return _controlled.initial_state(subsection_id, bool(config.get("controlled_c1_full_pilot") or unified), unified,
-                                         bool(config.get("c2_isolated_pilot_version")),
-                                         bool(config.get("c4_isolated_pilot_version")))
-
     def initialize_v051_subsections(self, db: DbSession, session_id, commit=True):
         """Create the ordered, immutable-in-scope delivery ledger for one attempt."""
         session = db.scalar(select(Session).where(Session.id == session_id).with_for_update())
@@ -151,26 +137,15 @@ class SessionRuntime:
             return existing
         now = datetime.now(timezone.utc)
         records = []
-        for order, subsection_id, child in self._v051_specs(compiled, attempt):
-            # CHANGED: full reviewed contracts have five C2-C4 moves per
-            # pedagogy; old candidate YAML still has four for P1/P3.
-            unified = bool((session.runtime_config_snapshot or {}).get("unified_controlled_study"))
-            initial_state = self._initial_v051_instructional_state(compiled, session, subsection_id)
-            if unified:
-                if subsection_id.startswith("C2.") and (session.runtime_config_snapshot or {}).get("c2_isolated_pilot_version"):
-                    from solo_harness.studies.controlled_c2 import contract as c2_contract
-                    source = c2_contract()
-                elif subsection_id.startswith("C4.") and (session.runtime_config_snapshot or {}).get("c4_isolated_pilot_version"):
-                    from solo_harness.studies.controlled_c4 import contract as c4_contract
-                    source = c4_contract()
-                else:
-                    source = _controlled.contract(subsection_id.split(".")[0])
-                authored_moves = source["subsections"][subsection_id]["moves_by_pedagogy"][attempt.pedagogy_id]
-                required_moves = [move["id"] for move in authored_moves]
-                required_contents = list(dict.fromkeys(ref for move in authored_moves for ref in move["required_content_refs"]))
-            else:
-                required_moves = [move["id"] for move in child["core_moves"]]
-                required_contents = list(child["required_content_refs"])
+        source = _controlled.contract(attempt.transition_id)
+        specs = self._v051_specs(compiled, attempt)
+        if [sub for _, sub, _ in specs] != list(source["subsections"]):
+            raise ValueError("canonical subsection order differs from the study")
+        for order, subsection_id, _ in specs:
+            initial_state = _controlled.initial_state(subsection_id)
+            authored_moves = source["subsections"][subsection_id]["moves_by_pedagogy"][attempt.pedagogy_id]
+            required_moves = [move["id"] for move in authored_moves]
+            required_contents = list(dict.fromkeys(ref for move in authored_moves for ref in move["required_content_refs"]))
             record = SubsectionProgress(session_id=session.id, attempt_id=attempt.id, subsection_id=subsection_id,
                 order_in_attempt=order, pedagogy_id=attempt.pedagogy_id, status="ACTIVE" if order == 1 else "PENDING",
                 required_move_ids=required_moves, required_content_ids=required_contents,
@@ -195,6 +170,8 @@ class SessionRuntime:
         if not attempt or attempt.session_id != session.id: raise ValueError("current attempt does not belong to this session")
         progress = db.scalar(select(SubsectionProgress).where(SubsectionProgress.attempt_id == attempt.id, SubsectionProgress.status == "ACTIVE").with_for_update())
         if progress is None: raise ValueError("no active subsection")
+        if _controlled.section_of(progress) != attempt.transition_id or progress.pedagogy_id != attempt.pedagogy_id:
+            raise ValueError("subsection does not match the current attempt")
         if subsection_id is not None and progress.subsection_id != subsection_id: raise ValueError("subsection advancement must follow locked order")
         return attempt, progress
 
@@ -262,35 +239,29 @@ class SessionRuntime:
         session = db.scalar(select(Session).where(Session.id == session_id).with_for_update())
         if session is None or not self._v051(self._compiled(db, session)): raise ValueError("v0.5 subsection lifecycle is unavailable")
         attempt, progress = self._active_v051_progress(db, session, subsection_id)
-        from solo_harness.studies.controlled_c1 import is_controlled_c1
-        if _controlled.is_controlled(progress):
-            if judge_decision_id is None:
-                raise ConversationJudgeRejected("controlled C1.1 requires move-level Judge authorization")
-            if (set(progress.required_move_ids) - set(progress.move_evidence or {})
-                    or set(progress.required_content_ids) - set(progress.content_evidence or {})):
-                raise ConversationJudgeRejected("controlled C1.1 has unreviewed required moves or content")
+        if not _controlled.is_controlled(progress):
+            raise ConversationJudgeRejected("missing instructional ledger")
         if judge_decision_id is None:
-            if set(progress.required_move_ids) - set(progress.move_evidence or {}) or set(progress.required_content_ids) - set(progress.content_evidence or {}):
-                raise ValueError("required instructional evidence is incomplete")
-        else:
-            decision = db.scalar(select(ConversationJudgeDecision).where(
-                ConversationJudgeDecision.id == judge_decision_id,
-                ConversationJudgeDecision.session_id == session.id,
-                ConversationJudgeDecision.attempt_id == attempt.id,
-                ConversationJudgeDecision.subsection_progress_id == progress.id,
-            ))
-            if decision is None or decision.action != "ADVANCE" or decision.application_status not in ("RECORDED", "APPLIED"):
-                raise ConversationJudgeRejected("subsection advancement requires its recorded ADVANCE decision")
-            if _controlled.is_controlled(progress):
-                from solo_harness.studies.controlled_c1 import active_move, contract_hash
-                move, index = _controlled.active_move(self._compiled(db, session), progress)
-                source_moves = progress.required_move_ids
-                reviewed_call = db.get(LLMCall, decision.llm_call_id)
-                recorded_audit = (reviewed_call.request_payload or {}).get("audit", {}) if reviewed_call else {}
-                if (index != len(source_moves) - 1 or move["id"] != source_moves[-1]
-                        or recorded_audit.get("pilot_move_id") != source_moves[-1]
-                        or recorded_audit.get("pilot_contract_sha256") != _controlled.contract_hash(progress)):
-                    raise ConversationJudgeRejected("controlled C1.1 requires final-move Judge authorization")
+            raise ConversationJudgeRejected("controlled instruction requires move-level Judge authorization")
+        if (set(progress.required_move_ids) - set(progress.move_evidence or {})
+                or set(progress.required_content_ids) - set(progress.content_evidence or {})):
+            raise ConversationJudgeRejected("controlled instruction has unreviewed required moves or content")
+        decision = db.scalar(select(ConversationJudgeDecision).where(
+            ConversationJudgeDecision.id == judge_decision_id,
+            ConversationJudgeDecision.session_id == session.id,
+            ConversationJudgeDecision.attempt_id == attempt.id,
+            ConversationJudgeDecision.subsection_progress_id == progress.id,
+        ))
+        if decision is None or decision.action != "ADVANCE" or decision.application_status not in ("RECORDED", "APPLIED"):
+            raise ConversationJudgeRejected("subsection advancement requires its recorded ADVANCE decision")
+        move, index = _controlled.active_move(self._compiled(db, session), progress)
+        source_moves = progress.required_move_ids
+        reviewed_call = db.get(LLMCall, decision.llm_call_id)
+        recorded_audit = (reviewed_call.request_payload or {}).get("audit", {}) if reviewed_call else {}
+        if (index != len(source_moves) - 1 or move["id"] != source_moves[-1]
+                or recorded_audit.get("pilot_move_id") != source_moves[-1]
+                or recorded_audit.get("pilot_contract_sha256") != _controlled.contract_hash(progress)):
+            raise ConversationJudgeRejected("controlled instruction requires final-move Judge authorization")
         now = datetime.now(timezone.utc); progress.status, progress.core_delivered_at, progress.completed_at = "COMPLETED", now, now
         next_progress = db.scalar(select(SubsectionProgress).where(SubsectionProgress.attempt_id == attempt.id, SubsectionProgress.order_in_attempt == progress.order_in_attempt + 1).with_for_update())
         if next_progress is not None:
@@ -320,155 +291,89 @@ class SessionRuntime:
                        message.sequence_no > active_tutors[0].sequence_no), None)
         if audit.get("latest_learner_message_id") != (str(latest.id) if latest else None):
             raise StaleConversationJudgeContext("stale Conversation Judge learner context")
-        from solo_harness.studies.controlled_c1 import is_controlled_c1, active_move, contract_hash  # C1 legacy imports retained
-        pilot = _controlled.is_controlled(progress)
-        active_pilot_move = None
-        if pilot:
-            try:
-                active_pilot_move, position = _controlled.active_move(self._compiled(db, session), progress)
-            except ValueError as exc:
-                raise ConversationJudgeRejected(str(exc)) from exc
-            if (audit.get("pilot_move_id") != active_pilot_move["id"]
-                    or audit.get("pilot_move_index") != position
-                    or audit.get("pilot_contract_sha256") != _controlled.contract_hash(progress)
-                    or active_tutors[-1].instructional_trace.get("pilot_move_id") != active_pilot_move["id"]):
-                raise StaleConversationJudgeContext("stale controlled C1.1 move review")
-            if audit.get("c2_isolated_pilot_version") and (not _controlled.isolated_c2(progress)
-                    or audit.get("c2_execution_overlay_sha256") != _controlled.state(progress).get("execution_overlay_sha256")):
-                raise StaleConversationJudgeContext("stale C2 execution overlay review")
-            if audit.get("c4_isolated_pilot_version") and (not _controlled.isolated_c4(progress)
-                    or audit.get("c4_execution_overlay_sha256") != _controlled.state(progress).get("execution_overlay_sha256")):
-                raise StaleConversationJudgeContext("stale C4 execution overlay review")
-            review_mode = audit.get("pilot_review_mode", "MOVE_REVIEW")
-            controlled = _controlled.state(progress)
-            expected_status = "REVIEWING_DOUBT" if review_mode == "DOUBT_REVIEW" else "REVIEWING_MOVE"
-            if review_mode not in ("MOVE_REVIEW", "DOUBT_REVIEW") or controlled.get("status") != expected_status:
-                raise StaleConversationJudgeContext("stale controlled C1.1 review mode")
-            pending_doubt = controlled.get("pending_doubt")
-            if review_mode == "DOUBT_REVIEW":
-                if (not isinstance(pending_doubt, dict) or latest is None
-                        or pending_doubt.get("learner_message_id") != str(latest.id)
-                        or audit.get("pending_doubt_message_id") != str(latest.id)):
-                    raise StaleConversationJudgeContext("stale controlled C1.1 doubt review")
-            elif output.decision == "ADVANCE" and active_pilot_move["learner_response_policy"] == "guided":
-                # P2's core guided moves need an actual learner reply following
-                # the first prompt; Tutor readiness alone cannot bypass it.
-                first = next((msg for msg in active_tutors if (msg.instructional_trace or {}).get("pilot_move_id") == active_pilot_move["id"]), None)
-                if first is None or not any(msg.role == "LEARNER" and first.sequence_no < msg.sequence_no < active_tutors[-1].sequence_no for msg in transcript):
-                    raise ConversationJudgeRejected("guided move needs a learner reply and resolved Tutor explanation")
+        try:
+            _controlled.validate_audit(progress, audit)
+            active_pilot_move, position = _controlled.active_move(self._compiled(db, session), progress)
+        except ValueError as exc:
+            raise ConversationJudgeRejected(str(exc)) from exc
+        if (audit.get("pilot_move_id") != active_pilot_move["id"]
+                or audit.get("pilot_move_index") != position
+                or audit.get("pilot_contract_sha256") != _controlled.contract_hash(progress)
+                or active_tutors[-1].instructional_trace.get("pilot_move_id") != active_pilot_move["id"]):
+            raise StaleConversationJudgeContext("stale controlled instruction move review")
+        review_mode = audit.get("pilot_review_mode", "MOVE_REVIEW")
+        controlled = _controlled.state(progress)
+        expected_status = "REVIEWING_DOUBT" if review_mode == "DOUBT_REVIEW" else "REVIEWING_MOVE"
+        if review_mode not in ("MOVE_REVIEW", "DOUBT_REVIEW") or controlled.get("status") != expected_status:
+            raise StaleConversationJudgeContext("stale controlled instruction review mode")
+        pending_doubt = controlled.get("pending_doubt")
+        if review_mode == "DOUBT_REVIEW":
+            if (not isinstance(pending_doubt, dict) or latest is None
+                    or pending_doubt.get("learner_message_id") != str(latest.id)
+                    or audit.get("pending_doubt_message_id") != str(latest.id)):
+                raise StaleConversationJudgeContext("stale controlled instruction doubt review")
+        elif output.decision == "ADVANCE" and active_pilot_move["learner_response_policy"] == "guided":
+            # P2's core guided moves need an actual learner reply following
+            # the first prompt; Tutor readiness alone cannot bypass it.
+            first = next((msg for msg in active_tutors if (msg.instructional_trace or {}).get("pilot_move_id") == active_pilot_move["id"]), None)
+            if first is None or not any(msg.role == "LEARNER" and first.sequence_no < msg.sequence_no < active_tutors[-1].sequence_no for msg in transcript):
+                raise ConversationJudgeRejected("guided move needs a learner reply and resolved Tutor explanation")
 
-            # C1.1's Judge authorizes a continuation; it never changes the move
-            # index.  The separate learner action below is the only transition.
-            payload = {**output.model_dump(mode="json"), "review_mode": review_mode}
-            decision = ConversationJudgeDecision(session_id=session.id, attempt_id=attempt.id, subsection_progress_id=progress.id,
-                llm_call_id=call.id, latest_learner_message_id=latest.id if latest else None, action=output.decision,
-                confidence="SEMANTIC", payload=payload, application_status="RECORDED", application_reason=None)
-            db.add(decision); db.flush()
-            state = {**(progress.instructional_state or {}), "conversation_judge_call_id": str(call.id),
-                     "last_action": output.decision, "next_allowed_instruction": output.guidance,
-                     "judge_reviewed_tutor_message_ids": [str(message.id) for message in active_tutors]}
-            next_controlled = dict(controlled)
-            if output.decision == "ADVANCE":
-                if review_mode == "MOVE_REVIEW":
-                    reviewed = [msg for msg in active_tutors if (msg.instructional_trace or {}).get("pilot_move_id") == active_pilot_move["id"]]
-                    ids = [str(msg.id) for msg in reviewed]
-                    if not ids:
-                        raise ConversationJudgeRejected("controlled C1.1 move has no reviewed Tutor evidence")
-                    if active_pilot_move["id"] in (progress.move_evidence or {}):
-                        raise StaleConversationJudgeContext("controlled C1.1 move evidence already recorded")
-                    progress.move_evidence = {**(progress.move_evidence or {}), active_pilot_move["id"]: ids}
-                    content = dict(progress.content_evidence or {})
-                    for ref in active_pilot_move["required_content_refs"]:
-                        content[ref] = list(dict.fromkeys([*(content.get(ref) or []), *ids]))
-                    progress.content_evidence = content
-                    next_controlled.update({"status": "APPROVED_AWAITING_NEXT", "approved_move_id": active_pilot_move["id"],
-                                            "approved_judge_decision_id": str(decision.id), "pending_doubt": None,
-                                            "approval_version": int(next_controlled.get("approval_version", 0)) + 1})
-                    self._event(db, session, "CONTROLLED_C11_MOVE_APPROVED", {"move_id": active_pilot_move["id"],
-                        "judge_call_id": str(call.id), "tutor_message_ids": ids}, attempt.id)
-                else:
-                    # A doubt review does not re-credit the move or alter the
-                    # original entitlement/evidence.
-                    next_controlled.update({"status": "APPROVED_AWAITING_NEXT", "pending_doubt": None})
-                    self._event(db, session, "CONTROLLED_C11_DOUBT_APPROVED", {"move_id": active_pilot_move["id"],
-                        "judge_call_id": str(call.id), "learner_message_id": str(latest.id)}, attempt.id)
-                decision.application_status, decision.applied_at = "APPLIED", datetime.now(timezone.utc)
-            elif output.decision == "CONTINUE":
-                next_controlled["status"] = "RESPONDING_TO_DOUBT" if review_mode == "DOUBT_REVIEW" else "TEACHING"
-                decision.application_status, decision.applied_at = "APPLIED", datetime.now(timezone.utc)
-            else:
-                self.record_v051_delivery_exception(db, session.id, progress.subsection_id,
-                    {"conversation_judge_call_id": str(call.id), "reason": output.guidance}, commit=False)
-                decision.application_status, decision.applied_at = "APPLIED", datetime.now(timezone.utc)
-            progress.instructional_state = {**state, _controlled.state_key(progress): next_controlled}
-            self._event(db, session, "V051_CONVERSATION_JUDGE_APPLIED", {"call_id": str(call.id),
-                "subsection_id": progress.subsection_id, "action": output.decision,
-                "review_mode": review_mode, "application_status": decision.application_status}, attempt.id)
-            if commit: db.commit()
-            return decision
-        payload = output.model_dump(mode="json")
-        tutor_message_ids = [str(message.id) for message in active_tutors]
-        if output.decision == "ADVANCE":
-            if not tutor_message_ids: raise ConversationJudgeRejected("Conversation Judge cannot advance without active-subsection instruction")
-            next_progress = db.scalar(select(SubsectionProgress).where(
-                SubsectionProgress.attempt_id == attempt.id,
-                SubsectionProgress.order_in_attempt == progress.order_in_attempt + 1,
-            ).with_for_update())
-            if next_progress is not None and next_progress.status != "PENDING":
-                raise StaleConversationJudgeContext("next subsection is not pending")
+        # C1.1's Judge authorizes a continuation; it never changes the move
+        # index.  The separate learner action below is the only transition.
+        payload = {**output.model_dump(mode="json"), "review_mode": review_mode}
         decision = ConversationJudgeDecision(session_id=session.id, attempt_id=attempt.id, subsection_progress_id=progress.id,
             llm_call_id=call.id, latest_learner_message_id=latest.id if latest else None, action=output.decision,
             confidence="SEMANTIC", payload=payload, application_status="RECORDED", application_reason=None)
         db.add(decision); db.flush()
-        state = {**(progress.instructional_state or {}), "conversation_judge_call_id": str(call.id), "last_action": output.decision, "next_allowed_instruction": output.guidance, "judge_reviewed_tutor_message_ids": tutor_message_ids}
+        state = {**(progress.instructional_state or {}), "conversation_judge_call_id": str(call.id),
+                 "last_action": output.decision, "next_allowed_instruction": output.guidance,
+                 "judge_reviewed_tutor_message_ids": [str(message.id) for message in active_tutors]}
+        next_controlled = dict(controlled)
         if output.decision == "ADVANCE":
-            progress.instructional_state = state
-            last_pilot_move = False
-            if pilot:
-                # The review is of this move, not an assertion by the Tutor.
-                # Its source content refs and evidence are recorded atomically.
+            if review_mode == "MOVE_REVIEW":
                 reviewed = [msg for msg in active_tutors if (msg.instructional_trace or {}).get("pilot_move_id") == active_pilot_move["id"]]
                 ids = [str(msg.id) for msg in reviewed]
                 if not ids:
-                    raise ConversationJudgeRejected("controlled C1.1 move has no reviewed Tutor evidence")
+                    raise ConversationJudgeRejected("controlled instruction move has no reviewed Tutor evidence")
+                if active_pilot_move["id"] in (progress.move_evidence or {}):
+                    raise StaleConversationJudgeContext("controlled instruction move evidence already recorded")
                 progress.move_evidence = {**(progress.move_evidence or {}), active_pilot_move["id"]: ids}
                 content = dict(progress.content_evidence or {})
                 for ref in active_pilot_move["required_content_refs"]:
                     content[ref] = list(dict.fromkeys([*(content.get(ref) or []), *ids]))
                 progress.content_evidence = content
-                from solo_harness.studies.controlled_c1 import contract
-                moves = _controlled.moves(progress)
-                last_pilot_move = position == len(moves) - 1
-                if not last_pilot_move:
-                    state = {**state, _controlled.state_key(progress): {**state[_controlled.state_key(progress)], "move_index": position + 1},
-                             "next_allowed_instruction": None, "last_action": "MOVE_ADVANCE"}
-                    progress.instructional_state = state
-                self._event(db, session, "CONTROLLED_C11_MOVE_REVIEWED", {"move_id": active_pilot_move["id"],
-                    "judge_call_id": str(call.id), "tutor_message_ids": ids,
-                    "final_move": last_pilot_move}, attempt.id)
-            if not pilot or last_pilot_move:
-                next_progress = self.advance_v051_subsection(db, session.id, progress.subsection_id, commit=False, judge_decision_id=decision.id)
-                if next_progress is None:
-                    # Only the Judge-authorized final transition can close teaching.
-                    self.complete_intervention(db, session.id, "V051_CONVERSATION_JUDGE_COMPLETE", commit=False)
+                next_controlled.update({"status": "APPROVED_AWAITING_NEXT", "approved_move_id": active_pilot_move["id"],
+                                        "approved_judge_decision_id": str(decision.id), "pending_doubt": None,
+                                        "approval_version": int(next_controlled.get("approval_version", 0)) + 1})
+                self._event(db, session, "CONTROLLED_C11_MOVE_APPROVED", {"move_id": active_pilot_move["id"],
+                    "judge_call_id": str(call.id), "tutor_message_ids": ids}, attempt.id)
+            else:
+                # A doubt review does not re-credit the move or alter the
+                # original entitlement/evidence.
+                next_controlled.update({"status": "APPROVED_AWAITING_NEXT", "pending_doubt": None})
+                self._event(db, session, "CONTROLLED_C11_DOUBT_APPROVED", {"move_id": active_pilot_move["id"],
+                    "judge_call_id": str(call.id), "learner_message_id": str(latest.id)}, attempt.id)
             decision.application_status, decision.applied_at = "APPLIED", datetime.now(timezone.utc)
-        elif output.decision == "HOLD":
-            self.record_v051_delivery_exception(db, session.id, progress.subsection_id, {"conversation_judge_call_id": str(call.id), "reason": output.guidance}, commit=False)
+        elif output.decision == "CONTINUE":
+            next_controlled["status"] = "RESPONDING_TO_DOUBT" if review_mode == "DOUBT_REVIEW" else "TEACHING"
             decision.application_status, decision.applied_at = "APPLIED", datetime.now(timezone.utc)
         else:
-            progress.instructional_state = state
+            self.record_v051_delivery_exception(db, session.id, progress.subsection_id,
+                {"conversation_judge_call_id": str(call.id), "reason": output.guidance}, commit=False)
             decision.application_status, decision.applied_at = "APPLIED", datetime.now(timezone.utc)
-        self._event(db, session, "V051_CONVERSATION_JUDGE_APPLIED", {"call_id": str(call.id), "subsection_id": progress.subsection_id, "action": output.decision, "application_status": decision.application_status}, attempt.id)
+        progress.instructional_state = {**state, _controlled.state_key(progress): next_controlled}
+        self._event(db, session, "V051_CONVERSATION_JUDGE_APPLIED", {"call_id": str(call.id),
+            "subsection_id": progress.subsection_id, "action": output.decision,
+            "review_mode": review_mode, "application_status": decision.application_status}, attempt.id)
         if commit: db.commit()
         return decision
-
     def continue_controlled_c11_move(self, db: DbSession, session_id, approval_version: int, commit=True):
         """Consume one persisted controlled-C1 continuation entitlement under the session lock."""
         session = db.scalar(select(Session).where(Session.id == session_id).with_for_update())
         if session is None or session.phase != "INTERVENTION_ACTIVE":
-            raise ValueError("controlled C1.1 continuation is unavailable")
+            raise ValueError("controlled instruction continuation is unavailable")
         attempt, progress = self._active_v051_progress(db, session)
-        from solo_harness.studies.controlled_c1 import is_controlled_c1, active_move, contract
         if not _controlled.is_controlled(progress):
             raise ValueError("controlled move continuation is unavailable")
         move, index = _controlled.active_move(self._compiled(db, session), progress)
@@ -476,20 +381,17 @@ class SessionRuntime:
         if (controlled.get("status") != "APPROVED_AWAITING_NEXT"
                 or controlled.get("approved_move_id") != move["id"]
                 or controlled.get("approval_version") != approval_version):
-            raise ValueError("controlled C1.1 continuation is stale or not approved")
+            raise ValueError("controlled instruction continuation is stale or not approved")
         moves = _controlled.moves(progress)
         if index == len(moves) - 1:
-            # Subsection boundaries remain learner-controlled.  A full-C1 run
-            # opens exactly the next authored ledger; C1.4 stops at assessment.
-            if ((session.runtime_config_snapshot or {}).get("unified_controlled_study") and
-                    progress.subsection_id != list(_controlled.contract(_controlled.section_of(progress))["subsections"])[-1]) or ((session.runtime_config_snapshot or {}).get("controlled_c1_full_pilot") and _controlled.section_of(progress) == "C1" and progress.subsection_id != "C1.4"):
+            if progress.subsection_id != list(_controlled.progress_contract(progress)["subsections"])[-1]:
                 # CHANGED: explicit Next crosses subsection boundaries only.
                 next_progress = self.advance_v051_subsection(
                     db, session.id, progress.subsection_id, commit=False,
                     judge_decision_id=controlled.get("approved_judge_decision_id"),
                 )
                 if next_progress is None:
-                    raise ValueError("controlled C1 next subsection is unavailable")
+                    raise ValueError("next subsection is unavailable")
                 self._event(db, session, "CONTROLLED_C1_SUBSECTION_CONTINUED", {
                     "completed_subsection_id": progress.subsection_id,
                     "next_subsection_id": next_progress.subsection_id,
@@ -497,23 +399,12 @@ class SessionRuntime:
                 }, attempt.id)
                 if commit: db.commit()
                 return _controlled.moves(next_progress)[0]
-            if (((session.runtime_config_snapshot or {}).get("unified_controlled_study") and
-                    progress.subsection_id == list(_controlled.contract(_controlled.section_of(progress))["subsections"])[-1])
-                    or ((session.runtime_config_snapshot or {}).get("controlled_c1_full_pilot") and _controlled.section_of(progress) == "C1" and progress.subsection_id == "C1.4")):
-                # CHANGED: PAAS once at the final subsection of each section.
-                self.advance_v051_subsection(db, session.id, progress.subsection_id, commit=False,
-                                              judge_decision_id=controlled.get("approved_judge_decision_id"))
-                self.complete_intervention(db, session.id, "UNIFIED_CONTROLLED_SECTION_COMPLETE" if (session.runtime_config_snapshot or {}).get("unified_controlled_study") else "CONTROLLED_C1_SECTION_COMPLETE", commit=False)
-                self._event(db, session, "CONTROLLED_C1_ASSESSMENT_HANDOFF", {
-                    "completed_subsection_id": progress.subsection_id, "approval_version": approval_version,
-                }, attempt.id)
-                if commit: db.commit()
-                return None
-            progress.instructional_state = {**progress.instructional_state, _controlled.state_key(progress): {
-                **controlled, "status": "PILOT_BOUNDARY_HANDOFF", "handoff_at": datetime.now(timezone.utc).isoformat(),
-            }}
-            self._event(db, session, "CONTROLLED_C11_PILOT_BOUNDARY_HANDOFF", {"move_id": move["id"],
-                "approval_version": approval_version, "next_subsection_id": "C1.2"}, attempt.id)
+            self.advance_v051_subsection(db, session.id, progress.subsection_id, commit=False,
+                                          judge_decision_id=controlled.get("approved_judge_decision_id"))
+            self.complete_intervention(db, session.id, "UNIFIED_CONTROLLED_SECTION_COMPLETE", commit=False)
+            self._event(db, session, "CONTROLLED_C1_ASSESSMENT_HANDOFF", {
+                "completed_subsection_id": progress.subsection_id, "approval_version": approval_version,
+            }, attempt.id)
             if commit: db.commit()
             return None
         next_controlled = {**controlled, "move_index": index + 1, "status": "TEACHING",
@@ -525,22 +416,31 @@ class SessionRuntime:
         return moves[index + 1]
     def create_session(self, db: DbSession, study_version_id, build_id="test", runtime_config=None, institutional_id=None, capture_run_id=None, commit=True):
         compiled = self.catalog.load(db, study_version_id)
-        # CHANGED: explicit feature-gated unified study, never implicit candidate enrollment.
-        if compiled.authored.get("v051", {}).get("candidate_only") and not (runtime_config or {}).get("unified_controlled_study"):
-            raise ValueError("v0.5 candidate studies are not participant-executable without explicit unified-study activation")
-        session = Session(study_version_id=study_version_id, institutional_id=institutional_id, capture_run_id=capture_run_id, status="ACTIVE", phase="TRANSITION_READY", formal_state_id=compiled.protocol["initial_state_id"], current_attempt_number=0, application_build_id=build_id, runtime_config_snapshot=runtime_config or {})
-        db.add(session); db.flush(); self._event(db, session, "SESSION_CREATED", {"study_version_id": str(study_version_id), "capture_run_id": str(capture_run_id) if capture_run_id else None}); self._create_attempt(db, session, compiled, compiled.protocol["transition_ids"][0]);
+        from solo_harness.runtime.word_cap_policy import WORD_CAP_POLICY
+        snapshot = {**(runtime_config or {}), "word_cap_policy": WORD_CAP_POLICY}
+        if not self._v051(compiled):
+            raise ValueError("participant enrollment requires the canonical C1-C4 course")
+        if snapshot.get("internal_v051_testing") or snapshot.get("master_console_test"):
+            raise ValueError("participant enrollment cannot create internal sessions")
+        if tuple(compiled.protocol["transition_ids"]) != SECTIONS:
+            raise ValueError("expected the full C1-C4 course")
+        snapshot["participant_schedule"] = schedule_for(snapshot.get("participant_slot"))
+        session = Session(study_version_id=study_version_id, institutional_id=institutional_id, capture_run_id=capture_run_id, status="ACTIVE", phase="TRANSITION_READY", formal_state_id=compiled.protocol["initial_state_id"], current_attempt_number=0, application_build_id=build_id, runtime_config_snapshot=snapshot)
+        db.add(session)
+        db.flush()
+        self._event(db, session, "SESSION_CREATED", {
+            "study_version_id": str(study_version_id),
+            "capture_run_id": str(capture_run_id) if capture_run_id else None,
+            "participant_slot": snapshot["participant_slot"],
+        })
+        self._create_attempt(db, session, compiled, SECTIONS[0])
         if commit: db.commit()
         return session
 
     def create_v051_internal_test_session(self, db: DbSession, study_version_id, build_id="internal-v051-test", commit=True,
-                                          controlled_c11_pilot=False, controlled_c1_full_pilot=False,
-                                          initial_pedagogy_id: str | None = None, unified_controlled_study=False,
+                                          initial_pedagogy_id: str | None = None,
                                           starting_transition_id: str | None = None,
-                                          direct_assessment: bool = False,
-                                          c3_isolated_pilot: bool = False,
-                                          c1_isolated_pilot: bool = False, c2_isolated_pilot: bool = False,
-                                          c4_isolated_pilot: bool = False):  # CHANGED
+                                          direct_assessment: bool = False):
         """Create an explicitly marked candidate session; never used by participant enrollment."""
         compiled = self.catalog.load(db, study_version_id)
         if not self._v051(compiled):
@@ -553,21 +453,12 @@ class SessionRuntime:
         if start not in transitions:
             raise ValueError("internal test transition is not configured for this study")
         from_state = compiled.knowledge_slices[start]["transition"]["from_state_id"]
+        from solo_harness.runtime.word_cap_policy import WORD_CAP_POLICY
         session = Session(study_version_id=study_version_id, status="ACTIVE", phase="TRANSITION_READY",
             formal_state_id=from_state, current_attempt_number=0,
             application_build_id=build_id, runtime_config_snapshot={
                 "internal_v051_testing": True,
-                "controlled_c11_pilot": bool(controlled_c11_pilot or unified_controlled_study),
-                "controlled_c1_full_pilot": bool(controlled_c1_full_pilot or unified_controlled_study),
-                "unified_controlled_study": bool(unified_controlled_study),  # CHANGED
-                "c3_isolated_pilot_version": (
-                    "C3_ISOLATED_PROMPT_SEPARATION_V1" if c3_isolated_pilot else None),
-                "c1_isolated_pilot_version": (
-                    "C1_ISOLATED_PROMPT_SEPARATION_V1" if c1_isolated_pilot else None),
-                "c2_isolated_pilot_version": (
-                    "C2_ISOLATED_PROMPT_SEPARATION_V1" if c2_isolated_pilot else None),
-                "c4_isolated_pilot_version": (
-                    "C4_ISOLATED_PROMPT_SEPARATION_V1" if c4_isolated_pilot else None),
+                "word_cap_policy": WORD_CAP_POLICY,
                 "internal_test_initial_pedagogy_override": initial_pedagogy_id,
             })
         db.add(session); db.flush()
@@ -581,27 +472,29 @@ class SessionRuntime:
                         initialize_v051_progress: bool = True):
         used = db.scalars(select(Attempt.pedagogy_id).where(Attempt.session_id == session.id, Attempt.transition_id == transition_id)).all()
         eligible = [p for p in compiled.protocol["pedagogy_ids"] if p not in used]
-        # CHANGED: preserve the initially assigned pedagogy across C1--C4.
-        # Scientific assessment retries may still use the existing alternate-pedagogy policy.
-        config = dict(session.runtime_config_snapshot or {})
-        assigned = config.get("unified_assigned_pedagogy") if config.get("unified_controlled_study") else None
-        if forced_pedagogy_id is None and assigned in eligible:
-            forced_pedagogy_id = assigned
+        ordinal = len(used) + 1
+        snapshot = session.runtime_config_snapshot or {}
+        method = "internal_test_explicit_pedagogy"
+        if snapshot.get("internal_v051_testing") is not True:
+            if forced_pedagogy_id is not None or not initialize_v051_progress:
+                raise ValueError("participant attempts cannot use testing overrides")
+            forced_pedagogy_id, form_id = assignment(snapshot, transition_id, ordinal)
+            forms = compiled.assessment_families[transition_id]["forms"]
+            if not any(f["id"] == form_id and f["task_type"] == "V051_FIXED_ASSESSMENT" for f in forms):
+                raise ValueError("assigned fixed assessment unavailable")
+            method = "participant_slot"
         if forced_pedagogy_id is None:
             decision = self.selector.choose(eligible, used)
         else:
             if forced_pedagogy_id not in eligible:
-                raise ValueError("requested internal-test pedagogy is unavailable")
+                raise ValueError("assigned pedagogy is unavailable")
             decision = SelectionDecision(tuple(sorted(eligible)), tuple(sorted(used)), forced_pedagogy_id,
-                                         "internal_test_explicit_pedagogy", datetime.now(timezone.utc), None)
-        if config.get("unified_controlled_study") and not config.get("unified_assigned_pedagogy"):
-            session.runtime_config_snapshot = {**config, "unified_assigned_pedagogy": decision.selected_id}  # CHANGED
-        ordinal = len(used) + 1
+                                         method, datetime.now(timezone.utc), None)
         attempt = Attempt(session_id=session.id, transition_id=transition_id, sequence_in_transition=ordinal, pedagogy_id=decision.selected_id, status="ASSIGNED", formal_state_before_id=session.formal_state_id)
         db.add(attempt); db.flush(); session.current_transition_id=transition_id; session.current_attempt_id=attempt.id; session.current_attempt_number=ordinal; session.phase="INTERVENTION_ACTIVE"
         self._event(db, session, "PEDAGOGY_SELECTED", {"eligible_candidate_ids": decision.eligible_candidate_ids, "excluded_used_ids": decision.excluded_candidate_ids, "selected_id": decision.selected_id, "selection_method": decision.selection_method, "timestamp": decision.selected_at.isoformat()}, attempt.id)
         self._event(db, session, "ATTEMPT_CREATED", {"transition_id": transition_id, "pedagogy_id": decision.selected_id}, attempt.id)
-        if self._v051(compiled) and initialize_v051_progress:
+        if initialize_v051_progress:
             self.initialize_v051_subsections(db, session.id, commit=False)
         if ordinal > 1:
             history = self.history_builder.build(db, session.id, transition_id, attempt.id)
@@ -646,14 +539,23 @@ class SessionRuntime:
         compiled = self._compiled(db, session)
         family = compiled.assessment_families[attempt.transition_id]
         seen = db.scalars(select(AssessmentInstance.assessment_form_id).where(AssessmentInstance.session_id == session.id)).all()
-        decision = self.selector.choose([form["id"] for form in family["forms"] if form["id"] not in seen], seen)
+        eligible = [form["id"] for form in family["forms"] if form["id"] not in seen]
+        snapshot = session.runtime_config_snapshot or {}
+        if snapshot.get("internal_v051_testing") is not True:
+            pedagogy, form_id = assignment(snapshot, attempt.transition_id, attempt.sequence_in_transition)
+            if pedagogy != attempt.pedagogy_id or form_id not in eligible:
+                raise ValueError("assessment conflicts with participant assignment")
+            decision = SelectionDecision(tuple(eligible), tuple(seen), form_id, "participant_slot",
+                                         datetime.now(timezone.utc), None)
+        else:
+            decision = self.selector.choose(eligible, seen)
         form = next(item for item in family["forms"] if item["id"] == decision.selected_id)
         component_ids = {"kc_ids": form["target_kc_ids"], "relation_ids": form["target_relation_ids"], "evidence_ids": form["target_evidence_ids"], "misconception_ids": form["relevant_misconception_ids"]}
         assessment = AssessmentInstance(
             session_id=session.id, attempt_id=attempt.id, transition_id=attempt.transition_id,
             assessment_family_id=family["id"], assessment_form_id=form["id"], status="GENERATING",
             candidate_form_ids=list(decision.eligible_candidate_ids), selection_method=decision.selection_method,
-            selection_audit={"eligible_candidate_ids": decision.eligible_candidate_ids, "excluded_used_ids": decision.excluded_candidate_ids, "selected_id": decision.selected_id, "timestamp": decision.selected_at.isoformat()},
+            selection_audit={"selection_method": decision.selection_method, "eligible_candidate_ids": decision.eligible_candidate_ids, "excluded_used_ids": decision.excluded_candidate_ids, "selected_id": decision.selected_id, "timestamp": decision.selected_at.isoformat()},
             blueprint_snapshot=form, resolved_component_ids=component_ids,
             prompt_snapshot=None, hidden_scoring_context_snapshot=None,
         )
@@ -709,7 +611,7 @@ class SessionRuntime:
 
     def advance_section(self, db: DbSession, session_id, commit=True):
         """Open the next participant section after its explicit completion gate."""
-        session = db.get(Session, session_id)
+        session = db.scalar(select(Session).where(Session.id == session_id).with_for_update())
         if not session or session.status != "ACTIVE" or session.phase != "SECTION_COMPLETE":
             raise ValueError("section is not ready to advance")
         compiled = self._compiled(db, session)
@@ -725,7 +627,7 @@ class SessionRuntime:
 
     def finish_session(self, db: DbSession, session_id, commit=True):
         """Finish after the final section gate while preserving unresolved science."""
-        session = db.get(Session, session_id)
+        session = db.scalar(select(Session).where(Session.id == session_id).with_for_update())
         if not session or session.status != "ACTIVE" or session.phase != "SECTION_COMPLETE":
             raise ValueError("session is not ready to finish")
         transitions = self._compiled(db, session).protocol["transition_ids"]

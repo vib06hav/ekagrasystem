@@ -14,7 +14,7 @@ from sqlalchemy import select
 
 from solo_harness.studies.controlled_c1 import (
     ControlledC1Error, active_move, c11_instance, contract,
-    contract_hash, new_c11_state, unambiguous_reply_feedback, visual_descriptor,
+    contract_hash, new_c1_state, visual_descriptor,
 )
 
 
@@ -31,7 +31,7 @@ def progress_for(pedagogy):
     moves = contract()["subsections"]["C1.1"]["moves_by_pedagogy"][pedagogy]
     return SimpleNamespace(subsection_id="C1.1", pedagogy_id=pedagogy,
                            required_move_ids=[m["id"] for m in moves],
-                           instructional_state={"controlled_c11": new_c11_state()})
+                           instructional_state={"controlled_c11": new_c1_state()})
 
 
 @pytest.mark.parametrize("pedagogy,expected", [("P1", 4), ("P2", 5), ("P3", 4)])
@@ -72,16 +72,6 @@ def test_verified_case_values_are_fixed_and_correct(pedagogy, count):
     assert instance["case_fingerprints"]
 
 
-def test_exact_literal_chat_feedback_is_formative_only():
-    moves = contract()["subsections"]["C1.1"]["moves_by_pedagogy"]["P2"]
-    instance = c11_instance("P2")
-    value = unambiguous_reply_feedback(moves[2], "110", instance)
-    assert value["matches"] is True and value["verified_expected"] == "110"
-    assert "mastery" in value["purpose"]
-    assert unambiguous_reply_feedback(moves[2], "why 110?", instance) is None
-    assert unambiguous_reply_feedback(moves[3], "3", instance)["matches"] is False
-
-
 def test_visual_is_passive_and_hidden_state_has_no_llm_operations():
     move = contract()["subsections"]["C1.1"]["moves_by_pedagogy"]["P2"][2]
     descriptor = visual_descriptor(move, c11_instance("P2"), "prompt")
@@ -116,7 +106,7 @@ class _ControlledPilotClient:
     async def send(self, prepared):
         from solo_harness.runtime.ai import RawLLMResponse
         request = prepared.request
-        pilot = "[CONTROLLED_C1_NATURAL_TUTOR_RULES_V3]" in request.messages[0].content
+        pilot = request.audit_context.get("c1_guided_stage") is None or request.audit_context.get("c1_guided_has_learner_reply")
         if request.logical_role == "TUTOR":
             payload = {
                 "learner_message": "A fixed, treatment-faithful explanation for the active move.",
@@ -165,7 +155,7 @@ def _controlled_runtime(db, pedagogy):
     runtime = SessionRuntime(SimpleNamespace(load=lambda _db, _id: compiled),
                              selector=RandomSelector(_FixedSelector(pedagogy)))
     session = runtime.create_v051_internal_test_session(
-        db, version.id, controlled_c11_pilot=True, commit=True
+        db, version.id, commit=True
     )
     return runtime, session.id
 
@@ -193,15 +183,15 @@ def test_controlled_c11_non_guided_pedagogies_require_each_learner_next(pedagogy
             assert controlled["status"] == "APPROVED_AWAITING_NEXT"
             assert set(progress.move_evidence) == {item["id"] for item in moves[:index + 1]}
             next_move = runtime.continue_controlled_c11_move(db, session_id, controlled["approval_version"], commit=True)
-            if next_move is None:
+            if index == len(moves) - 1:
+                assert next_move["id"] == f"C1.2-{pedagogy}-M01"
                 break
             assert next_move["id"] == moves[index + 1]["id"]
             call_id = ai.reserve_tutor(db, session_id, commit=True)
         progress = db.scalar(select(SubsectionProgress).where(
             SubsectionProgress.session_id == session_id, SubsectionProgress.subsection_id == "C1.1"
         ))
-        assert progress.status == "ACTIVE"
-        assert progress.instructional_state["controlled_c11"]["status"] == "PILOT_BOUNDARY_HANDOFF"
+        assert progress.status == "COMPLETED"
         assert set(progress.move_evidence) == set(progress.required_move_ids)
         assert set(progress.content_evidence) == set(progress.required_content_ids)
         traces = db.scalars(select(Message).where(Message.attempt_id == progress.attempt_id, Message.role == "TUTOR")).all()

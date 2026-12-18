@@ -27,6 +27,7 @@ from solo_harness.db.models import (
     ParticipantUIEvent,
     ProtocolEvent,
     RubricEvaluation,
+    V04Evaluation,
     Session,
     StudyVersion,
 )
@@ -175,6 +176,9 @@ def build_session_export(database_url: str, session_id: uuid.UUID, research_data
                     "assessment_responses": [_row(item) for item in responses],
                     "llm_calls": [_row(item) for item in _ordered(db, LLMCall, LLMCall.session_id == session_id, LLMCall.started_at, LLMCall.id)],
                     "judgments": [_row(item) for item in judgments],
+                    "assessment_evaluations": [_row(item) for item in _ordered(
+                        db, V04Evaluation, V04Evaluation.assessment_response_id.in_(response_ids),
+                        V04Evaluation.finalized_at, V04Evaluation.id)] if response_ids else [],
                     "rubric_evaluations": [_row(item) for item in _ordered(db, RubricEvaluation, RubricEvaluation.judgment_id.in_(judgment_ids), RubricEvaluation.created_at, RubricEvaluation.id)] if judgment_ids else [],
                     "participant_ui_events": [_row(item) for item in _ordered(db, ParticipantUIEvent, ParticipantUIEvent.session_id == session_id, ParticipantUIEvent.server_received_at, ParticipantUIEvent.id)],
                     "protocol_events": [_row(item) for item in protocol_events],

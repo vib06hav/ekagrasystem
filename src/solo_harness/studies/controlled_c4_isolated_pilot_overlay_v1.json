@@ -2,7 +2,7 @@
   "pilot_version": "C4_ISOLATED_PROMPT_SEPARATION_V1",
   "source_contract_id": "EKAGRAAI_C4_PHASE1_CONTENT_BASELINE_DRAFT_V1",
   "source_contract_sha256": "031749cb3f938c05293984399e18ebc904aa789471237630ef426a0c1fd3a8d3",
-  "source_execution_overlay_sha256": "c55390e703ff2e8c831d8a6063333258891d97504ddf67f080ffb28eac312a32",
+  "source_execution_overlay_sha256": "98046a363c9d3215a698b0dcb6fd90504a5dba570a9422ccb6a7a7469df6c3e0",
   "moves": [
     {
       "move_id": "C4.1-P1-M01",
@@ -709,20 +709,20 @@
         "C4.2.O04",
         "C4.2.O05"
       ],
-      "tutor_goal": "Use all six previously worked histories. State each pair of group flip counts and explain odd flips reverse a satisfied parity, even preserve it. Derive detection iff some group has an odd count, non-detection of corruption iff all have even counts, for either initially valid parity convention. Count flipped positions within each group including checking bits, not total flips or received ones.",
+      "tutor_goal": "Use all six previously worked histories. State each pair of group flip counts and explain odd flips reverse a satisfied parity, even preserve it. Derive detection iff some group has an odd count, non-detection of corruption iff all have even counts, for either initially valid parity convention. For a known history count flipped transmitted positions within each complete group, including checking bits, rather than total flips across the frame; the receiver evaluates the agreed rule using received ones.",
       "visual_delivery": {
         "prompt": false,
         "complete": true
       },
       "judge_requirements": {
-        "completion_evidence": "Per-group counts for all six cases given; failed groups shown to hold odd counts and passing changed groups even counts; both conditions stated (detected iff some group holds an odd number of flips; undetected iff every group holds an even number); parity-convention scope and count-inside-each-group (not total flips or ones) stated.",
+        "completion_evidence": "Per-group counts for all six cases given; failed groups shown to hold odd counts and passing changed groups even counts; both conditions stated (detected iff some group holds an odd number of flips; undetected iff every group holds an even number); parity-convention scope and count-inside-each-group for known histories stated, without confusing this with receiver evaluation of received ones.",
         "source_instructional_action": "Tabulate the flip count inside each group for the six cases seen (D1, D2, P, D1+D2, D2+D3, D1+D2+D4), observe that failures coincide with odd counts and passes with even counts, and state the detection and non-detection conditions, including that the same holds for either parity convention and that checking bits count.",
-        "required_teaching": "Use all six previously worked histories. State each pair of group flip counts and explain odd flips reverse a satisfied parity, even preserve it. Derive detection iff some group has an odd count, non-detection of corruption iff all have even counts, for either initially valid parity convention. Count flipped positions within each group including checking bits, not total flips or received ones.",
+        "required_teaching": "Use all six previously worked histories. State each pair of group flip counts and explain odd flips reverse a satisfied parity, even preserve it. Derive detection iff some group has an odd count, non-detection of corruption iff all have even counts, for either initially valid parity convention. For a known history count flipped transmitted positions within each complete group, including checking bits, rather than total flips across the frame; the receiver evaluates the agreed rule using received ones.",
         "critical_checks": [],
         "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
       },
       "source_delivery_controls": {
-        "focus": "Use all six previously worked histories. State each pair of group flip counts and explain odd flips reverse a satisfied parity, even preserve it. Derive detection iff some group has an odd count, non-detection of corruption iff all have even counts, for either initially valid parity convention. Count flipped positions within each group including checking bits, not total flips or received ones.",
+        "focus": "Use all six previously worked histories. State each pair of group flip counts and explain odd flips reverse a satisfied parity, even preserve it. Derive detection iff some group has an odd count, non-detection of corruption iff all have even counts, for either initially valid parity convention. For a known history count flipped transmitted positions within each complete group, including checking bits, rather than total flips across the frame; the receiver evaluates the agreed rule using received ones.",
         "avoid": "",
         "verified_fact_keys": [
           "base",
@@ -934,7 +934,7 @@
         "C4.2.O04",
         "C4.2.O05"
       ],
-      "tutor_goal": "Recall six cases and which were caught/missed; ask the stored pattern question without giving the general rule. After the response give all six per-group count pairs; explain odd flips reverse and even preserve an initially satisfied check. State both general conditions, either parity convention, and checking-bit inclusion. Count flips inside each group, not total flips or received ones.",
+      "tutor_goal": "Recall six cases and which were caught/missed; ask the stored pattern question without giving the general rule. After the response give all six per-group count pairs; explain odd flips reverse and even preserve an initially satisfied check. State both general conditions, either parity convention, and checking-bit inclusion. For a known history count flipped transmitted positions within each complete group, including checking bits, rather than total flips across the frame; the receiver evaluates the agreed rule using received ones.",
       "visual_delivery": {
         "prompt": true,
         "complete": true
@@ -942,12 +942,12 @@
       "judge_requirements": {
         "completion_evidence": "One genuine open response opportunity; afterwards the pattern explained with per-group counts for the six cases, both conditions stated (detected iff some group holds an odd number of flips; undetected iff every group holds an even number), with the convention scope and count-inside-each-group clarification, and no correctness gate.",
         "source_instructional_action": "Recall the six cases and which two slipped past both checks, ask one open question about what pattern separates them from the caught cases, then explain the per-group parity condition after the response.",
-        "required_teaching": "Recall six cases and which were caught/missed; ask the stored pattern question without giving the general rule. After the response give all six per-group count pairs; explain odd flips reverse and even preserve an initially satisfied check. State both general conditions, either parity convention, and checking-bit inclusion. Count flips inside each group, not total flips or received ones.",
+        "required_teaching": "Recall six cases and which were caught/missed; ask the stored pattern question without giving the general rule. After the response give all six per-group count pairs; explain odd flips reverse and even preserve an initially satisfied check. State both general conditions, either parity convention, and checking-bit inclusion. For a known history count flipped transmitted positions within each complete group, including checking bits, rather than total flips across the frame; the receiver evaluates the agreed rule using received ones.",
         "critical_checks": [],
         "review_goal": "Review actual Tutor teaching against this move; visual alone is not evidence. Do not require learner mastery."
       },
       "source_delivery_controls": {
-        "focus": "Recall six cases and which were caught/missed; ask the stored pattern question without giving the general rule. After the response give all six per-group count pairs; explain odd flips reverse and even preserve an initially satisfied check. State both general conditions, either parity convention, and checking-bit inclusion. Count flips inside each group, not total flips or received ones.",
+        "focus": "Recall six cases and which were caught/missed; ask the stored pattern question without giving the general rule. After the response give all six per-group count pairs; explain odd flips reverse and even preserve an initially satisfied check. State both general conditions, either parity convention, and checking-bit inclusion. For a known history count flipped transmitted positions within each complete group, including checking bits, rather than total flips across the frame; the receiver evaluates the agreed rule using received ones.",
         "avoid": "Do not reveal the requested answer before the response. ",
         "verified_fact_keys": [
           "base",
@@ -1421,7 +1421,7 @@
         "complete": true
       },
       "judge_requirements": {
-        "completion_evidence": "One genuine open response opportunity; afterwards the condition that an added group must fail for the change, i.e. contain exactly one of D2 and D3, justified by the odd-count principle, with the statement that adding checks does not help by itself, delivered with no correctness gate; the existing two groups cited as showing that the number of groups alone does not guarantee detection.",
+        "completion_evidence": "One genuine open response opportunity; afterwards explain that an added group must be initially valid and, with its new checking bit unchanged, contain exactly one of D2 and D3 to fail for this change. Justify the odd-count condition and explain using existing A/B that adding checks alone does not guarantee detection, without a correctness gate.",
         "source_instructional_action": "Recall the D2+D3 change (received 101001) with A and B each holding two flips and passing, ask one open question about what a new group would have to do and which positions it should include, then explain the odd-count condition after the response.",
         "required_teaching": "Ask the stored design question for the missed D2/D3 pattern. After the response explain an added initially valid group must fail for this pattern; with its new bit unchanged it must include exactly one of D2/D3. Neither or both gives an even count. Existing A/B both pass, showing extra checks do not automatically help.",
         "critical_checks": [],
