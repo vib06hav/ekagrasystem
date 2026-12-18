@@ -4,27 +4,47 @@
   1: {
     'title': 'Understanding How Computers Detect Errors',
     'subtitle': 'How can computers detect when information changes during transmission?',
-    'objective': 'By the end of this section, you should understand how computers represent information using 0s and 1s, how information can change during transmission, and how an agreed parity rule helps a receiver detect possible changes.',
-    'explore': 'You will begin by learning how information is represented using bits and how computers send information to each other. Then, you will explore what can happen when information changes during transmission, why additional checking information is useful, and how even and odd parity rules help a receiver check the information they receive.',
+    'objective': 'Understand how computers represent information as bits, how bits can change during transmission, and how sender and receiver use an agreed even or odd parity rule to add checking information and detect violations.',
+    'explore_steps': [
+      ('Data and bits', 'How computers represent information using 0s and 1s and send sequences of bits from one system to another.'),
+      ('Transmission errors', 'How a sent 0 can arrive as a 1 (or 1 as 0) during transmission, and why a receiver cannot tell by looking at the received bits alone.'),
+      ('Extra checking information', 'Why a sender adds a parity bit determined by a rule shared with the receiver rather than choosing it at random.'),
+      ('Even and odd parity rules', 'How to choose the parity bit when sending, count all 1s when receiving, and understand what a passing or failing check means.')
+    ],
     'action_note': 'Start the guided learning experience with the study assistant.'
   },
   2: {
     'title': 'Exploring 1D and 2D parity',
     'subtitle': 'What can different checking arrangements tell us?',
-    'objective': 'Identify distinct properties and limitations of one-dimensional and two-dimensional parity checks.',
-    'explore': "You'll examine multiple checking situations and describe what each arrangement can and cannot establish."
+    'objective': 'Understand why a single parity check has key limitations, how full two-dimensional (row, column, and corner) parity is built, and how it can locate and correct a single error or detect any two-bit error.',
+    'explore_steps': [
+      ('Limitations of single parity', 'Why one parity bit misses even numbers of flipped bits and cannot identify which bit changed.'),
+      ('Two-dimensional parity', 'How to arrange data in rows and columns and add row, column, and corner parity bits.'),
+      ('Locating and correcting one error', 'How a failed row and column intersect to locate and fix a single changed bit, under the assumption that only one bit changed.'),
+      ('Detecting two-bit errors', 'Why full 2D parity always detects any two changed bits, even though it cannot generally locate and correct both.')
+    ],
+    'action_note': 'Start the guided learning experience with the study assistant.'
   },
   3: {
     'title': 'Connecting parity checks to outcomes',
     'subtitle': 'Why do particular bit changes cause particular check results?',
-    'objective': 'Explain how a specified change affects row and column checks and what conclusions follow from the observed results.',
-    'explore': "You'll connect error positions, changed parity constraints and receiver observations in specific cases."
+    'objective': 'Build a connected explanation linking changed bit positions, the checks that cover them, and the resulting pass or fail outcomes, so you know what a receiver can and cannot conclude.',
+    'explore_steps': [
+      ('How changes affect checks', 'How one or more flipped bits combine inside each row or column check to reverse or preserve its pass/fail outcome.'),
+      ('Interpreting what results mean', 'Why different error patterns can produce identical or passing results (such as a four-corner change), and what conclusions a receiver is justified in making.')
+    ],
+    'action_note': 'Start the guided learning experience with the study assistant.'
   },
   4: {
     'title': 'Applying parity reasoning to new systems',
     'subtitle': 'Can the same checking ideas explain unfamiliar arrangements?',
-    'objective': 'Develop and justify a general rule for a newly defined set of parity-check groups.',
-    'explore': "You'll examine unfamiliar checking groups and reason about when a pattern of changes would or would not be detected."
+    'objective': 'Generalize parity checking beyond rows and columns to explicitly defined checking groups, justify when errors are detected or missed, and evaluate what adding an extra check would accomplish.',
+    'explore_steps': [
+      ('Generalizing checking groups', 'How parity rules extend beyond rows and columns to explicitly defined, overlapping groups of bits.'),
+      ('General rule for detection', 'Why an error pattern is missed only when every checking group has an even number of flipped bits, and detected whenever at least one group fails.'),
+      ('Evaluating new arrangements', 'How to predict which errors an unfamiliar system catches, test claims with counterexamples, and judge whether adding an extra check bit improves detection.')
+    ],
+    'action_note': 'Start the guided learning experience with the study assistant.'
   }
 } %}
 {% set overview = overviews.get(view.section_number) %}
@@ -40,7 +60,23 @@
   </section>
   <section class="section-overview-area section-overview-explore" aria-labelledby="section-overview-explore">
     <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H11v16H6.5A2.5 2.5 0 0 0 4 21V5.5Zm16 0A2.5 2.5 0 0 0 17.5 3H13v16h4.5A2.5 2.5 0 0 1 20 21V5.5Z"></path></svg>
-    <div><h3 id="section-overview-explore">What you'll explore</h3><p>{{ overview.explore }}</p></div>
+    <div>
+      <h3 id="section-overview-explore">What you'll explore</h3>
+      {% if overview.explore_steps %}
+        <ol class="section-overview-steps">
+          {% for step_title, step_desc in overview.explore_steps %}
+            <li>
+              <div class="section-overview-step-body">
+                <strong>{{ step_title }}</strong>
+                <span>{{ step_desc }}</span>
+              </div>
+            </li>
+          {% endfor %}
+        </ol>
+      {% else %}
+        <p>{{ overview.explore }}</p>
+      {% endif %}
+    </div>
   </section>
   <hr>
   <div class="section-overview-action">

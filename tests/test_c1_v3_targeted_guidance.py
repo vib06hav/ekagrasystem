@@ -709,7 +709,9 @@ def test_c2_c3_c4_prompts_are_unchanged_and_a_v3_course_sends_v3_text_only_on_c1
                     assert GUIDE not in text
                     digest.update(text.encode())
                     count += 1
-    assert count == 135 and digest.hexdigest() == "dd14c33466e041303321a2aeac2c9cab983ec1d0482b59d27d0142a4547dc130"
+    # Re-pinned at the c1-c3 <- origin/main merge: origin/main intentionally added the C3.1/C3.2 tutor addenda. The merged
+    # digest equals pure origin/main's digest byte for byte, i.e. the C1 conversation-context work adds nothing to C2-C4.
+    assert count == 135 and digest.hexdigest() == "f311a454e94f3ffa36472dfc8eca2091e0e0e71b6b0a9e5faffb4368eaed639b"
 
     import test_unified_c1_c4_sqlite_runtime as harness
     original = base.SessionRuntime.create_v051_internal_test_session

@@ -13,7 +13,15 @@ from sqlalchemy import CheckConstraint, UniqueConstraint
 
 from solo_harness.db.models import PaasResponse
 from solo_harness.runtime.engine import SessionRuntime
-from solo_harness.runtime.paas import ANCHORS, instrument_snapshot, record_paas_response, validate_rating
+from solo_harness.runtime.paas import (
+    ANCHORS,
+    NASA_TLX_INSTRUMENT_ID,
+    instrument_snapshot,
+    nasa_tlx_snapshot,
+    record_paas_response,
+    validate_rating,
+    validate_tlx_data,
+)
 
 
 class _SessionLockDb:
@@ -141,3 +149,55 @@ def test_assessment_is_selected_only_after_paas_rating():
     assert any(e.event_type == "ASSESSMENT_SELECTED" and e.payload["paas_response_id"] == str(db.rating.id) for e in db.events)
     with pytest.raises(ValueError):
         runtime.begin_assessment_after_paas(db, db.session.id, commit=False)
+
+
+@pytest.mark.parametrize("section_number", [1, 2, 3, 4])
+def test_nasa_tlx_template_renders_across_all_sections(section_number):
+    env = Environment(loader=FileSystemLoader("src/solo_harness/templates"))
+    view = dict(
+        phase="PAAS_PENDING", status="ACTIVE", is_current=True,
+        sections=[dict(enabled=True, state="current", number=section_number)],
+        section_number=section_number, timeline=[], started_at=None, ended_at=None,
+        pending=False, retryable=False, technical_hold=False,
+        paas_instrument=instrument_snapshot(),
+        nasa_tlx_instrument=nasa_tlx_snapshot(),
+        attempt_status="PAAS_PENDING",
+    )
+    rendered = env.get_template("partials/session_main.html").render(
+        view=view, settings=SimpleNamespace(enable_f1_v04_development=False), new_key="abc"
+    )
+    assert 'data-nasa-tlx-screen' in rendered
+    assert 'hx-post="/session/actions/paas"' in rendered
+    for field in ("mental_demand", "physical_demand", "temporal_demand", "performance", "effort", "frustration"):
+        assert f'name="{field}"' in rendered
+    assert 'name="rating"' not in rendered
+    assert 'hx-post="/session/actions/assessment-response"' not in rendered
+
+
+@pytest.mark.parametrize("bad_tlx", [
+    {"mental_demand": 50},
+    {"mental_demand": True, "physical_demand": 50, "temporal_demand": 50, "performance": 50, "effort": 50, "frustration": 50},
+    {"mental_demand": 53, "physical_demand": 50, "temporal_demand": 50, "performance": 50, "effort": 50, "frustration": 50},
+    {"mental_demand": 105, "physical_demand": 50, "temporal_demand": 50, "performance": 50, "effort": 50, "frustration": 50},
+])
+def test_validate_tlx_data_rejects_invalid(bad_tlx):
+    with pytest.raises(ValueError):
+        validate_tlx_data(bad_tlx)
+
+
+def test_record_paas_response_with_tlx_data():
+    db = _SessionLockDb()
+    runtime = SessionRuntime(None)
+    runtime.complete_intervention(db, db.session.id, "TUTOR_COMPLETE", commit=False)
+    tlx_payload = {
+        "mental_demand": 75,
+        "physical_demand": 10,
+        "temporal_demand": 45,
+        "performance": 80,
+        "effort": 70,
+        "frustration": 25,
+    }
+    response = record_paas_response(db, db.session.id, 7, commit=False, tlx_data=tlx_payload)
+    assert response.instrument_id == NASA_TLX_INSTRUMENT_ID
+    assert response.rating == 7
+    assert response.anchors_snapshot["responses"] == tlx_payload

@@ -340,7 +340,9 @@ def test_c2_c3_c4_tutor_prompts_are_unchanged_and_carry_no_context():
                     digest.update(text.encode())
                     count += 1
     assert count == 135
-    assert digest.hexdigest() == "dd14c33466e041303321a2aeac2c9cab983ec1d0482b59d27d0142a4547dc130"
+    # Re-pinned at the c1-c3 <- origin/main merge: origin/main intentionally added the C3.1/C3.2 tutor addenda. The merged
+    # digest equals pure origin/main's digest byte for byte, i.e. the C1 conversation-context work adds nothing to C2-C4.
+    assert digest.hexdigest() == "f311a454e94f3ffa36472dfc8eca2091e0e0e71b6b0a9e5faffb4368eaed639b"
 
 
 # ---------------------------------------------------------------- end to end (SQLite ORM, scripted LLM)

@@ -2,8 +2,11 @@
 from __future__ import annotations
 
 import hashlib
+import io
+import zipfile
 import json
 import logging
+import re
 import secrets
 import uuid
 from collections import defaultdict
@@ -11,7 +14,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from fastapi import APIRouter, BackgroundTasks, Form, Header, HTTPException, Request
-from fastapi.responses import HTMLResponse, RedirectResponse, Response
+from fastapi.responses import HTMLResponse, RedirectResponse, Response, StreamingResponse
 from fastapi.templating import Jinja2Templates
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
@@ -33,9 +36,12 @@ from solo_harness.db.models import (
 )
 from solo_harness.runtime.ai import AIExecutionRuntime, OpenAICompatibleClient
 from solo_harness.runtime.engine import SessionRuntime
+from solo_harness.runtime.master_console import (
+    PEDAGOGIES, SECTIONS, SETS, create_master_session, is_master_session,
+)
 from solo_harness.transition_summaries import post_pass_transition_summary
 from solo_harness.teaching_render import render_tutor_markdown
-from solo_harness.runtime.paas import instrument_snapshot
+from solo_harness.runtime.paas import instrument_snapshot, nasa_tlx_snapshot
 from solo_harness.runtime import controlled_executor as _controlled  # CHANGED
 from solo_harness.runtime.controlled_c1_prompt_context import conversation_context_snapshot_entry
 from solo_harness.runtime.assessment_persistence import is_deliverable_f1, is_f1_frozen, is_f1_study, public_projection, submit_f1_response
@@ -46,6 +52,20 @@ logger = logging.getLogger(__name__)
 
 templates = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))
 templates.env.filters["tutor_markdown"] = render_tutor_markdown
+
+
+_ISOLATED_PILOT_TRACE_MARKERS = ("c1_isolated_pilot_version", "c2_isolated_pilot_version",
+                                 "c3_isolated_pilot_version", "c4_isolated_pilot_version")
+
+
+def _is_isolated_pilot_trace(trace) -> bool:
+    """True when a Tutor message was produced under an isolated pilot.
+
+    C1, C2 and C4 stamp ``cN_isolated_pilot_version`` on the persisted trace. The C3 pilot does not: it records only
+    ``c3_guided_stage`` on guided messages, so that key is accepted as the C3 marker. Persisted traces are not altered.
+    """
+    return isinstance(trace, dict) and (
+        any(trace.get(key) for key in _ISOLATED_PILOT_TRACE_MARKERS) or trace.get("c3_guided_stage") is not None)
 
 
 def project_move_visuals(messages) -> dict:
@@ -63,6 +83,12 @@ def project_move_visuals(messages) -> dict:
         trace = message.instructional_trace or {}
         visual = trace.get("pilot_visual")
         if not visual:
+            continue
+        if _is_isolated_pilot_trace(trace):
+            # Isolated pilots deliberately deliver the complete visual in its own message and audit exactly which
+            # message showed which stage (complete_visual_message_id, learner_visible_visual_context). Show every
+            # persisted visual where it was delivered; collapsing would make the screen disagree with that audit.
+            shown[message.sequence_no] = visual
             continue
         move_id = trace.get("pilot_move_id")
         if not move_id:
@@ -118,6 +144,66 @@ def _internal_v051_access_enabled(settings, presented_token):
                 and secrets.compare_digest(configured.get_secret_value(), presented_token))
 
 
+def _master_console_enabled(settings) -> bool:
+    """Expose local developer controls only in the explicit development environment."""
+    return getattr(settings, "app_environment", "production") == "development"
+
+
+def _master_console_csrf(request: Request) -> str:
+    token = request.session.get("master_console_csrf")
+    if not isinstance(token, str):
+        token = secrets.token_urlsafe(24)
+        request.session["master_console_csrf"] = token
+    return token
+
+
+def _master_console_csrf_valid(browser_session, value: str) -> bool:
+    candidate = browser_session.get("master_console_csrf")
+    return bool(isinstance(candidate, str) and isinstance(value, str)
+                and secrets.compare_digest(candidate, value))
+
+
+_ALLOWED_GENDERS = frozenset({"male", "female", "other"})
+_ALLOWED_QUALIFICATIONS = frozenset({
+    "secondary_school", "higher_secondary_school", "undergraduate", "postgraduate", "other",
+})
+
+
+def _parse_consent_timestamp(value: str | None) -> str | None:
+    """Validate optional ISO-8601 consent timestamp and normalize to UTC ISO format."""
+    if value is None:
+        return None
+    cleaned = value.strip()
+    if not cleaned:
+        return None
+    if len(cleaned) > 100:
+        raise ValueError("Invalid consent timestamp.")
+    try:
+        parsed = datetime.fromisoformat(cleaned[:-1] + "+00:00" if cleaned.endswith("Z") else cleaned)
+    except ValueError as exc:
+        raise ValueError("Invalid consent timestamp.") from exc
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed.astimezone(timezone.utc).isoformat()
+
+
+def _validate_join_details(institutional_id: str, age: str, gender: str,
+                           educational_qualification: str, acknowledged: str) -> tuple[str, int, str, str]:
+    """Validate all enrollment inputs before allocating a study or capture run."""
+    participant_id = institutional_id.strip()
+    if not participant_id or len(participant_id) > 200:
+        raise ValueError("Enter a valid Participant ID.")
+    if not re.fullmatch(r"[0-9]{1,3}", age or "") or not (5 <= int(age) <= 120):
+        raise ValueError("Enter an age between 5 and 120 in whole years.")
+    if gender not in _ALLOWED_GENDERS:
+        raise ValueError("Select a valid gender option.")
+    if educational_qualification not in _ALLOWED_QUALIFICATIONS:
+        raise ValueError("Select a valid educational qualification.")
+    if acknowledged != "yes":
+        raise ValueError("Study information must be acknowledged before joining.")
+    return participant_id, int(age), gender, educational_qualification
+
+
 def _internal_v051_candidate(db, settings):
     """Select only the explicitly configured immutable candidate revision."""
     return db.scalar(select(StudyVersion).where(
@@ -148,7 +234,9 @@ class ParticipantApplication:
             return None
         return capture_run_id
 
-    def activate(self, institutional_id: str) -> uuid.UUID | None:
+    def activate(self, institutional_id: str, *, age: int | None = None,
+                 gender: str | None = None, educational_qualification: str | None = None,
+                 consent_acknowledged_at: str | None = None) -> uuid.UUID | None:
         normalized = institutional_id.strip()
         if not normalized:
             return None
@@ -172,6 +260,7 @@ class ParticipantApplication:
             # transformed by this switch; production startup fails closed.
             if (compiled.authored.get("v04") and not self.settings.enable_f1_v04_development):
                 return None
+            consent_timestamp = consent_acknowledged_at or datetime.now(timezone.utc).isoformat()
             try:
                 session = self.execution.runtime.create_session(
                     db, active.study_version_id,
@@ -189,10 +278,24 @@ class ParticipantApplication:
                         "capture_required_at_join": requires_capture,
                         "capture_required_streams": self.settings.required_capture_streams if requires_capture else "none",
                         "capture_heartbeat_max_age_seconds": self.settings.active_capture_max_age_seconds if requires_capture else None,
+                        "consent_acknowledged": True,
+                        "consent_acknowledged_at": consent_timestamp,
                     },
                     commit=False,
                 )
-                self.execution.runtime._event(db, session, "PARTICIPANT_ENTERED", {"entry_method": "INSTITUTIONAL_ID", "study_information_acknowledged": True}, session.current_attempt_id)
+                # Kept off prompt-visible runtime configuration and protocol events.
+                session.age = age
+                session.gender = gender
+                session.educational_qualification = educational_qualification
+                self.execution.runtime._event(
+                    db, session, "PARTICIPANT_ENTERED",
+                    {
+                        "entry_method": "INSTITUTIONAL_ID",
+                        "study_information_acknowledged": True,
+                        "consent_acknowledged_at": consent_timestamp,
+                    },
+                    session.current_attempt_id,
+                )
                 db.commit()
             except IntegrityError:
                 db.rollback()
@@ -246,8 +349,10 @@ class ParticipantApplication:
             if attempt_ids and v051_candidate:
                 for progress in db.scalars(select(SubsectionProgress).where(SubsectionProgress.attempt_id.in_(attempt_ids))).all():
                     progress_by_attempt[progress.attempt_id].append(progress)
+            # Attempts are rendered in their existing lifecycle order below; within an
+            # attempt, durable sequence_no is authoritative over clock timestamps.
             messages = db.scalars(
-                select(Message).where(Message.attempt_id.in_(attempt_ids)).order_by(Message.created_at, Message.sequence_no)
+                select(Message).where(Message.attempt_id.in_(attempt_ids)).order_by(Message.attempt_id, Message.sequence_no)
             ).all() if attempt_ids else []
             messages_by_attempt: dict[uuid.UUID, list[Message]] = defaultdict(list)
             for message in messages:
@@ -272,7 +377,11 @@ class ParticipantApplication:
             else:
                 current_index = 0
             requested_index = current_index if selected_section is None else selected_section - 1
-            if requested_index < 0 or requested_index >= len(transition_ids) or requested_index > current_index:
+            master_entry = (session.runtime_config_snapshot or {}).get("master_console_entry_section") \
+                if is_master_session(session) else None
+            master_start = transition_ids.index(master_entry) if master_entry in transition_ids else 0
+            if (requested_index < master_start or requested_index < 0
+                    or requested_index >= len(transition_ids) or requested_index > current_index):
                 requested_index = current_index
             selected_transition_id = transition_ids[requested_index]
             is_current = requested_index == current_index
@@ -283,11 +392,14 @@ class ParticipantApplication:
                     state = "unresolved" if completed_outcomes.get(transition_id) == "UNRESOLVED" else "completed"
                 elif index == current_index and session.phase != "TERMINAL":
                     state = "current"
+                elif index < master_start:
+                    state = "skipped"
                 elif index < current_index:
                     state = "completed"
                 else:
                     state = "locked"
-                sections.append({"number": index + 1, "state": state, "enabled": index <= current_index})
+                sections.append({"number": index + 1, "state": state,
+                                 "enabled": index <= current_index and state != "skipped"})
 
             current_attempt = db.get(Attempt, session.current_attempt_id) if session.current_attempt_id else None
             section_titles = {item["id"]: item["title"] for item in compiled.authored.get("v051", {}).get("scientific", {}).get("curriculum.yaml", {}).get("sections", [])}
@@ -370,7 +482,8 @@ class ParticipantApplication:
             retryable = bool(operation and (operation.status in ("FAILED", "INVALID_OUTPUT") or operation.error_class in ("REVIEW_HOLD", "APPLICATION_FAILURE") or stale))
             technical_hold = bool(operation and operation.status == "TECHNICAL_HOLD")
             now = session.ended_at or datetime.now(timezone.utc)
-            elapsed_seconds = max(0, int((now - session.started_at).total_seconds())) if session.started_at else 0
+            elapsed_seconds = max(0, int((now - (session.started_at.replace(tzinfo=timezone.utc)
+                if session.started_at.tzinfo is None else session.started_at)).total_seconds())) if session.started_at else 0
 
             return {
                 "id": session.id,
@@ -394,6 +507,7 @@ class ParticipantApplication:
                 "timeline": timeline,
                 "attempt_status": current_attempt.status if current_attempt and is_current else None,
                 "paas_instrument": instrument_snapshot() if is_current and session.phase == "PAAS_PENDING" else None,
+                "nasa_tlx_instrument": nasa_tlx_snapshot() if is_current and session.phase == "PAAS_PENDING" else None,
                 "activity_number": current_attempt.sequence_in_transition if current_attempt and is_current else None,
                 "v051_subsections": v051_subsections,
                 "active_subsection": active_subsection,
@@ -545,16 +659,192 @@ def participant_router(application: ParticipantApplication) -> APIRouter:
     @router.get("/", response_class=HTMLResponse)
     @router.get("/join", response_class=HTMLResponse)
     async def join_page(request: Request):
-        return templates.TemplateResponse(request, "join.html", {"error": None, "settings": application.settings})
+        response = templates.TemplateResponse(request, "join.html", {
+            "error": None, "settings": application.settings,
+            "consented": False, "consent_acknowledged_at": "",
+        })
+        response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate"
+        return response
+
+    @router.post("/join/consent")
+    async def join_consent(request: Request):
+        try:
+            payload = await request.json()
+        except (ValueError, json.JSONDecodeError):
+            payload = {}
+        acknowledged = payload.get("acknowledged") if isinstance(payload, dict) else None
+        if acknowledged == "yes":
+            try:
+                parsed_ts = _parse_consent_timestamp(payload.get("consent_acknowledged_at"))
+            except ValueError:
+                parsed_ts = None
+            consent_ts = parsed_ts or datetime.now(timezone.utc).isoformat()
+            request.session["join_consent_acknowledged"] = True
+            request.session["join_consent_acknowledged_at"] = consent_ts
+            return {"consented": True, "consent_acknowledged_at": consent_ts}
+        request.session.pop("join_consent_acknowledged", None)
+        request.session.pop("join_consent_acknowledged_at", None)
+        return {"consented": False}
 
     @router.post("/join", response_class=HTMLResponse)
-    async def join(request: Request, institutional_id: str = Form(..., max_length=200), acknowledged: str = Form(...)):
-        session_id = application.activate(institutional_id)
+    async def join(request: Request, institutional_id: str = Form(..., max_length=200),
+                   age: str = Form(...), gender: str = Form(...),
+                   educational_qualification: str = Form(...), acknowledged: str = Form(...),
+                   consent_acknowledged_at: str | None = Form(default=None)):
+        consented = acknowledged == "yes"
+        parsed_consent_at = None
+        try:
+            participant_id, parsed_age, parsed_gender, parsed_qualification = _validate_join_details(
+                institutional_id, age, gender, educational_qualification, acknowledged
+            )
+            parsed_consent_at = _parse_consent_timestamp(consent_acknowledged_at) or _parse_consent_timestamp(
+                request.session.get("join_consent_acknowledged_at")
+            )
+        except ValueError as exc:
+            return templates.TemplateResponse(request, "join.html", {
+                "error": str(exc), "settings": application.settings,
+                "consented": consented, "consent_acknowledged_at": consent_acknowledged_at or "",
+            }, status_code=422)
+        activate_kwargs = {
+            "age": parsed_age,
+            "gender": parsed_gender,
+            "educational_qualification": parsed_qualification,
+        }
+        if parsed_consent_at is not None:
+            activate_kwargs["consent_acknowledged_at"] = parsed_consent_at
+        session_id = application.activate(participant_id, **activate_kwargs)
         if session_id is None:
             message = "The study is not ready yet. Please contact the researcher." if getattr(application.settings, "require_active_capture", False) else "This participant cannot start a new study session. Please contact the researcher."
-            return templates.TemplateResponse(request, "join.html", {"error": message, "settings": application.settings}, status_code=403)
+            return templates.TemplateResponse(request, "join.html", {
+                "error": message, "settings": application.settings,
+                "consented": consented, "consent_acknowledged_at": parsed_consent_at or "",
+            }, status_code=403)
+        request.session.pop("join_consent_acknowledged", None)
+        request.session.pop("join_consent_acknowledged_at", None)
         request.session["participant_session_id"] = str(session_id)
         return RedirectResponse("/session", status_code=303)
+
+    @router.get("/internal/master", response_class=HTMLResponse)
+    async def master_console_page(request: Request):
+        if not _master_console_enabled(application.settings):
+            raise HTTPException(status_code=404)
+        csrf = _master_console_csrf(request)
+        latest = None
+        _, capture_reason = inspect_active_capture(
+            application.settings.research_data_dir,
+            required_streams=application.settings.required_capture_streams,
+            heartbeat_max_age_seconds=application.settings.active_capture_max_age_seconds,
+        )
+        raw = request.session.get("master_console_latest_session_id")
+        if raw:
+            try:
+                with application.factory() as db:
+                    latest_candidate = db.get(Session, uuid.UUID(raw))
+                    if is_master_session(latest_candidate):
+                        latest = {"id": str(latest_candidate.id),
+                                  "section": latest_candidate.current_transition_id,
+                                  "phase": latest_candidate.phase}
+            except (ValueError, TypeError):
+                pass
+        return templates.TemplateResponse(request, "internal/master.html", {
+            "csrf": csrf,
+            "sections": SECTIONS, "pedagogies": PEDAGOGIES, "sets": SETS,
+            "capture_status": capture_reason, "latest": latest,
+        }, headers={"Cache-Control": "no-store"})
+
+    @router.post("/internal/master/launch")
+    async def master_console_launch(request: Request):
+        if not _master_console_enabled(application.settings):
+            raise HTTPException(status_code=404)
+        form = await request.form()
+        section, pedagogy, mode = (form.get(key) for key in ("section", "pedagogy", "mode"))
+        assessment_set = form.get("assessment_set", "random")
+        csrf = form.get("csrf", "")
+        if not all(isinstance(value, str) and len(value) <= 40
+                   for value in (section, pedagogy, mode, assessment_set, csrf)):
+            raise HTTPException(status_code=422, detail="invalid console form")
+        if not _master_console_csrf_valid(request.session, csrf):
+            raise HTTPException(status_code=403, detail="invalid console form token")
+        try:
+            with application.factory() as db:
+                version = _internal_v051_candidate(db, application.settings)
+                if version is None:
+                    raise ValueError("the configured immutable study revision is not registered")
+                # AUDITED DESIGN DECISION (not an omission): Master Console sessions deliberately never receive the C1
+                # conversation context. create_master_session has no c1_conversation_context parameter, so the session
+                # snapshot carries no revision and the C1 prompt is the flag-off V3.2 prompt (or the isolated pilot
+                # prompt). Enabling it needs a separate, explicitly approved requirement.
+                created = create_master_session(
+                    db, application.execution.runtime, version.id, section=section,
+                    pedagogy=pedagogy, mode=mode, assessment_set=assessment_set,
+                    build_id=application.settings.app_build_id,
+                    c3_isolated_pilot=(application.settings.app_environment == "development"
+                                       and getattr(application.settings, "enable_c3_isolated_pilot", False)),
+                    c1_isolated_pilot=(application.settings.app_environment == "development"
+                                       and getattr(application.settings, "enable_c1_isolated_pilot", False)),
+                    c2_isolated_pilot=(application.settings.app_environment == "development"
+                                       and getattr(application.settings, "enable_c2_isolated_pilot", False)),
+                    c4_isolated_pilot=(application.settings.app_environment == "development"
+                                       and getattr(application.settings, "enable_c4_isolated_pilot", False)),
+                )
+                created_id = str(created.id)
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        request.session["participant_session_id"] = created_id
+        request.session["master_console_latest_session_id"] = created_id
+        return RedirectResponse("/session", status_code=303,
+                                headers={"Cache-Control": "no-store"})
+
+    @router.get("/internal/master/trace/{session_id}")
+    async def master_console_trace(request: Request, session_id: uuid.UUID):
+        if not _master_console_enabled(application.settings):
+            raise HTTPException(status_code=404)
+        with application.factory() as db:
+            record = db.get(Session, session_id)
+            if not is_master_session(record):
+                raise HTTPException(status_code=404)
+        from solo_harness.research_export import build_session_export
+        document = build_session_export(
+            application.settings.database_url, session_id,
+            research_data_root=application.settings.research_data_dir,
+        )
+        # Include session-local telemetry when present. Never traverse outside
+        # the authorized session directory or pull in other participants' data.
+        output = io.BytesIO()
+        included = []
+        omitted = []
+        limit_bytes = 64 * 1024 * 1024
+        total = 0
+        with zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED) as bundle:
+            export_bytes = json.dumps(document, indent=2, ensure_ascii=False, sort_keys=True).encode("utf-8")
+            bundle.writestr("session_export.json", export_bytes)
+            included.append({"path": "session_export.json", "sha256": hashlib.sha256(export_bytes).hexdigest()})
+            base = (application.settings.research_data_dir / str(session_id)).resolve()
+            if base.is_dir():
+                for file in sorted(base.rglob("*")):
+                    if not file.is_file() or file.is_symlink() or not file.resolve().is_relative_to(base):
+                        continue
+                    relative = file.relative_to(base).as_posix()
+                    size = file.stat().st_size
+                    if total + size > limit_bytes:
+                        omitted.append({"path": relative, "reason": "64 MiB artifact limit"})
+                        continue
+                    body = file.read_bytes()
+                    path = f"session_artifacts/{relative}"
+                    bundle.writestr(path, body)
+                    included.append({"path": path, "sha256": hashlib.sha256(body).hexdigest()})
+                    total += len(body)
+            bundle.writestr("manifest.json", json.dumps({
+                "schema": "ekagra.master_console_trace.v1",
+                "session_id": str(session_id), "synthetic_dev_session": True,
+                "artifacts_included": included, "artifacts_omitted": omitted,
+                "note": "Capture-run files outside this session directory are referenced by the session export, not embedded.",
+            }, indent=2, sort_keys=True))
+        output.seek(0)
+        return StreamingResponse(output, media_type="application/zip", headers={
+            "Content-Disposition": f'attachment; filename="EKAGRAAI_DEV_TRACE_{session_id}.zip"',
+            "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff",
+        })
 
     @router.post("/internal/v051/session")
     async def internal_v051_session(request: Request, x_ekagra_internal_test_token: str | None = Header(None),
@@ -577,7 +867,21 @@ def participant_router(application: ParticipantApplication) -> APIRouter:
                 controlled_c1_full_pilot=full_c1,
                 initial_pedagogy_id=x_ekagra_internal_pedagogy,
                 unified_controlled_study=unified,  # CHANGED
-                c1_conversation_context=bool(full_c1 and getattr(application.settings, "enable_c1_conversation_context", False)),
+                # C1 conversation context and the isolated C1 pilot are mutually exclusive: the pilot owns its own
+                # prompt contract and never receives context (the engine enforces this too). Only the C1 context
+                # is dropped when the pilot is on; the C2-C4 pilot settings are independent and untouched.
+                c1_conversation_context=bool(
+                    full_c1 and getattr(application.settings, "enable_c1_conversation_context", False)
+                    and not (application.settings.app_environment == "development"
+                             and getattr(application.settings, "enable_c1_isolated_pilot", False))),
+                c3_isolated_pilot=(application.settings.app_environment == "development"
+                                   and getattr(application.settings, "enable_c3_isolated_pilot", False)),
+                c1_isolated_pilot=(application.settings.app_environment == "development"
+                                   and getattr(application.settings, "enable_c1_isolated_pilot", False)),
+                c2_isolated_pilot=(application.settings.app_environment == "development"
+                                   and getattr(application.settings, "enable_c2_isolated_pilot", False)),
+                c4_isolated_pilot=(application.settings.app_environment == "development"
+                                   and getattr(application.settings, "enable_c4_isolated_pilot", False)),
             )
             # The browser handoff is a one-use capability.  A session UUID alone
             # is never enough to attach to a staff-created pilot session.
@@ -856,14 +1160,35 @@ def participant_router(application: ParticipantApplication) -> APIRouter:
 
     @router.post("/session/actions/paas", response_class=HTMLResponse)
     async def submit_paas(request: Request, background_tasks: BackgroundTasks,
-                          rating: int = Form(...), idempotency_key: str = Form(...)):
+                          idempotency_key: str = Form(...),
+                          rating: int | None = Form(default=None),
+                          mental_demand: int | None = Form(default=None),
+                          physical_demand: int | None = Form(default=None),
+                          temporal_demand: int | None = Form(default=None),
+                          performance: int | None = Form(default=None),
+                          effort: int | None = Form(default=None),
+                          frustration: int | None = Form(default=None)):
         session_id = application.require(request.session)
         if not session_id:
             return RedirectResponse("/join", status_code=303)
+        tlx_data = None
+        if mental_demand is not None:
+            tlx_data = {
+                "mental_demand": mental_demand,
+                "physical_demand": physical_demand if physical_demand is not None else 50,
+                "temporal_demand": temporal_demand if temporal_demand is not None else 50,
+                "performance": performance if performance is not None else 50,
+                "effort": effort if effort is not None else 50,
+                "frustration": frustration if frustration is not None else 50,
+            }
+            if rating is None:
+                rating = min(9, max(1, round(tlx_data["effort"] / 100 * 8) + 1))
+        elif rating is None:
+            return rejected(request, session_id)
         try:
             call_id, created = reserve_action(
-                session_id, "PAAS_RESPONSE", idempotency_key, {"rating": rating},
-                lambda db: application.execution.reserve_paas_assessment(db, session_id, rating, commit=False),
+                session_id, "PAAS_RESPONSE", idempotency_key, {"rating": rating, "tlx_data": tlx_data},
+                lambda db: application.execution.reserve_paas_assessment(db, session_id, rating, commit=False, tlx_data=tlx_data),
             )
         except ValueError:
             return rejected(request, session_id)

@@ -9,6 +9,9 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
+    app_environment: Literal["development", "production"] = Field(
+        default="production", validation_alias="APP_ENV"
+    )
     database_url: str
     study_dir: Path
     activate_study_on_bootstrap: bool = False
@@ -44,6 +47,10 @@ class Settings(BaseSettings):
     # C1-only cross-move conversation context. Read ONLY when a session is created, to stamp the session's
     # runtime_config_snapshot; a running session never re-reads it. Default off.
     enable_c1_conversation_context: bool = False
+    enable_c3_isolated_pilot: bool = False  # development-only C3 prompt overlay; fresh sessions only
+    enable_c1_isolated_pilot: bool = False  # development-only C1 prompt overlay; fresh sessions only
+    enable_c2_isolated_pilot: bool = False  # development-only C2 prompt overlay; fresh sessions only
+    enable_c4_isolated_pilot: bool = False  # development-only C4 prompt overlay; fresh sessions only
     v051_internal_testing_token: SecretStr | None = None
     # The implementation retains its v051 module names, but there is one
     # executable experimental study candidate: v0.5.

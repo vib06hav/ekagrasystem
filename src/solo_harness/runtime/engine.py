@@ -136,7 +136,9 @@ class SessionRuntime:
             return {}
         if not unified and subsection_id != "C1.1" and not config.get("controlled_c1_full_pilot"):
             return {}
-        return _controlled.initial_state(subsection_id, bool(config.get("controlled_c1_full_pilot") or unified), unified)
+        return _controlled.initial_state(subsection_id, bool(config.get("controlled_c1_full_pilot") or unified), unified,
+                                         bool(config.get("c2_isolated_pilot_version")),
+                                         bool(config.get("c4_isolated_pilot_version")))
 
     def initialize_v051_subsections(self, db: DbSession, session_id, commit=True):
         """Create the ordered, immutable-in-scope delivery ledger for one attempt."""
@@ -154,8 +156,17 @@ class SessionRuntime:
             # CHANGED: full reviewed contracts have five C2-C4 moves per
             # pedagogy; old candidate YAML still has four for P1/P3.
             unified = bool((session.runtime_config_snapshot or {}).get("unified_controlled_study"))
+            initial_state = self._initial_v051_instructional_state(compiled, session, subsection_id)
             if unified:
-                authored_moves = _controlled.contract(subsection_id.split(".")[0])["subsections"][subsection_id]["moves_by_pedagogy"][attempt.pedagogy_id]
+                if subsection_id.startswith("C2.") and (session.runtime_config_snapshot or {}).get("c2_isolated_pilot_version"):
+                    from solo_harness.studies.controlled_c2 import contract as c2_contract
+                    source = c2_contract()
+                elif subsection_id.startswith("C4.") and (session.runtime_config_snapshot or {}).get("c4_isolated_pilot_version"):
+                    from solo_harness.studies.controlled_c4 import contract as c4_contract
+                    source = c4_contract()
+                else:
+                    source = _controlled.contract(subsection_id.split(".")[0])
+                authored_moves = source["subsections"][subsection_id]["moves_by_pedagogy"][attempt.pedagogy_id]
                 required_moves = [move["id"] for move in authored_moves]
                 required_contents = list(dict.fromkeys(ref for move in authored_moves for ref in move["required_content_refs"]))
             else:
@@ -165,7 +176,7 @@ class SessionRuntime:
                 order_in_attempt=order, pedagogy_id=attempt.pedagogy_id, status="ACTIVE" if order == 1 else "PENDING",
                 required_move_ids=required_moves, required_content_ids=required_contents,
                 move_evidence={}, content_evidence={}, clarification_evidence_ids=[],
-                instructional_state=self._initial_v051_instructional_state(compiled, session, subsection_id), delivery_exception=None,
+                instructional_state=initial_state, delivery_exception=None,
                 opened_at=now if order == 1 else None)
             db.add(record); records.append(record)
         db.flush(); self._event(db, session, "V051_SUBSECTION_LIFECYCLE_INITIALIZED", {"attempt_id": str(attempt.id), "subsection_ids": [record.subsection_id for record in records]}, attempt.id)
@@ -323,6 +334,12 @@ class SessionRuntime:
                     or audit.get("pilot_contract_sha256") != _controlled.contract_hash(progress)
                     or active_tutors[-1].instructional_trace.get("pilot_move_id") != active_pilot_move["id"]):
                 raise StaleConversationJudgeContext("stale controlled C1.1 move review")
+            if audit.get("c2_isolated_pilot_version") and (not _controlled.isolated_c2(progress)
+                    or audit.get("c2_execution_overlay_sha256") != _controlled.state(progress).get("execution_overlay_sha256")):
+                raise StaleConversationJudgeContext("stale C2 execution overlay review")
+            if audit.get("c4_isolated_pilot_version") and (not _controlled.isolated_c4(progress)
+                    or audit.get("c4_execution_overlay_sha256") != _controlled.state(progress).get("execution_overlay_sha256")):
+                raise StaleConversationJudgeContext("stale C4 execution overlay review")
             review_mode = audit.get("pilot_review_mode", "MOVE_REVIEW")
             controlled = _controlled.state(progress)
             expected_status = "REVIEWING_DOUBT" if review_mode == "DOUBT_REVIEW" else "REVIEWING_MOVE"
@@ -520,6 +537,11 @@ class SessionRuntime:
     def create_v051_internal_test_session(self, db: DbSession, study_version_id, build_id="internal-v051-test", commit=True,
                                           controlled_c11_pilot=False, controlled_c1_full_pilot=False,
                                           initial_pedagogy_id: str | None = None, unified_controlled_study=False,
+                                          starting_transition_id: str | None = None,
+                                          direct_assessment: bool = False,
+                                          c3_isolated_pilot: bool = False,
+                                          c1_isolated_pilot: bool = False, c2_isolated_pilot: bool = False,
+                                          c4_isolated_pilot: bool = False,
                                           c1_conversation_context=False):  # CHANGED
         """Create an explicitly marked candidate session; never used by participant enrollment."""
         compiled = self.catalog.load(db, study_version_id)
@@ -528,23 +550,41 @@ class SessionRuntime:
         allowed_pedagogies = tuple(compiled.protocol["pedagogy_ids"])
         if initial_pedagogy_id is not None and initial_pedagogy_id not in allowed_pedagogies:
             raise ValueError("internal test pedagogy is not configured for this study")
+        transitions = tuple(compiled.protocol["transition_ids"])
+        start = starting_transition_id or transitions[0]
+        if start not in transitions:
+            raise ValueError("internal test transition is not configured for this study")
+        from_state = compiled.knowledge_slices[start]["transition"]["from_state_id"]
         session = Session(study_version_id=study_version_id, status="ACTIVE", phase="TRANSITION_READY",
-            formal_state_id=compiled.protocol["initial_state_id"], current_attempt_number=0,
+            formal_state_id=from_state, current_attempt_number=0,
             application_build_id=build_id, runtime_config_snapshot={
                 "internal_v051_testing": True,
                 "controlled_c11_pilot": bool(controlled_c11_pilot or unified_controlled_study),
                 "controlled_c1_full_pilot": bool(controlled_c1_full_pilot or unified_controlled_study),
                 "unified_controlled_study": bool(unified_controlled_study),  # CHANGED
+                "c3_isolated_pilot_version": (
+                    "C3_ISOLATED_PROMPT_SEPARATION_V1" if c3_isolated_pilot else None),
+                "c1_isolated_pilot_version": (
+                    "C1_ISOLATED_PROMPT_SEPARATION_V1" if c1_isolated_pilot else None),
+                "c2_isolated_pilot_version": (
+                    "C2_ISOLATED_PROMPT_SEPARATION_V1" if c2_isolated_pilot else None),
+                "c4_isolated_pilot_version": (
+                    "C4_ISOLATED_PROMPT_SEPARATION_V1" if c4_isolated_pilot else None),
                 "internal_test_initial_pedagogy_override": initial_pedagogy_id,
-                **conversation_context_snapshot_entry(c1_conversation_context),
+                # The isolated C1 pilot owns its own prompt contract and never receives conversation context, so the two
+                # modes are mutually exclusive: with the pilot on, no context revision is stamped (absence means OFF).
+                # Only the C1 context is cleared; the C2-C4 pilot stamps above are untouched.
+                **conversation_context_snapshot_entry(bool(c1_conversation_context and not c1_isolated_pilot)),
             })
         db.add(session); db.flush()
         self._event(db, session, "V051_INTERNAL_TEST_SESSION_CREATED", {"study_version_id": str(study_version_id)})
-        self._create_attempt(db, session, compiled, compiled.protocol["transition_ids"][0],
-                             forced_pedagogy_id=initial_pedagogy_id)
+        self._create_attempt(db, session, compiled, start,
+                             forced_pedagogy_id=initial_pedagogy_id,
+                             initialize_v051_progress=not direct_assessment)
         if commit: db.commit()
         return session
-    def _create_attempt(self, db, session, compiled, transition_id, forced_pedagogy_id: str | None = None):
+    def _create_attempt(self, db, session, compiled, transition_id, forced_pedagogy_id: str | None = None,
+                        initialize_v051_progress: bool = True):
         used = db.scalars(select(Attempt.pedagogy_id).where(Attempt.session_id == session.id, Attempt.transition_id == transition_id)).all()
         eligible = [p for p in compiled.protocol["pedagogy_ids"] if p not in used]
         # CHANGED: preserve the initially assigned pedagogy across C1--C4.
@@ -567,7 +607,8 @@ class SessionRuntime:
         db.add(attempt); db.flush(); session.current_transition_id=transition_id; session.current_attempt_id=attempt.id; session.current_attempt_number=ordinal; session.phase="INTERVENTION_ACTIVE"
         self._event(db, session, "PEDAGOGY_SELECTED", {"eligible_candidate_ids": decision.eligible_candidate_ids, "excluded_used_ids": decision.excluded_candidate_ids, "selected_id": decision.selected_id, "selection_method": decision.selection_method, "timestamp": decision.selected_at.isoformat()}, attempt.id)
         self._event(db, session, "ATTEMPT_CREATED", {"transition_id": transition_id, "pedagogy_id": decision.selected_id}, attempt.id)
-        if self._v051(compiled): self.initialize_v051_subsections(db, session.id, commit=False)
+        if self._v051(compiled) and initialize_v051_progress:
+            self.initialize_v051_subsections(db, session.id, commit=False)
         if ordinal > 1:
             history = self.history_builder.build(db, session.id, transition_id, attempt.id)
             db.add(LearnerHistorySnapshot(session_id=session.id, target_attempt_id=attempt.id, transition_id=transition_id, source_attempt_ids=[uuid.UUID(entry["source_attempt_id"]) for entry in history["attempts"]], summary=history, generation_method="DETERMINISTIC"))

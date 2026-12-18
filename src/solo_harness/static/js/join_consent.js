@@ -1,7 +1,7 @@
-/* Join flow: Welcome -> Student details -> Error Detection introduction -> Study overview -> How the learning works -> consent
-   acknowledgement -> POST /join.
-   Nothing is submitted (and no session is created) until the student has entered a University ID AND acknowledged
-   the study information. The consent dialog and the form field names are unchanged. */
+/* Join flow: Welcome -> Study Information & Consent -> Participant details -> Error Detection introduction ->
+   Study overview -> Your Learning Journey -> POST /join (Learning Phase).
+   Nothing is submitted (and no session or tracking is created) until the participant has explicitly consented,
+   entered their details, and completed the onboarding steps. Direct navigation past Welcome without consent is blocked. */
 (function () {
   'use strict';
   var modal = document.getElementById('consent-modal');
@@ -16,41 +16,90 @@
   var introStep = document.getElementById('intro-step');
   var overviewStep = document.getElementById('overview-step');
   var structureStep = document.getElementById('structure-step');
-  var openConsentButton = document.getElementById('open-consent');
+  var structureContinue = document.getElementById('structure-continue');
   var backToDetails = document.getElementById('back-to-details');
   var introContinue = document.getElementById('intro-continue');
   var backToIntro = document.getElementById('back-to-intro');
   var overviewContinue = document.getElementById('overview-continue');
   var backToOverview = document.getElementById('back-to-overview');
+  var consentTimestampInput = document.getElementById('consent-acknowledged-at');
   var idInput = document.getElementById('participant-code');
   var idError = document.getElementById('participant-code-error');
   var form = document.getElementById('join-form');
   var body = document.getElementById('consent-body');
   var title = document.getElementById('consent-title');
-  if (!modal || !ack || !confirmButton || !welcomeStep || !detailsStep || !introStep || !overviewStep || !structureStep || !introContinue || !overviewContinue || !openConsentButton || !form || !idInput) return;
+  var foot = modal ? modal.querySelector('.modal-foot') : null;
+  var scrollCue = document.getElementById('consent-scroll-cue');
+  if (!modal || !ack || !confirmButton || !welcomeStep || !detailsStep || !introStep || !overviewStep || !structureStep || !introContinue || !overviewContinue || !structureContinue || !form || !idInput) return;
 
-  var acknowledged = false;
-  var sync = function () { confirmButton.disabled = !ack.checked; };
+  var consentTimestamp = consentTimestampInput && consentTimestampInput.value ? consentTimestampInput.value : '';
+  var acknowledged = Boolean(ack.checked && consentTimestamp);
+  var hasConsent = function () { return Boolean(acknowledged && ack.checked && consentTimestamp); };
+  var updateScrollCue = function () {
+    if (!body || !scrollCue) return;
+    var remaining = body.scrollHeight - body.clientHeight - body.scrollTop;
+    var atBottom = remaining <= 24;
+    if (foot) foot.classList.toggle('has-more-below', !atBottom);
+    if (ack.checked) {
+      scrollCue.textContent = 'Acknowledgement checked. Select "I agree - continue" to proceed.';
+      scrollCue.classList.add('is-ready');
+    } else if (atBottom) {
+      scrollCue.textContent = 'Please check the acknowledgement box in Section 04 above to continue.';
+      scrollCue.classList.remove('is-ready');
+    } else {
+      scrollCue.textContent = 'Scroll down to Section 04 at the end of this document to check the acknowledgement box.';
+      scrollCue.classList.remove('is-ready');
+    }
+  };
+  var sync = function () { confirmButton.disabled = !ack.checked; updateScrollCue(); };
+
+  var persistConsentState = function (consented, ts) {
+    if (typeof window.fetch !== 'function') return;
+    try {
+      window.fetch('/join/consent', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({
+          acknowledged: consented ? 'yes' : 'no',
+          consent_acknowledged_at: consented ? ts : null
+        })
+      }).catch(function () {});
+    } catch (e) {}
+  };
 
   var steps = { welcome: welcomeStep, details: detailsStep, intro: introStep, overview: overviewStep, structure: structureStep };
+  var show = function () {
+    if (typeof modal.showModal === 'function') modal.showModal(); else modal.setAttribute('open', '');
+    if (body) body.scrollTop = 0;
+    if (title) title.focus();
+    updateScrollCue();
+    if (typeof window.requestAnimationFrame === 'function') {
+      window.requestAnimationFrame(function () { if (body) body.scrollTop = 0; updateScrollCue(); });
+    }
+  };
+  var hide = function () {
+    if (typeof modal.close === 'function') modal.close(); else { modal.removeAttribute('open'); onClosed(); }
+  };
   var showStep = function (name) {
+    if (name !== 'welcome' && !hasConsent()) {
+      Object.keys(steps).forEach(function (key) { steps[key].hidden = key !== 'welcome'; });
+      show();
+      return;
+    }
     Object.keys(steps).forEach(function (key) { steps[key].hidden = key !== name; });
     var target = steps[name].querySelector('h1, h2');
     if (target) target.focus();
     if (name === 'details') idInput.focus();
   };
 
-  var show = function () {
-    if (typeof modal.showModal === 'function') modal.showModal(); else modal.setAttribute('open', '');
-    if (body) body.scrollTop = 0;
-    if (title) title.focus();
-  };
-  var hide = function () {
-    if (typeof modal.close === 'function') modal.close(); else { modal.removeAttribute('open'); onClosed(); }
-  };
   var onClosed = function () {
     if (acknowledged) return;
-    ack.checked = false; sync(); // closing without acknowledging leaves nothing recorded
+    ack.checked = false;
+    consentTimestamp = '';
+    if (consentTimestampInput) consentTimestampInput.value = '';
+    sync(); // closing without acknowledging leaves nothing recorded and stays on Welcome
+    persistConsentState(false, null);
   };
 
   var ageInput = document.getElementById('participant-age');
@@ -81,24 +130,44 @@
     return null;
   };
 
-  startButton.addEventListener('click', function () { showStep('details'); });
+  // Prevent tampering with hidden attributes or hash-jumping past consent
+  if (typeof MutationObserver === 'function') {
+    var guardObserver = new MutationObserver(function () {
+      if (!hasConsent() && (!detailsStep.hidden || !introStep.hidden || !overviewStep.hidden || !structureStep.hidden)) {
+        showStep('welcome');
+      }
+    });
+    [detailsStep, introStep, overviewStep, structureStep].forEach(function (el) {
+      guardObserver.observe(el, { attributes: true, attributeFilter: ['hidden'] });
+    });
+  }
+
+  startButton.addEventListener('click', function () {
+    if (hasConsent()) {
+      showStep('details');
+    } else {
+      show();
+    }
+  });
   if (backButton) backButton.addEventListener('click', function () { showStep('welcome'); });
   if (backToDetails) backToDetails.addEventListener('click', function () { showStep('details'); });
   introContinue.addEventListener('click', function () { showStep('overview'); });
   if (backToIntro) backToIntro.addEventListener('click', function () { showStep('intro'); });
   overviewContinue.addEventListener('click', function () { showStep('structure'); });
   if (backToOverview) backToOverview.addEventListener('click', function () { showStep('overview'); });
-  openConsentButton.addEventListener('click', show); // consent opens only from the last information step's Continue
+
   idInput.addEventListener('input', function () { if (idError && !idError.hidden) idValid(); });
   if (ageInput) ageInput.addEventListener('input', function () { var e = document.getElementById('participant-age-error'); if (e && !e.hidden) check(ageInput, ageOk()); });
   [genderInput, educationInput].forEach(function (el) { if (el) el.addEventListener('change', function () { check(el, el.value !== ''); }); });
   ack.addEventListener('change', sync);
 
-  // Continue on the details step: validate the ID and move to the introduction. The real submit only happens
-  // after the consent acknowledgement (the form is submitted programmatically from the consent confirm button).
+  // Continue on the details step validates demographics and advances to the Lesson Introduction.
+  // Final POST /join submission only occurs from Step 5 (structureContinue) once consent + details are complete.
+  var submitting = false;
   form.addEventListener('submit', function (event) {
-    if (acknowledged && ack.checked) return; // acknowledged: let the normal POST /join proceed
+    if (submitting && hasConsent() && firstInvalid() === null) return;
     event.preventDefault();
+    if (!hasConsent()) { showStep('welcome'); return; }
     var bad = firstInvalid();
     if (bad) { bad.focus(); return; }
     showStep('intro');
@@ -107,9 +176,23 @@
   confirmButton.addEventListener('click', function () {
     if (!ack.checked) return;
     acknowledged = true;
+    consentTimestamp = new Date().toISOString();
+    if (consentTimestampInput) consentTimestampInput.value = consentTimestamp;
+    persistConsentState(true, consentTimestamp);
     hide();
+    showStep('details');
+  });
+
+  structureContinue.addEventListener('click', function () {
+    if (!hasConsent()) { showStep('welcome'); return; }
+    var bad = firstInvalid();
+    if (bad) { showStep('details'); bad.focus(); return; }
+    submitting = true;
     if (typeof form.requestSubmit === 'function') form.requestSubmit(); else form.submit();
   });
+
+  if (body) body.addEventListener('scroll', updateScrollCue, { passive: true });
+  window.addEventListener('resize', updateScrollCue);
   [cancelButton, closeButton].forEach(function (button) { if (button) button.addEventListener('click', hide); });
   modal.addEventListener('close', onClosed); // also covers the Escape key
   sync();

@@ -1,5 +1,6 @@
 .env
 .env.*
+dev.env
 __pycache__/
 .pytest_cache/
 .venv/
@@ -18,6 +19,7 @@ _graphify_ast_runner.py
 ffmpeg_stderr.log
 tools/runtime/
 local-artifacts/
+/untracked/
 
 # Local handoff packages and verification notes; source files are tracked directly.
 /EKAGRAAI_*.zip
