@@ -1,3 +1,4 @@
+import logging
 from contextlib import AsyncExitStack, asynccontextmanager
 from pathlib import Path
 from fastapi import FastAPI, Response
@@ -7,6 +8,7 @@ from starlette.middleware.sessions import SessionMiddleware
 from solo_harness import __version__
 from solo_harness.bootstrap import bootstrap
 from solo_harness.config import get_settings
+from solo_harness.runtime import count_driven_assessment
 
 
 def create_app(execution=None) -> FastAPI:
@@ -22,6 +24,8 @@ def create_app(execution=None) -> FastAPI:
                 client = participant_application.execution.client
                 if isinstance(client, OpenAICompatibleClient):
                     await stack.enter_async_context(client.connection_pool())
+                for section, sha in count_driven_assessment.verify_deployment(settings).items():  # no-op unless required
+                    logging.getLogger("uvicorn.error").info("count-driven %s candidate bank verified sha256=%s", section, sha)
                 state["catalog"] = bootstrap(get_settings())
                 participant_application.execution.runtime.catalog = state["catalog"]
                 await participant_application.recover_persisted_operations()

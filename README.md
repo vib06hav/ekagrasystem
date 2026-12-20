@@ -62,6 +62,20 @@ environment file does not reset a database password. Keep session secrets stable
 After editing either file, rerun that mode's launch command. Keep the remaining
 template settings unless you need an override. Leave unused provider keys empty.
 
+## Assessment banks for C1/C2 (required for the 6 MCQ + 2 written assessment)
+
+The private C1/C2 question banks are not in this repository. Obtain `EKAGRAAI_C1_C2_count_driven_banks_package.zip`
+from the project owner, then run from the repository root, before starting Docker:
+
+```
+python scripts/assessment_banks.py install path/to/EKAGRAAI_C1_C2_count_driven_banks_package.zip
+```
+
+It verifies the files against `assessment/count_driven_banks.sha256` and copies them into
+`local-artifacts/assessment_banks`. Development mode will not start without the matching banks, so it can never
+silently serve the old 3+1 assessment. This applies to the **development** workflow (`compose.dev.yaml`, `dev.env`) only; participant
+Compose is unchanged and still serves the old 3+1 C1/C2 assessments. Details: [docs/count_driven_assessment_banks.md](docs/count_driven_assessment_banks.md).
+
 ## Development: run locally
 
 Use this mode for coding, QA, synthetic participants, and the Master Console.

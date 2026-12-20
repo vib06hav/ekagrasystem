@@ -1,0 +1,6 @@
+# SHA-256 of the exact C1/C2 count-driven (6 MCQ + 2 subjective) candidate banks this branch is built for.
+# Hashes only: no assessment content. The banks themselves are private and are NOT in this repository;
+# see docs/count_driven_assessment_banks.md. Format: "<sha256>  <file name>" (sha256sum style).
+# The app (startup guard) and scripts/assessment_banks.py both refuse any file that does not match.
+62dd002237208ade18cd9325ff50c1bbd9f9cb14744a36d0df2db5989ef5c231  EKAGRAAI_C1_ASSESSMENT_BANK_A_B_C_V3.3_FINAL_CONTENT_CANDIDATE.json
+41afb3a8614c42519a13d889dabeaf50f033f6c2780513aeb2a64b4c77a76621  EKAGRAAI_C2_ASSESSMENT_BANK_A_B_C_V1.0_CONTENT_CANDIDATE.json

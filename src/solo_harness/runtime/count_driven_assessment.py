@@ -68,8 +68,70 @@ class BankIssue:
         return f"[{self.set_id or '-'}/{self.question_id or '-'}] {self.reason}"
 
 
+class CountDrivenConfigurationError(RuntimeError):
+    """Count-driven C1/C2 delivery is required but the candidate banks are not configured or not usable."""
+
+
 def enabled_for(settings, section: str) -> bool:
-    return bool(getattr(settings, "count_driven_bank_dir", None)) and section in SECTION_STRUCTURE
+    configured = bool(getattr(settings, "count_driven_bank_dir", None))
+    if (not configured and section in SECTION_STRUCTURE
+            and getattr(settings, "require_count_driven_assessment", False)):
+        # Never fall back to the old 3+1 banks when 6+2 delivery has been declared mandatory.
+        raise CountDrivenConfigurationError(
+            f"REQUIRE_COUNT_DRIVEN_ASSESSMENT is set but COUNT_DRIVEN_BANK_DIR is not configured ({section})")
+    return configured and section in SECTION_STRUCTURE
+
+
+def verify_deployment(settings) -> dict[str, str]:
+    """Fail-fast startup check. No-op unless ``require_count_driven_assessment`` is true.
+
+    When required, the bank directory must exist and hold exactly one valid candidate bank per
+    count-driven section (all of sets A, B and C validated). If ``count_driven_manifest`` is set, each bank must also match its listed sha256. Returns ``{section: sha256}`` so the
+    deployed bank versions can be logged; raises otherwise. Read-only: nothing is copied or approved.
+    """
+    if not getattr(settings, "require_count_driven_assessment", False):
+        return {}
+    directory = getattr(settings, "count_driven_bank_dir", None)
+    if not directory:
+        raise CountDrivenConfigurationError("REQUIRE_COUNT_DRIVEN_ASSESSMENT is set but COUNT_DRIVEN_BANK_DIR is not configured")
+    if not Path(directory).is_dir():
+        raise CountDrivenConfigurationError(f"COUNT_DRIVEN_BANK_DIR is not a directory: {directory}")
+    manifest = parse_manifest(settings.count_driven_manifest) if getattr(settings, "count_driven_manifest", None) else None
+    hashes: dict[str, str] = {}
+    for section in SECTION_STRUCTURE:
+        bank, sha = load_candidate_bank(directory, section)   # exactly one file per section, else CandidateBankError
+        validate_or_raise(bank, section)                      # every set/question structurally valid
+        if manifest is not None:
+            name = bank_path(directory, section).name
+            if name not in manifest:
+                raise CountDrivenConfigurationError(f"{section} bank file {name} is not listed in the bank manifest")
+            if manifest[name] != sha:
+                raise CountDrivenConfigurationError(
+                    f"{section} bank {name} does not match the manifest (expected sha256 {manifest[name]}, found {sha}); "
+                    "install the matching package with scripts/assessment_banks.py")
+        hashes[section] = sha
+    return hashes
+
+
+def parse_manifest(path) -> dict[str, str]:
+    """``{file name: sha256}`` from a sha256sum-style manifest; ``#`` lines and blanks ignored. Raises if unusable."""
+    try:
+        text = Path(path).read_text(encoding="utf-8")
+    except OSError as exc:
+        raise CountDrivenConfigurationError(f"COUNT_DRIVEN_MANIFEST cannot be read: {path} ({exc.strerror})") from exc
+    entries: dict[str, str] = {}
+    for line in text.splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        match = re.fullmatch(r"([0-9a-f]{64}) [ *](\S+)", line)
+        if not match or match.group(2) in entries:
+            raise CountDrivenConfigurationError(f"COUNT_DRIVEN_MANIFEST has an invalid or duplicate entry: {line[:80]}")
+        entries[match.group(2)] = match.group(1)
+    for section in SECTION_STRUCTURE:
+        if not any(re.fullmatch(rf"EKAGRAAI_{section}_ASSESSMENT_BANK_A_B_C_.*CONTENT_CANDIDATE.*\.json", n) for n in entries):
+            raise CountDrivenConfigurationError(f"COUNT_DRIVEN_MANIFEST lists no {section} bank")
+    return entries
 
 
 # --------------------------------------------------------------------------- bank loading

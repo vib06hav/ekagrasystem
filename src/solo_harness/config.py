@@ -53,11 +53,23 @@ class Settings(BaseSettings):
     # banks for every section. Setting it activates count-driven C1/C2 delivery only; banks are read,
     # never copied or approved by the runtime.
     count_driven_bank_dir: Path | None = None
+    # When true (REQUIRE_COUNT_DRIVEN_ASSESSMENT), the app refuses to start unless valid C1/C2 banks are available in
+    # count_driven_bank_dir, and C1/C2 never fall back to the old 3+1 banks. Default false changes nothing.
+    require_count_driven_assessment: bool = False
+    # Optional "<sha256>  <file name>" manifest (COUNT_DRIVEN_MANIFEST). When set, startup also requires each deployed
+    # C1/C2 bank to match its listed hash exactly, so every machine runs byte-identical banks.
+    count_driven_manifest: Path | None = None
     active_capture_max_age_seconds: int = Field(default=15, gt=0)  # recorder heartbeat age
     participant_study_title: str = "Learning study"
     participant_intro_text: str = "You will complete four guided learning sections. Each section contains a teaching conversation, a brief mental-effort rating, and an independent assessment."
     participant_privacy_text: str = "Privacy, consent, withdrawal, and data-use information will be provided here before participant deployment."
     participant_support_text: str = "Researcher contact and support instructions will be provided here."
+
+    @field_validator("count_driven_bank_dir", "count_driven_manifest", mode="before")
+    @classmethod
+    def _blank_path_is_unset(cls, value):
+        # An empty COUNT_DRIVEN_BANK_DIR= / COUNT_DRIVEN_MANIFEST= must mean "not configured", never Path("."), which is truthy.
+        return None if isinstance(value, str) and not value.strip() else value
 
     @field_validator("database_url")
     @classmethod

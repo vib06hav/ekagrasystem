@@ -91,6 +91,9 @@ async def construct_v051_assessment(compiled, blueprint: dict, invoke, checkpoin
     return {"public": public, "private": private, "metadata": {"blueprint_id": blueprint["id"], "generation_checkpoints": accepted, "v051": True}, "fingerprint": fingerprint, "status": "FROZEN"}
 
 
+COUNT_DRIVEN_ITEM_MODES = ("fixed_c1_count_driven", "fixed_c1_sender_construction", "fixed_c2_count_driven")
+
+
 def v051_judge_messages(compiled, resolved: dict, frozen_question: str, learner_response: str):
     source = compiled.authored["v051"]
     contract = resolved["contract"]
@@ -119,6 +122,28 @@ def v051_judge_messages(compiled, resolved: dict, frozen_question: str, learner_
                    "Do not require exact reference wording. Apply contradiction and alternative-reasoning rules.")
         if mode == "fixed_c1_receiver_only":
             prompt += "\n[FIXED_C1_ITEM_SCORING_PRIORITY]\nReceiver-only item scoring priority applies."
+    elif mode in COUNT_DRIVEN_ITEM_MODES:
+        # Count-driven C1/C2 items (6 MCQ + 2 subjective): the frozen item-specific 0/1/2 score_anchor is the
+        # only scoring authority. Generic transition anchors, their borderline note, the generic one-line
+        # transition example and the legacy per-transition priority text (written for the old 3+1 C2 pattern
+        # item) are NOT applied. Nothing else about the blinded per-item call changes.
+        import copy
+        judge_contract = copy.deepcopy(judge_contract)
+        for anchor in judge_contract.get("transition_anchors", []):
+            if anchor.get("transition_id") == contract.get("transition_id"):
+                anchor["min_1"] = contract["score_anchor"]["1"]
+                anchor["full_2"] = contract["score_anchor"]["2"]
+                anchor["zero"] = contract["score_anchor"]["0"]
+                anchor.pop("borderline", None)
+        transition = contract.get("transition_id")
+        lines = prompt.split("\n")
+        prompt = "\n".join(
+            (f"- **{transition}:** On this fixed item, apply ONLY its item-specific score_anchor 0/1/2, evidence_elements and verified case; "
+             "any generic example for this transition does not apply.") if line.startswith(f"- **{transition}:**") else line
+            for line in lines)
+        prompt += ("\n\n[FIXED_ITEM_SCORING_PRIORITY]\nThe frozen item-specific score_anchor 0/1/2, evidence_elements, invalidators and "
+                   "full-credit blockers override any differing generic transition examples. Score only the explicitly asked question. "
+                   "Do not require exact reference wording. Apply contradiction and alternative-reasoning rules.")
     if mode and mode.startswith("fixed_"):
         contract = dict(contract)
         contract.pop("calibration_examples", None)

@@ -28,6 +28,12 @@ services:
       REQUIRED_CAPTURE_STREAMS: ${EKAGRA_DEV_REQUIRED_CAPTURE_STREAMS:-screen_and_webcam}
       ACTIVE_CAPTURE_MAX_AGE_SECONDS: ${EKAGRA_DEV_ACTIVE_CAPTURE_MAX_AGE_SECONDS:-15}
       RESEARCH_DATA_DIR: /var/lib/ekagra-dev/research-data
+      # Local-only 6+2 C1/C2 candidate banks (private; gitignored and dockerignored, mounted read-only).
+      COUNT_DRIVEN_BANK_DIR: /var/lib/ekagra-dev/candidate-banks
+      # Fail at startup (not mid-session) if the mounted banks are missing/invalid; never fall back to 3+1.
+      REQUIRE_COUNT_DRIVEN_ASSESSMENT: ${EKAGRA_DEV_REQUIRE_COUNT_DRIVEN:-true}
+      # Startup also requires the banks to be byte-identical to the hashes pinned in the repository.
+      COUNT_DRIVEN_MANIFEST: /etc/ekagra/count_driven_banks.sha256
       APP_BUILD_ID: ekagra-local-development
       LLM_PROVIDER: ${EKAGRA_DEV_LLM_PROVIDER:-openrouter}
       WEB_SESSION_SECRET: ${EKAGRA_DEV_SESSION_SECRET:-ekagra-local-development-session-secret}
@@ -43,6 +49,8 @@ services:
       # A host bind mount lets the Windows recorder and the app validate the
       # same marker, manifests, and media without touching collection data.
       - ${EKAGRA_DEV_RESEARCH_DATA_DIR:-./local-artifacts/ekagra-dev}:/var/lib/ekagra-dev/research-data
+      - ${EKAGRA_DEV_CANDIDATE_BANK_DIR:-./local-artifacts/assessment_banks}:/var/lib/ekagra-dev/candidate-banks:ro
+      - ./assessment/count_driven_banks.sha256:/etc/ekagra/count_driven_banks.sha256:ro
     depends_on:
       db:
         condition: service_healthy
