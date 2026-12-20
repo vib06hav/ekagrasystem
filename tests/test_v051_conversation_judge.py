@@ -77,7 +77,7 @@ def _output(action, guidance="Use the next treatment-faithful instructional move
     return {"decision": action, "guidance": guidance}
 
 
-def _setup(db, with_history=True):
+def _setup(db, with_history=True, stamp_overlay=True):
     compiled = compile_v051(load_scientific_v051(ROOT)); version = activate(db, compiled)
     runtime = SessionRuntime(SimpleNamespace(load=lambda _db, _id: compiled), selector=RandomSelector(_First()))
     session = Session(study_version_id=version.id, status="ACTIVE", phase="INTERVENTION_ACTIVE", formal_state_id="P", current_attempt_number=0, application_build_id="stage6-test", runtime_config_snapshot={"internal_v051_testing": True})
@@ -91,8 +91,11 @@ def _setup(db, with_history=True):
         progress.instructional_state = {**progress.instructional_state,
             "verified_instructional_instance": instance(progress.subsection_id, "P1")}
         write_state(progress, {**state(progress), "status": "REVIEWING_MOVE"})
+        overlay = state(progress).get("execution_overlay_sha256")
         for message in (tutor, reply):
             message.instructional_trace["pilot_move_id"] = progress.required_move_ids[0]
+            if overlay and stamp_overlay:  # Production stamps the pinned overlay on every Tutor trace; the engine rejects a Judge review without it.
+                message.instructional_trace["c1_execution_overlay_sha256"] = overlay
         db.add_all([tutor, learner, reply])
     db.commit()
     return runtime, session.id, progress, tutor.id if with_history else None
@@ -137,6 +140,20 @@ def test_conversation_judge_minimal_decisions_persist_and_apply(action):
         else:
             assert rows[0].status == "ACTIVE"
         assert db.get(LLMCall, call_id).status == "SUCCEEDED"
+
+
+def test_judge_review_of_a_tutor_turn_without_the_overlay_pin_is_rejected_as_stale():
+    """The engine's Tutor/Judge overlay integrity rule must keep rejecting a Tutor turn that lacks the session's pin."""
+    factory = make_session_factory(DATABASE_URL)
+    with factory() as db:
+        runtime, session_id, _, _ = _setup(db, stamp_overlay=False)
+        ai = AIExecutionRuntime(runtime, _Client(_output("ADVANCE")), _settings())
+        call_id = ai.reserve_conversation_judge(db, session_id, commit=True)
+        asyncio.run(ai.execute(db, call_id))
+        call = db.get(LLMCall, call_id)
+        assert call.status == "INVALID_OUTPUT" and call.error_class == "STALE_CONTEXT"
+        assert "stale execution overlay between Tutor and Judge" in call.error_message
+        assert db.scalar(select(ConversationJudgeDecision).where(ConversationJudgeDecision.llm_call_id == call_id)) is None
 
 
 def test_invalid_or_stale_judge_output_is_audited_and_freshly_retryable():
