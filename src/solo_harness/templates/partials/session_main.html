@@ -40,7 +40,7 @@
     <div class="timeline-marker {{ item.kind }}"{% if item.kind == 'assessment' %} data-assessment-completed-marker{% endif %}{% if item.kind == 'activity' %} data-teaching-activity-number="{{ item.activity_number }}"{% endif %}><span>{{ item.label }}</span>{% if item.timestamp %}<time title="Time of day, not a duration">{% if item.kind == 'activity' %}Assigned at {% endif %}{{ item.timestamp.strftime('%H:%M:%S') }}</time>{% endif %}</div>
   {% endif %}
 {% endfor %}
-  {% if view.controlled_c11 and view.controlled_c11.status != 'PILOT_BOUNDARY_HANDOFF' %}
+  {% if view.controlled_c11 and view.controlled_c11.status != 'PILOT_BOUNDARY_HANDOFF' and not (view.section_number == 1 and view.attempt_status == 'ASSIGNED') %}
     {% if view.controlled_c11.status == 'APPROVED_AWAITING_NEXT' %}
       <form class="move-continuation" hx-post="/session/actions/c11-next" hx-target="#session-main" hx-swap="outerHTML" method="post" {% if view.section_number == 4 %}data-c4-move-continuation{% endif %}>
         <input type="hidden" name="idempotency_key" value="{{ new_key }}">
