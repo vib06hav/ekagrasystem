@@ -1,6 +1,15 @@
 """Build a read-only evidence package from persisted Judge artifacts.
 
 This utility does not contact providers or write to the study database.
+
+Inputs and requirements
+-----------------------
+* It reads a fixed, historical export, ``reports/live-reconstruction/run-20261024T204231Z-71f2519a/
+  session_export_partial.json`` (plus ``judge_live_comparison_v2.json`` beside it). That file is not part of the
+  repository tree; the tool cannot run unless it is supplied at that path. It does not regenerate it.
+* It needs ``request_body_text`` and ``response_payload`` of the persisted Judge calls. A schema 1.6 PUBLIC export
+  withholds both; any replacement export for this tool must be FULL_PRIVATE
+  (``export-session --include-private-assessment-data``, which needs EKAGRA_PRIVATE_EXPORT_AUTHORIZED=yes).
 """
 
 from __future__ import annotations
@@ -84,12 +93,21 @@ def main() -> None:
     parser.add_argument("--test-command", required=True)
     args = parser.parse_args()
 
-    export = load_json(LIVE / "session_export_partial.json")
+    source_export = LIVE / "session_export_partial.json"
+    if not source_export.is_file():
+        raise FileNotFoundError(
+            f"{source_export} is the historical export this tool is built around and is not present. Supply it at that path; "
+            "a new export would have to be FULL_PRIVATE (see this module's docstring).")
+    export = load_json(source_export)
     data = export["data"]
     failed = [call for call in data["llm_calls"] if call.get("purpose") == "JUDGE" and call.get("status") == "INVALID_OUTPUT"]
     if len(failed) != 5:
         raise RuntimeError(f"Expected five persisted invalid Judge calls; found {len(failed)}")
     first = next(call for call in failed if call.get("retry_number") == 0)
+    if first.get("request_body_text") is None:
+        raise RuntimeError(
+            "The export does not contain request_body_text for the Judge calls (schema 1.6 PUBLIC exports withhold it). "
+            "A FULL_PRIVATE export is required.")
     body = json.loads(first["request_body_text"])
     comparison = load_json(LIVE / "judge_live_comparison_v2.json")
     gpt_results = [item for item in comparison["results"] if item.get("model") == "openai/gpt-5-mini"]

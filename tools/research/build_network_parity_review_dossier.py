@@ -112,7 +112,9 @@ def main() -> int:
     assessments = {x["attempt_id"]: x for x in data["assessment_instances"]}
     responses = {x["assessment_instance_id"]: x for x in data["assessment_responses"]}
     evals = defaultdict(list)
-    evaluation_rows = data.get("phase2_evaluations", [])
+    # The session export names this table "assessment_evaluations" (research_export.py); "phase2_evaluations" is the
+    # database table name and is kept as a fallback for any older hand-assembled input.
+    evaluation_rows = data.get("assessment_evaluations", data.get("phase2_evaluations", []))
     if evaluation_source and evaluation_source.is_file():
         evaluation_rows = json.loads(evaluation_source.read_text(encoding="utf-8"))
     for item in evaluation_rows:
