@@ -16,6 +16,7 @@ def main():
     sub.add_parser("validate-study"); sub.add_parser("inspect-study"); sub.add_parser("register-study")
     inspect = sub.add_parser("inspect-session"); inspect.add_argument("--session-id", required=True)
     export = sub.add_parser("export-session"); export.add_argument("--session-id", required=True); export.add_argument("--output", required=True); export.add_argument("--overwrite", action="store_true")
+    export.add_argument("--include-private-assessment-data", action="store_true", help="FULL_PRIVATE mode: also export answer keys, rubrics and raw assessment Judge prompts. Requires EKAGRA_PRIVATE_EXPORT_AUTHORIZED=yes.")
     args = parser.parse_args(); settings = get_settings()
     if args.command == "validate-study":
         load_scientific(settings.study_dir); print("study valid")
@@ -31,8 +32,12 @@ def main():
     elif args.command == "inspect-session":
         print(json.dumps(inspect_session(settings.database_url, uuid.UUID(args.session_id)), indent=2, sort_keys=True))
     else:
-        document = write_session_export(settings.database_url, uuid.UUID(args.session_id), Path(args.output), overwrite=args.overwrite, research_data_root=settings.research_data_dir)
-        print(json.dumps({"output": str(Path(args.output).resolve()), "data_sha256": document["data_sha256"]}, sort_keys=True))
+        try:
+            document = write_session_export(settings.database_url, uuid.UUID(args.session_id), Path(args.output), overwrite=args.overwrite, research_data_root=settings.research_data_dir,
+                                            include_private_assessment_data=args.include_private_assessment_data)
+        except PermissionError as exc:
+            raise SystemExit(f"error: {exc}")
+        print(json.dumps({"output": str(Path(args.output).resolve()), "data_sha256": document["data_sha256"], "export_mode": document["export_mode"]}, sort_keys=True))
 
 
 if __name__ == "__main__":
