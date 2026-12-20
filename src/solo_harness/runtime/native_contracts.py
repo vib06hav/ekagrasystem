@@ -12,7 +12,6 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, model_validator
 from solo_harness.runtime.ai import CanonicalMessage
-from solo_harness.runtime.tutor_presentation import TUTOR_PRESENTATION_GUIDANCE
 from solo_harness.studies.native_policy import resolve_typed_case
 
 
@@ -32,18 +31,6 @@ class MCQProse(StrictWire):
             raise ValueError("empty MCQ text or incorrect option count")
         if max(map(len, [self.correct_option, *self.distractors])) > 1600 or len(self.stem) > 4000:
             raise ValueError("MCQ outside text bounds")
-        return self
-
-
-class TutorProse(StrictWire):
-    learner_message: str
-    fidelity_note: str
-    teaching_complete: bool
-
-    @model_validator(mode="after")
-    def valid(self):
-        if not self.learner_message.strip() or len(self.learner_message) > 4000:
-            raise ValueError("empty or oversized Tutor output")
         return self
 
 
@@ -136,26 +123,6 @@ def _slot(study: Any, item_id: str) -> dict:
 def resolve_slot(study: Any, item_id: str, seed: int | None = None) -> dict:
     case = resolve_typed_case(study.assessments["blueprints"], item_id, seed if seed is not None else secrets.randbits(64))
     return {"slot": _slot(study, item_id), "case": case, "instance_id": case["instance_id"]}
-
-
-def tutor_messages(study: Any, cell_id: str, dialogue: list[dict[str, str]],
-                   instructional_instance: dict[str, Any] | None = None) -> tuple[CanonicalMessage, ...]:
-    """Caller MUST create an independently verified instructional scenario.
-
-    No assessment scenario is accepted implicitly. The instruction-only instance
-    is frozen across turns by the calling session service.
-    """
-    if not instructional_instance or not instructional_instance.get("instruction_only"):
-        raise ValueError("separate, verified instruction-only instance required")
-    if instructional_instance.get("assessment_contract_id"):
-        raise ValueError("assessment-reserved scenario cannot be used for Tutor")
-    if not instructional_instance.get("verified"):
-        raise ValueError("Tutor instructional instance is not mathematically verified")
-    contract = study.compile_tutor(cell_id, instructional_instance["public"], dialogue)
-    contract += "\n\n" + TUTOR_PRESENTATION_GUIDANCE
-    contract += "\n\n[OUTPUT_SCHEMA]\n" + _json(TutorProse.model_json_schema())
-    contract += "\nThe backend, not the model, authorizes completion. Do not expose assessment keys."
-    return _msg(contract)
 
 
 def assessment_messages(study: Any, resolved: dict) -> tuple[CanonicalMessage, ...]:

@@ -408,7 +408,7 @@
         "C3.2.O03",
         "C3.2.O05"
       ],
-      "tutor_goal": "Show the received grid with row 2 and column 1 failing. Ask whether those results prove how many bits changed. After guided attempts, reveal both different valid starting grids and the one-change and three-change paths to the identical received grid. Explain why correction is conditional.",
+      "tutor_goal": "Show the received grid with row 2 and column 1 failing. Ask whether those results prove how many bits changed. After guided attempts, reveal both different valid starting grids and the one-change and three-change paths to the identical received grid. Explain that intersection correction requires exactly one transmitted flip, which the failed checks alone do not establish.",
       "normal_delivery_word_cap": null,
       "guided_question": "Row 2 and column 1 fail in this received grid. Can those results prove how many bits changed?",
       "hint_1": "The receiver sees one failed row and one failed column. Does that tell it what the starting grid was?",
@@ -460,7 +460,7 @@
         "C3.2.O05",
         "C3.2.O06"
       ],
-      "tutor_goal": "Show the failed row 2 and column 1 results and ask what must be assumed before correcting their intersection. After guided attempts, explain why exactly one error is an assumption, not a conclusion from the checks; distinguish detection, possible location, and justified correction.",
+      "tutor_goal": "Show the failed row 2 and column 1 results and ask what must be assumed before correcting their intersection. After guided attempts, distinguish detection, possible localization and justified correction. The verified one- and three-flip histories show ambiguity; separately the undetected rectangle shows passing checks do not prove unchanged transmission. Under exactly one transmitted flip the intersection identifies the changed cell and reversing it restores the original; the checks alone do not establish that premise. Do not repeat sufficiently explained examples.",
       "normal_delivery_word_cap": null,
       "guided_question": "Row 2 and column 1 fail. What must you assume before correcting the bit where they meet?",
       "hint_1": "Do those two failed checks prove only one bit changed?",
@@ -513,7 +513,7 @@
         "C3.2.O03",
         "C3.2.O05"
       ],
-      "tutor_goal": "Compare the two different valid starting grids and the one-change versus three-change histories. Both lead to exactly the same received grid, with row 2 and column 1 failing. Explain why the receiver cannot choose between the histories and why correction depends on an assumption.",
+      "tutor_goal": "Compare the two different valid starting grids and the one-change versus three-change histories. Both lead to exactly the same received grid, with row 2 and column 1 failing. Explain why the receiver cannot choose between the histories and that intersection correction requires exactly one transmitted flip, which the failed checks alone do not establish.",
       "normal_delivery_word_cap": 100,
       "learner_visible_visual_context": {
         "complete": "Rows 1–3 and columns 1–4 are numbered; data cells occupy rows 1–2, columns 1–3; row checking cells are at column 4 of rows 1–2, column checking cells at row 3 of columns 1–3, and the shared corner at row 3, column 4. Received grid — same in both examples: row 1 = 0110, row 2 = 0001, row 3 = 1111. Displayed results: Row 2: FAIL; Column 1: FAIL; All other checks pass. Possible starting grid A — one change: row 1 = 0110, row 2 = 1001, row 3 = 1111. Outlined one possible set of changes: row 2, column 1. No check results displayed in this panel. Possible starting grid B — three changes: row 1 = 1010, row 2 = 0101, row 3 = 1111. Outlined one possible set of changes: row 1, column 1; row 1, column 2; row 2, column 2. No check results displayed in this panel. Evidence card: Different starting grids. Same received bits and checks."

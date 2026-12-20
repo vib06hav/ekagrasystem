@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Study session</title>
   <script src="/static/theme.js"></script>
-  <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+  <script src="{{ asset_url('vendor/htmx/2.0.4/htmx.min.js') }}"></script>
   <script defer src="/static/vendor/rrweb/2.1.7/record.umd.min.cjs"></script>
   <script defer src="/static/telemetry/participant_telemetry.js"></script>
   <script defer src="/static/telemetry/participant_keyboard.js"></script>
@@ -571,7 +571,20 @@ document.body.addEventListener('htmx:afterRequest',event=>{const form=event.deta
 document.addEventListener('submit',event=>{const form=event.target;if(!form.matches('form[hx-post]'))return;const tutorForm=form.matches('form[hx-post="/session/actions/tutor-message"]'),field=tutorForm&&form.querySelector('#learner-text');if(field&&!field.value.trim()){event.preventDefault();event.stopPropagation();field.focus();return}if(form.dataset.submitting==='true'){event.preventDefault();return}if(tutorForm)refocusComposer=true;if(form.matches('form[hx-post="/session/actions/c11-next"]'))pendingAdvance={after:lastTutorSequence()};form.dataset.submitting='true';form.querySelectorAll('button').forEach(button=>button.disabled=true)},true);
 if(!window.htmx?.process){
   const replaceResponse=(html,preserveScroll=false)=>{const doc=new DOMParser().parseFromString(html,'text/html'),nextMain=doc.querySelector('#session-main'),nextComposer=doc.querySelector('#tutor-composer'),currentMain=document.querySelector('#session-main'),currentComposer=document.querySelector('#tutor-composer'),state=(preserveScroll||pendingAdvance)?captureConversation():null;if(nextMain&&currentMain){currentMain.replaceWith(nextMain);initStudyUI();if(!revealAdvance())restoreConversation(state);focusComposer();schedulePoll()}else if(nextComposer&&currentComposer){currentComposer.replaceWith(nextComposer);initStudyUI();schedulePoll()}};
-  const schedulePoll=()=>{if(document.querySelector('[data-operation-poll]'))setTimeout(async()=>{const subsection=document.querySelector('#session-main')?.dataset.activeSubsectionId||'',response=await fetch('/session/operation',{headers:{'X-Ekagra-Subsection':subsection}});if(response.status!==204)replaceResponse(await response.text(),true);else schedulePoll()},1000)};
+  const schedulePoll=()=>{
+    const poll=document.querySelector('[data-operation-poll]');
+    if(!poll)return;
+    setTimeout(async()=>{
+      if(!poll.isConnected)return;
+      const subsection=document.querySelector('#session-main')?.dataset.activeSubsectionId||'';
+      try{
+        const response=await fetch(poll.getAttribute('hx-get'),{headers:{'X-Ekagra-Subsection':subsection}});
+        if(!poll.isConnected)return;
+        if(response.ok&&response.status!==204){replaceResponse(await response.text(),true);return;}
+      }catch(error){ /* The action is already reserved. Retry only the status check. */ }
+      schedulePoll();
+    },Number(poll.dataset.pollMs));
+  };
   document.addEventListener('submit',async event=>{const form=event.target;if(!form.matches('form[hx-post]'))return;event.preventDefault();const data=new FormData(form),isTutor=form.matches('form[hx-post="/session/actions/tutor-message"]');if(isTutor)enterTutorPending(form,data.get('learner_text'));try{const response=await fetch(form.getAttribute('hx-post'),{method:'POST',body:data});if(!response.ok)throw new Error('request failed');replaceResponse(await response.text())}catch(error){if(isTutor)recoverTutorPending(form)}});schedulePoll();
 }
 </script>

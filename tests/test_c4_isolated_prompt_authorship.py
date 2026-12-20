@@ -164,15 +164,22 @@ def test_science_and_model_boundary():
     assert c4.P2_TUTOR_RULES==c2.P2_TUTOR_RULES
     assert c4.P2_ADAPTIVE_TUTOR_RULES==c2.P2_ADAPTIVE_TUTOR_RULES
     assert c4.P2_TUTOR_DECISION_CHECK==c2.P2_TUTOR_DECISION_CHECK.replace('guided C2 MOVE','guided C4 MOVE')
-    assert c4.JUDGE_RULES==c2.JUDGE_RULES.replace('C2','C4')
+    receiver_check = ('Reject false claims that a receiver directly observes the flip history; '
+                      'accept accurate shorthand clearly scoped to a known history, '
+                      'without requiring an irrelevant receiver disclaimer.\n\n')
+    old = 'Check every detailed completion requirement and scientific claim against the active verified facts.'
+    new = ('Check cumulative learner-visible delivery against every remaining completion requirement and scientific claim, '
+           'including after a repair, not just the last repair request; do not require repetition of material already explained sufficiently.')
+    assert c4.JUDGE_RULES == c2.JUDGE_RULES.replace('C2', 'C4').replace(new, old).replace(
+        'For DOUBT_REVIEW,', receiver_check + 'For DOUBT_REVIEW,')
     assert c4.JUDGE_P2_RULES==c2.JUDGE_P2_RULES
     assert c4.P2_JUDGE_SEQUENCE_CHECK==c2.P2_JUDGE_SEQUENCE_CHECK
     assert c4.TUTOR_VISUAL_REFERENCE_RULE==c2.TUTOR_VISUAL_REFERENCE_RULE
     assert c4.JUDGE_VISUAL_REFERENCE_RULE==c2.JUDGE_VISUAL_REFERENCE_RULE
-    session=SimpleNamespace(runtime_config_snapshot={'internal_v051_testing':True,'c4_isolated_pilot_version':c4.PILOT_VERSION})
-    assert c4.pilot_enabled(session,SimpleNamespace(subsection_id='C4.1'))
-    assert not c4.pilot_enabled(session,SimpleNamespace(subsection_id='C2.1'))
-    assert not c4.pilot_enabled(SimpleNamespace(runtime_config_snapshot={}),SimpleNamespace(subsection_id='C4.1'))
+    from solo_harness.runtime.controlled_executor import implementation
+    assert implementation("C4") is c4
+    with pytest.raises(ValueError):
+        implementation("C5")
 
 
 def test_word_caps_and_rewrite():

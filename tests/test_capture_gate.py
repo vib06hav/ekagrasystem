@@ -75,7 +75,7 @@ def test_development_flag_does_not_bypass_capture_requirement(tmp_path):
     application = ParticipantApplication.__new__(ParticipantApplication)
     application.settings = SimpleNamespace(
         require_active_capture=True,
-        enable_f1_v04_development=True,
+
         research_data_dir=tmp_path,
         required_capture_streams="screen_and_webcam",
         active_capture_max_age_seconds=15,
@@ -85,7 +85,7 @@ def test_development_flag_does_not_bypass_capture_requirement(tmp_path):
     application.factory = MagicMock()
     application.factory.return_value.__enter__.return_value = db
     application.execution = MagicMock()
-    assert application.activate("test-participant") is None
+    assert application.activate("test-participant", participant_slot=12) is None
     application.execution.runtime.create_session.assert_not_called()
 
 
@@ -104,7 +104,7 @@ def test_recorder_id_cannot_be_reused(tmp_path):
 def setup_activation_application(tmp_path, *, capture_required):
     application = ParticipantApplication.__new__(ParticipantApplication)
     application.settings = SimpleNamespace(
-        require_active_capture=capture_required, enable_f1_v04_development=True,
+        require_active_capture=capture_required,
         research_data_dir=tmp_path, required_capture_streams="screen_and_webcam",
         active_capture_max_age_seconds=15, app_build_id="test",
     )
@@ -113,7 +113,7 @@ def setup_activation_application(tmp_path, *, capture_required):
     active = SimpleNamespace(study_version_id=uuid.uuid4())
     db.scalar.side_effect = ([None, None, active] if capture_required else [None, active])
     application.execution = MagicMock()
-    application.execution.runtime.catalog.load.return_value = SimpleNamespace(authored={"v04": True})
+    application.execution.runtime.catalog.load.return_value = SimpleNamespace(authored={"v051": {"candidate_only": True}})
     application.execution.runtime.create_session.return_value = SimpleNamespace(
         id=uuid.uuid4(), current_attempt_id=uuid.uuid4(),
     )
@@ -123,7 +123,7 @@ def setup_activation_application(tmp_path, *, capture_required):
 def test_recorded_development_admits_with_valid_capture_and_snapshots_policy(tmp_path):
     run_id, _, _ = make_ready(tmp_path)
     application, db = setup_activation_application(tmp_path, capture_required=True)
-    assert application.activate("recorded-test") is not None
+    assert application.activate("recorded-test", participant_slot=12) is not None
     kwargs = application.execution.runtime.create_session.call_args.kwargs
     assert kwargs["capture_run_id"] == run_id
     assert kwargs["runtime_config"]["capture_required_at_join"] is True
@@ -133,7 +133,7 @@ def test_recorded_development_admits_with_valid_capture_and_snapshots_policy(tmp
 
 def test_optional_capture_dev_mode_works_without_marker(tmp_path):
     application, db = setup_activation_application(tmp_path, capture_required=False)
-    assert application.activate("no-camera-test") is not None
+    assert application.activate("no-camera-test", participant_slot=12) is not None
     kwargs = application.execution.runtime.create_session.call_args.kwargs
     assert kwargs["capture_run_id"] is None
     assert kwargs["runtime_config"]["capture_required_at_join"] is False

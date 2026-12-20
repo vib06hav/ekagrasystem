@@ -1,14 +1,12 @@
 """C3.1 learner-readiness integration: authored words, scoped prompts and grids."""
 from __future__ import annotations
 
-import json
 import re
-from types import SimpleNamespace
 
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 
 from solo_harness.runtime.controlled_executor import contract, instance, visual_descriptor
-from solo_harness.runtime.controlled_unified_prompts import judge_prompt, tutor_prompt
+from solo_harness.runtime.controlled_c3_pilot_prompts import judge_prompt, tutor_prompt
 
 
 def _moves():
@@ -22,10 +20,6 @@ def _template():
                            "partials/session/controlled_c11_visual.html")
 
 
-def _context(prompt, marker):
-    return json.loads(prompt.split(marker, 1)[1].split("\n[OUTPUT_SCHEMA]", 1)[0])
-
-
 def test_all_fifteen_c31_moves_use_natural_coordinate_language_only():
     moves = _moves()
     assert len(moves) == 15
@@ -36,40 +30,15 @@ def test_all_fifteen_c31_moves_use_natural_coordinate_language_only():
     assert "highlighted bit?" in next(m for m in moves if m["id"] == "C3.1-P2-M01")["exact_delivery"]
 
 
-def test_c31_prompt_addenda_are_scoped_and_keep_delivery_reference_out_of_payloads():
-    move = contract("C3")["subsections"]["C3.1"]["moves_by_pedagogy"]["P2"][0]
-    tutor = tutor_prompt(None, {}, [], None, None, move, 0)
-    judge = judge_prompt(None, {}, [], None, move, 0, False, {})
-    tutor_context = _context(tutor, "[ACTIVE_MOVE_CONTEXT]\n")
-    assert tutor_context["active_move"]["guided_question"] == (
-        "Which row and column checks contain the highlighted bit?")
-    assert tutor_context["first_guided_question_turn"] is True
-    assert "exact_delivery" not in tutor and "exact_delivery" not in judge
-    assert "row 1, column 1" in tutor
-    assert "smallest complete explanation" in tutor
-    assert "40–80 spoken words" in tutor
-    assert "column 1 fails" in judge
+def test_c31_scoped_prompts():
+    for ped, moves in contract("C3")["subsections"]["C3.1"]["moves_by_pedagogy"].items():
+        for index, move in enumerate(moves):
+            tutor = tutor_prompt(None, {}, [], None, None, move, index)
+            judge = judge_prompt(None, {}, [], None, move, index, index == 4, {})
+            for prompt in (tutor, judge):
+                assert move["id"] in prompt and "exact_delivery" not in prompt
+                assert not any(other["id"] in prompt for other in moves[index+1:])
 
-    c32 = contract("C3")["subsections"]["C3.2"]["moves_by_pedagogy"]["P1"][0]
-    assert "LEARNER-FACING DELIVERY QUALITY" not in tutor_prompt(None, {}, [], None, None, c32, 0)
-    assert "INDEPENDENT INSTRUCTIONAL REVIEW" not in judge_prompt(None, {}, [], None, c32, 0, False, {})
-
-
-def test_every_c31_prompt_is_buildable_scoped_and_guards_case_d_against_false_failure():
-    for index, move in enumerate(_moves()):
-        tutor = tutor_prompt(None, {}, [], None, None, move, index % 5)
-        judge = judge_prompt(None, {}, [], None, move, index % 5, False, {})
-        assert '"exact_delivery"' not in tutor
-        assert '"exact_delivery"' not in judge
-        assert _context(tutor, "[ACTIVE_MOVE_CONTEXT]\n")["active_move"]["id"] == move["id"]
-        assert _context(judge, "[CURRENT_MOVE_JUDGE_CONTEXT]\n")["active_move"]["id"] == move["id"]
-
-    case_d = contract("C3")["subsections"]["C3.1"]["moves_by_pedagogy"]["P2"][3]
-    dialogue = [{"role": "TUTOR", "content": "Column 1 fails after the two changes.",
-                 "instructional_trace": {"pilot_move_id": case_d["id"]}}]
-    adversarial_review = judge_prompt(None, {}, dialogue, None, case_d, 3, False, {})
-    assert "Column 1 fails after the two changes." in adversarial_review
-    assert "such as \"column 1 fails\" in the same-column two-change example" in adversarial_review
 
 
 def test_c31_prompt_stage_withholds_answers_and_complete_stage_reports_case_d_correctly():

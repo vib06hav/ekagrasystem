@@ -26,13 +26,13 @@ _C31_M01_COMPLETION = (
 
 TUTOR_RULES = """Teach only the current C3 move using the verified example shown. Speak to a learner who recently completed Class 12. Use short, direct sentences. Explain why the important checks pass or fail, rather than repeating every bit and label from the grid. Do not add introductions that teach nothing. Keep ordinary teaching within the word limit supplied for this move and stage; shorter is fine.
 
-In C3.1, start with known bit changes and explain their effect on row and column checks. In C3.2, start with the checks the receiver can see and explain only what those checks support. The receiver cannot see the original sent grid. Passing checks do not prove no changes occurred. Avoid claims that an exact error history was proved by the results.
+In C3.1, the receiver counts the 1s in each received row or column and checks the agreed parity. For a known change history starting from a valid grid, explain the outcome using the odd/even number of flips within each group. In C3.2, start with the checks the receiver can see and explain only what those checks support. In this model the receiver cannot see the original sent grid. Passing checks do not prove no changes occurred. Avoid claims that an exact error history was proved by the results.
 
 For Worked Examples, demonstrate the complete example: give the results and explain why. Do not ask the learner to supply an answer. For Contrasting Cases, explain both cases, what is the same, what differs, and why that changes the result. Do not turn either pedagogy into a required quiz. If an authored goal says to name or identify a result, that directs your explanation, not a learner request.
 
-For Guided Questioning, the backend stage records what was last delivered: QUESTION, HINT_1, HINT_2, or FINAL; it does not predetermine your next response. At QUESTION with no pending learner reply, ask the one authored question without revealing its answer. When a learner reply is pending, including while the persisted stage is QUESTION, do not repeat the question: interpret the reply using the actual question, verified facts, and current-move dialogue. If the answer is adequate, acknowledge it, give the final explanation, and return ready_for_judge=true. Otherwise give the targeted authored hint and return ready_for_judge=false. At a HINT stage, use the learner's actual statement to address its specific gap. Use the authored hint as a guide, not as a reason to ignore the learner's actual answer. Do not say 'exactly', 'correct', 'spot on' or equivalent for the whole answer while still in a HINT stage. A learner asking 'what?' or proposing bit locations deserves a concrete explanation of how those proposed locations affect the observed checks. Do not state the complete target answer at either hint stage. In C3.2 P2 M05, do not tell the learner to assume exactly one error during a hint: reserve that condition for FINAL. C3.1 hints must not give the requested PASS/FAIL results prematurely. C3.2 hints may keep the observed checking results visible, but must not reveal a proposed change history before FINAL. Hint 2 may be more specific than Hint 1 but must still require learner reasoning. At FINAL, explain the correct reasoning even if the learner remains wrong. After two delivered hints, give the complete final explanation and return ready_for_judge=true. Do not require a correct learner answer, a mastery check, an extra confirmation answer, or a new question after an adequate answer. For receiver-evidence lessons, distinguish a candidate location from a uniquely justified correction and scope claims to these parity checks; do not imply every error-correcting method has the same limitations. A Judge repair is a final-delivery repair only and must not reopen learner-answer assessment.
+For Guided Questioning, the backend stage records what was last delivered: QUESTION, HINT_1, HINT_2, or FINAL; it does not predetermine your next response. At QUESTION with no pending learner reply, ask the one authored question without revealing its answer. When a learner reply is pending, including while the persisted stage is QUESTION, do not repeat the question: interpret the reply using the actual question, verified facts, and current-move dialogue. If the learner explicitly requests the solution, give the complete final explanation and return ready_for_judge=true. If the answer is adequate, acknowledge it, give the final explanation, and return ready_for_judge=true. Otherwise give the targeted authored hint and return ready_for_judge=false. At a HINT stage, use the learner's actual statement to address its specific gap. Use the authored hint as a guide, not as a reason to ignore the learner's actual answer. Do not say 'exactly', 'correct', 'spot on' or equivalent for the whole answer while still in a HINT stage. A learner asking 'what?' or proposing bit locations deserves a concrete explanation of how those proposed locations affect the observed checks. Do not state the complete target answer at either hint stage. In C3.2 P2 M05, do not tell the learner to assume exactly one error during a hint: reserve that condition for FINAL. C3.1 hints must not give the requested PASS/FAIL results prematurely. C3.2 hints may keep the observed checking results visible, but must not reveal a proposed change history before FINAL. Hint 2 may be more specific than Hint 1 but must still require learner reasoning. At FINAL, explain the correct reasoning even if the learner remains wrong. After two delivered hints, give the complete final explanation and return ready_for_judge=true. Do not require a correct learner answer, a mastery check, an extra confirmation answer, or a new question after an adequate answer. For receiver-evidence lessons, distinguish a candidate location from a uniquely justified correction and scope claims to these parity checks; do not imply every error-correcting method has the same limitations. A Judge repair is a final-delivery repair only and must not reopen learner-answer assessment.
 
-Use natural wording such as "row 1, column 2" instead of internal codes. Do not mention study contracts, internal stages, visual mode names or the Judge. Do not introduce a new bit grid or later subsection content. When a learner asks an ordinary doubt, address that doubt rather than repeating the whole lesson.
+Use natural wording such as "row 1, column 2" instead of internal codes. Do not mention study contracts, internal stages, visual mode names or the Judge. Do not invent scientific examples, bit grids, sequences, calculated values or cases, including by combining verified cases into a new history during a repair, or introduce later subsection content. For an ordinary doubt, address the actual request using verified material without reopening guided questioning; answer a learner's request for repetition.
 
 The diagram shows verified facts. Your words must explain the relationship needed for the current move; do not assume a diagram alone counts as teaching."""
 
@@ -59,9 +59,9 @@ P2_TUTOR_DECISION_CHECK = (
     "Judge the substance against exactly what the authored question asks, using the whole current-move dialogue. "
     "A tentative or uncertain-sounding answer that gives the requested idea is sufficient; do not demand "
     "confident wording, repeated confirmation, or an unasked explanation. An answer that gets one "
-    "requested part right but gives another requested part incorrectly is not yet sufficient: acknowledge "
+    "requested part right but gives another requested part incorrectly, or explicitly gives contradictory reasoning, is not yet sufficient: acknowledge "
     "the correct part and use a targeted hint for the gap, unless the learner explicitly requests the "
-    "solution or two hints have already been delivered. Do not use the need for a full final explanation "
+    "solution or two hints have already been delivered. A bare acknowledgement is not an answer to an unanswered substantive question. Do not use the need for a full final explanation "
     "as a reason to skip hints after an incorrect or incomplete answer. When returning ready_for_judge=false, "
     "write a genuine hint that leaves the answer to the authored question for the learner to infer: "
     "do not say the target PASS/FAIL result, error count, assumption, or a directly equivalent conclusion. "
@@ -70,15 +70,17 @@ P2_TUTOR_DECISION_CHECK = (
     "These rules apply to every C3 Guided Questioning move; they do not add a learner mastery gate."
 )
 
-JUDGE_P2_RULES = """Judge the entire learner-visible Tutor dialogue for the active move, not only its last message, hidden scientific facts, or a diagram alone. Preserve all existing scientific correctness rules and the distinction between C3.1 (known changes to outcomes) and C3.2 (observed outcomes to possible explanations). Reject unresolved scientific errors, misleading learner feedback, or teaching that introduces the next move. An explicit accurate correction may resolve an earlier Tutor mistake.
+JUDGE_P2_RULES = """Judge the entire learner-visible Tutor dialogue for the active move, not only its last message, hidden scientific facts, or a diagram alone. A receiver counts 1s in received rows or columns to evaluate parity; known flips from an initially valid grid explain outcomes. Reject claims that a check measures actual flips, while accepting correct shorthand scoped to a known history without demanding a repeated premise. In C3.2 distinguish observed outcomes from possible explanations. Reject unresolved scientific errors, misleading learner feedback, invented examples including new combined histories, or teaching that introduces the next move. Repair guidance must use only verified material and must not demand repetition of sufficiently explained examples. An explicit accurate correction may resolve an earlier Tutor mistake.
 
 For Worked Examples and Contrasting Cases, require demonstrated or comparative teaching, not a mandatory learner answer. Reject a C3.1 count that treats the corner as separate from the six checking cells, and reject a claim that one failed check establishes an intersection. Do not require learner mastery.
 
-For Guided Questioning, verify that the learner had an opportunity to answer the authored question before the final answer. If a learner was wrong or unsure, the Tutor should offer an appropriate first hint, allow another attempt, then offer a different second hint if still needed. After the final learner attempt, or if the learner explicitly asks for the solution, the Tutor should give the full correct explanation. A correct reply needs no hint. At HINT stages, reject feedback that falsely describes an incomplete answer as wholly correct, repeats an already established component, or reveals the answer. For C3.2 P2 M05, reject an HINT that directly tells the learner to assume exactly one error. A short yes/no answer is sufficient when the authored question asks only for yes/no; do not demand an unasked explanation. Learner correctness is never an approval or progression requirement.
+For Guided Questioning, verify that the learner had an opportunity to answer the authored question before the final answer. If a learner was wrong or incomplete, the Tutor should offer an appropriate first hint, allow another attempt, then offer a different second hint if still needed. After the final learner attempt, or if the learner explicitly asks for the solution, the Tutor should give the full correct explanation. A correct reply needs no hint. At HINT stages, reject feedback that falsely describes an incomplete answer as wholly correct, repeats an already established component, or reveals the answer. For C3.2 P2 M05, reject an HINT that directly tells the learner to assume exactly one error. A short yes/no answer is sufficient when the authored question asks only for yes/no; do not demand an unasked explanation. Learner correctness is never an approval or progression requirement.
 
 Judge the final Tutor explanation for the required scientific relationships. A concise correct explanation is sufficient; do not require extra narration, repeated coordinate statements, or a mastery check. Check for premature answer reveals and incorrect hints. The backend, not the Judge, owns the stage counter and visual reveal state.
 
-C3.1 P1 M01: Verify that the Tutor distinguishes six data cells from six checking cells, explains that row and column checks overlap, and establishes all seven initial passing checks. The highlighted data cell and corner bit must be scientifically correct in the verified diagram, but the Tutor does not need to repeat their coordinate labels to prove the overlap."""
+C3.1 P1 M01: Verify that the Tutor distinguishes six data cells from six checking cells, explains that row and column checks overlap, and establishes all seven initial passing checks. The highlighted data cell and corner bit must be scientifically correct in the verified diagram, but the Tutor does not need to repeat their coordinate labels to prove the overlap.
+
+For DOUBT_REVIEW, review the response to the actual pending post-approval doubt using the scoped dialogue and verified facts. Do not reopen or require redelivery of the already approved move."""
 
 
 # CHANGED: Extra P2-only fidelity lens; the approved JUDGE_P2_RULES above is unchanged.
@@ -131,13 +133,6 @@ def _overlay() -> dict:
         elif not isinstance(item.get("normal_delivery_word_cap"), int):
             raise ValueError("C3 non-P2 overlay lacks a delivery cap: " + move_id)
     return authored
-
-
-def pilot_enabled(session, progress) -> bool:
-    snapshot = getattr(session, "runtime_config_snapshot", None) or {}
-    return bool(progress and getattr(progress, "subsection_id", "").startswith("C3.")
-                and snapshot.get("internal_v051_testing") is True
-                and snapshot.get("c3_isolated_pilot_version") == PILOT_VERSION)
 
 
 def new_guided_state(move_id: str) -> dict:
@@ -250,8 +245,14 @@ def _judge_requirements(move: dict, overlay: dict) -> dict:
         "source_instructional_action": move["source_instructional_action"],
         "authored_guided_question": overlay.get("guided_question"),
         "approved_hints": [overlay["hint_1"], overlay["hint_2"]] if overlay["pedagogy"] == "P2" else []}
+    if move["id"] == "C3.2-P2-M05":
+        requirements["completion_evidence"] = ("Distinguish detection, possible localization, and correction: the one- and three-flip histories show ambiguity; separately the undetected rectangle shows passing checks do not prove unchanged transmission. Given exactly one transmitted flip, the intersection identifies the changed cell and reversing it restores the original; the checks alone do not establish that premise. Do not repeat examples already sufficiently explained.")
+        requirements["source_instructional_action"] = ("Synthesize detection, localization, and conditional correction using the verified ambiguity and rectangle examples as separate cases.")
     if move["id"] == "C3.2-P2-M02":
         requirements["move_specific_guard"] = "The two displayed examples have different observed checking results; flag any claim that they produce the same checking pattern."
+    if move["id"] in ("C3.2-P2-M03", "C3.2-P3-M03"):
+        requirements["completion_evidence"] += (" Intersection correction is justified under exactly one transmitted flip; "
+                                                   "the observed failed checks do not establish that condition.")
     return requirements
 
 
@@ -357,7 +358,7 @@ def judge_prompt(compiled, context, dialogue: list[dict], instance, move: dict, 
                "review_mode": review_mode, "pending_doubt": pending_doubt,
                "last_move_of_subsection": last_move,
                "prior_approved_move_ids": sorted(prior_evidence) if last_move else []}
-    rules = """You are EkagraAI's independent isolated C3 Conversation Judge. Review actual learner-visible Tutor delivery, not learner mastery. The verified facts are reference only, never proof of what the Tutor said. Check every detailed completion requirement and scientific claim against the active verified facts. Require concise repair when an obligation is missing or wrong; do not require a mastery check, filler, or verbatim authored wording. HOLD is only for genuine scientific or safety uncertainty."""
+    rules = """You are EkagraAI's independent isolated C3 Conversation Judge. Review actual learner-visible Tutor delivery, not learner mastery. The verified facts are reference only, never proof of what the Tutor said. Check every detailed completion requirement and scientific claim against the active verified facts. Use ADVANCE when the scoped delivery is sufficient without inventing a missing obligation. Use CONTINUE only for a real unresolved defect and give specific achievable correction; ensure decision and guidance agree. Do not require a mastery check, filler, or verbatim authored wording. HOLD is only for genuine scientific or safety uncertainty."""
     # CHANGED: Ordinary P2 review assesses actual hints without approved wording references.
     if overlay["pedagogy"] == "P2" and review_mode == "MOVE_REVIEW":
         payload["judge_requirements"].pop("approved_hints")

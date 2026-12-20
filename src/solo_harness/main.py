@@ -1,4 +1,4 @@
-from contextlib import asynccontextmanager
+from contextlib import AsyncExitStack, asynccontextmanager
 from pathlib import Path
 from fastapi import FastAPI, Response
 from fastapi.staticfiles import StaticFiles
@@ -13,19 +13,26 @@ def create_app(execution=None) -> FastAPI:
     state = {"ready": False, "error": None, "catalog": None}
     settings = get_settings()
     from solo_harness.web import ParticipantApplication, participant_router
+    from solo_harness.runtime.ai import OpenAICompatibleClient
     participant_application = ParticipantApplication(None, settings, execution=execution)
     @asynccontextmanager
     async def lifespan(app: FastAPI):
-        try:
-            state["catalog"] = bootstrap(get_settings())
-            participant_application.execution.runtime.catalog = state["catalog"]
-            await participant_application.recover_persisted_operations()
-            state["ready"] = True
-        except Exception as exc:
-            state["error"] = str(exc)
-            raise
-        yield
-        state["ready"] = False
+        async with AsyncExitStack() as stack:
+            try:
+                client = participant_application.execution.client
+                if isinstance(client, OpenAICompatibleClient):
+                    await stack.enter_async_context(client.connection_pool())
+                state["catalog"] = bootstrap(get_settings())
+                participant_application.execution.runtime.catalog = state["catalog"]
+                await participant_application.recover_persisted_operations()
+                state["ready"] = True
+            except Exception as exc:
+                state["error"] = str(exc)
+                raise
+            try:
+                yield
+            finally:
+                state["ready"] = False
     app = FastAPI(title="SOLO Harness", version=__version__, lifespan=lifespan)
     app.add_middleware(SessionMiddleware, secret_key=settings.web_session_secret.get_secret_value(), https_only=False, same_site="lax")
     app.mount("/static", StaticFiles(directory=str(Path(__file__).parent / "static")), name="static")

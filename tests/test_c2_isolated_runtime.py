@@ -31,14 +31,14 @@ class Client:
 def test_pinned_c2_source_rejects_overlay_mismatch_and_legacy_instance():
     from solo_harness.runtime.controlled_c2_isolated_pilot import visual_descriptor
     from solo_harness.studies.controlled_c2 import ControlledC2Error
-    state = controlled.initial_state("C2.3", unified=True, c2_isolated=True)
+    state = controlled.initial_state("C2.3")
     progress = SimpleNamespace(subsection_id="C2.3", pedagogy_id="P2", instructional_state=state,
                                required_move_ids=[m["id"] for m in contract()["subsections"]["C2.3"]["moves_by_pedagogy"]["P2"]])
     move, _ = controlled.active_move(None, progress)
     assert controlled.contract_hash(progress) == contract_hash()
-    assert c2_instance("C2.3", "P2")["public"]["fixed_cases"] != controlled.instance("C2.3", "P2")["public"]["fixed_cases"]
+    assert c2_instance("C2.3", "P2") == controlled.instance("C2.3", "P2")
     with pytest.raises(ControlledC2Error):
-        visual_descriptor(move, controlled.instance("C2.3", "P2"), "prompt")
+        visual_descriptor(move, {"public": {"fixed_cases": {}}}, "prompt")
     progress.instructional_state["controlled_executor"]["execution_overlay_sha256"] = "incorrect"
     with pytest.raises(ValueError):
         controlled.active_move(None, progress)
@@ -59,8 +59,8 @@ def test_guided_lifecycle_visuals_doubt_and_explicit_next():
         compiled = compile_v051(load_scientific_v051(SCIENTIFIC))
         version = activate(db, compiled, make_active=True, allow_unified_candidate=True)
         runtime = SessionRuntime(SimpleNamespace(load=lambda *_: compiled))
-        session = runtime.create_v051_internal_test_session(db, version.id, unified_controlled_study=True,
-                    starting_transition_id="C2", initial_pedagogy_id="P2", c2_isolated_pilot=True)
+        session = runtime.create_v051_internal_test_session(db, version.id,
+                    starting_transition_id="C2", initial_pedagogy_id="P2", )
         progress = db.scalar(select(SubsectionProgress).where(SubsectionProgress.session_id == session.id,
                                                                SubsectionProgress.subsection_id == "C2.1"))
         ai = AIExecutionRuntime(runtime, Client(responses), _settings())
@@ -96,8 +96,8 @@ def test_failed_final_retries_saved_reply_and_judge_repair_has_no_extra_visual()
         compiled = compile_v051(load_scientific_v051(SCIENTIFIC))
         version = activate(db, compiled, make_active=True, allow_unified_candidate=True)
         runtime = SessionRuntime(SimpleNamespace(load=lambda *_: compiled))
-        session = runtime.create_v051_internal_test_session(db, version.id, unified_controlled_study=True,
-                    starting_transition_id="C2", initial_pedagogy_id="P2", c2_isolated_pilot=True)
+        session = runtime.create_v051_internal_test_session(db, version.id,
+                    starting_transition_id="C2", initial_pedagogy_id="P2", )
         progress = db.scalar(select(SubsectionProgress).where(SubsectionProgress.session_id == session.id,
                                                                SubsectionProgress.subsection_id == "C2.1"))
         ai = AIExecutionRuntime(runtime, Client([
@@ -165,8 +165,8 @@ def test_complete_c2_through_paas_and_fixed_assessment(pedagogy):
         compiled = compile_v051(load_scientific_v051(SCIENTIFIC))
         version = activate(db, compiled, make_active=True, allow_unified_candidate=True)
         runtime = SessionRuntime(SimpleNamespace(load=lambda *_: compiled))
-        session = runtime.create_v051_internal_test_session(db, version.id, unified_controlled_study=True,
-                    starting_transition_id="C2", initial_pedagogy_id=pedagogy, c2_isolated_pilot=True)
+        session = runtime.create_v051_internal_test_session(db, version.id,
+                    starting_transition_id="C2", initial_pedagogy_id=pedagogy, )
         ai = AIExecutionRuntime(runtime, FullClient(), _settings())
         for subsection, block in contract()["subsections"].items():
             for index, move in enumerate(block["moves_by_pedagogy"][pedagogy]):

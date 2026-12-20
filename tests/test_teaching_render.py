@@ -9,10 +9,6 @@ from types import SimpleNamespace
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 from solo_harness.teaching_render import render_tutor_markdown
-from solo_harness.runtime.tutor_presentation import (
-    TUTOR_PRESENTATION_GUIDANCE,
-    TUTOR_PRESENTATION_VERSION,
-)
 
 
 class _TextExtractor(HTMLParser):
@@ -116,10 +112,9 @@ def test_template_is_tutor_only_and_escapes_learner_text():
     assert rendered.count('data-teaching-render="markdown-v1"') == 1
 
 
-def test_presentation_contract_is_versioned_and_not_a_scientific_override():
-    assert TUTOR_PRESENTATION_VERSION == "tutor-markdown-v1"
-    assert TUTOR_PRESENTATION_VERSION in TUTOR_PRESENTATION_GUIDANCE
-    assert "Guided Questioning" in TUTOR_PRESENTATION_GUIDANCE
-    assert "Contrasting Cases" in TUTOR_PRESENTATION_GUIDANCE
-    assert "Scient" in TUTOR_PRESENTATION_GUIDANCE
-    assert "assessment" in TUTOR_PRESENTATION_GUIDANCE.lower()
+def test_teaching_schema_exposes_only_message_and_review_hint():
+    from solo_harness.runtime.v051_conversation import V051TutorOutput
+    schema = V051TutorOutput.model_json_schema()
+    assert schema["additionalProperties"] is False
+    assert set(schema["properties"]) == {"learner_message", "ready_for_judge"}
+    assert "teaching_complete" not in schema["properties"]

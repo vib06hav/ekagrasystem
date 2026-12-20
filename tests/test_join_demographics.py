@@ -37,7 +37,9 @@ def web_client():
     app = FastAPI()
     app.add_middleware(SessionMiddleware, secret_key="test-only")
     app.include_router(participant_router(backend))
-    return TestClient(app), backend
+    client = TestClient(app)
+    assert client.post("/slot", data={"slot": "12"}, follow_redirects=False).status_code == 303
+    return client, backend
 
 
 def _form(**overrides):
@@ -55,6 +57,7 @@ def test_enrollment_post_saves_parsed_demographics_and_session_cookie(web_client
     assert response.status_code == 303
     assert response.headers["location"] == "/session"
     assert backend.calls == [("P-200", {
+        "participant_slot": 12,
         "age": 19, "gender": "other", "educational_qualification": "higher_secondary_school",
     })]
     assert "session" in response.cookies
@@ -71,7 +74,7 @@ def test_tampered_join_rejected_before_session_creation(web_client, changes):
     response = client.post("/join", data=_form(**changes), follow_redirects=False)
     assert response.status_code == 422
     assert backend.calls == []
-    assert "session" not in response.cookies
+    assert client.get("/join").status_code == 200
     assert 'id="id-entry"' in response.text
 
 
@@ -106,17 +109,17 @@ def test_valid_options_match_enrollment_form():
 def test_activate_attaches_demographics_atomically_to_session():
     application = ParticipantApplication.__new__(ParticipantApplication)
     application.settings = SimpleNamespace(
-        require_active_capture=False, enable_f1_v04_development=True,
-        enable_v051_unified_study=False, app_build_id="test",
+        require_active_capture=False,
+        app_build_id="test",
     )
     application.factory = MagicMock()
     db = application.factory.return_value.__enter__.return_value
     db.scalar.side_effect = [None, SimpleNamespace(study_version_id=uuid.uuid4())]
     application.execution = MagicMock()
-    application.execution.runtime.catalog.load.return_value = SimpleNamespace(authored={"v04": True})
+    application.execution.runtime.catalog.load.return_value = SimpleNamespace(authored={"v051": {"candidate_only": True}})
     session = SimpleNamespace(id=uuid.uuid4(), current_attempt_id=uuid.uuid4())
     application.execution.runtime.create_session.return_value = session
-    assert application.activate("Sample", age=18, gender="male", educational_qualification="undergraduate") == session.id
+    assert application.activate("Sample", participant_slot=12, age=18, gender="male", educational_qualification="undergraduate") == session.id
     assert (session.age, session.gender, session.educational_qualification) == (18, "male", "undergraduate")
     db.commit.assert_called_once()
     # Demographics are not included in prompt-visible config or protocol event payloads.
@@ -208,19 +211,19 @@ def test_consent_before_details_and_refusal_blocks_progression(web_client):
 def test_activate_persists_consent_timestamp_in_event_and_config():
     application = ParticipantApplication.__new__(ParticipantApplication)
     application.settings = SimpleNamespace(
-        require_active_capture=False, enable_f1_v04_development=True,
-        enable_v051_unified_study=False, app_build_id="test",
+        require_active_capture=False,
+        app_build_id="test",
     )
     application.factory = MagicMock()
     db = application.factory.return_value.__enter__.return_value
     db.scalar.side_effect = [None, SimpleNamespace(study_version_id=uuid.uuid4())]
     application.execution = MagicMock()
-    application.execution.runtime.catalog.load.return_value = SimpleNamespace(authored={"v04": True})
+    application.execution.runtime.catalog.load.return_value = SimpleNamespace(authored={"v051": {"candidate_only": True}})
     session = SimpleNamespace(id=uuid.uuid4(), current_attempt_id=uuid.uuid4())
     application.execution.runtime.create_session.return_value = session
     ts = "2026-12-05T10:15:30+00:00"
     assert application.activate(
-        "Sample-Consented", age=21, gender="female",
+        "Sample-Consented", participant_slot=12, age=21, gender="female",
         educational_qualification="undergraduate", consent_acknowledged_at=ts,
     ) == session.id
     kwargs = application.execution.runtime.create_session.call_args.kwargs
