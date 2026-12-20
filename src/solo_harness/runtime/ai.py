@@ -488,6 +488,8 @@ class AIExecutionRuntime:
                     from solo_harness.runtime.controlled_c3_pilot_prompts import (
                         new_guided_state, tutor_prompt as c3_tutor_prompt,
                     )
+                    # Fails closed if the pinned overlay differs from the one loaded now; unpinned sessions use the loaded hash.
+                    c3_overlay_sha = _controlled.c3_expected_overlay_hash(progress)
                     c3_stage = None
                     c3_hint_count = 0
                     c3_has_learner_reply = False
@@ -525,6 +527,7 @@ class AIExecutionRuntime:
                     audit["c1_conversation_context_revision"] = context_revision
                 if c3_pilot_enabled(session, progress):
                     audit.update({"c3_isolated_pilot_version": "C3_ISOLATED_PROMPT_SEPARATION_V1",
+                                  "c3_execution_overlay_sha256": c3_overlay_sha,
                                   "c3_guided_stage": c3_stage,
                                   "c3_guided_hint_count": c3_hint_count,
                                   "c3_guided_has_learner_reply": c3_has_learner_reply})
@@ -645,6 +648,7 @@ class AIExecutionRuntime:
             if c3_pilot_enabled(session, progress):
                 from solo_harness.runtime.controlled_c3_pilot_prompts import PILOT_VERSION
                 audit["c3_isolated_pilot_version"] = PILOT_VERSION
+                audit["c3_execution_overlay_sha256"] = _controlled.c3_expected_overlay_hash(progress)
             if c1_pilot_enabled(session, progress):
                 from solo_harness.runtime.controlled_c1_isolated_pilot import PILOT_VERSION as C1_PILOT_VERSION
                 audit["c1_isolated_pilot_version"] = C1_PILOT_VERSION
@@ -907,6 +911,9 @@ class AIExecutionRuntime:
                             if audit.get("c4_isolated_pilot_version") and (not _controlled.isolated_c4(pilot_progress)
                                     or audit.get("c4_execution_overlay_sha256") != _controlled.state(pilot_progress)["execution_overlay_sha256"]):
                                 raise ValueError("stale C4 execution overlay")
+                            if audit.get("c3_isolated_pilot_version") and (
+                                    audit.get("c3_execution_overlay_sha256") != _controlled.c3_expected_overlay_hash(pilot_progress)):
+                                raise ValueError("stale C3 execution overlay")
                             trace.update({"pilot_move_id":move["id"], "pilot_contract_sha256":audit["pilot_contract_sha256"],
                                           "pilot_response_mode":audit.get("pilot_response_mode", "MOVE")})
                             if audit.get("c1_isolated_pilot_version"):
@@ -917,6 +924,11 @@ class AIExecutionRuntime:
                             if audit.get("c4_isolated_pilot_version"):
                                 trace.update({"c4_isolated_pilot_version": audit["c4_isolated_pilot_version"],
                                               "c4_execution_overlay_sha256": audit["c4_execution_overlay_sha256"]})
+                            if audit.get("c3_isolated_pilot_version"):
+                                # Audit-only identity; presentation (projection) is unchanged: a non-guided C3 move carries at
+                                # most one visual, and guided messages were already classified by c3_guided_stage.
+                                trace.update({"c3_isolated_pilot_version": audit["c3_isolated_pilot_version"],
+                                              "c3_execution_overlay_sha256": audit["c3_execution_overlay_sha256"]})
                             if is_c3_guided:
                                 trace.update({"c3_guided_stage": c3_delivery_stage,
                                               "ready_for_judge": c3_delivery_stage == "FINAL"})

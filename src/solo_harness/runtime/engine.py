@@ -138,7 +138,8 @@ class SessionRuntime:
             return {}
         return _controlled.initial_state(subsection_id, bool(config.get("controlled_c1_full_pilot") or unified), unified,
                                          bool(config.get("c2_isolated_pilot_version")),
-                                         bool(config.get("c4_isolated_pilot_version")))
+                                         bool(config.get("c4_isolated_pilot_version")),
+                                         c3_isolated=bool(config.get("c3_isolated_pilot_version")))
 
     def initialize_v051_subsections(self, db: DbSession, session_id, commit=True):
         """Create the ordered, immutable-in-scope delivery ledger for one attempt."""
@@ -340,6 +341,16 @@ class SessionRuntime:
             if audit.get("c4_isolated_pilot_version") and (not _controlled.isolated_c4(progress)
                     or audit.get("c4_execution_overlay_sha256") != _controlled.state(progress).get("execution_overlay_sha256")):
                 raise StaleConversationJudgeContext("stale C4 execution overlay review")
+            if audit.get("c3_isolated_pilot_version"):
+                # Fail closed if the C3 overlay changed since this review's Tutor call (pinned, else the loaded one).
+                try:
+                    expected_c3_overlay = _controlled.c3_expected_overlay_hash(progress)
+                except ValueError as exc:
+                    raise StaleConversationJudgeContext(str(exc)) from exc
+                tutor_overlay = (active_tutors[-1].instructional_trace or {}).get("c3_execution_overlay_sha256")
+                if (audit.get("c3_execution_overlay_sha256") != expected_c3_overlay
+                        or (tutor_overlay is not None and tutor_overlay != expected_c3_overlay)):
+                    raise StaleConversationJudgeContext("stale C3 execution overlay review")
             review_mode = audit.get("pilot_review_mode", "MOVE_REVIEW")
             controlled = _controlled.state(progress)
             expected_status = "REVIEWING_DOUBT" if review_mode == "DOUBT_REVIEW" else "REVIEWING_MOVE"

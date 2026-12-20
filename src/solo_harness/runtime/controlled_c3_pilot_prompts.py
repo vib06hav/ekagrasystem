@@ -1,6 +1,7 @@
 """Pure C3 isolated-pilot prompt builders; the shared execution engine stays shared."""
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from functools import lru_cache
@@ -11,6 +12,8 @@ from solo_harness.runtime.controlled_unified_prompts import _dialogue_for_move, 
 from solo_harness.runtime.v051_conversation import ConversationJudgeOutput, V051TutorOutput
 
 PILOT_VERSION = "C3_ISOLATED_PROMPT_SEPARATION_V1"
+# Stable identity of the reviewed C3 pilot overlay file; its content is additionally pinned by SHA-256 (see overlay_hash).
+OVERLAY_ID = "C3_ISOLATED_PILOT_OVERLAY_V1"
 P2_STAGES = ("QUESTION", "HINT_1", "HINT_2", "FINAL")
 _WORD_RE = re.compile(r"[A-Za-z0-9]+(?:[’'-][A-Za-z0-9]+)*")
 
@@ -106,9 +109,20 @@ P2_JUDGE_SEQUENCE_CHECK = (
 )
 
 @lru_cache(maxsize=1)
-def _overlay() -> dict:
+def _raw_overlay() -> dict:
     path = Path(__file__).parent.parent / "studies" / "controlled_c3_isolated_pilot_overlay_v1.json"
-    data = json.loads(path.read_text(encoding="utf-8"))
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def overlay_hash() -> str:
+    """Deterministic SHA-256 of the exact overlay content the runtime loaded (same canonical form as C2/C4)."""
+    return hashlib.sha256(json.dumps(_raw_overlay(), sort_keys=True, ensure_ascii=False,
+                                     separators=(",", ":")).encode()).hexdigest()
+
+
+@lru_cache(maxsize=1)
+def _overlay() -> dict:
+    data = _raw_overlay()
     authored = {item["move_id"]: item for item in data.get("moves", [])}
     contract_moves = {move["id"]: move for cell in contract("C3")["subsections"].values()
                       for moves in cell["moves_by_pedagogy"].values() for move in moves}

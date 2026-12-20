@@ -110,6 +110,33 @@ def isolated_c4(progress):
     return True
 
 
+def isolated_c3(progress):
+    """The overlay hash pinned in this C3 session's state, or None when the session carries no overlay pin.
+
+    A pin exists only for sessions created with the C3 isolated pilot. Non-isolated C3 sessions, and pilot sessions
+    created before the overlay was pinned, return None and are never rejected here. A pinned session whose overlay
+    identity or content differs from the currently loaded overlay fails closed.
+    """
+    if section_of(progress) != "C3" or not getattr(progress, "instructional_state", None):
+        return None
+    record = state(progress)
+    if not isinstance(record, dict) or "execution_overlay_sha256" not in record:
+        return None
+    from solo_harness.runtime.controlled_c3_pilot_prompts import OVERLAY_ID, overlay_hash
+    if record.get("execution_overlay_id") != OVERLAY_ID or record["execution_overlay_sha256"] != overlay_hash():
+        raise ValueError("persisted isolated C3 overlay differs from current overlay")
+    return record["execution_overlay_sha256"]
+
+
+def c3_expected_overlay_hash(progress):
+    """Overlay hash a C3 pilot call must carry: the pinned one, else (unpinned pilot session) the loaded one."""
+    pinned = isolated_c3(progress)
+    if pinned is not None:
+        return pinned
+    from solo_harness.runtime.controlled_c3_pilot_prompts import overlay_hash
+    return overlay_hash()
+
+
 def progress_contract(progress):
     if isolated_c2(progress):
         from solo_harness.studies.controlled_c2 import contract as c2_contract
@@ -120,7 +147,7 @@ def progress_contract(progress):
     return contract(section_of(progress))
 
 
-def initial_state(subsection_id, full_c1=False, unified=False, c2_isolated=False, c4_isolated=False):
+def initial_state(subsection_id, full_c1=False, unified=False, c2_isolated=False, c4_isolated=False, c3_isolated=False):
     section = subsection_id.split(".", 1)[0]
     if section == "C1":
         return {"controlled_c11": controlled_c1.new_c1_state() if full_c1 else controlled_c1.new_c11_state()}
@@ -135,9 +162,14 @@ def initial_state(subsection_id, full_c1=False, unified=False, c2_isolated=False
     data = contract(section)
     identity = hashlib.sha256(json.dumps(data, sort_keys=True, ensure_ascii=False,
                                          separators=(",", ":")).encode()).hexdigest()
-    return {"controlled_executor": {"section": section, "contract_id": data["contract_id"],
-                                    "contract_sha256": identity, "move_index": 0,
-                                    "status": "TEACHING", "approval_version": 0}}
+    created = {"section": section, "contract_id": data["contract_id"],
+               "contract_sha256": identity, "move_index": 0,
+               "status": "TEACHING", "approval_version": 0}
+    if section == "C3" and c3_isolated:
+        # Pin the reviewed pilot overlay at creation; later Tutor/Judge calls must match it exactly.
+        from solo_harness.runtime.controlled_c3_pilot_prompts import OVERLAY_ID, overlay_hash
+        created.update({"execution_overlay_id": OVERLAY_ID, "execution_overlay_sha256": overlay_hash()})
+    return {"controlled_executor": created}
 
 
 def moves(progress):
