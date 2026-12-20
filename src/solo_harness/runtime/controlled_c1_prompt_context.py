@@ -242,51 +242,6 @@ def selected_facts(move: dict, *, first_guided_turn: bool = False) -> dict[str, 
     return {key: library[key] for key in keys}
 
 
-def previously_covered_topics(move: dict, index: int) -> list[str]:
-    """Non-sentence labels of previous facts; no copyable transitions or full history."""
-    sub, pedagogy = move["id"].split("-")[:2]
-    earlier = contract()["subsections"][sub]["moves_by_pedagogy"][pedagogy][:index]
-    if not earlier:
-        return []
-    # Labels only, never an authored command or a ready-to-copy learner sentence.
-    return [key.replace("_", " ") for key in delivery_spec(earlier[-1])["verified_fact_keys"]]
-
-
-def prior_facts_for_question(move: dict, index: int) -> dict[str, str]:
-    sub, pedagogy = move["id"].split("-")[:2]
-    prior_moves = contract()["subsections"][sub]["moves_by_pedagogy"][pedagogy][:index + 1]
-    library = science_library(sub)
-    keys = dict.fromkeys(key for m in prior_moves for key in delivery_spec(m)["verified_fact_keys"])
-    return {key: library[key] for key in keys}
-
-
-_POSITION_TERMS = ("leftmost", "rightmost", "place value", "position", "weight", "double", "doubling",
-                   "shift", "binary number", "numerical value", "order")
-
-def learner_science_guard(move: dict, learner_text: str) -> dict[str, str] | None:
-    """Only exposed in response to learner speech, not during ordinary first-turn teaching."""
-    sub = move["id"].split("-")[0]
-    text = learner_text.strip().lower()
-    if not text:
-        return None
-    if sub == "C1.1":
-        if any(word in text for word in _POSITION_TERMS):
-            return {
-                "answer_order": "In the Yes/No example, bit positions mark which answers came first, second, third; they have no inherent numeric weights.",
-                "binary_numeral_distinction": "If interpreted as a conventional binary NUMBER, place weights double right-to-left (1,2,4,...); this is a different use of bits.",
-                "scope": "Answer this actual question briefly; no binary arithmetic lesson or unprompted numeric interpretation.",
-            }
-        if any(term in text for term in ("why count", "why do we count", "point of counting", "what's the point of", "why ones")):
-            return {"count_purpose": "We count ones now because parity checking will later use how many ones are in a bit sequence. This does not compare numerical magnitude."}
-    elif sub == "C1.2" and ("original" in text or "how know" in text):
-        return {"receiver_perspective": "A receiver normally sees only the received sequence, not the clean original; the instructor shows both for illustration."}
-    elif sub == "C1.3" and any(s in text for s in ("what is p", "value of p", "is p 0", "is p 1", "choose p", "calculate p")):
-        return {"symbolic_p": "p is a placeholder for a bit position, not a transmitted letter; no 0/1 value has been chosen without specifying the checking rule."}
-    elif sub == "C1.4" and any(s in text for s in ("prove", "guarantee", "always correct", "no error")):
-        return {"pass_not_proof": "Parity PASS means the agreed parity count rule holds; it cannot prove the received message was unchanged."}
-    return None
-
-
 def current_move_dialogue(dialogue: list[dict], move_id: str) -> list[dict]:
     start = next((i for i, message in enumerate(dialogue) if message.get("role") == "TUTOR"
                   and (message.get("instructional_trace") or {}).get("pilot_move_id") == move_id), None)
@@ -294,31 +249,6 @@ def current_move_dialogue(dialogue: list[dict], move_id: str) -> list[dict]:
         return []
     return [{"id": m.get("id"), "role": m.get("role"), "content": m.get("content")}
             for m in dialogue[start:] if m.get("role") in ("TUTOR", "LEARNER")]
-
-
-def latest_learner_text(scoped: list[dict]) -> str:
-    return next((str(m.get("content") or "") for m in reversed(scoped) if m.get("role") == "LEARNER"), "")
-
-
-def expressed_learner_questions(scoped: list[dict]) -> list[dict]:
-    """Supply possible questions as evidence, not a deterministic resolution judgment."""
-    candidates = []
-    for item in scoped:
-        if item["role"] != "LEARNER":
-            continue
-        text = str(item.get("content") or "").strip()
-        low = text.lower()
-        if ("?" in text or low.startswith(("why ", "what ", "how ", "can ", "could ", "is ",
-                                        "i don't understand", "im confused", "i'm confused", "please explain"))):
-            candidates.append({"message_id": item.get("id"), "text": text})
-    return candidates
-
-
-def prior_approved_messages(dialogue: list[dict], previous_evidence: dict) -> list[dict]:
-    approved_ids = {str(i) for ids in previous_evidence.values() if isinstance(ids, list) for i in ids}
-    return [{"id": m.get("id"), "move_id": (m.get("instructional_trace") or {}).get("pilot_move_id"),
-             "content": m.get("content")}
-            for m in dialogue if m.get("role") == "TUTOR" and str(m.get("id")) in approved_ids]
 
 
 def conditional_prior_exchange(dialogue: list[dict], move: dict) -> list[dict]:

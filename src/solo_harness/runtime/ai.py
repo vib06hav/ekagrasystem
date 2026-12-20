@@ -2,15 +2,17 @@
 from __future__ import annotations
 import asyncio, hashlib, json, random, time, uuid
 from datetime import datetime, timedelta, timezone
-from dataclasses import dataclass
+from contextlib import asynccontextmanager
+from dataclasses import dataclass, replace
 from typing import Any, Literal, Protocol
 import httpx
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy import and_, or_, select
 from solo_harness.config import Settings
-from solo_harness.db.models import AssessmentInstance, AssessmentResponse, Attempt, ConversationJudgeDecision, LLMCall, Message, Session, StudyVersion, SubsectionProgress, V04Evaluation
+from solo_harness.db.models import AssessmentInstance, AssessmentResponse, Attempt, LLMCall, Message, Session, StudyVersion, SubsectionProgress, V04Evaluation
 from solo_harness.runtime.engine import ConversationJudgeRejected, SessionRuntime
 from solo_harness.runtime import controlled_executor as _controlled  # CHANGED
+from solo_harness.runtime.word_cap_policy import enforcement_cap
 
 class CanonicalMessage(BaseModel):
     model_config=ConfigDict(frozen=True,extra="forbid")
@@ -50,15 +52,46 @@ class LLMClient(Protocol):
     def prepare(self, request:LLMRequest)->PreparedLLMRequest: ...
     async def send(self, prepared:PreparedLLMRequest)->RawLLMResponse: ...
 class OpenAICompatibleClient:
-    def __init__(self,settings): self.base_url=(settings.aicredits_base_url or "").rstrip("/"); self.api_key=settings.aicredits_api_key.get_secret_value() if settings.aicredits_api_key else ""; self.timeout=httpx.Timeout(settings.llm_request_timeout_seconds,connect=settings.llm_connect_timeout_seconds)
+    def __init__(self, settings):
+        self._openrouter = getattr(settings, "llm_provider", None) == "openrouter"
+        if self._openrouter:
+            self.base_url = "https://openrouter.ai/api/v1"
+            key = settings.openrouter_api_key
+        else:
+            self.base_url = (settings.aicredits_base_url or "").rstrip("/")
+            key = settings.aicredits_api_key
+        self.api_key = key.get_secret_value() if key else ""
+        self.timeout = httpx.Timeout(settings.llm_request_timeout_seconds, connect=settings.llm_connect_timeout_seconds)
+        self._client: httpx.AsyncClient | None = None
+
+    @asynccontextmanager
+    async def connection_pool(self):
+        async with httpx.AsyncClient(timeout=self.timeout, limits=httpx.Limits(keepalive_expiry=60)) as client:
+            self._client = client
+            try:
+                yield
+            finally:
+                self._client = None
+
     def prepare(self,request):
         if not self.base_url or not self.api_key: raise ProviderError("CONFIGURATION_ERROR","LLM provider configuration is incomplete",False)
         body={"model":request.model,"messages":[m.model_dump() for m in request.messages],**request.generation_parameters,"response_format":{"type":"json_schema","json_schema":{"name":request.response_schema_name,"strict":True,"schema":request.response_json_schema}}}
+        if self._openrouter:
+            body["provider"] = {"require_parameters": True}
+            effort = body.pop("reasoning_effort", None)
+            if effort:
+                body["reasoning"] = {"effort": effort}
         return PreparedLLMRequest(request,body,json.dumps(body,sort_keys=True,separators=(",",":")),{"Authorization":"Bearer [REDACTED]","Content-Type":"application/json"})
     async def send(self,prepared):
         started=time.perf_counter()
+        url = self.base_url + "/chat/completions"
+        headers = {"Authorization": "Bearer " + self.api_key, "Content-Type": "application/json"}
         try:
-            async with httpx.AsyncClient(timeout=self.timeout) as client: response=await client.post(self.base_url+"/chat/completions",headers={"Authorization":"Bearer "+self.api_key,"Content-Type":"application/json"},json=prepared.body)
+            if self._client is not None:
+                response = await self._client.post(url, headers=headers, json=prepared.body)
+            else:
+                async with httpx.AsyncClient(timeout=self.timeout) as client:
+                    response = await client.post(url, headers=headers, json=prepared.body)
         except httpx.TimeoutException as exc: raise ProviderError("TIMEOUT",str(exc),True) from exc
         except httpx.ConnectError as exc: raise ProviderError("CONNECTION_ERROR",str(exc),True) from exc
         if response.status_code>=400: raise ProviderError("PROVIDER_ERROR",f"HTTP {response.status_code}: {response.text[:1000]}",response.status_code>=500 or response.status_code==429)
@@ -76,47 +109,17 @@ def _decode(value):
 _MAX_AUTONOMOUS_REVIEWS = 6
 
 
-def move_answer_reply_exists(rows, move_id, before_sequence) -> bool:
-    """True when a learner message lies inside this move's own window.
-
-    Learner rows carry no move id; the association is positional: after the
-    first Tutor message stamped with `move_id` and before the message being
-    created. A reply to an earlier move precedes this move's first message and
-    can never fall inside the window.
-    """
-    first = next((r for r in rows if r.role == "TUTOR"
-                  and (r.instructional_trace or {}).get("pilot_move_id") == move_id), None)
-    return first is not None and any(r.role == "LEARNER" and first.sequence_no < r.sequence_no < before_sequence for r in rows)
-
-def approved_doubt_message_ids(db, attempt_id, subsection_progress_id) -> list[str]:
-    """Tutor message ids whose DOUBT-mode reply was approved by an APPLIED Judge ADVANCE.
-
-    Read-only provenance for the C1 conversation context. A post-approval doubt reply is not added
-    to ``move_evidence``; its approval exists only as a persisted decision plus the reviewed message id
-    recorded in the Judge call's audit. Scoped to one attempt and one subsection ledger.
-    """
-    rows = db.execute(
-        select(ConversationJudgeDecision.payload, LLMCall.request_payload)
-        .join(LLMCall, LLMCall.id == ConversationJudgeDecision.llm_call_id)
-        .where(ConversationJudgeDecision.attempt_id == attempt_id,
-               ConversationJudgeDecision.subsection_progress_id == subsection_progress_id,
-               ConversationJudgeDecision.action == "ADVANCE",
-               ConversationJudgeDecision.application_status == "APPLIED")).all()
-    ids = []
-    for payload, request in rows:
-        audit = (request or {}).get("audit", {}) if isinstance(request, dict) else {}
-        reviewed = audit.get("reviewed_tutor_message_id")
-        if ((payload or {}).get("review_mode") == "DOUBT_REVIEW" and audit.get("pilot_review_mode") == "DOUBT_REVIEW"
-                and isinstance(reviewed, str)):
-            ids.append(reviewed)
-    return ids
-
-
 class AIExecutionRuntime:
     def __init__(self,runtime:SessionRuntime,client:LLMClient,settings:Settings): self.runtime,self.client,self.settings=runtime,client,settings
     def _request(self,role,messages,model,schema,audit):
         judge_role=role in ("JUDGE","CONVERSATION_JUDGE")
-        return LLMRequest(role,uuid.uuid4(),uuid.uuid4(),0,self.settings.llm_provider,model,tuple(messages),schema.__name__,"1.0",schema.model_json_schema(),{"temperature":self.settings.judge_temperature if judge_role else self.settings.tutor_temperature,"max_tokens":self.settings.judge_max_output_tokens if judge_role else self.settings.tutor_max_output_tokens},self.settings.llm_request_timeout_seconds,audit)
+        parameters = {
+            "temperature": self.settings.judge_temperature if judge_role else self.settings.tutor_temperature,
+            "max_tokens": self.settings.judge_max_output_tokens if judge_role else self.settings.tutor_max_output_tokens,
+        }
+        if role in ("TUTOR", "CONVERSATION_JUDGE") and audit.get("pilot_move_id"):
+            parameters["reasoning_effort"] = getattr(self.settings, "llm_reasoning_effort", "low")
+        return LLMRequest(role,uuid.uuid4(),uuid.uuid4(),0,self.settings.llm_provider,model,tuple(messages),schema.__name__,"1.0",schema.model_json_schema(),parameters,self.settings.llm_request_timeout_seconds,audit)
     def _reserve(self,db,session,attempt,assessment,role,messages,schema,audit):
         request=self._request(role,messages,self.settings.judge_model if role in ("JUDGE","CONVERSATION_JUDGE") else self.settings.tutor_model,schema,audit); prepared=self.client.prepare(request)
         call=LLMCall(session_id=session.id,attempt_id=attempt.id,assessment_instance_id=assessment.id if assessment else None,purpose=role,status="STARTED",retry_group_id=request.retry_group_id,retry_number=0,provider=request.provider,model=request.model,generation_parameters=request.generation_parameters,compiled_prompt_text="\n\n".join(m.content for m in messages),request_payload={"messages":[m.model_dump() for m in messages],"schema":request.response_json_schema,"schema_name":request.response_schema_name,"audit":audit},request_body_text=prepared.body_text)
@@ -151,23 +154,26 @@ class AIExecutionRuntime:
                         bool(audit.get("c3_guided_has_learner_reply")), original_ready,
                     )
                 cap = learner_message_word_cap(move, original_stage)
+            hard_cap = enforcement_cap(cap, audit.get("word_cap_policy"))
             count = learner_message_word_count(output.learner_message)
             same_decision = not is_guided or output.ready_for_judge == original_ready  # CHANGED
             if is_guided:  # CHANGED: Additional stage audit belongs to C3 P2 only.
                 rewrites.append({"attempt": retry, "word_count": count, "cap": cap,
                                  "ready_for_judge": output.ready_for_judge,
                                  "expected_ready_for_judge": original_ready,
-                                 "accepted": count <= cap and same_decision})
+                                 "enforcement_cap": hard_cap, "policy": audit.get("word_cap_policy"),
+                                 "accepted": count <= hard_cap and same_decision})
             else:
                 rewrites.append({"attempt": retry, "word_count": count, "cap": cap,
-                                 "accepted": count <= cap})
+                                 "enforcement_cap": hard_cap, "policy": audit.get("word_cap_policy"),
+                                 "accepted": count <= hard_cap})
             if not same_decision:  # CHANGED: Do not publish a shortened response with a new decision.
                 raise C3WordRewriteInconsistent(
                     "C3 word-limit rewrite changed ready_for_judge; retry the Tutor turn", rewrites)
-            if count <= cap:
+            if count <= hard_cap:
                 return raw, rewrites
             if retry == 2:
-                exc = WordLimitExceeded(f"C3 Tutor exceeded the {cap}-word cap after two rewrite requests")
+                exc = WordLimitExceeded(f"C3 Tutor exceeded the {hard_cap}-word enforcement cap after two rewrite requests (target {cap})")
                 exc.rewrite_audit = rewrites  # CHANGED: Keep failed rewrite history for diagnosis.
                 raise exc
             rewrite = word_limit_rewrite_instruction(
@@ -201,17 +207,19 @@ class AIExecutionRuntime:
                     stage = guided_delivery_stage(stage, int(audit["c1_guided_hint_count"]),
                                                   bool(audit.get("c1_guided_has_learner_reply")), original_ready)
                 cap = learner_message_word_cap(move, stage)
+            hard_cap = enforcement_cap(cap, audit.get("word_cap_policy"))
             count = learner_message_word_count(output.learner_message)
             consistent = stage is None or output.ready_for_judge == original_ready
             rewrites.append({"attempt": retry, "word_count": count, "cap": cap,
                              "ready_for_judge": output.ready_for_judge,
-                             "expected_ready_for_judge": original_ready, "accepted": count <= cap and consistent})
+                             "expected_ready_for_judge": original_ready, "enforcement_cap": hard_cap,
+                             "policy": audit.get("word_cap_policy"), "accepted": count <= hard_cap and consistent})
             if not consistent:
                 raise C1WordRewriteInconsistent("C1 rewrite changed ready_for_judge", rewrites)
-            if count <= cap:
+            if count <= hard_cap:
                 return raw, rewrites
             if retry == 2:
-                exc = WordLimitExceeded(f"C1 Tutor exceeded the {cap}-word cap after two rewrites")
+                exc = WordLimitExceeded(f"C1 Tutor exceeded the {hard_cap}-word enforcement cap after two rewrites (target {cap})")
                 exc.rewrite_audit = rewrites
                 raise exc
             rewrite = word_limit_rewrite_instruction(count, cap, output.model_dump(mode="json"), stage)
@@ -241,17 +249,19 @@ class AIExecutionRuntime:
                     stage = guided_delivery_stage(stage, int(audit["c2_guided_hint_count"]),
                                                   bool(audit.get("c2_guided_has_learner_reply")), original_ready)
                 cap = learner_message_word_cap(move, stage)
+            hard_cap = enforcement_cap(cap, audit.get("word_cap_policy"))
             count = learner_message_word_count(output.learner_message)
             consistent = stage is None or output.ready_for_judge == original_ready
             rewrites.append({"attempt": retry, "word_count": count, "cap": cap,
                              "ready_for_judge": output.ready_for_judge,
-                             "expected_ready_for_judge": original_ready, "accepted": count <= cap and consistent})
+                             "expected_ready_for_judge": original_ready, "enforcement_cap": hard_cap,
+                             "policy": audit.get("word_cap_policy"), "accepted": count <= hard_cap and consistent})
             if not consistent:
                 raise C2WordRewriteInconsistent("C2 rewrite changed ready_for_judge", rewrites)
-            if count <= cap:
+            if count <= hard_cap:
                 return raw, rewrites
             if retry == 2:
-                exc = WordLimitExceeded(f"C2 Tutor exceeded the {cap}-word cap after two rewrites")
+                exc = WordLimitExceeded(f"C2 Tutor exceeded the {hard_cap}-word enforcement cap after two rewrites (target {cap})")
                 exc.rewrite_audit = rewrites
                 raise exc
             rewrite = word_limit_rewrite_instruction(count, cap, output.model_dump(mode="json"), stage)
@@ -281,17 +291,19 @@ class AIExecutionRuntime:
                     stage = guided_delivery_stage(stage, int(audit["c4_guided_hint_count"]),
                                                   bool(audit.get("c4_guided_has_learner_reply")), original_ready)
                 cap = learner_message_word_cap(move, stage)
+            hard_cap = enforcement_cap(cap, audit.get("word_cap_policy"))
             count = learner_message_word_count(output.learner_message)
             consistent = stage is None or output.ready_for_judge == original_ready
             rewrites.append({"attempt": retry, "word_count": count, "cap": cap,
                              "ready_for_judge": output.ready_for_judge,
-                             "expected_ready_for_judge": original_ready, "accepted": count <= cap and consistent})
+                             "expected_ready_for_judge": original_ready, "enforcement_cap": hard_cap,
+                             "policy": audit.get("word_cap_policy"), "accepted": count <= hard_cap and consistent})
             if not consistent:
                 raise C4WordRewriteInconsistent("C4 rewrite changed ready_for_judge", rewrites)
-            if count <= cap:
+            if count <= hard_cap:
                 return raw, rewrites
             if retry == 2:
-                exc = WordLimitExceeded(f"C4 Tutor exceeded the {cap}-word cap after two rewrites")
+                exc = WordLimitExceeded(f"C4 Tutor exceeded the {hard_cap}-word enforcement cap after two rewrites (target {cap})")
                 exc.rewrite_audit = rewrites
                 raise exc
             rewrite = word_limit_rewrite_instruction(count, cap, output.model_dump(mode="json"), stage)
@@ -304,10 +316,7 @@ class AIExecutionRuntime:
             raw = await self.client.send(self.client.prepare(request))
         raise AssertionError("unreachable")
     def reserve_tutor(self,db,session_id,learner_text=None,commit=True,auto_reviews_since_learner=0,
-                      retry_c3_guided_reply=False, retry_c1_guided_reply=False, retry_c2_guided_reply=False,
-                      retry_c4_guided_reply=False):
-        from solo_harness.runtime.v04_native import TutorProse,tutor_messages
-        from solo_harness.studies.v04_instructional import resolve_instructional_instance
+                      resume_learner=False):
         # The session lock is the stage lease: distinct HTTP idempotency keys may
         # not create two Tutor turns for one attempt.
         session=db.scalar(select(Session).where(Session.id==session_id).with_for_update())
@@ -321,253 +330,104 @@ class AIExecutionRuntime:
             ),
         ))
         if active: raise ValueError("a Tutor operation is already active")
+        compiled = self.runtime._compiled(db, session)
+        if not self.runtime._v051(compiled):
+            raise ValueError("historical studies cannot start teaching turns")
         if learner_text is not None:
-            candidate=self.runtime._v051(self.runtime._compiled(db,session))
-            if candidate and db.scalar(select(LLMCall.id).where(
+            if db.scalar(select(LLMCall.id).where(
                 LLMCall.attempt_id==attempt.id, LLMCall.purpose=="CONVERSATION_JUDGE",
                 LLMCall.status.in_(("STARTED","SENDING","RECEIVED")))):
                 raise ValueError("Conversation Judge review is still in progress")
             if not learner_text.strip(): raise ValueError("empty learner response")
             seq=(db.scalar(select(Message.sequence_no).where(Message.attempt_id==attempt.id).order_by(Message.sequence_no.desc())) or 0)+1; db.add(Message(attempt_id=attempt.id,sequence_no=seq,role="LEARNER",content_text=learner_text.strip(),content_format="plain",material_ids=[],exposed_kc_ids=[],exposed_relation_ids=[]))
         if attempt.status=="ASSIGNED": attempt.status="INTERVENTION_ACTIVE"; attempt.intervention_started_at=datetime.now(timezone.utc); session.started_at=session.started_at or datetime.now(timezone.utc)
-        compiled=self.runtime._compiled(db,session)
-        # Candidate teaching is Tutor-first. The Tutor answers real learner
-        # turns; a Judge reviews resulting instruction only when ready.
-        if self.runtime._v051(compiled):
-            db.flush()
-            if learner_text is not None:
-                auto_reviews_since_learner = 0
-            from solo_harness.runtime.v051_conversation import V051TutorOutput, v051_tutor_prompt
-            from solo_harness.studies.v051_native_compiler import resolve_v051_tutor_context
-            _, progress=self.runtime._active_v051_progress(db,session)
-            dialogue=[{"id":str(message.id),"role":message.role,"content":message.content_text,"instructional_trace":message.instructional_trace}
-                      for message in db.scalars(select(Message).where(Message.attempt_id==attempt.id).order_by(Message.sequence_no)).all()]
-            context=resolve_v051_tutor_context(compiled,progress.subsection_id,attempt.pedagogy_id)
-            state=progress.instructional_state or {}
-            instructional = state.get("verified_instructional_instance")
-            from solo_harness.studies.controlled_c1 import is_controlled_c1, active_move, c1_instance, contract_hash
-            pilot = _controlled.is_controlled(progress)
-            if instructional is None:
-                if pilot:
-                    if _controlled.isolated_c2(progress):
-                        from solo_harness.studies.controlled_c2 import c2_instance
-                        instructional = c2_instance(progress.subsection_id, attempt.pedagogy_id)
-                    elif _controlled.isolated_c4(progress):
-                        from solo_harness.studies.controlled_c4 import c4_instance
-                        instructional = c4_instance(progress.subsection_id, attempt.pedagogy_id)
-                    else:
-                        instructional = _controlled.instance(progress.subsection_id, attempt.pedagogy_id)
-                else:
-                    from solo_harness.studies.v051_scenarios import resolve_v051_instructional_instance
-                    instructional = resolve_v051_instructional_instance(compiled, progress.subsection_id, attempt.pedagogy_id)
-                progress.instructional_state = {**state, "verified_instructional_instance": instructional}
-                state = progress.instructional_state
-            guidance={key: state[key] for key in ("last_action","next_allowed_instruction","conversation_judge_call_id") if key in state} or None
-            audit={"v051":True,"attempt_id":str(attempt.id),"subsection_id":progress.subsection_id,
-                   "pedagogy_id":attempt.pedagogy_id,"judge_guidance":guidance,"auto_reviews_since_learner":auto_reviews_since_learner}
-            if pilot:
-                from solo_harness.runtime.v051_conversation import controlled_c1_tutor_prompt
-                move, position = _controlled.active_move(compiled, progress)
-                controlled = dict(_controlled.state(progress))
-                status = controlled.get("status", "TEACHING")
-                response_mode, pending_doubt = "MOVE", None
-                learner = None
-                if learner_text is not None or retry_c3_guided_reply or retry_c1_guided_reply or retry_c2_guided_reply or retry_c4_guided_reply:
-                    learner = next((item for item in reversed(dialogue) if item["role"] == "LEARNER"), None)
-                    if status == "APPROVED_AWAITING_NEXT":
-                        if learner is None:
-                            raise ValueError("missing controlled C1.1 learner message")
-                        pending_doubt = {"learner_message_id": learner["id"], "text": learner["content"],
-                                         "move_id": move["id"]}
-                        controlled.update({"status": "RESPONDING_TO_DOUBT", "pending_doubt": pending_doubt})
-                        progress.instructional_state = {**(progress.instructional_state or {}), _controlled.state_key(progress): controlled}
-                        response_mode = "DOUBT"
-                    elif status == "RESPONDING_TO_DOUBT":
-                        pending_doubt = controlled.get("pending_doubt")
-                        if not isinstance(pending_doubt, dict):
-                            raise ValueError("controlled C1.1 doubt context is missing")
-                        if learner is not None:
-                            pending_doubt = {**pending_doubt, "learner_message_id": learner["id"], "text": learner["content"]}
-                            controlled["pending_doubt"] = pending_doubt
-                            progress.instructional_state = {**(progress.instructional_state or {}), _controlled.state_key(progress): controlled}
-                        response_mode = "DOUBT"
-                    elif status not in ("TEACHING", "AWAITING_LEARNER"):
-                        raise ValueError("controlled C1.1 is not ready for a learner message")
-                elif status == "RESPONDING_TO_DOUBT":
-                    pending_doubt = controlled.get("pending_doubt")
-                    if not isinstance(pending_doubt, dict):
-                        raise ValueError("controlled C1.1 doubt context is missing")
-                    response_mode = "DOUBT"
-                elif status != "TEACHING":
-                    raise ValueError("controlled C1.1 is waiting for the learner or continuation")
-                from solo_harness.studies.controlled_c1 import unambiguous_reply_feedback
-                from solo_harness.runtime.controlled_c1_isolated_pilot import pilot_enabled as c1_pilot_enabled
-                from solo_harness.runtime.controlled_c2_isolated_pilot import pilot_enabled as c2_pilot_enabled
-                from solo_harness.runtime.controlled_c4_isolated_pilot import pilot_enabled as c4_pilot_enabled
-                verified_reply = (None if c1_pilot_enabled(session, progress) or c2_pilot_enabled(session, progress) or c4_pilot_enabled(session, progress) else
-                                  _controlled.unambiguous_reply_feedback(move, learner_text, instructional))
-                # CHANGED: preserve mature C1 V3.2 prompt verbatim; C2--C4 get
-                # the equivalent move-scoped, schema-identical prompt adapter.
-                # Per-session opt-in recorded at creation: resuming never changes it, and sessions that predate it stay off.
-                context_revision = None
-                # The isolated C1 pilot has its own prompt contract: it never receives conversation context, so no
-                # revision is computed (and none is audited) for it. Audit metadata must match what was sent.
-                if _controlled.section_of(progress) == "C1" and not c1_pilot_enabled(session, progress):
-                    from solo_harness.runtime.controlled_c1_prompt_context import conversation_context_revision
-                    context_revision = conversation_context_revision(session.runtime_config_snapshot)
-                    from solo_harness.runtime.controlled_c1_prompt_context import (
-                        CONTEXT_CARRYING_REVISIONS, CONVERSATION_CONTEXT_REVISION_V2, CONVERSATION_CONTEXT_REVISION_V3)
-                    # V1 = context; V2 = context + continuity guidance (both frozen); V3 = the flag-off prompt plus two short
-                    # targeted rules and NO history, so it needs no approval lookups at all.
-                    with_context = context_revision in CONTEXT_CARRYING_REVISIONS
-                    targeted = context_revision == CONVERSATION_CONTEXT_REVISION_V3
-                    continuity = context_revision == CONVERSATION_CONTEXT_REVISION_V2
-                    boundary = None
-                    if continuity and position == 0 and progress.order_in_attempt > 1:
-                        # First move of a later subsection: the immediately preceding subsection of THIS attempt, only if
-                        # completed, and only the move ids its own ledger shows as approved (labels are derived from those).
-                        previous = db.scalar(select(SubsectionProgress).where(
-                            SubsectionProgress.attempt_id == attempt.id,
-                            SubsectionProgress.order_in_attempt == progress.order_in_attempt - 1,
-                            SubsectionProgress.status == "COMPLETED"))
-                        if previous is not None:
-                            boundary = {"subsection_id": previous.subsection_id,
-                                        "approved_move_ids": list((previous.move_evidence or {}).keys())}
-                from solo_harness.runtime.controlled_c3_pilot_prompts import pilot_enabled as c3_pilot_enabled
-                from solo_harness.runtime.controlled_c1_isolated_pilot import pilot_enabled as c1_pilot_enabled
-                if c4_pilot_enabled(session, progress):
-                    if not _controlled.isolated_c4(progress):
-                        raise ValueError("C4 pilot requires a pinned isolated source")
-                    from solo_harness.runtime.controlled_c4_isolated_pilot import new_guided_state, tutor_prompt as c4_tutor_prompt
-                    c4_stage, c4_hint_count, c4_has_learner_reply = None, 0, False
-                    if move["learner_response_policy"] == "guided" and response_mode == "MOVE":
-                        guided = controlled.get("c4_guided")
-                        if not isinstance(guided, dict) or guided.get("move_id") != move["id"]:
-                            guided = new_guided_state(move["id"])
-                        controlled["c4_guided"] = guided
-                        progress.instructional_state = {**(progress.instructional_state or {}), _controlled.state_key(progress): controlled}
-                        c4_stage, c4_hint_count = guided["stage"], int(guided["hint_count"])
-                        c4_has_learner_reply = learner is not None
-                    prompt = c4_tutor_prompt(compiled, context, dialogue, guidance, instructional, move, position,
-                                             response_mode=response_mode, pending_doubt=pending_doubt,
-                                             p2_stage=c4_stage, p2_hint_count=c4_hint_count,
-                                             has_learner_reply=c4_has_learner_reply)
-                elif c2_pilot_enabled(session, progress):
-                    if not _controlled.isolated_c2(progress):
-                        raise ValueError("C2 pilot requires a pinned isolated source")
-                    from solo_harness.runtime.controlled_c2_isolated_pilot import new_guided_state, tutor_prompt as c2_tutor_prompt
-                    c2_stage, c2_hint_count, c2_has_learner_reply = None, 0, False
-                    if move["learner_response_policy"] == "guided" and response_mode == "MOVE":
-                        guided = controlled.get("c2_guided")
-                        if not isinstance(guided, dict) or guided.get("move_id") != move["id"]:
-                            guided = new_guided_state(move["id"])
-                        controlled["c2_guided"] = guided
-                        progress.instructional_state = {**(progress.instructional_state or {}), _controlled.state_key(progress): controlled}
-                        c2_stage, c2_hint_count = guided["stage"], int(guided["hint_count"])
-                        c2_has_learner_reply = learner is not None
-                    prompt = c2_tutor_prompt(compiled, context, dialogue, guidance, instructional, move, position,
-                                             response_mode=response_mode, pending_doubt=pending_doubt,
-                                             p2_stage=c2_stage, p2_hint_count=c2_hint_count,
-                                             has_learner_reply=c2_has_learner_reply)
-                elif c1_pilot_enabled(session, progress):
-                    from solo_harness.runtime.controlled_c1_isolated_pilot import new_guided_state, tutor_prompt as c1_tutor_prompt
-                    c1_stage, c1_hint_count, c1_has_learner_reply = None, 0, False
-                    if move["learner_response_policy"] == "guided" and response_mode == "MOVE":
-                        guided = controlled.get("c1_guided")
-                        if not isinstance(guided, dict) or guided.get("move_id") != move["id"]:
-                            guided = new_guided_state(move["id"])
-                        controlled["c1_guided"] = guided
-                        progress.instructional_state = {**(progress.instructional_state or {}), _controlled.state_key(progress): controlled}
-                        c1_stage, c1_hint_count = guided["stage"], int(guided["hint_count"])
-                        c1_has_learner_reply = learner is not None
-                    prompt = c1_tutor_prompt(compiled, context, dialogue, guidance, instructional, move, position,
-                                             response_mode=response_mode, pending_doubt=pending_doubt,
-                                             p2_stage=c1_stage, p2_hint_count=c1_hint_count,
-                                             has_learner_reply=c1_has_learner_reply)
-                elif c3_pilot_enabled(session, progress):
-                    from solo_harness.runtime.controlled_c3_pilot_prompts import (
-                        new_guided_state, tutor_prompt as c3_tutor_prompt,
-                    )
-                    # Fails closed if the pinned overlay differs from the one loaded now; unpinned sessions use the loaded hash.
-                    c3_overlay_sha = _controlled.c3_expected_overlay_hash(progress)
-                    c3_stage = None
-                    c3_hint_count = 0
-                    c3_has_learner_reply = False
-                    if move["learner_response_policy"] == "guided" and response_mode == "MOVE":
-                        guided = controlled.get("c3_guided")
-                        if not isinstance(guided, dict) or guided.get("move_id") != move["id"]:
-                            guided = new_guided_state(move["id"])
-                        controlled["c3_guided"] = guided
-                        progress.instructional_state = {**(progress.instructional_state or {}),
-                                                        _controlled.state_key(progress): controlled}
-                        c3_stage = guided["stage"]
-                        c3_hint_count = int(guided["hint_count"])
-                        c3_has_learner_reply = learner is not None
-                    prompt = c3_tutor_prompt(compiled, context, dialogue, guidance, instructional, move, position,
-                                             verified_reply, response_mode=response_mode, pending_doubt=pending_doubt,
-                                             p2_stage=c3_stage, p2_hint_count=c3_hint_count,
-                                             has_learner_reply=c3_has_learner_reply)
-                elif _controlled.section_of(progress) == "C1":
-                    prompt = controlled_c1_tutor_prompt(compiled, context, dialogue, guidance, instructional, move, position,
-                                                         verified_reply, response_mode=response_mode, pending_doubt=pending_doubt,
-                                                         conversational_continuity=continuity, boundary_evidence=boundary,
-                                                         targeted_guidance=targeted,
-                                                         conversation_context_enabled=with_context,
-                                                         approved_move_message_ids=progress.move_evidence if with_context else None,
-                                                         approved_doubt_message_ids=(approved_doubt_message_ids(db, attempt.id, progress.id)
-                                                                                     if with_context else None))
-                else:
-                    from solo_harness.runtime.controlled_unified_prompts import tutor_prompt
-                    prompt = tutor_prompt(compiled, context, dialogue, guidance, instructional, move, position,
-                                          verified_reply, response_mode=response_mode, pending_doubt=pending_doubt)
-                audit.update({"pilot_move_id":move["id"], "pilot_move_index":position,
-                              "pilot_contract_sha256":_controlled.contract_hash(progress), "pilot_response_mode":response_mode,
-                              "pending_doubt_message_id": pending_doubt.get("learner_message_id") if pending_doubt else None})
-                if context_revision:   # auditable per call in llm_calls.request_payload["audit"]; absent means no context was sent
-                    audit["c1_conversation_context_revision"] = context_revision
-                if c3_pilot_enabled(session, progress):
-                    audit.update({"c3_isolated_pilot_version": "C3_ISOLATED_PROMPT_SEPARATION_V1",
-                                  "c3_execution_overlay_sha256": c3_overlay_sha,
-                                  "c3_guided_stage": c3_stage,
-                                  "c3_guided_hint_count": c3_hint_count,
-                                  "c3_guided_has_learner_reply": c3_has_learner_reply})
-                if c1_pilot_enabled(session, progress):
-                    audit.update({"c1_isolated_pilot_version": "C1_ISOLATED_PROMPT_SEPARATION_V1",
-                                  "c1_guided_stage": c1_stage, "c1_guided_hint_count": c1_hint_count,
-                                  "c1_guided_has_learner_reply": c1_has_learner_reply})
-                if c2_pilot_enabled(session, progress):
-                    audit.update({"c2_isolated_pilot_version": "C2_ISOLATED_PROMPT_SEPARATION_V1",
-                                  "c2_execution_overlay_sha256": controlled["execution_overlay_sha256"],
-                                  "c2_guided_stage": c2_stage, "c2_guided_hint_count": c2_hint_count,
-                                  "c2_guided_has_learner_reply": c2_has_learner_reply})
-                if c4_pilot_enabled(session, progress):
-                    audit.update({"c4_isolated_pilot_version": "C4_ISOLATED_PROMPT_SEPARATION_V1",
-                                  "c4_execution_overlay_sha256": controlled["execution_overlay_sha256"],
-                                  "c4_guided_stage": c4_stage, "c4_guided_hint_count": c4_hint_count,
-                                  "c4_guided_has_learner_reply": c4_has_learner_reply})
-            else:
-                prompt = v051_tutor_prompt(compiled,progress,context,dialogue,guidance,instructional)
-            messages=(CanonicalMessage(role="system",content=prompt),)
-            call=self._reserve(db,session,attempt,None,"TUTOR",messages,V051TutorOutput,audit)
-            if commit: db.commit()
-            return call
-        cell=compiled.cells[f"{attempt.transition_id}:{attempt.pedagogy_id}"]; dialogue=db.scalars(select(Message).where(Message.attempt_id==attempt.id).order_by(Message.sequence_no)).all()
-        details=dict(attempt.outcome_details or {}); instructional=details.get("v04_instructional_instance")
+        db.flush()
+        if learner_text is not None:
+            auto_reviews_since_learner = 0
+        from solo_harness.runtime.v051_conversation import V051TutorOutput
+        from solo_harness.studies.v051_native_compiler import resolve_v051_tutor_context
+        _, progress=self.runtime._active_v051_progress(db,session)
+        dialogue=[{"id":str(message.id),"role":message.role,"content":message.content_text,"instructional_trace":message.instructional_trace}
+                  for message in db.scalars(select(Message).where(Message.attempt_id==attempt.id).order_by(Message.sequence_no)).all()]
+        context=resolve_v051_tutor_context(compiled,progress.subsection_id,attempt.pedagogy_id)
+        state=progress.instructional_state or {}
+        instructional = state.get("verified_instructional_instance")
         if instructional is None:
-            instructional=resolve_instructional_instance(self._science(),cell["id"])
-            details["v04_instructional_instance"]=instructional; attempt.outcome_details=details
-        messages=tutor_messages(self._science(),cell["id"],[{"role":"assistant" if m.role=="TUTOR" else "user","content":m.content_text} for m in dialogue],instructional); call=self._reserve(db,session,attempt,None,"TUTOR",messages,TutorProse,{"v04":True,"cell_id":cell["id"],"instructional_instance_id":instructional["instance_id"]})
+            instructional = _controlled.instance(progress.subsection_id, attempt.pedagogy_id)
+            progress.instructional_state = {**state, "verified_instructional_instance": instructional}
+            state = progress.instructional_state
+        guidance={key: state[key] for key in ("last_action","next_allowed_instruction","conversation_judge_call_id") if key in state} or None
+        audit={"v051":True,"attempt_id":str(attempt.id),"subsection_id":progress.subsection_id,
+               "pedagogy_id":attempt.pedagogy_id,"judge_guidance":guidance,"auto_reviews_since_learner":auto_reviews_since_learner}
+        audit["word_cap_policy"] = (session.runtime_config_snapshot or {}).get("word_cap_policy")
+        move, position = _controlled.active_move(compiled, progress)
+        controlled = dict(_controlled.state(progress))
+        status = controlled.get("status", "TEACHING")
+        response_mode, pending_doubt = "MOVE", None
+        learner = None
+        if learner_text is not None or resume_learner:
+            learner = next((item for item in reversed(dialogue) if item["role"] == "LEARNER"), None)
+            if status == "APPROVED_AWAITING_NEXT":
+                if learner is None:
+                    raise ValueError("missing controlled instruction learner message")
+                pending_doubt = {"learner_message_id": learner["id"], "text": learner["content"],
+                                 "move_id": move["id"]}
+                controlled.update({"status": "RESPONDING_TO_DOUBT", "pending_doubt": pending_doubt})
+                progress.instructional_state = {**(progress.instructional_state or {}), _controlled.state_key(progress): controlled}
+                response_mode = "DOUBT"
+            elif status == "RESPONDING_TO_DOUBT":
+                pending_doubt = controlled.get("pending_doubt")
+                if not isinstance(pending_doubt, dict):
+                    raise ValueError("controlled instruction doubt context is missing")
+                if learner is not None:
+                    pending_doubt = {**pending_doubt, "learner_message_id": learner["id"], "text": learner["content"]}
+                    controlled["pending_doubt"] = pending_doubt
+                    progress.instructional_state = {**(progress.instructional_state or {}), _controlled.state_key(progress): controlled}
+                response_mode = "DOUBT"
+            elif status not in ("TEACHING", "AWAITING_LEARNER"):
+                raise ValueError("controlled instruction is not ready for a learner message")
+        elif status == "RESPONDING_TO_DOUBT":
+            pending_doubt = controlled.get("pending_doubt")
+            if not isinstance(pending_doubt, dict):
+                raise ValueError("controlled instruction doubt context is missing")
+            response_mode = "DOUBT"
+        elif status != "TEACHING":
+            raise ValueError("controlled instruction is waiting for the learner or continuation")
+        module = _controlled.implementation(attempt.transition_id)
+        prefix = attempt.transition_id.lower()
+        stage, hints, reply = None, 0, False
+        if move["learner_response_policy"] == "guided" and response_mode == "MOVE":
+            key = f"{prefix}_guided"
+            guided = controlled.get(key)
+            if not isinstance(guided, dict) or guided.get("move_id") != move["id"]:
+                guided = module.new_guided_state(move["id"])
+            controlled[key] = guided
+            _controlled.write_state(progress, controlled)
+            stage, hints, reply = guided["stage"], int(guided["hint_count"]), learner is not None
+        prompt = module.tutor_prompt(compiled, context, dialogue, guidance, instructional, move, position,
+                                     response_mode=response_mode, pending_doubt=pending_doubt,
+                                     p2_stage=stage, p2_hint_count=hints, has_learner_reply=reply)
+        audit.update({"pilot_move_id": move["id"], "pilot_move_index": position,
+                      "pilot_contract_sha256": _controlled.contract_hash(progress),
+                      "pilot_response_mode": response_mode,
+                      "pending_doubt_message_id": pending_doubt.get("learner_message_id") if pending_doubt else None,
+                      f"{prefix}_isolated_pilot_version": module.PILOT_VERSION,
+                      f"{prefix}_guided_stage": stage, f"{prefix}_guided_hint_count": hints,
+                      f"{prefix}_guided_has_learner_reply": reply})
+        if "execution_overlay_sha256" in controlled:
+            audit[f"{prefix}_execution_overlay_sha256"] = controlled["execution_overlay_sha256"]
+        messages=(CanonicalMessage(role="system",content=prompt),)
+        call=self._reserve(db,session,attempt,None,"TUTOR",messages,V051TutorOutput,audit)
         if commit: db.commit()
         return call
     def reserve_conversation_judge(self,db,session_id,commit=True,auto_reviews_since_learner=0):
         """Review the latest active-subsection Tutor instruction."""
-        from solo_harness.runtime.v051_conversation import ConversationJudgeOutput, conversation_judge_prompt
+        from solo_harness.runtime.v051_conversation import ConversationJudgeOutput
         from solo_harness.studies.v051_native_compiler import resolve_v051_tutor_context
         session=db.scalar(select(Session).where(Session.id==session_id).with_for_update()); attempt=db.get(Attempt,session.current_attempt_id) if session else None
         compiled=self.runtime._compiled(db,session) if session else None
         if not session or not attempt or session.phase!="INTERVENTION_ACTIVE" or not self.runtime._v051(compiled): raise ValueError("Conversation Judge is unavailable")
-        progress=db.scalar(select(SubsectionProgress).where(SubsectionProgress.attempt_id==attempt.id,SubsectionProgress.status=="ACTIVE").with_for_update())
-        if progress is None: raise ValueError("no active v0.5 subsection")
+        _, progress = self.runtime._active_v051_progress(db, session)
         dialogue_rows=db.scalars(select(Message).where(Message.attempt_id==attempt.id).order_by(Message.sequence_no)).all()
         tutor_rows=[message for message in dialogue_rows if message.role=="TUTOR" and isinstance(message.instructional_trace,dict) and message.instructional_trace.get("subsection_id")==progress.subsection_id]
         if not tutor_rows: raise ValueError("Conversation Judge requires active-subsection Tutor instruction")
@@ -579,87 +439,34 @@ class AIExecutionRuntime:
         if active: raise ValueError("a Conversation Judge operation is already active")
         dialogue=[{"id":str(message.id),"role":message.role,"content":message.content_text,"instructional_trace":message.instructional_trace} for message in dialogue_rows]
         context=resolve_v051_tutor_context(compiled,progress.subsection_id,attempt.pedagogy_id)
-        from solo_harness.studies.controlled_c1 import is_controlled_c1, active_move, contract, contract_hash
-        pilot=_controlled.is_controlled(progress)
         audit={"v051":True,"attempt_id":str(attempt.id),"subsection_id":progress.subsection_id,
                "latest_learner_message_id":str(latest.id) if latest else None,
                "reviewed_tutor_message_id":str(reviewed_tutor.id),"auto_reviews_since_learner":auto_reviews_since_learner}
-        if pilot:
-            from solo_harness.runtime.v051_conversation import controlled_c1_judge_prompt
-            move, position = _controlled.active_move(compiled, progress)
-            controlled = _controlled.state(progress)
-            status = controlled.get("status")
-            review_mode = "DOUBT_REVIEW" if status == "REVIEWING_DOUBT" else "MOVE_REVIEW"
-            if status not in ("REVIEWING_MOVE", "REVIEWING_DOUBT"):
-                raise ValueError("controlled C1.1 is not ready for Judge review")
-            pending_doubt = controlled.get("pending_doubt") if review_mode == "DOUBT_REVIEW" else None
-            if review_mode == "DOUBT_REVIEW" and not isinstance(pending_doubt, dict):
-                raise ValueError("controlled C1.1 doubt review is missing its learner message")
-            if (reviewed_tutor.instructional_trace or {}).get("pilot_move_id") != move["id"]:
-                raise ValueError("latest Tutor response is not from the active controlled move")
-            all_moves=_controlled.moves(progress)
-            # CHANGED: the audit/decision machinery is common; prompt science is section-specific.
-            from solo_harness.runtime.controlled_c3_pilot_prompts import pilot_enabled as c3_pilot_enabled
-            from solo_harness.runtime.controlled_c1_isolated_pilot import pilot_enabled as c1_pilot_enabled
-            from solo_harness.runtime.controlled_c2_isolated_pilot import pilot_enabled as c2_pilot_enabled
-            from solo_harness.runtime.controlled_c4_isolated_pilot import pilot_enabled as c4_pilot_enabled
-            if c4_pilot_enabled(session, progress):
-                if not _controlled.isolated_c4(progress):
-                    raise ValueError("C4 pilot requires a pinned isolated source")
-                from solo_harness.runtime.controlled_c4_isolated_pilot import judge_prompt as c4_judge_prompt
-                prompt = c4_judge_prompt(compiled, context, dialogue,
-                    (progress.instructional_state or {}).get("verified_instructional_instance"),
-                    move, position, position == len(all_moves)-1, progress.move_evidence or {},
-                    review_mode=review_mode, pending_doubt=pending_doubt)
-            elif c2_pilot_enabled(session, progress):
-                if not _controlled.isolated_c2(progress):
-                    raise ValueError("C2 pilot requires a pinned isolated source")
-                from solo_harness.runtime.controlled_c2_isolated_pilot import judge_prompt as c2_judge_prompt
-                prompt = c2_judge_prompt(compiled, context, dialogue,
-                    (progress.instructional_state or {}).get("verified_instructional_instance"),
-                    move, position, position == len(all_moves)-1, progress.move_evidence or {},
-                    review_mode=review_mode, pending_doubt=pending_doubt)
-            elif c1_pilot_enabled(session, progress):
-                from solo_harness.runtime.controlled_c1_isolated_pilot import judge_prompt as c1_judge_prompt
-                prompt = c1_judge_prompt(compiled, context, dialogue,
-                    (progress.instructional_state or {}).get("verified_instructional_instance"),
-                    move, position, position == len(all_moves)-1, progress.move_evidence or {},
-                    review_mode=review_mode, pending_doubt=pending_doubt)
-            elif c3_pilot_enabled(session, progress):
-                from solo_harness.runtime.controlled_c3_pilot_prompts import judge_prompt as c3_judge_prompt
-                prompt = c3_judge_prompt(compiled, context, dialogue,
-                    (progress.instructional_state or {}).get("verified_instructional_instance"),
-                    move, position, position == len(all_moves)-1, progress.move_evidence or {},
-                    review_mode=review_mode, pending_doubt=pending_doubt)
-            elif _controlled.section_of(progress) == "C1":
-                prompt = controlled_c1_judge_prompt(compiled, context, dialogue,
-                    (progress.instructional_state or {}).get("verified_instructional_instance"),
-                    move, position, position == len(all_moves)-1, progress.move_evidence or {},
-                    review_mode=review_mode, pending_doubt=pending_doubt)
-            else:
-                from solo_harness.runtime.controlled_unified_prompts import judge_prompt
-                prompt = judge_prompt(compiled, context, dialogue,
-                    (progress.instructional_state or {}).get("verified_instructional_instance"),
-                    move, position, position == len(all_moves)-1, progress.move_evidence or {},
-                    review_mode=review_mode, pending_doubt=pending_doubt)
-            audit.update({"pilot_move_id":move["id"],"pilot_move_index":position,
-                          "pilot_contract_sha256":_controlled.contract_hash(progress), "pilot_review_mode":review_mode,
-                          "pending_doubt_message_id": pending_doubt.get("learner_message_id") if pending_doubt else None})
-            if c3_pilot_enabled(session, progress):
-                from solo_harness.runtime.controlled_c3_pilot_prompts import PILOT_VERSION
-                audit["c3_isolated_pilot_version"] = PILOT_VERSION
-                audit["c3_execution_overlay_sha256"] = _controlled.c3_expected_overlay_hash(progress)
-            if c1_pilot_enabled(session, progress):
-                from solo_harness.runtime.controlled_c1_isolated_pilot import PILOT_VERSION as C1_PILOT_VERSION
-                audit["c1_isolated_pilot_version"] = C1_PILOT_VERSION
-            if c2_pilot_enabled(session, progress):
-                audit["c2_isolated_pilot_version"] = "C2_ISOLATED_PROMPT_SEPARATION_V1"
-                audit["c2_execution_overlay_sha256"] = controlled["execution_overlay_sha256"]
-            if c4_pilot_enabled(session, progress):
-                audit["c4_isolated_pilot_version"] = "C4_ISOLATED_PROMPT_SEPARATION_V1"
-                audit["c4_execution_overlay_sha256"] = controlled["execution_overlay_sha256"]
-        else:
-            prompt=conversation_judge_prompt(compiled,progress,context,dialogue,(progress.instructional_state or {}).get("verified_instructional_instance"))
+        move, position = _controlled.active_move(compiled, progress)
+        controlled = _controlled.state(progress)
+        status = controlled.get("status")
+        review_mode = "DOUBT_REVIEW" if status == "REVIEWING_DOUBT" else "MOVE_REVIEW"
+        if status not in ("REVIEWING_MOVE", "REVIEWING_DOUBT"):
+            raise ValueError("controlled instruction is not ready for Judge review")
+        pending_doubt = controlled.get("pending_doubt") if review_mode == "DOUBT_REVIEW" else None
+        if review_mode == "DOUBT_REVIEW" and not isinstance(pending_doubt, dict):
+            raise ValueError("controlled instruction doubt review is missing its learner message")
+        if (reviewed_tutor.instructional_trace or {}).get("pilot_move_id") != move["id"]:
+            raise ValueError("latest Tutor response is not from the active controlled move")
+        all_moves=_controlled.moves(progress)
+        module = _controlled.implementation(attempt.transition_id)
+        prefix = attempt.transition_id.lower()
+        prompt = module.judge_prompt(compiled, context, dialogue,
+            progress.instructional_state["verified_instructional_instance"],
+            move, position, position == len(all_moves)-1, progress.move_evidence or {},
+            review_mode=review_mode, pending_doubt=pending_doubt)
+        audit.update({"pilot_move_id": move["id"], "pilot_move_index": position,
+                      "pilot_contract_sha256": _controlled.contract_hash(progress),
+                      "pilot_review_mode": review_mode,
+                      "pending_doubt_message_id": pending_doubt.get("learner_message_id") if pending_doubt else None,
+                      f"{prefix}_isolated_pilot_version": module.PILOT_VERSION})
+        if "execution_overlay_sha256" in controlled:
+            audit[f"{prefix}_execution_overlay_sha256"] = controlled["execution_overlay_sha256"]
         call=self._reserve(db,session,attempt,None,"CONVERSATION_JUDGE",(CanonicalMessage(role="system",content=prompt),),ConversationJudgeOutput,audit)
         if commit: db.commit()
         return call
@@ -809,7 +616,7 @@ class AIExecutionRuntime:
 
     async def _finalize_received(self, db, call_id):
         """Apply one saved provider response exactly once; never call the provider."""
-        from solo_harness.runtime.v04_native import MCQProse, SemanticReview, SubjectiveJudgment, SubjectiveProse, SubjectiveReview, TutorProse
+        from solo_harness.runtime.v04_native import MCQProse, SemanticReview, SubjectiveJudgment, SubjectiveProse, SubjectiveReview
         from solo_harness.runtime.native_contracts import MCQProse as NativeMCQProse, SemanticReview as NativeSemanticReview, SubjectiveProse as NativeSubjectiveProse, SubjectiveReview as NativeSubjectiveReview
         from solo_harness.runtime.v051_conversation import ConversationJudgeOutput, V051TutorOutput
         from solo_harness.runtime.v051_judge import V05SubjectiveJudgment
@@ -818,11 +625,13 @@ class AIExecutionRuntime:
         session=db.get(Session,call.session_id)
         version=db.get(StudyVersion,session.study_version_id) if session else None
         audit=call.request_payload.get("audit") or {}
-        if audit.get("v051") and call.purpose in ("TUTOR","CONVERSATION_JUDGE") and (version is None or version.content_version not in {"v0.5", "v0.5.2", "v0.5.3", "v0.5.4", "v0.5.5"}):
+        if call.purpose in ("TUTOR", "CONVERSATION_JUDGE") and (
+                not audit.get("v051") or version is None or version.content_version not in {"v0.5", "v0.5.2", "v0.5.3", "v0.5.4", "v0.5.5"}
+                or not audit.get("pilot_move_id")):
             self._hold_historical_v051_call(db,call,version.content_version if version else "unknown")
             return
         v051_call = bool((call.request_payload.get("audit") or {}).get("v051"))
-        schemas={"TUTOR":V051TutorOutput if v051_call else TutorProse,"ASSESSMENT_WRITER":(NativeMCQProse if call.request_payload.get("schema_name")=="MCQProse" else NativeSubjectiveProse) if v051_call else (MCQProse if call.request_payload.get("schema_name")=="MCQProse" else SubjectiveProse),"SEMANTIC_REVIEW":(NativeSemanticReview if call.request_payload.get("schema_name")=="SemanticReview" else NativeSubjectiveReview) if v051_call else (SemanticReview if call.request_payload.get("schema_name")=="SemanticReview" else SubjectiveReview),"JUDGE":V05SubjectiveJudgment if call.request_payload.get("schema_name")=="V05SubjectiveJudgment" else SubjectiveJudgment,"CONVERSATION_JUDGE":ConversationJudgeOutput}
+        schemas={"TUTOR":V051TutorOutput,"ASSESSMENT_WRITER":(NativeMCQProse if call.request_payload.get("schema_name")=="MCQProse" else NativeSubjectiveProse) if v051_call else (MCQProse if call.request_payload.get("schema_name")=="MCQProse" else SubjectiveProse),"SEMANTIC_REVIEW":(NativeSemanticReview if call.request_payload.get("schema_name")=="SemanticReview" else NativeSubjectiveReview) if v051_call else (SemanticReview if call.request_payload.get("schema_name")=="SemanticReview" else SubjectiveReview),"JUDGE":V05SubjectiveJudgment if call.request_payload.get("schema_name")=="V05SubjectiveJudgment" else SubjectiveJudgment,"CONVERSATION_JUDGE":ConversationJudgeOutput}
         schema=schemas.get(call.purpose)
         if schema is None:
             return
@@ -843,290 +652,113 @@ class AIExecutionRuntime:
                     self._reject_conversation_judge(db,call.id,out,exc); return
                 call.parsed_response=out.model_dump(mode="json"); call.status="SUCCEEDED"; call.completed_at=datetime.now(timezone.utc)
                 next_call = None
-                pilot_review = bool(audit.get("pilot_move_id"))
-                c3_pilot_review = bool(audit.get("c3_isolated_pilot_version") or audit.get("c1_isolated_pilot_version") or audit.get("c2_isolated_pilot_version") or audit.get("c4_isolated_pilot_version"))
-                if (decision.action == "CONTINUE" and session.phase == "INTERVENTION_ACTIVE") or (
-                        not pilot_review and decision.action != "HOLD" and session.phase == "INTERVENTION_ACTIVE"):
+                if decision.action == "CONTINUE" and session.phase == "INTERVENTION_ACTIVE":
                     # The Judge is a real controller: its stored guidance is
                     # compiled into the next Tutor request, rather than merely
                     # being displayed or left for an external caller to use.
                     reviewed = int(audit.get("auto_reviews_since_learner", 0))
-                    if c3_pilot_review and reviewed >= _MAX_AUTONOMOUS_REVIEWS:
+                    if reviewed >= _MAX_AUTONOMOUS_REVIEWS:
                         self.runtime.record_v051_delivery_exception(
                             db, session.id, audit["subsection_id"],
-                            {"reason": f"{('C4' if audit.get('c4_isolated_pilot_version') else 'C2' if audit.get('c2_isolated_pilot_version') else 'C1' if audit.get('c1_isolated_pilot_version') else 'C3')} move Judge repair limit exhausted"}, commit=False)
+                            {"reason": f"{attempt.transition_id} move Judge repair limit exhausted"}, commit=False)
                     else:
                         next_call = self.reserve_tutor(db, session.id, commit=False,
-                            auto_reviews_since_learner=(reviewed if pilot_review else (0 if decision.action == "ADVANCE" else reviewed)))
+                            auto_reviews_since_learner=reviewed)
                 db.commit(); return next_call or decision
             if call.purpose in ("ASSESSMENT_WRITER","SEMANTIC_REVIEW"):
                 # A received assessment role is applied as its own durable result.
                 # Accepted-item checkpoints remain the constructor's recovery boundary.
                 call.parsed_response=out.model_dump(mode="json"); call.status="SUCCEEDED"; call.completed_at=datetime.now(timezone.utc); db.commit(); return
             if call.purpose=="TUTOR":
-                c3_guided_stage = audit.get("c3_guided_stage")
-                is_c3_guided = bool(audit.get("c3_isolated_pilot_version") and c3_guided_stage)
-                c3_delivery_stage = None
-                if is_c3_guided:
-                    from solo_harness.runtime.controlled_c3_pilot_prompts import guided_delivery_stage
-                    c3_delivery_stage = guided_delivery_stage(
-                        c3_guided_stage, int(audit["c3_guided_hint_count"]),
-                        bool(audit.get("c3_guided_has_learner_reply")), out.ready_for_judge,
-                    )
-                c1_guided_stage = audit.get("c1_guided_stage")
-                is_c1_guided = bool(audit.get("c1_isolated_pilot_version") and c1_guided_stage)
-                c1_delivery_stage = None
-                if is_c1_guided:
-                    from solo_harness.runtime.controlled_c1_isolated_pilot import guided_delivery_stage as c1_delivery
-                    c1_delivery_stage = c1_delivery(c1_guided_stage, int(audit["c1_guided_hint_count"]),
-                                                    bool(audit.get("c1_guided_has_learner_reply")), out.ready_for_judge)
-                c2_guided_stage = audit.get("c2_guided_stage")
-                is_c2_guided = bool(audit.get("c2_isolated_pilot_version") and c2_guided_stage)
-                c2_delivery_stage = None
-                if is_c2_guided:
-                    from solo_harness.runtime.controlled_c2_isolated_pilot import guided_delivery_stage as c2_delivery
-                    c2_delivery_stage = c2_delivery(c2_guided_stage, int(audit["c2_guided_hint_count"]),
-                                                    bool(audit.get("c2_guided_has_learner_reply")), out.ready_for_judge)
-                c4_guided_stage = audit.get("c4_guided_stage")
-                is_c4_guided = bool(audit.get("c4_isolated_pilot_version") and c4_guided_stage)
-                c4_delivery_stage = None
-                if is_c4_guided:
-                    from solo_harness.runtime.controlled_c4_isolated_pilot import guided_delivery_stage as c4_delivery
-                    c4_delivery_stage = c4_delivery(c4_guided_stage, int(audit["c4_guided_hint_count"]),
-                                                    bool(audit.get("c4_guided_has_learner_reply")), out.ready_for_judge)
-                if not db.scalar(select(Message.id).where(Message.llm_call_id==call.id)):
-                    seq=(db.scalar(select(Message.sequence_no).where(Message.attempt_id==attempt.id).order_by(Message.sequence_no.desc())) or 0)+1
-                    if self.runtime._v051(self.runtime._compiled(db,session)):
-                        trace={"subsection_id":audit["subsection_id"],"pedagogy_id":audit["pedagogy_id"],"ready_for_judge":out.ready_for_judge}
-                        if audit.get("pilot_move_id"):
-                            from solo_harness.studies.controlled_c1 import active_move, visual_descriptor
-                            _, pilot_progress = self.runtime._active_v051_progress(db, session)
-                            move, position = _controlled.active_move(self.runtime._compiled(db,session), pilot_progress)
-                            if (move["id"] != audit["pilot_move_id"] or position != audit["pilot_move_index"]
-                                    or audit.get("pilot_contract_sha256") != _controlled.state(pilot_progress)["contract_sha256"]):
-                                raise ValueError("stale controlled C1.1 Tutor response")
-                            if audit.get("c2_isolated_pilot_version") and (not _controlled.isolated_c2(pilot_progress)
-                                    or audit.get("c2_execution_overlay_sha256") != _controlled.state(pilot_progress)["execution_overlay_sha256"]):
-                                raise ValueError("stale C2 execution overlay")
-                            if audit.get("c4_isolated_pilot_version") and (not _controlled.isolated_c4(pilot_progress)
-                                    or audit.get("c4_execution_overlay_sha256") != _controlled.state(pilot_progress)["execution_overlay_sha256"]):
-                                raise ValueError("stale C4 execution overlay")
-                            if audit.get("c3_isolated_pilot_version") and (
-                                    audit.get("c3_execution_overlay_sha256") != _controlled.c3_expected_overlay_hash(pilot_progress)):
-                                raise ValueError("stale C3 execution overlay")
-                            trace.update({"pilot_move_id":move["id"], "pilot_contract_sha256":audit["pilot_contract_sha256"],
-                                          "pilot_response_mode":audit.get("pilot_response_mode", "MOVE")})
-                            if audit.get("c1_isolated_pilot_version"):
-                                trace["c1_isolated_pilot_version"] = audit["c1_isolated_pilot_version"]
-                            if audit.get("c2_isolated_pilot_version"):
-                                trace.update({"c2_isolated_pilot_version": audit["c2_isolated_pilot_version"],
-                                              "c2_execution_overlay_sha256": audit["c2_execution_overlay_sha256"]})
-                            if audit.get("c4_isolated_pilot_version"):
-                                trace.update({"c4_isolated_pilot_version": audit["c4_isolated_pilot_version"],
-                                              "c4_execution_overlay_sha256": audit["c4_execution_overlay_sha256"]})
-                            if audit.get("c3_isolated_pilot_version"):
-                                # Audit-only identity; presentation (projection) is unchanged: a non-guided C3 move carries at
-                                # most one visual, and guided messages were already classified by c3_guided_stage.
-                                trace.update({"c3_isolated_pilot_version": audit["c3_isolated_pilot_version"],
-                                              "c3_execution_overlay_sha256": audit["c3_execution_overlay_sha256"]})
-                            if is_c3_guided:
-                                trace.update({"c3_guided_stage": c3_delivery_stage,
-                                              "ready_for_judge": c3_delivery_stage == "FINAL"})
-                            if is_c1_guided:
-                                trace.update({"c1_guided_stage": c1_delivery_stage,
-                                              "ready_for_judge": c1_delivery_stage == "FINAL"})
-                            if is_c2_guided:
-                                trace.update({"c2_guided_stage": c2_delivery_stage,
-                                              "ready_for_judge": c2_delivery_stage == "FINAL"})
-                            if is_c4_guided:
-                                trace.update({"c4_guided_stage": c4_delivery_stage,
-                                              "ready_for_judge": c4_delivery_stage == "FINAL"})
-                            earlier=db.scalars(select(Message).where(Message.attempt_id==attempt.id, Message.role=="TUTOR").order_by(Message.sequence_no)).all()
-                            prior_current=[m for m in earlier if (m.instructional_trace or {}).get("pilot_move_id")==move["id"]]
-                            # A visual appears once at the first message, with an optional
-                            # verified resolution after the actual guided response.
-                            visual=None
-                            if audit.get("c4_isolated_pilot_version"):
-                                from solo_harness.runtime.controlled_c4_isolated_pilot import visual_descriptor as c4_visual
-                                c4_state = _controlled.state(pilot_progress).get("c4_guided") or {}
-                                if not prior_current and audit.get("pilot_response_mode") == "MOVE":
-                                    visual = c4_visual(move, pilot_progress.instructional_state["verified_instructional_instance"],
-                                                       "prompt" if is_c4_guided else "complete")
-                                elif is_c4_guided and c4_delivery_stage == "FINAL" and not c4_state.get("complete_visual_message_id"):
-                                    visual = c4_visual(move, pilot_progress.instructional_state["verified_instructional_instance"], "complete")
-                            elif audit.get("c2_isolated_pilot_version"):
-                                from solo_harness.runtime.controlled_c2_isolated_pilot import visual_descriptor as c2_visual
-                                c2_state = _controlled.state(pilot_progress).get("c2_guided") or {}
-                                if not prior_current and audit.get("pilot_response_mode") == "MOVE":
-                                    visual = c2_visual(move, pilot_progress.instructional_state["verified_instructional_instance"],
-                                                       "prompt" if is_c2_guided else "complete")
-                                elif is_c2_guided and c2_delivery_stage == "FINAL" and not c2_state.get("complete_visual_message_id"):
-                                    visual = c2_visual(move, pilot_progress.instructional_state["verified_instructional_instance"], "complete")
-                            elif audit.get("c1_isolated_pilot_version"):
-                                from solo_harness.runtime.controlled_c1_isolated_pilot import visual_descriptor as c1_visual
-                                c1_state = _controlled.state(pilot_progress).get("c1_guided") or {}
-                                if not prior_current and audit.get("pilot_response_mode") == "MOVE":
-                                    visual = c1_visual(move, pilot_progress.instructional_state["verified_instructional_instance"],
-                                                       "prompt" if is_c1_guided else "complete")
-                                elif is_c1_guided and c1_delivery_stage == "FINAL" and not c1_state.get("complete_visual_message_id"):
-                                    visual = c1_visual(move, pilot_progress.instructional_state["verified_instructional_instance"], "complete")
-                            elif not prior_current:
-                                visual=_controlled.visual_descriptor(move, pilot_progress.instructional_state["verified_instructional_instance"], "prompt" if move["learner_response_policy"] == "guided" else "complete")  # CHANGED
-                            elif is_c3_guided and c3_delivery_stage == "FINAL":
-                                current_state = dict(_controlled.state(pilot_progress))
-                                guided = current_state.get("c3_guided") if isinstance(current_state.get("c3_guided"), dict) else {}
-                                if move["visual"] and not guided.get("complete_visual_message_id"):
-                                    visual=_controlled.visual_descriptor(move, pilot_progress.instructional_state["verified_instructional_instance"], "complete")
-                            elif (not audit.get("c3_isolated_pilot_version") and not is_c3_guided and out.ready_for_judge and move["visual"]
-                                  and move["learner_response_policy"] == "guided"
-                                  and audit.get("pilot_response_mode", "MOVE") == "MOVE"):  # CHANGED: a doubt reply is not the move's answer
-                                all_rows=db.scalars(select(Message).where(Message.attempt_id==attempt.id).order_by(Message.sequence_no)).all()
-                                if move_answer_reply_exists(all_rows, move["id"], seq):
-                                    visual=_controlled.visual_descriptor(move, pilot_progress.instructional_state["verified_instructional_instance"], "complete")
-                            if visual:
-                                trace["pilot_visual"] = visual
-                    else:
-                        trace={"fidelity_note":out.fidelity_note}
-                    message=Message(attempt_id=attempt.id,sequence_no=seq,role="TUTOR",content_text=out.learner_message,content_format="markdown",llm_call_id=call.id,instructional_trace=trace,material_ids=[],exposed_kc_ids=[],exposed_relation_ids=[])
-                    db.add(message); db.flush()
-                    if is_c4_guided:
-                        _, pilot_progress = self.runtime._active_v051_progress(db, session)
-                        controlled = dict(_controlled.state(pilot_progress))
-                        guided = controlled.get("c4_guided")
-                        if isinstance(guided, dict) and guided.get("move_id") == audit.get("pilot_move_id"):
-                            guided = {**guided, "stage": c4_delivery_stage}
-                            if c4_delivery_stage in ("HINT_1", "HINT_2"):
-                                guided["hint_count"] = 1 if c4_delivery_stage == "HINT_1" else 2
-                            visual_stage = trace.get("pilot_visual", {}).get("stage")
-                            if visual_stage == "prompt" and not guided.get("question_visual_message_id"):
-                                guided["question_visual_message_id"] = str(message.id)
-                            if visual_stage == "complete":
-                                guided["complete_visual_message_id"] = str(message.id)
-                            controlled["c4_guided"] = guided
-                            pilot_progress.instructional_state = {**(pilot_progress.instructional_state or {}), _controlled.state_key(pilot_progress): controlled}
-                            self.runtime._event(db, session, "C4_GUIDED_TURN_PERSISTED", {
-                                "move_id": audit["pilot_move_id"], "stage": c4_delivery_stage,
-                                "visual_stage": visual_stage, "message_id": str(message.id)}, attempt.id)
-                    if is_c2_guided:
-                        _, pilot_progress = self.runtime._active_v051_progress(db, session)
-                        controlled = dict(_controlled.state(pilot_progress))
-                        guided = controlled.get("c2_guided")
-                        if isinstance(guided, dict) and guided.get("move_id") == audit.get("pilot_move_id"):
-                            guided = {**guided, "stage": c2_delivery_stage}
-                            if c2_delivery_stage in ("HINT_1", "HINT_2"):
-                                guided["hint_count"] = 1 if c2_delivery_stage == "HINT_1" else 2
-                            visual_stage = trace.get("pilot_visual", {}).get("stage")
-                            if visual_stage == "prompt" and not guided.get("question_visual_message_id"):
-                                guided["question_visual_message_id"] = str(message.id)
-                            if visual_stage == "complete":
-                                guided["complete_visual_message_id"] = str(message.id)
-                            controlled["c2_guided"] = guided
-                            pilot_progress.instructional_state = {**(pilot_progress.instructional_state or {}), _controlled.state_key(pilot_progress): controlled}
-                            self.runtime._event(db, session, "C2_GUIDED_TURN_PERSISTED", {
-                                "move_id": audit["pilot_move_id"], "stage": c2_delivery_stage,
-                                "visual_stage": visual_stage, "message_id": str(message.id)}, attempt.id)
-                    if is_c1_guided:
-                        _, pilot_progress = self.runtime._active_v051_progress(db, session)
-                        controlled = dict(_controlled.state(pilot_progress))
-                        guided = controlled.get("c1_guided")
-                        if isinstance(guided, dict) and guided.get("move_id") == audit.get("pilot_move_id"):
-                            guided = {**guided, "stage": c1_delivery_stage}
-                            if c1_delivery_stage in ("HINT_1", "HINT_2"):
-                                guided["hint_count"] = 1 if c1_delivery_stage == "HINT_1" else 2
-                            visual_stage = trace.get("pilot_visual", {}).get("stage")
-                            if visual_stage == "prompt" and not guided.get("question_visual_message_id"):
-                                guided["question_visual_message_id"] = str(message.id)
-                            if visual_stage == "complete":
-                                guided["complete_visual_message_id"] = str(message.id)
-                            controlled["c1_guided"] = guided
-                            pilot_progress.instructional_state = {**(pilot_progress.instructional_state or {}), _controlled.state_key(pilot_progress): controlled}
-                            self.runtime._event(db, session, "C1_GUIDED_TURN_PERSISTED", {
-                                "move_id": audit["pilot_move_id"], "stage": c1_delivery_stage,
-                                "visual_stage": visual_stage, "message_id": str(message.id)}, attempt.id)
-                    if is_c3_guided:
-                        _, pilot_progress = self.runtime._active_v051_progress(db, session)
-                        controlled = dict(_controlled.state(pilot_progress))
-                        guided = controlled.get("c3_guided")
-                        if isinstance(guided, dict) and guided.get("move_id") == audit.get("pilot_move_id"):
-                            guided = {**guided, "stage": c3_delivery_stage}
-                            if c3_delivery_stage == "HINT_1":
-                                guided["hint_count"] = 1
-                            elif c3_delivery_stage == "HINT_2":
-                                guided["hint_count"] = 2
-                            if (trace.get("pilot_visual", {}).get("stage") == "prompt"
-                                    and not guided.get("question_visual_message_id")):
-                                guided = {**guided, "question_visual_message_id": str(message.id)}
-                            if trace.get("pilot_visual", {}).get("stage") == "complete":
-                                guided = {**guided, "complete_visual_message_id": str(message.id)}
-                            controlled["c3_guided"] = guided
-                            pilot_progress.instructional_state = {**(pilot_progress.instructional_state or {}),
-                                                                   _controlled.state_key(pilot_progress): controlled}
-                            self.runtime._event(db, session, "C3_GUIDED_TURN_PERSISTED", {
-                                "move_id": audit["pilot_move_id"], "stage": c3_delivery_stage,
-                                "visual_stage": trace.get("pilot_visual", {}).get("stage"),
-                                "message_id": str(message.id),
-                            }, attempt.id)
-                else:
-                    message=db.scalar(select(Message).where(Message.llm_call_id==call.id))
-                call.parsed_response=out.model_dump(mode="json"); call.status="SUCCEEDED"; call.completed_at=datetime.now(timezone.utc)
-                if self.runtime._v051(self.runtime._compiled(db,session)):
-                    reviewed=int(audit.get("auto_reviews_since_learner", 0))
-                    wants_review = out.ready_for_judge and reviewed < _MAX_AUTONOMOUS_REVIEWS
-                    if audit.get("pilot_move_id"):
-                        from solo_harness.studies.controlled_c1 import active_move
-                        _, pilot_progress=self.runtime._active_v051_progress(db,session)
-                        current, _=_controlled.active_move(self.runtime._compiled(db,session),pilot_progress)
-                        response_mode = audit.get("pilot_response_mode", "MOVE")
-                        c3_normal_move = bool((audit.get("c3_isolated_pilot_version") or audit.get("c1_isolated_pilot_version") or audit.get("c2_isolated_pilot_version") or audit.get("c4_isolated_pilot_version"))
-                                              and response_mode == "MOVE"
-                                              and current["learner_response_policy"] != "guided")
-                        c3_bounded_review = c3_normal_move or ((is_c3_guided or is_c1_guided or is_c2_guided or is_c4_guided) and response_mode == "MOVE")
-                        review_exhausted = c3_bounded_review and reviewed >= _MAX_AUTONOMOUS_REVIEWS
-                        if c3_normal_move:
-                            # C3 P1/P3 completion is Judge-owned; Tutor readiness is advisory only.
-                            wants_review = not review_exhausted
-                        if is_c4_guided and response_mode == "MOVE":
-                            wants_review = c4_delivery_stage == "FINAL" and not review_exhausted
-                        elif is_c2_guided and response_mode == "MOVE":
-                            wants_review = c2_delivery_stage == "FINAL" and not review_exhausted
-                        elif is_c1_guided and response_mode == "MOVE":
-                            wants_review = c1_delivery_stage == "FINAL" and not review_exhausted
-                        elif is_c3_guided and response_mode == "MOVE":
-                            # The Tutor's existing schema flag decides adequacy; the backend only enforces the hint bound.
-                            wants_review = c3_delivery_stage == "FINAL" and not review_exhausted
-                        elif response_mode == "MOVE" and current["learner_response_policy"] == "guided":
-                            # Wait for a real learner reply following the first prompt.
-                            # A premature Tutor readiness flag cannot trigger a Judge
-                            # rejection or turn a guided move into a monologue.
-                            all_rows=db.scalars(select(Message).where(Message.attempt_id==attempt.id).order_by(Message.sequence_no)).all()
-                            first=next((row for row in all_rows if row.role=="TUTOR" and
-                                (row.instructional_trace or {}).get("pilot_move_id")==current["id"]),None)
-                            # MERGE FIX: this legacy (non-pilot) path keeps the pre-merge contract: the Tutor must itself
-                            # have flagged readiness (wants_review already holds ready_for_judge and the review bound)
-                            # AND a real learner reply must exist. Only the isolated pilots, handled above, may start a
-                            # review without the Tutor's readiness flag.
-                            wants_review=bool(wants_review and first and any(row.role=="LEARNER" and
-                                first.sequence_no < row.sequence_no < message.sequence_no for row in all_rows))
-                        controlled = dict(_controlled.state(pilot_progress))
-                        if review_exhausted:
-                            self.runtime.record_v051_delivery_exception(
-                                db, session.id, pilot_progress.subsection_id,
-                                {"reason": f"{('C4' if audit.get('c4_isolated_pilot_version') else 'C2' if audit.get('c2_isolated_pilot_version') else 'C1' if audit.get('c1_isolated_pilot_version') else 'C3')} move Judge repair limit exhausted",
-                                 "move_id": current["id"]}, commit=False)
-                        elif wants_review:
-                            controlled["status"] = "REVIEWING_DOUBT" if response_mode == "DOUBT" else "REVIEWING_MOVE"
-                        elif response_mode == "MOVE":
-                            controlled["status"] = "AWAITING_LEARNER"
-                        pilot_progress.instructional_state = {**(pilot_progress.instructional_state or {}),
-                                                            _controlled.state_key(pilot_progress): controlled}  # CHANGED
-                    next_call=(self.reserve_conversation_judge(db, session.id, commit=False,
-                        auto_reviews_since_learner=reviewed + 1) if wants_review else None)
-                elif out.teaching_complete and session.phase=="INTERVENTION_ACTIVE":
-                    # End instruction, but do not select a blueprint or call the
-                    # assessment writer until the learner records mental effort.
-                    self.runtime.complete_intervention(db,session.id,"TUTOR_COMPLETE",commit=False)
+                _, progress = self.runtime._active_v051_progress(db, session)
+                _controlled.validate_audit(progress, audit)
+                move, position = _controlled.active_move(self.runtime._compiled(db, session), progress)
+                controlled = dict(_controlled.state(progress))
+                if (attempt.id != progress.attempt_id or move["id"] != audit["pilot_move_id"]
+                        or position != audit["pilot_move_index"]
+                        or audit.get("pilot_contract_sha256") != controlled["contract_sha256"]):
+                    raise ValueError("stale Tutor response")
+
+                section = attempt.transition_id
+                prefix = section.lower()
+                response_mode = audit["pilot_response_mode"]
+                guided_key = f"{prefix}_guided"
+                delivery = None
+                if response_mode == "MOVE" and move["learner_response_policy"] == "guided":
+                    guided = controlled[guided_key]
+                    if guided["move_id"] != move["id"]:
+                        raise ValueError("stale guided move")
+                    delivery = _controlled.implementation(section).guided_delivery_stage(
+                        audit[f"{prefix}_guided_stage"], int(audit[f"{prefix}_guided_hint_count"]),
+                        bool(audit[f"{prefix}_guided_has_learner_reply"]), out.ready_for_judge)
+
+                if not db.scalar(select(Message.id).where(Message.llm_call_id == call.id)):
+                    seq = (db.scalar(select(Message.sequence_no).where(Message.attempt_id == attempt.id)
+                                     .order_by(Message.sequence_no.desc())) or 0) + 1
+                    trace = {key: audit[key] for key in ("subsection_id", "pedagogy_id", "pilot_move_id",
+                             "pilot_contract_sha256", "pilot_response_mode", f"{prefix}_isolated_pilot_version")}
+                    if "execution_overlay_sha256" in controlled:
+                        trace[f"{prefix}_execution_overlay_sha256"] = controlled["execution_overlay_sha256"]
+                    trace["ready_for_judge"] = out.ready_for_judge
+                    if delivery:
+                        trace[f"{prefix}_guided_stage"] = delivery
+                        trace["ready_for_judge"] = delivery == "FINAL"
+
+                    # A first display and at most one guided reveal, scoped to this attempt.
+                    prior = db.scalar(select(Message.id).where(
+                        Message.attempt_id == attempt.id, Message.role == "TUTOR",
+                        Message.instructional_trace["pilot_move_id"].as_string() == move["id"]).limit(1))
+                    visual_stage = None
+                    if response_mode == "MOVE" and not prior:
+                        visual_stage = "prompt" if delivery else "complete"
+                    elif delivery == "FINAL" and not guided.get("complete_visual_message_id"):
+                        visual_stage = "complete"
+                    if visual_stage:
+                        visual = _controlled.visual_descriptor(
+                            move, progress.instructional_state["verified_instructional_instance"], visual_stage)
+                        if visual:
+                            trace["pilot_visual"] = visual
+
+                    message = Message(attempt_id=attempt.id, sequence_no=seq, role="TUTOR",
+                        content_text=out.learner_message, content_format="markdown", llm_call_id=call.id,
+                        instructional_trace=trace, material_ids=[], exposed_kc_ids=[], exposed_relation_ids=[])
+                    db.add(message)
+                    db.flush()
+                    if delivery:
+                        guided = {**guided, "stage": delivery}
+                        if delivery in ("HINT_1", "HINT_2"):
+                            guided["hint_count"] = 1 if delivery == "HINT_1" else 2
+                        shown = trace.get("pilot_visual", {}).get("stage")
+                        if shown == "prompt" and not guided.get("question_visual_message_id"):
+                            guided["question_visual_message_id"] = str(message.id)
+                        if shown == "complete":
+                            guided["complete_visual_message_id"] = str(message.id)
+                        controlled[guided_key] = guided
+                        self.runtime._event(db, session, f"{section}_GUIDED_TURN_PERSISTED", {
+                            "move_id": move["id"], "stage": delivery, "visual_stage": shown,
+                            "message_id": str(message.id)}, attempt.id)
+
+                call.parsed_response = out.model_dump(mode="json")
+                call.status = "SUCCEEDED"
+                call.completed_at = datetime.now(timezone.utc)
+                reviewed = int(audit.get("auto_reviews_since_learner", 0))
+                # The Judge owns ordinary move approval. Guided turns wait for FINAL.
+                wants_review = (delivery in (None, "FINAL") if response_mode == "MOVE" else out.ready_for_judge)
+                if reviewed >= _MAX_AUTONOMOUS_REVIEWS:
+                    wants_review = False
+                    if response_mode == "MOVE":
+                        self.runtime.record_v051_delivery_exception(db, session.id, progress.subsection_id,
+                            {"reason": f"{section} move Judge repair limit exhausted", "move_id": move["id"]},
+                            commit=False)
+                elif wants_review:
+                    controlled["status"] = "REVIEWING_DOUBT" if response_mode == "DOUBT" else "REVIEWING_MOVE"
+                elif response_mode == "MOVE":
+                    controlled["status"] = "AWAITING_LEARNER"
+                _controlled.write_state(progress, controlled)
+                next_call = self.reserve_conversation_judge(db, session.id, commit=False,
+                    auto_reviews_since_learner=reviewed + 1) if wants_review else None
                 db.commit()
-                return next_call if self.runtime._v051(self.runtime._compiled(db,session)) else None
+                return next_call
             call.parsed_response=out.model_dump(mode="json"); call.status="SUCCEEDED"; call.completed_at=datetime.now(timezone.utc)
             # v0.5: null means an honest technical/scientific review hold; 0
             # means a gradable incorrect answer. V0.4 retains its exact-quote
@@ -1164,14 +796,23 @@ class AIExecutionRuntime:
         if call.status!="STARTED": return
         if call.purpose=="ASSESSMENT_BUILD":
             session=db.get(Session,call.session_id); attempt=db.get(Attempt,call.attempt_id); await self._freeze(db,call,session,attempt); return
+        if call.provider != self.settings.llm_provider and "openrouter" in (call.provider, self.settings.llm_provider):
+            call.status = "FAILED"
+            call.error_class = "PROVIDER_CHANGED"
+            call.error_message = "This request was reserved for another model provider. Retry using the current configuration."
+            call.completed_at = datetime.now(timezone.utc)
+            db.commit()
+            return
         # Persist the send lease, then release the database transaction before
         # provider I/O and retry sleeps.  A second worker observes SENDING.
         request_payload=dict(call.request_payload); request_body=call.request_body_text; purpose=call.purpose; model=call.model
+        generation_parameters = dict(call.generation_parameters)
         call.status="SENDING"; db.commit()
         transient=[]; word_limit_rewrites=[]
         try:
             schema=type("Schema",(),{"__name__":request_payload["schema_name"],"model_json_schema":staticmethod(lambda:request_payload["schema"])})
             request=self._request(purpose,tuple(CanonicalMessage.model_validate(x) for x in request_payload["messages"]),model,schema,request_payload.get("audit") or {})
+            request = replace(request, generation_parameters=generation_parameters)
             prepared=PreparedLLMRequest(request,json.loads(request_body),request_body,{})
             for automatic_attempt in range(3):
                 try:
@@ -1278,34 +919,24 @@ class AIExecutionRuntime:
             reviewed_index=next((index for index, message in enumerate(dialogue) if str(message.id)==reviewed_tutor_id), None)
             has_newer_learner=reviewed_index is not None and any(message.role=="LEARNER" for message in dialogue[reviewed_index+1:])
             if has_newer_learner:
-                call=self.reserve_tutor(db,session_id,commit=False,auto_reviews_since_learner=0)
+                _, progress = self.runtime._active_v051_progress(db, session)
+                move, _ = _controlled.active_move(self.runtime._compiled(db, session), progress)
+                controlled = _controlled.state(progress)
+                if audit.get("pilot_move_id") != move["id"] or controlled["status"] not in ("REVIEWING_MOVE", "REVIEWING_DOUBT"):
+                    raise ValueError("cannot resume a superseded move review")
+                status = "RESPONDING_TO_DOUBT" if controlled["status"] == "REVIEWING_DOUBT" else "TEACHING"
+                _controlled.write_state(progress, {**controlled, "status": status})
+                call = self.reserve_tutor(db, session_id, commit=False, resume_learner=True)
             else:
                 call=self.reserve_conversation_judge(db,session_id,commit=False,
                     auto_reviews_since_learner=int(audit.get("auto_reviews_since_learner", 0)))
         elif session.phase=="INTERVENTION_ACTIVE":
             audit=(previous.request_payload or {}).get("audit", {})
-            call=self.reserve_tutor(
-                db, session_id, commit=False,
-                retry_c3_guided_reply=(  # CHANGED: reuse a saved C3 P2 learner turn for any retryable Tutor failure.
-                    previous.purpose == "TUTOR"
-                    and bool(audit.get("c3_isolated_pilot_version"))
-                    and audit.get("pilot_response_mode") == "MOVE"
-                    and audit.get("c3_guided_stage") in ("QUESTION", "HINT_1", "HINT_2", "FINAL")
-                    and bool(audit.get("c3_guided_has_learner_reply"))
-                ),
-                retry_c1_guided_reply=(previous.purpose == "TUTOR" and bool(audit.get("c1_isolated_pilot_version"))
-                    and audit.get("pilot_response_mode") == "MOVE"
-                    and audit.get("c1_guided_stage") in ("QUESTION", "HINT_1", "HINT_2", "FINAL")
-                    and bool(audit.get("c1_guided_has_learner_reply"))),
-                retry_c2_guided_reply=(previous.purpose == "TUTOR" and bool(audit.get("c2_isolated_pilot_version"))
-                    and audit.get("pilot_response_mode") == "MOVE"
-                    and audit.get("c2_guided_stage") in ("QUESTION", "HINT_1", "HINT_2", "FINAL")
-                    and bool(audit.get("c2_guided_has_learner_reply"))),
-                retry_c4_guided_reply=(previous.purpose == "TUTOR" and bool(audit.get("c4_isolated_pilot_version"))
-                    and audit.get("pilot_response_mode") == "MOVE"
-                    and audit.get("c4_guided_stage") in ("QUESTION", "HINT_1", "HINT_2", "FINAL")
-                    and bool(audit.get("c4_guided_has_learner_reply"))),
-            )
+            prefix = attempt.transition_id.lower()
+            resume = (previous.purpose == "TUTOR" and audit.get("pilot_response_mode") == "MOVE"
+                      and audit.get(f"{prefix}_guided_stage") in ("QUESTION", "HINT_1", "HINT_2", "FINAL")
+                      and bool(audit.get(f"{prefix}_guided_has_learner_reply")))
+            call = self.reserve_tutor(db, session_id, commit=False, resume_learner=resume)
         elif session.phase=="ASSESSMENT_GENERATING":
             call=self.reserve_assessment(db,session_id,item.id,commit=False)
         elif session.phase=="ASSESSMENT_AWAITING_EVALUATION":
@@ -1318,21 +949,6 @@ class AIExecutionRuntime:
         retry.request_payload={**retry.request_payload,"retry_of":str(previous.id),"retry_reason":previous.error_class,"authorized_requeue":authorized_requeue}
         if commit: db.commit()
         return call
-    def reserve_development_paas(self,db,session_id,commit=True):
-        """Development-only end of instruction; Paas still cannot be bypassed."""
-        if not self.settings.enable_f1_v04_development: raise ValueError("development advance is disabled")
-        session=db.scalar(select(Session).where(Session.id==session_id).with_for_update())
-        attempt=db.get(Attempt,session.current_attempt_id) if session else None
-        if not session or not attempt or session.phase!="INTERVENTION_ACTIVE": raise ValueError("development advance is unavailable")
-        active=db.scalar(select(LLMCall.id).where(LLMCall.attempt_id==attempt.id,LLMCall.purpose=="TUTOR",LLMCall.status.in_(("STARTED","SENDING","RECEIVED"))))
-        if active: raise ValueError("Tutor response is pending; development advance unavailable")
-        details=dict(attempt.outcome_details or {})
-        details["development_only_advance"]={"reason":"NATURAL_TUTOR_COMPLETION_UNAVAILABLE","at":datetime.now(timezone.utc).isoformat()}
-        attempt.outcome_details=details
-        self.runtime.complete_intervention(db,session.id,"DEVELOPMENT_ONLY_MANUAL_ADVANCE",commit=False)
-        if commit: db.commit()
-        return attempt.id
-
     def reserve_paas_assessment(self,db,session_id,rating:int,commit=True,tlx_data:dict|None=None):
         """Atomically persist Paas, select blueprint, and reserve build lease."""
         from solo_harness.runtime.paas import INSTRUMENT_ID, INSTRUMENT_VERSION, NASA_TLX_INSTRUMENT_ID, NASA_TLX_INSTRUMENT_VERSION, record_paas_response

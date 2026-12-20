@@ -1,11 +1,4 @@
-"""Authoritative fixed C1 contract and the opt-in controlled C1 pilot.
-
-Source-ordered scientific core moves remain in the immutable v0.5 study.
-This separate, versioned pilot contract adds deterministic delivery instructions.
-The source contract retains C1.2--C1.4's ``design_only`` provenance.  The
-separate execution overlay, validated by the prompt-context module, is the
-only opt-in authority that makes those source moves executable.
-"""
+"""Verified C1 source, execution ledger and scientific examples."""
 from __future__ import annotations
 
 import hashlib
@@ -30,41 +23,20 @@ def contract_hash() -> str:
     return hashlib.sha256(json.dumps(contract(), ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
-def new_c11_state() -> dict:
-    # This state is kept on the existing subsection ledger so the C1.1 pilot
-    # remains migration-free and recoverable under the ordinary session lock.
-    return {
-        "contract_id": contract()["contract_id"],
-        "contract_sha256": contract_hash(),
-        "move_index": 0,
-        "status": "TEACHING",
-        "approval_version": 0,
-    }
-
-
 def new_c1_state() -> dict:
-    """Fresh full-C1 state; old C1.1-only attempts retain ``new_c11_state``."""
     from solo_harness.runtime.controlled_c1_prompt_context import execution_overlay_hash
-    return {**new_c11_state(), "execution_overlay_sha256": execution_overlay_hash(),
-            "pilot_scope": "C1.1_TO_C1.4"}
-
-
-def is_controlled_c11(progress) -> bool:
-    return (progress is not None and progress.subsection_id == "C1.1"
-            and isinstance(progress.instructional_state, dict)
-            and isinstance(progress.instructional_state.get("controlled_c11"), dict))
+    return {"contract_id": contract()["contract_id"], "contract_sha256": contract_hash(),
+            "move_index": 0, "status": "TEACHING", "approval_version": 0,
+            "execution_overlay_sha256": execution_overlay_hash(), "pilot_scope": "C1.1_TO_C1.4"}
 
 
 def is_controlled_c1(progress) -> bool:
-    """True for compatible C1.1 ledgers and all fresh full-C1 ledgers."""
     if progress is None or not isinstance(progress.instructional_state, dict):
         return False
     state = progress.instructional_state.get("controlled_c11")
     if not isinstance(state, dict):
         return False
-    if progress.subsection_id == "C1.1":
-        return True
-    return (progress.subsection_id in ("C1.2", "C1.3", "C1.4")
+    return (progress.subsection_id in contract()["subsections"]
             and state.get("pilot_scope") == "C1.1_TO_C1.4")
 
 
@@ -77,11 +49,10 @@ def active_move(compiled, progress) -> tuple[dict, int]:
     subsection_id = progress.subsection_id
     if subsection_id not in contract()["subsections"]:
         raise ControlledC1Error("controlled C1 subsection is unknown")
-    if subsection_id != "C1.1":
-        from solo_harness.runtime.controlled_c1_prompt_context import execution_overlay_hash, execution_overlay
-        if state.get("pilot_scope") != "C1.1_TO_C1.4" or state.get("execution_overlay_sha256") != execution_overlay_hash():
-            raise ControlledC1Error("controlled C1 execution overlay changed during a persisted attempt")
-        execution_overlay()  # validates the separate 39-move opt-in overlay.
+    from solo_harness.runtime.controlled_c1_prompt_context import execution_overlay_hash, execution_overlay
+    if state.get("pilot_scope") != "C1.1_TO_C1.4" or state.get("execution_overlay_sha256") != execution_overlay_hash():
+        raise ControlledC1Error("controlled C1 execution overlay changed during a persisted attempt")
+    execution_overlay()  # validates the separate 39-move opt-in overlay.
     cells = contract()["subsections"][subsection_id]["moves_by_pedagogy"]
     moves = cells.get(progress.pedagogy_id)
     if not moves or [m["id"] for m in moves] != list(progress.required_move_ids):
@@ -163,26 +134,3 @@ def visual_descriptor(move: dict, instructional_instance: dict, stage: str = "co
     # The template renders these passive, verified fields without LLM prose.
     return {**descriptor, "facts": instructional_instance["public"]["facts"],
             "fixed_cases": instructional_instance["public"]["fixed_cases"]}
-
-
-def unambiguous_reply_feedback(move: dict, learner_text: str | None, instructional_instance: dict) -> dict | None:
-    """Optional deterministic hint for a literal chat answer; never a mastery score.
-
-    Other responses (including doubts, explanations and mixed prose) remain for
-    the LLM to interpret naturally. Only the current guided move is checked.
-    """
-    if (learner_text is None or move["learner_response_policy"] != "guided"
-            or not move["id"].startswith("C1.1-")):
-        return None
-    answer = learner_text.strip()
-    expected = instructional_instance["public"]["cases"][0]
-    if move["id"] == "C1.1-P2-M03" and len(answer) == len(expected["bit_sequence"]) and set(answer) <= {"0", "1"}:
-        return {"kind": "bit_sequence", "submitted": answer,
-                "verified_expected": expected["bit_sequence"], "matches": answer == expected["bit_sequence"],
-                "purpose": "formative feedback, not mastery or progression"}
-    if move["id"] == "C1.1-P2-M04" and answer.isascii() and answer.isdecimal() and len(answer) <= 2:
-        return {"kind": "ones_count", "submitted": int(answer),
-                "verified_expected": expected["number_of_ones"],
-                "matches": int(answer) == expected["number_of_ones"],
-                "purpose": "formative feedback, not mastery or progression"}
-    return None

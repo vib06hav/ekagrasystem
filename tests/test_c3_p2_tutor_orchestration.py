@@ -141,8 +141,8 @@ def test_runtime_rejects_false_final_then_retries_without_extra_visual_or_judge(
         version = activate(db, compiled, make_active=True, allow_unified_candidate=True)
         runtime = SessionRuntime(SimpleNamespace(load=lambda *_: compiled))
         session = runtime.create_v051_internal_test_session(
-            db, version.id, unified_controlled_study=True, starting_transition_id="C3",
-            initial_pedagogy_id="P2", c3_isolated_pilot=True,
+            db, version.id, starting_transition_id="C3",
+            initial_pedagogy_id="P2",
         )
         progress = db.scalar(select(SubsectionProgress).where(SubsectionProgress.session_id == session.id,
                                                                SubsectionProgress.subsection_id == "C3.1"))

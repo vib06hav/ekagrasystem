@@ -365,7 +365,7 @@
         "C1.1.O03",
         "C1.1.O04"
       ],
-      "tutor_goal": "Directly consolidate information, data, bits (0 or 1), ordered sequences and the illustrative Yes/No convention. Do not ask another question or infer mastery.",
+      "tutor_goal": "Directly consolidate information, data, bits (0 or 1), ordered sequences and the illustrative, nonexclusive Yes/No convention. Do not ask another question or infer mastery.",
       "normal_delivery_word_cap": 35,
       "judge_requirements": {
         "completion_evidence": "One concise, correct synthesis of information/data, bits, sequences and example-rule limits, with no mastery inference or repeated counting.",
@@ -1450,7 +1450,7 @@
       "tutor_goal": "Compare 10110 alone with the same payload plus symbolic p. Explain the unchanged payload and added checking information for a receiver lacking the original. Define redundancy and the data-dependent parity bit; no concrete p value.",
       "normal_delivery_word_cap": 50,
       "judge_requirements": {
-        "completion_evidence": "Matched cases and distinction between payload and added information explained.",
+        "completion_evidence": "Matched cases distinguish the unchanged payload and added checking position; explain redundancy and that the parity-bit value depends on the payload, without calculating p.",
         "source_instructional_action": "Contrast a payload alone with the same payload plus a separately labeled extra transmitted parity-bit position; explain that redundancy is checking information and the parity-bit value depends on the payload.",
         "critical_checks": [
           "Payload alone versus payload with extra p position are contrasted.",

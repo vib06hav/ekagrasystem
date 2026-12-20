@@ -1,4 +1,4 @@
-"""C3 isolated-pilot overlay integrity: deterministic hash, pinning, drift detection and audit stamping.
+"""C3 overlay integrity on the consolidated single-path runtime: hash, pin, fail-closed drift and audit stamping.
 
 All runtime tests use the in-memory SQLite harness and a scripted client: no provider, database server or service.
 """
@@ -46,10 +46,9 @@ def _world():
     return db, version, SessionRuntime(SimpleNamespace(load=lambda *_: compiled))
 
 
-def _session(db, version, runtime, *, pilot=True, section="C3", pedagogy="P1", **flags):
+def _session(db, version, runtime, *, section="C3", pedagogy="P1"):
     return runtime.create_v051_internal_test_session(
-        db, version.id, unified_controlled_study=True, starting_transition_id=section,
-        initial_pedagogy_id=pedagogy, **({"c3_isolated_pilot": True} if pilot else {}), **flags)
+        db, version.id, starting_transition_id=section, initial_pedagogy_id=pedagogy)
 
 
 def _progress(db, session, subsection="C3.1"):
@@ -90,31 +89,73 @@ def test_existing_overlay_validation_still_loads_all_thirty_moves():
 
 
 # ----------------------------------------------------------------------------------- pin and drift
-def test_pilot_session_pins_overlay_identity_and_hash_in_initial_state():
+def _rewrite_state(db, session, mutate, subsections=("C3.1", "C3.2")):
+    for subsection in subsections:
+        row = _progress(db, session, subsection)
+        record = mutate(dict(row.instructional_state["controlled_executor"]))
+        row.instructional_state = {**row.instructional_state, "controlled_executor": record}
+    db.commit()
+
+
+def _strip_pin(record):
+    return {k: v for k, v in record.items() if k not in ("execution_overlay_id", "execution_overlay_sha256")}
+
+
+def test_new_c3_sessions_pin_overlay_identity_and_hash_in_initial_state():
     from test_unified_c1_c4_sqlite_runtime import _close_db
     db, version, runtime = _world()
     try:
         session = _session(db, version, runtime)
         for subsection in ("C3.1", "C3.2"):
-            record = _progress(db, session, subsection).instructional_state["controlled_executor"]
+            progress = _progress(db, session, subsection)
+            record = progress.instructional_state["controlled_executor"]
             assert record["execution_overlay_id"] == c3.OVERLAY_ID
             assert record["execution_overlay_sha256"] == c3.overlay_hash()
-            assert record["contract_sha256"] == executor.contract_hash(_progress(db, session, subsection))  # contract pin unchanged
-        assert executor.isolated_c3(_progress(db, session)) == c3.overlay_hash()
+            assert record["contract_sha256"] == executor.contract_hash(progress)      # contract pin unchanged
+            executor.check_c3_overlay_pin(progress)                                    # healthy pin passes
     finally:
         _close_db(db)
 
 
-def test_drifted_overlay_fails_closed_for_a_pinned_session(monkeypatch):
+@pytest.mark.parametrize("tamper", [
+    lambda r: {**r, "execution_overlay_sha256": "0" * 64},                 # wrong hash
+    lambda r: {**r, "execution_overlay_id": "C3_ISOLATED_PILOT_OVERLAY_V2"},   # wrong identity
+    lambda r: {k: v for k, v in r.items() if k != "execution_overlay_sha256"},  # id without hash
+    lambda r: {k: v for k, v in r.items() if k != "execution_overlay_id"},      # hash without id
+    lambda r: {**r, "execution_overlay_sha256": None},                      # present but invalid
+], ids=["bad-hash", "bad-id", "id-only", "hash-only", "null-hash"])
+def test_a_present_but_invalid_or_mismatched_pin_fails_closed_everywhere(tamper):
     from test_unified_c1_c4_sqlite_runtime import _close_db
     db, version, runtime = _world()
     try:
-        progress = _progress(db, _session(db, version, runtime))
+        session = _session(db, version, runtime)
+        _rewrite_state(db, session, tamper)
+        progress = _progress(db, session)
+        compiled = runtime._compiled(db, session)
+        audit = {"c3_isolated_pilot_version": PILOT}
+        with pytest.raises(ValueError, match="C3 overlay pin differs"):
+            executor.check_c3_overlay_pin(progress)
+        with pytest.raises(ValueError, match="C3 overlay pin differs"):
+            executor.validate_audit(progress, audit)
+        with pytest.raises(ValueError, match="C3 overlay pin differs"):
+            executor.active_move(compiled, progress)
+        with pytest.raises(ValueError, match="C3 overlay pin differs"):
+            _ai(runtime, []).reserve_tutor(db, session.id, learner_text=None)
+    finally:
+        _close_db(db)
+
+
+def test_drifted_loaded_overlay_fails_closed_for_a_pinned_session(monkeypatch):
+    from test_unified_c1_c4_sqlite_runtime import _close_db
+    db, version, runtime = _world()
+    try:
+        session = _session(db, version, runtime)
+        progress = _progress(db, session)
         monkeypatch.setattr(c3, "_raw_overlay", _drifted_raw)
-        with pytest.raises(ValueError, match="persisted isolated C3 overlay differs"):
-            executor.isolated_c3(progress)
-        with pytest.raises(ValueError, match="persisted isolated C3 overlay differs"):
-            executor.c3_expected_overlay_hash(progress)
+        with pytest.raises(ValueError, match="C3 overlay pin differs"):
+            executor.check_c3_overlay_pin(progress)
+        with pytest.raises(ValueError, match="C3 overlay pin differs"):
+            _ai(runtime, []).reserve_tutor(db, session.id, learner_text=None)
     finally:
         _close_db(db)
 
@@ -125,24 +166,44 @@ def test_changed_overlay_identity_fails_closed(monkeypatch):
     try:
         progress = _progress(db, _session(db, version, runtime))
         monkeypatch.setattr(c3, "OVERLAY_ID", "C3_ISOLATED_PILOT_OVERLAY_V2")
-        with pytest.raises(ValueError, match="overlay differs"):
-            executor.isolated_c3(progress)
+        with pytest.raises(ValueError, match="C3 overlay pin differs"):
+            executor.check_c3_overlay_pin(progress)
     finally:
         _close_db(db)
 
 
-def test_non_isolated_and_non_c3_sessions_carry_no_pin_and_never_fail(monkeypatch):
+def test_validate_audit_rejects_an_audit_stamp_that_disagrees_with_the_pin():
     from test_unified_c1_c4_sqlite_runtime import _close_db
     db, version, runtime = _world()
     try:
-        legacy = _session(db, version, runtime, pilot=False)
-        legacy_progress = _progress(db, legacy)
-        record = legacy_progress.instructional_state["controlled_executor"]
-        assert "execution_overlay_sha256" not in record and "execution_overlay_id" not in record
-        c2 = _progress(db, _session(db, version, runtime, pilot=False, section="C2", c2_isolated_pilot=True), "C2.1")
-        monkeypatch.setattr(c3, "_raw_overlay", _drifted_raw)          # drift is irrelevant to them
-        assert executor.isolated_c3(legacy_progress) is None
-        assert executor.isolated_c3(c2) is None
+        progress = _progress(db, _session(db, version, runtime))
+        good = {"c3_isolated_pilot_version": PILOT, "c3_execution_overlay_sha256": c3.overlay_hash()}
+        executor.validate_audit(progress, good)
+        for bad in ({**good, "c3_execution_overlay_sha256": "0" * 64},
+                    {"c3_isolated_pilot_version": PILOT}):                         # pin exists, audit lacks the stamp
+            with pytest.raises(ValueError, match="stale execution overlay"):
+                executor.validate_audit(progress, bad)
+    finally:
+        _close_db(db)
+
+
+def test_historical_unpinned_c3_sessions_remain_accepted_without_a_stamp(monkeypatch):
+    from test_unified_c1_c4_sqlite_runtime import _close_db
+    from solo_harness.db.models import LLMCall
+    db, version, runtime = _world()
+    try:
+        session = _session(db, version, runtime)
+        _rewrite_state(db, session, _strip_pin)
+        progress = _progress(db, session)
+        monkeypatch.setattr(c3, "_raw_overlay", _drifted_raw)          # drift is undetectable and irrelevant without a pin
+        executor.check_c3_overlay_pin(progress)
+        executor.validate_audit(progress, {"c3_isolated_pilot_version": PILOT})
+        ai = _ai(runtime, [{"learner_message": "Two bits changed, so rows and columns react.", "ready_for_judge": False},
+                           {"decision": "ADVANCE", "guidance": "Complete."}])
+        _run_tutor(ai, db, session)
+        for call in db.scalars(select(LLMCall)).all():
+            assert call.status == "SUCCEEDED"
+            assert "c3_execution_overlay_sha256" not in call.request_payload["audit"]
     finally:
         _close_db(db)
 
@@ -160,32 +221,28 @@ def _ai(runtime, payloads, on_judge=None):
     return AIExecutionRuntime(runtime, _Client(payloads, on_judge), _settings())
 
 
+_TUTOR_OK = {"learner_message": "Two bits changed, so rows and columns react.", "ready_for_judge": False}
+_JUDGE_OK = {"decision": "ADVANCE", "guidance": "Complete."}
+
+
 def test_tutor_and_judge_audits_and_trace_carry_the_pinned_overlay_and_pilot_version():
     from test_unified_c1_c4_sqlite_runtime import _close_db
     from solo_harness.db.models import LLMCall, Message
     db, version, runtime = _world()
     try:
         session = _session(db, version, runtime)
-        ai = _ai(runtime, [{"learner_message": "Two bits changed, so rows and columns react.", "ready_for_judge": False},
-                           {"decision": "ADVANCE", "guidance": "Complete."}])
-        _run_tutor(ai, db, session)
+        _run_tutor(_ai(runtime, [_TUTOR_OK, _JUDGE_OK]), db, session)
         tutor = db.scalar(select(LLMCall).where(LLMCall.purpose == "TUTOR"))
         judge = db.scalar(select(LLMCall).where(LLMCall.purpose == "CONVERSATION_JUDGE"))
-        assert judge is not None, "C3 normal moves are Judge-reviewed"
+        assert judge is not None and judge.status == "SUCCEEDED"
         for call in (tutor, judge):
             audit = call.request_payload["audit"]
             assert audit["c3_isolated_pilot_version"] == PILOT
             assert audit["c3_execution_overlay_sha256"] == c3.overlay_hash()
-            assert audit["pilot_contract_sha256"]          # existing contract stamp unchanged
-        message = db.scalar(select(Message).where(Message.role == "TUTOR"))
-        assert message.instructional_trace["c3_isolated_pilot_version"] == PILOT
-        assert message.instructional_trace["c3_execution_overlay_sha256"] == c3.overlay_hash()
-        assert judge.status == "SUCCEEDED"                          # an unchanged overlay lets the chained Judge complete
-        # research export serialises whole rows, so the new identity fields are exported without a schema change
-        from solo_harness.research_export import _row
-        assert _row(message)["instructional_trace"]["c3_execution_overlay_sha256"] == c3.overlay_hash()
-        assert _row(tutor)["request_payload"]["audit"]["c3_execution_overlay_sha256"] == c3.overlay_hash()
-        assert _row(_progress(db, session))["instructional_state"]["controlled_executor"]["execution_overlay_sha256"] == c3.overlay_hash()
+            assert audit["pilot_contract_sha256"]
+        trace = db.scalar(select(Message).where(Message.role == "TUTOR")).instructional_trace
+        assert trace["c3_isolated_pilot_version"] == PILOT
+        assert trace["c3_execution_overlay_sha256"] == c3.overlay_hash()
     finally:
         _close_db(db)
 
@@ -197,25 +254,30 @@ def test_overlay_drift_after_the_tutor_call_blocks_the_judge(monkeypatch):
     try:
         session = _session(db, version, runtime)
         drift = lambda: monkeypatch.setattr(c3, "_raw_overlay", _drifted_raw)
-        ai = _ai(runtime, [{"learner_message": "Two bits changed, so rows and columns react.", "ready_for_judge": False},
-                           {"decision": "ADVANCE", "guidance": "Complete."}], on_judge=drift)
-        _run_tutor(ai, db, session)                       # the Judge is chained; the overlay changes while it is in flight
+        _run_tutor(_ai(runtime, [_TUTOR_OK, _JUDGE_OK], on_judge=drift), db, session)
         judge = db.scalar(select(LLMCall).where(LLMCall.purpose == "CONVERSATION_JUDGE"))
-        assert judge.status == "INVALID_OUTPUT" and "C3 overlay differs" in judge.error_message
+        assert judge.status == "INVALID_OUTPUT" and "C3 overlay pin differs" in judge.error_message
         assert _progress(db, session).instructional_state["controlled_executor"]["status"] != "APPROVED_AWAITING_NEXT"
     finally:
         _close_db(db)
 
 
-def test_overlay_drift_blocks_a_new_tutor_reservation(monkeypatch):
+def test_tutor_judge_overlay_inconsistency_blocks_the_judge():
+    """The reviewed Tutor trace must carry the same overlay hash as the Judge audit."""
     from test_unified_c1_c4_sqlite_runtime import _close_db
+    from solo_harness.db.models import LLMCall, Message
     db, version, runtime = _world()
+
+    def corrupt_tutor_trace():
+        message = db.scalar(select(Message).where(Message.role == "TUTOR"))
+        message.instructional_trace = {**message.instructional_trace, "c3_execution_overlay_sha256": "f" * 64}
+        db.flush()
     try:
         session = _session(db, version, runtime)
-        ai = _ai(runtime, [])
-        monkeypatch.setattr(c3, "_raw_overlay", _drifted_raw)
-        with pytest.raises(ValueError, match="persisted isolated C3 overlay differs"):
-            ai.reserve_tutor(db, session.id, learner_text=None)
+        _run_tutor(_ai(runtime, [_TUTOR_OK, _JUDGE_OK], on_judge=corrupt_tutor_trace), db, session)
+        judge = db.scalar(select(LLMCall).where(LLMCall.purpose == "CONVERSATION_JUDGE"))
+        assert judge.status == "INVALID_OUTPUT" and "overlay between Tutor and Judge" in judge.error_message
+        assert _progress(db, session).instructional_state["controlled_executor"]["status"] != "APPROVED_AWAITING_NEXT"
     finally:
         _close_db(db)
 
@@ -226,118 +288,51 @@ def test_overlay_drift_between_tutor_reservation_and_response_is_stale(monkeypat
     db, version, runtime = _world()
     try:
         session = _session(db, version, runtime)
-        ai = _ai(runtime, [{"learner_message": "Two bits changed, so rows and columns react.", "ready_for_judge": False}])
+        ai = _ai(runtime, [_TUTOR_OK])
         call = ai.reserve_tutor(db, session.id, learner_text=None)
         monkeypatch.setattr(c3, "_raw_overlay", _drifted_raw)
         asyncio.run(ai.execute(db, call))
-        assert db.scalar(select(Message).where(Message.role == "TUTOR")) is None       # nothing learner-visible persisted
+        assert db.scalar(select(Message).where(Message.role == "TUTOR")) is None
         assert db.get(LLMCall, call).status != "SUCCEEDED"
     finally:
         _close_db(db)
 
 
-def test_pilot_sessions_created_before_pinning_keep_working_and_still_detect_cross_call_drift(monkeypatch):
+def test_a_session_whose_c3_contract_changed_fails_safely_and_clearly():
     from test_unified_c1_c4_sqlite_runtime import _close_db
-    from solo_harness.db.models import LLMCall
     db, version, runtime = _world()
     try:
         session = _session(db, version, runtime)
         progress = _progress(db, session)
-        for subsection in ("C3.1", "C3.2"):
-            row = _progress(db, session, subsection)
-            record = {k: v for k, v in row.instructional_state["controlled_executor"].items()
-                      if k not in ("execution_overlay_id", "execution_overlay_sha256")}
-            row.instructional_state = {**row.instructional_state, "controlled_executor": record}
-        db.commit()
-        assert executor.isolated_c3(progress) is None
-        drift = lambda: monkeypatch.setattr(c3, "_raw_overlay", _drifted_raw)
-        ai = _ai(runtime, [{"learner_message": "Two bits changed, so rows and columns react.", "ready_for_judge": False},
-                           {"decision": "ADVANCE", "guidance": "Complete."}], on_judge=drift)
-        _run_tutor(ai, db, session)                       # no pin: the Tutor call works and stamps the loaded hash
-        tutor = db.scalar(select(LLMCall).where(LLMCall.purpose == "TUTOR"))
-        assert tutor.request_payload["audit"]["c3_execution_overlay_sha256"] == _ORIGINAL_HASH
-        judge = db.scalar(select(LLMCall).where(LLMCall.purpose == "CONVERSATION_JUDGE"))
-        # unpinned: the loaded overlay then changed before the Judge result was applied, so the Tutor-vs-Judge check refuses it
-        assert judge.status == "INVALID_OUTPUT" and "stale C3 execution overlay" in judge.error_message
+        compiled = runtime._compiled(db, session)
+        assert executor.active_move(compiled, progress)[1] == 0
+        record = dict(progress.instructional_state["controlled_executor"])
+        record["contract_sha256"] = "0" * 64
+        progress.instructional_state = {**progress.instructional_state, "controlled_executor": record}
+        with pytest.raises(ValueError, match="persisted controlled contract differs from current section contract"):
+            executor.active_move(compiled, progress)
     finally:
         _close_db(db)
-
-
-# ------------------------------------------------------------------------------------ legacy C3
-def test_legacy_c3_execution_without_the_pilot_is_unchanged(monkeypatch):
-    from test_unified_c1_c4_sqlite_runtime import _close_db
-    from solo_harness.db.models import LLMCall, Message
-    db, version, runtime = _world()
-    try:
-        session = _session(db, version, runtime, pilot=False)
-        ai = _ai(runtime, [{"learner_message": "Two bits changed, so rows and columns react.", "ready_for_judge": False}])
-        monkeypatch.setattr(c3, "_raw_overlay", _drifted_raw)          # an overlay change cannot affect legacy C3
-        _run_tutor(ai, db, session)
-        tutor = db.scalar(select(LLMCall).where(LLMCall.purpose == "TUTOR"))
-        assert tutor.status == "SUCCEEDED"
-        audit = tutor.request_payload["audit"]
-        assert "c3_isolated_pilot_version" not in audit and "c3_execution_overlay_sha256" not in audit
-        trace = db.scalar(select(Message).where(Message.role == "TUTOR")).instructional_trace
-        assert "c3_isolated_pilot_version" not in trace and "c3_execution_overlay_sha256" not in trace
-    finally:
-        _close_db(db)
-
-
-def test_a_session_whose_c3_contract_changed_fails_safely_and_clearly():
-    """Existing contract pinning is unchanged: a persisted C3 ledger that no longer matches the source cannot continue."""
-    from test_unified_c1_c4_sqlite_runtime import _close_db
-    db, version, runtime = _world()
-    try:
-        for pilot in (False, True):
-            session = _session(db, version, runtime, pilot=pilot)
-            progress = _progress(db, session)
-            compiled = runtime._compiled(db, session)
-            assert executor.active_move(compiled, progress)[1] == 0                 # healthy session resolves
-            record = dict(progress.instructional_state["controlled_executor"])
-            record["contract_sha256"] = "0" * 64                                  # as if the contract file had changed
-            progress.instructional_state = {**progress.instructional_state, "controlled_executor": record}
-            with pytest.raises(ValueError, match="persisted controlled contract differs from current section contract"):
-                executor.active_move(compiled, progress)
-    finally:
-        _close_db(db)
-
-
-# --------------------------------------------------------------- visual projection with the new trace
-def _msg(seq, move, visual, **trace):
-    return SimpleNamespace(role="TUTOR", sequence_no=seq, instructional_trace={
-        "pilot_move_id": move, "pilot_visual": {"component": "parity_grid", "stage": visual}, **trace})
-
-
-def test_projection_is_identical_with_and_without_the_new_c3_trace_fields():
-    from solo_harness.web import project_move_visuals
-    guided_old = [_msg(1, "M", "prompt", c3_guided_stage="QUESTION"), _msg(3, "M", "complete", c3_guided_stage="FINAL")]
-    stamp = {"c3_isolated_pilot_version": PILOT, "c3_execution_overlay_sha256": "0" * 64}
-    guided_new = [_msg(1, "M", "prompt", c3_guided_stage="QUESTION", **stamp),
-                  _msg(3, "M", "complete", c3_guided_stage="FINAL", **stamp)]
-    assert sorted(project_move_visuals(guided_old)) == sorted(project_move_visuals(guided_new)) == [1, 3]
-    single_old, single_new = [_msg(1, "N", "complete")], [_msg(1, "N", "complete", **stamp)]
-    assert project_move_visuals(single_old).keys() == project_move_visuals(single_new).keys() == {1}
 
 
 # ----------------------------------------------------------------------- C2 / C4 unchanged
-@pytest.mark.parametrize("section,flag,module,hash_name", [
-    ("C2", "c2_isolated_pilot", "solo_harness.runtime.controlled_c2_prompt_context", "isolated_c2"),
-    ("C4", "c4_isolated_pilot", "solo_harness.runtime.controlled_c4_prompt_context", "isolated_c4"),
+@pytest.mark.parametrize("section,module", [
+    ("C2", "solo_harness.runtime.controlled_c2_prompt_context"),
+    ("C4", "solo_harness.runtime.controlled_c4_prompt_context"),
 ])
-def test_c2_and_c4_overlay_pins_are_unchanged_and_still_fail_closed(monkeypatch, section, flag, module, hash_name):
+def test_c2_and_c4_overlay_pins_are_unchanged_and_still_fail_closed(monkeypatch, section, module):
     import importlib
     from test_unified_c1_c4_sqlite_runtime import _close_db
     db, version, runtime = _world()
     try:
-        session = _session(db, version, runtime, pilot=False, section=section, **{flag: True})
-        progress = _progress(db, session, f"{section}.1")
+        progress = _progress(db, _session(db, version, runtime, section=section), f"{section}.1")
         context = importlib.import_module(module)
         record = progress.instructional_state["controlled_executor"]
         assert record["execution_overlay_sha256"] == context.execution_overlay_hash()
         assert "execution_overlay_id" not in record                           # C3-only addition
-        assert getattr(executor, hash_name)(progress) is True
+        executor.progress_contract(progress)
         monkeypatch.setattr(context, "execution_overlay_hash", lambda: "0" * 64)
         with pytest.raises(ValueError, match="differs from current source"):
-            getattr(executor, hash_name)(progress)
+            executor.progress_contract(progress)
     finally:
         _close_db(db)

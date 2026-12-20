@@ -42,7 +42,7 @@
     <div class="timeline-marker {{ item.kind }}"{% if item.kind == 'assessment' %} data-assessment-completed-marker{% endif %}{% if item.kind == 'activity' %} data-teaching-activity-number="{{ item.activity_number }}"{% endif %}><span>{{ item.label }}</span>{% if item.timestamp %}<time title="Time of day, not a duration">{% if item.kind == 'activity' %}Assigned at {% endif %}{{ item.timestamp.strftime('%H:%M:%S') }}</time>{% endif %}</div>
   {% endif %}
 {% endfor %}
-  {% if view.controlled_c11 and view.controlled_c11.status != 'PILOT_BOUNDARY_HANDOFF' %}
+  {% if view.controlled_c11 and not (view.section_number == 1 and view.attempt_status == 'ASSIGNED') %}
     {% if view.controlled_c11.status == 'APPROVED_AWAITING_NEXT' %}
       <form class="move-continuation" hx-post="/session/actions/c11-next" hx-target="#session-main" hx-swap="outerHTML" method="post">
         <input type="hidden" name="idempotency_key" value="{{ new_key }}">
@@ -87,7 +87,7 @@
     {% if not view.is_current %}
       {{ timeline(view) }}<div class="composer read-only" data-completed-section-review>This completed section is available for review. Its assessment remains stored with the study record.</div>
     {% elif view.pending and (view.phase == 'ASSESSMENT_GENERATING' or view.phase == 'JUDGING' or view.phase == 'ASSESSMENT_AWAITING_EVALUATION') %}
-      <div class="action-card" data-processing-kind="{% if view.phase == 'ASSESSMENT_GENERATING' %}assessment_generation{% else %}judging{% endif %}"><h2>{% if view.phase == 'ASSESSMENT_GENERATING' %}Preparing your assessment{% else %}Evaluating your assessment{% endif %}</h2><div class="processing"><span>Please wait. You cannot make other changes while this step is running.</span><span class="dots" aria-label="Processing"><i></i><i></i><i></i></span></div><button disabled>Retry</button></div><div data-operation-poll hx-get="/session/operation" hx-trigger="every 1s" hx-target="#session-main" hx-swap="outerHTML"></div>
+      <div class="action-card" data-processing-kind="{% if view.phase == 'ASSESSMENT_GENERATING' %}assessment_generation{% else %}judging{% endif %}"><h2>{% if view.phase == 'ASSESSMENT_GENERATING' %}Preparing your assessment{% else %}Evaluating your assessment{% endif %}</h2><div class="processing"><span>Please wait. You cannot make other changes while this step is running.</span><span class="dots" aria-label="Processing"><i></i><i></i><i></i></span></div><button disabled>Retry</button></div>{% include "partials/session/operation_poll.html" %}
     {% elif view.delivery_exception %}
       {{ timeline(view) }}<div class="action-card" data-delivery-exception><h2>Teaching is paused</h2><p>This teaching step needs study staff review before it can continue. Your completed work remains saved.</p></div>
     {% elif view.pending %}
@@ -184,9 +184,7 @@
       {% endif %}
     {% elif view.phase == 'INTERVENTION_ACTIVE' %}
       {{ timeline(view) }}
-      {% if view.controlled_c11 and view.controlled_c11.status == 'PILOT_BOUNDARY_HANDOFF' %}
-        <div class="composer read-only" data-controlled-c11-boundary>This subsection is complete.</div>
-      {% elif view.attempt_status == 'ASSIGNED' %}{% include "partials/section_overview.html" %}{% else %}{% include "partials/tutor_composer.html" %}{% endif %}
+      {% if view.attempt_status == 'ASSIGNED' %}{% include "partials/section_overview.html" %}{% else %}{% include "partials/tutor_composer.html" %}{% endif %}
     {% elif view.f1_assessment_submitted %}
       <section class="assessment" data-telemetry-surface="assessment"><div class="phase-badge">Independent assessment</div><h2>Assessment submitted</h2><p>Assessment submitted. Your responses have been saved.</p></section>
     {% elif view.phase == 'ASSESSMENT_ACTIVE' and view.f1_public_assessment %}

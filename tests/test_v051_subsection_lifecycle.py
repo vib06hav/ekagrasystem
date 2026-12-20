@@ -41,7 +41,7 @@ def _compiled_and_version(db):
 
 def _new_attempt(db, runtime, version, compiled, transition_id):
     session = Session(study_version_id=version.id, status="ACTIVE", phase="INTERVENTION_ACTIVE", formal_state_id="P",
-                      current_attempt_number=0, application_build_id="stage3-test", runtime_config_snapshot={})
+                      current_attempt_number=0, application_build_id="stage3-test", runtime_config_snapshot={"internal_v051_testing": True})
     db.add(session); db.flush()
     attempt = runtime._create_attempt(db, session, compiled, transition_id)
     db.commit()
@@ -50,15 +50,16 @@ def _new_attempt(db, runtime, version, compiled, transition_id):
 
 def _record_complete_active(db, runtime, session_id):
     active = next(item for item in runtime.inspect_v051_subsections(db, session_id) if item.status == "ACTIVE")
-    attempt = db.get(Attempt, active.attempt_id)
-    message = Message(attempt_id=attempt.id, sequence_no=active.order_in_attempt, role="TUTOR", content_text="Recorded delivery evidence.", content_format="plain", instructional_trace={"subsection_id": active.subsection_id}, material_ids=[], exposed_kc_ids=[], exposed_relation_ids=[])
-    db.add(message); db.flush()
-    move_evidence = {item: [str(message.id)] for item in active.required_move_ids}
-    content_evidence = {item: [str(message.id)] for item in active.required_content_ids}
-    runtime.record_v051_subsection_evidence(db, session_id, active.subsection_id, move_evidence, content_evidence,
-                                            instructional_state={"source": "controlled-test", "tutor_completion": "non_authoritative"},
-                                            clarification_evidence_ids=[str(message.id)], commit=False)
-    runtime.advance_v051_subsection(db, session_id, active.subsection_id, commit=False)
+    import asyncio
+    from solo_harness.runtime.ai import AIExecutionRuntime
+    from test_unified_c1_c4_sqlite_runtime import _ScriptedLLM, _settings
+    ai = AIExecutionRuntime(runtime, _ScriptedLLM(), _settings())
+    for move in active.required_move_ids:
+        asyncio.run(ai.execute(db, ai.reserve_tutor(db, session_id)))
+        db.refresh(active)
+        ledger = active.instructional_state["controlled_c11"]
+        assert ledger["approved_move_id"] == move
+        runtime.continue_controlled_c11_move(db, session_id, ledger["approval_version"])
     return active
 
 
@@ -67,7 +68,7 @@ def test_v051_subsection_lifecycle_persists_order_evidence_recovery_and_retries(
     with factory() as db:
         compiled, version = _compiled_and_version(db)
         runtime = SessionRuntime(SimpleNamespace(load=lambda _db, _id: compiled), selector=RandomSelector(_FirstSelector()))
-        with pytest.raises(ValueError, match="not participant-executable"):
+        with pytest.raises(ValueError, match="participant slot"):
             SessionRuntime(SimpleNamespace(load=lambda _db, _id: compiled)).create_session(SimpleNamespace(), version.id)
 
         session_ids = {}
@@ -78,7 +79,7 @@ def test_v051_subsection_lifecycle_persists_order_evidence_recovery_and_retries(
             assert len(rows) == count and rows[0].status == "ACTIVE" and all(row.status == "PENDING" for row in rows[1:])
             with pytest.raises(ValueError, match="locked order"):
                 runtime.record_v051_subsection_evidence(db, session_id, rows[-1].subsection_id, {}, {}, commit=False)
-            with pytest.raises(ValueError, match="incomplete"):
+            with pytest.raises(ValueError, match="Judge authorization"):
                 runtime.advance_v051_subsection(db, session_id, rows[0].subsection_id, commit=False)
             with pytest.raises(ValueError, match="persisted message ids"):
                 runtime.record_v051_subsection_evidence(db, session_id, rows[0].subsection_id, {rows[0].required_move_ids[0]: []}, {}, commit=False)
@@ -124,7 +125,7 @@ def test_v051_subsection_lifecycle_persists_order_evidence_recovery_and_retries(
         while any(row.status == "ACTIVE" for row in runtime.inspect_v051_subsections(db, c1)):
             _record_complete_active(db, runtime, c1)
         db.commit()
-        runtime.complete_intervention(db, c1, reason="STAGE3_CONTROLLED_DELIVERY", commit=False)
+        # The last explicit continuation already performed the workload handoff.
         assert db.get(Session, c1).phase == "PAAS_PENDING"
 
         # A retry receives a fresh ordered ledger while the completed first attempt remains intact.

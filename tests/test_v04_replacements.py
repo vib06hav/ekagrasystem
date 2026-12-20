@@ -119,16 +119,12 @@ async def test_four_item_builder_wiring_only():
     assert restored['public']['subjective']['id'] == 'SUB1'
 
 
-def test_authored_tutor_uses_only_independent_instructional_instance():
-    from solo_harness.runtime.v04_native import tutor_messages
+def test_historical_instructional_material_remains_separate_from_assessments():
     study = load_scientific_v04(ROOT)
     example = resolve_instructional_instance(study, 'C4-P3', 91)
-    msgs = tutor_messages(study, 'C4-P3', [{'role': 'user', 'content': 'I am confused'}], example)
-    assert 'C4-P3' in msgs[0].content
-    assert study.prompts['TUTOR_PROMPT.md'] in msgs[0].content
-    with pytest.raises(ValueError):
-        tutor_messages(study, 'C4-P3', [], {'assessment_contract_id': 'C4-A3-Q2',
-                              'instruction_only': True, 'verified': True, 'public': {}})
+    assert example['instruction_only'] and example['verified']
+    assert not example.get('assessment_contract_id')
+    assert study.prompts['TUTOR_PROMPT.md']
 
 
 def test_pure_grading_uses_both_thresholds_and_respects_review_hold():

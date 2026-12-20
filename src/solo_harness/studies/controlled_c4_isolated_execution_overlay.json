@@ -202,7 +202,7 @@
       "critical_checks": []
     },
     "C4.2-P1-M04": {
-      "focus": "Use all six previously worked histories. State each pair of group flip counts and explain odd flips reverse a satisfied parity, even preserve it. Derive detection iff some group has an odd count, non-detection of corruption iff all have even counts, for either initially valid parity convention. Count flipped positions within each group including checking bits, not total flips or received ones.",
+      "focus": "Use all six previously worked histories. State each pair of group flip counts and explain odd flips reverse a satisfied parity, even preserve it. Derive detection iff some group has an odd count, non-detection of corruption iff all have even counts, for either initially valid parity convention. For a known history count flipped transmitted positions within each complete group, including checking bits, rather than total flips across the frame; the receiver evaluates the agreed rule using received ones.",
       "avoid": "",
       "verified_fact_keys": [
         "base",
@@ -273,7 +273,7 @@
       "critical_checks": []
     },
     "C4.2-P2-M04": {
-      "focus": "Recall six cases and which were caught/missed; ask the stored pattern question without giving the general rule. After the response give all six per-group count pairs; explain odd flips reverse and even preserve an initially satisfied check. State both general conditions, either parity convention, and checking-bit inclusion. Count flips inside each group, not total flips or received ones.",
+      "focus": "Recall six cases and which were caught/missed; ask the stored pattern question without giving the general rule. After the response give all six per-group count pairs; explain odd flips reverse and even preserve an initially satisfied check. State both general conditions, either parity convention, and checking-bit inclusion. For a known history count flipped transmitted positions within each complete group, including checking bits, rather than total flips across the frame; the receiver evaluates the agreed rule using received ones.",
       "avoid": "Do not reveal the requested answer before the response. ",
       "verified_fact_keys": [
         "base",
@@ -10416,7 +10416,7 @@
     "C4.2": {
       "base": "Initially valid even-parity frame 110001 in order D1,D2,D3,D4,P,Q; D1–D4 data, P and Q checking bits. A=(D1,D2,D3,P) reads 1100, B=(D2,D3,D4,Q) reads 1001; two ones each, PASS. D1/P belong only to A, D2/D3 to both, D4/Q only to B.",
       "receiver": "A flip is a transmitted position changing from 0 to 1 or 1 to 0 in transit, not a sender construction mistake. The instructor knows the constructed history; the receiver has the received bits and agreed group memberships and parity rules, not the pristine original or the known history.",
-      "rule": "Starting from satisfied parity rules (even or odd), an odd count of flipped transmitted positions in a complete group reverses its parity and makes it fail; an even count preserves it. A nonzero error pattern is detected exactly when at least one group fails (odd flip count); it escapes exactly when every group passes (even flip count). Count flips per group, including checking bits, not total flips or number of received ones. All passing does not prove unchanged transmission.",
+      "rule": "Starting from satisfied parity rules (even or odd), an odd count of flipped transmitted positions in a complete group reverses its parity and makes it fail; an even count preserves it. A nonzero error pattern is detected exactly when at least one group fails (odd flip count); it escapes exactly when every group passes (even flip count). For a known error history, count flipped transmitted positions within each complete group, including checking bits, rather than total flips across the frame. The receiver evaluates the agreed parity rule using the received ones. All passing does not prove unchanged transmission.",
       "case_A": "Instructor constructs flips at D1 from valid 110001, received 010001. Group A: 0100, 1 ones, 1 flipped positions, FAIL. Group B: 1001, 2 ones, 0 flipped positions, PASS. Corruption detected.",
       "case_B": "Instructor constructs flips at D2 from valid 110001, received 100001. Group A: 1000, 1 ones, 1 flipped positions, FAIL. Group B: 0001, 1 ones, 1 flipped positions, FAIL. Corruption detected.",
       "case_C": "Instructor constructs flips at P from valid 110001, received 110011. Group A: 1101, 3 ones, 1 flipped positions, FAIL. Group B: 1001, 2 ones, 0 flipped positions, PASS. Corruption detected.",
@@ -10433,7 +10433,7 @@
     "C4.3": {
       "base": "Initially valid even-parity frame 110001 in order D1,D2,D3,D4,P,Q; D1–D4 data, P and Q checking bits. A=(D1,D2,D3,P) reads 1100, B=(D2,D3,D4,Q) reads 1001; two ones each, PASS. D1/P belong only to A, D2/D3 to both, D4/Q only to B.",
       "receiver": "A flip is a transmitted position changing from 0 to 1 or 1 to 0 in transit, not a sender construction mistake. The instructor knows the constructed history; the receiver has the received bits and agreed group memberships and parity rules, not the pristine original or the known history.",
-      "rule": "Starting from satisfied parity rules (even or odd), an odd count of flipped transmitted positions in a complete group reverses its parity and makes it fail; an even count preserves it. A nonzero error pattern is detected exactly when at least one group fails (odd flip count); it escapes exactly when every group passes (even flip count). Count flips per group, including checking bits, not total flips or number of received ones. All passing does not prove unchanged transmission.",
+      "rule": "Starting from satisfied parity rules (even or odd), an odd count of flipped transmitted positions in a complete group reverses its parity and makes it fail; an even count preserves it. A nonzero error pattern is detected exactly when at least one group fails (odd flip count); it escapes exactly when every group passes (even flip count). For a known error history, count flipped transmitted positions within each complete group, including checking bits, rather than total flips across the frame. The receiver evaluates the agreed parity rule using the received ones. All passing does not prove unchanged transmission.",
       "target": "Instructor flips D2 and D3, valid 110001 becomes 101001; A and B each contain two flips and pass. Corruption escapes both checks.",
       "criterion": "For the specified D2 and D3 error, an added complete initially valid group must contain exactly one of D2 and D3 to fail, assuming its own new checking bit does not flip. Neither (zero flips) or both (two flips) preserves parity. Adding checks alone does not guarantee improved detection.",
       "candidate_A_construction": "Candidate A is an alternative design adding one transmitted checking bit R and even-parity Group C = D1, D2, D4, R. Its selected data bits are 110, 2 ones, so R=0. Complete group 1100 passes, valid extended frame 1100010. Original groups A and B unchanged.",

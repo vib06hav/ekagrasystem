@@ -17,9 +17,7 @@ SETS = ("A", "B", "C", "random")
 
 
 def create_master_session(db, runtime, study_version_id, *, section: str, pedagogy: str,
-                          mode: str, assessment_set: str = "random", build_id: str = "dev",
-                          c3_isolated_pilot: bool = False, c1_isolated_pilot: bool = False,
-                          c2_isolated_pilot: bool = False, c4_isolated_pilot: bool = False) -> Session:
+                          mode: str, assessment_set: str = "random", build_id: str = "dev") -> Session:
     """Create one synthetic, auditable, immediately usable internal session.
 
     The direct-assessment shortcut does not fabricate teaching, Paas, or LLM rows.
@@ -39,14 +37,8 @@ def create_master_session(db, runtime, study_version_id, *, section: str, pedago
 
     session = runtime.create_v051_internal_test_session(
         db, study_version_id, build_id=build_id, commit=False,
-        controlled_c11_pilot=True, controlled_c1_full_pilot=True,
-        unified_controlled_study=True,
         initial_pedagogy_id=None if pedagogy == "random" else pedagogy,
         starting_transition_id=section, direct_assessment=(mode == "assessment"),
-        c3_isolated_pilot=c3_isolated_pilot,
-        c1_isolated_pilot=c1_isolated_pilot,
-        c2_isolated_pilot=c2_isolated_pilot,
-        c4_isolated_pilot=c4_isolated_pilot,
     )
     # Synthetic values must match the existing enrollment schema but NEVER
     # indicate that a human consented or provided demographic answers.

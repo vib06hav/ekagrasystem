@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Study session</title>
   <script src="/static/theme.js"></script>
-  <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+  <script src="{{ asset_url('vendor/htmx/2.0.4/htmx.min.js') }}"></script>
   <script defer src="/static/vendor/rrweb/2.1.7/record.umd.min.cjs"></script>
   <script defer src="/static/telemetry/participant_telemetry.js"></script>
   <script defer src="/static/telemetry/participant_keyboard.js"></script>
@@ -452,6 +452,56 @@
       :root[data-theme=dark] .section-nav{border-right-color:#2e2e2e}
     }
 
+    /* Section 1 (C1) pilot UI refinements: strictly scoped so C2--C4 and global views are untouched. */
+    .panel[data-section-number="1"]:has(.section-overview) .panel-head{padding:.85rem 1.5rem}
+    .panel[data-section-number="1"]:has(.section-overview) .conversation{padding-top:.55rem;padding-bottom:.25rem}
+    .panel[data-section-number="1"]:has(.section-overview) .empty{padding:.15rem 1rem .5rem;font-size:.84rem}
+    .panel[data-section-number="1"] .section-overview{width:min(calc(100% - 2rem),46rem);margin:0 auto .45rem;padding:.15rem 1rem .8rem;border:0;border-radius:0}
+    .panel[data-section-number="1"] .section-overview h2{margin:.3rem 0 .25rem;font-size:clamp(1.4rem,2.3vw,1.6rem)}
+    .panel[data-section-number="1"] .section-overview hr{margin:.7rem 0}
+    .panel[data-section-number="1"] .section-overview-area{padding:0 0 .5rem}
+    .panel[data-section-number="1"] .section-overview-explore{padding:.65rem .9rem}
+    .panel[data-section-number="1"] .section-overview-steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem 1.35rem;margin-top:.3rem}
+    .panel[data-section-number="1"] .section-overview-steps li{padding:.3rem 0;line-height:1.45}
+    .panel[data-section-number="1"] .section-overview-step-body span{line-height:1.46}
+    .panel[data-section-number="1"] .section-overview-steps li+li{border-top:0}
+    .panel[data-section-number="1"] .section-overview-steps li:nth-child(n+3){border-top:1px solid var(--line);padding-top:.5rem}
+    .panel[data-section-number="1"] .section-overview-action{gap:.4rem}
+
+    .panel[data-section-number="1"] .conversation .subsection-divider{padding:.45rem 0 .65rem;margin:2rem auto 1.15rem;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none}
+    .panel[data-section-number="1"] .conversation .subsection-divider:first-child{margin-top:.15rem}
+    .panel[data-section-number="1"] .conversation .subsection-divider:before{width:3px;height:1.35rem}
+    .panel[data-section-number="1"] .conversation .message.tutor.active-message{border-color:var(--line);border-left:3.5px solid var(--indigo);box-shadow:none}
+    :root[data-theme=dark] .panel[data-section-number="1"] .conversation .subsection-divider{background:transparent;border-color:var(--line)}
+    :root[data-theme=dark] .panel[data-section-number="1"] .conversation .message.tutor.active-message{border-color:#2a2a2a;border-left-color:#818cf8;box-shadow:none}
+    @media (prefers-color-scheme:dark){
+      :root:not([data-theme=light]) .panel[data-section-number="1"] .conversation .subsection-divider{background:transparent;border-color:var(--line)}
+      :root:not([data-theme=light]) .panel[data-section-number="1"] .conversation .message.tutor.active-message{border-color:#2a2a2a;border-left-color:#818cf8;box-shadow:none}
+    }
+
+    .panel[data-section-number="1"] .controlled-c11-visual{border-style:dashed;background:var(--soft)}
+    .panel[data-section-number="1"] .controlled-c11-visual figcaption{margin-bottom:.6rem;color:var(--muted)}
+    .panel[data-section-number="1"] .controlled-c11-visual .c11-mapping-cases{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.95rem 1.5rem;align-items:start;border-top:1px solid var(--line);padding-top:.75rem;margin-top:.25rem}
+    .panel[data-section-number="1"] .controlled-c11-visual .c11-case{flex:none;min-width:0}
+    .panel[data-section-number="1"] .controlled-c11-visual .c11-bit-row{display:inline-grid;grid-auto-flow:column;grid-auto-columns:minmax(3.6rem,1fr);gap:0;max-width:100%;overflow-x:auto;margin:.3rem 0 .45rem;border:1px solid var(--line);border-radius:6px;background:var(--panel,#fff)}
+    .panel[data-section-number="1"] .controlled-c11-visual .c11-bit-cell{min-width:3.6rem;padding:.45rem .5rem;border:0;border-radius:0;background:transparent;transition:none;cursor:default}
+    .panel[data-section-number="1"] .controlled-c11-visual .c11-position{white-space:nowrap}
+    .panel[data-section-number="1"] .controlled-c11-visual .c11-bit-cell+.c11-bit-cell{border-left:1px solid var(--line)}
+    .panel[data-section-number="1"] .controlled-c11-visual .c11-unit-contrast{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border-top:1px solid var(--line);margin-top:.25rem}
+    .panel[data-section-number="1"] .controlled-c11-visual .c11-unit-contrast>div{display:flex;flex-direction:column;align-items:flex-start;gap:.28rem;background:transparent;border:0;border-radius:0;box-shadow:none;padding:.75rem 1.25rem .15rem 0;cursor:default;transition:none}
+    .panel[data-section-number="1"] .controlled-c11-visual .c11-unit-contrast>div+div{padding:.75rem 0 .15rem 1.25rem;border-left:1px solid var(--line)}
+    .panel[data-section-number="1"] .controlled-c11-visual .c11-unit-contrast .c11-label{font-size:.78rem;font-weight:500;color:var(--muted);line-height:1.3}
+    .panel[data-section-number="1"] .controlled-c11-visual .c11-unit-contrast code{font-size:1.3rem;font-weight:750;line-height:1.25;letter-spacing:.06em;color:var(--ink);background:transparent;border:0;padding:0}
+    @media(max-width:640px){
+      .panel[data-section-number="1"] .controlled-c11-visual .c11-unit-contrast{grid-template-columns:1fr}
+      .panel[data-section-number="1"] .controlled-c11-visual .c11-unit-contrast>div{padding:.65rem 0}
+      .panel[data-section-number="1"] .controlled-c11-visual .c11-unit-contrast>div+div{border-left:0;border-top:1px solid var(--line);padding:.7rem 0 .1rem}
+    }
+
+    .panel[data-section-number="1"] .assessment.v3-assessment{max-width:44rem;margin:1.5rem auto}
+    .panel[data-section-number="1"] .v3-question-card legend.v3-q-counter{float:left;width:100%;margin:0 0 .35rem;padding:0}
+    .panel[data-section-number="1"] .v3-question-card .v3-q-stem{clear:both}
+
   </style>
 </head>
 <body><main class="shell">
@@ -522,7 +572,20 @@ document.body.addEventListener('htmx:afterRequest',event=>{const form=event.deta
 document.addEventListener('submit',event=>{const form=event.target;if(!form.matches('form[hx-post]'))return;const tutorForm=form.matches('form[hx-post="/session/actions/tutor-message"]'),field=tutorForm&&form.querySelector('#learner-text');if(field&&!field.value.trim()){event.preventDefault();event.stopPropagation();field.focus();return}if(form.dataset.submitting==='true'){event.preventDefault();return}if(tutorForm)refocusComposer=true;if(form.matches('form[hx-post="/session/actions/c11-next"]'))pendingAdvance={after:lastTutorSequence()};form.dataset.submitting='true';form.querySelectorAll('button').forEach(button=>button.disabled=true)},true);
 if(!window.htmx?.process){
   const replaceResponse=(html,preserveScroll=false)=>{const doc=new DOMParser().parseFromString(html,'text/html'),nextMain=doc.querySelector('#session-main'),nextComposer=doc.querySelector('#tutor-composer'),currentMain=document.querySelector('#session-main'),currentComposer=document.querySelector('#tutor-composer'),state=(preserveScroll||pendingAdvance)?captureConversation():null;if(nextMain&&currentMain){currentMain.replaceWith(nextMain);initStudyUI();if(!revealAdvance())restoreConversation(state);focusComposer();schedulePoll()}else if(nextComposer&&currentComposer){currentComposer.replaceWith(nextComposer);initStudyUI();schedulePoll()}};
-  const schedulePoll=()=>{if(document.querySelector('[data-operation-poll]'))setTimeout(async()=>{const subsection=document.querySelector('#session-main')?.dataset.activeSubsectionId||'',response=await fetch('/session/operation',{headers:{'X-Ekagra-Subsection':subsection}});if(response.status!==204)replaceResponse(await response.text(),true);else schedulePoll()},1000)};
+  const schedulePoll=()=>{
+    const poll=document.querySelector('[data-operation-poll]');
+    if(!poll)return;
+    setTimeout(async()=>{
+      if(!poll.isConnected)return;
+      const subsection=document.querySelector('#session-main')?.dataset.activeSubsectionId||'';
+      try{
+        const response=await fetch(poll.getAttribute('hx-get'),{headers:{'X-Ekagra-Subsection':subsection}});
+        if(!poll.isConnected)return;
+        if(response.ok&&response.status!==204){replaceResponse(await response.text(),true);return;}
+      }catch(error){ /* The action is already reserved. Retry only the status check. */ }
+      schedulePoll();
+    },Number(poll.dataset.pollMs));
+  };
   document.addEventListener('submit',async event=>{const form=event.target;if(!form.matches('form[hx-post]'))return;event.preventDefault();const data=new FormData(form),isTutor=form.matches('form[hx-post="/session/actions/tutor-message"]');if(isTutor)enterTutorPending(form,data.get('learner_text'));try{const response=await fetch(form.getAttribute('hx-post'),{method:'POST',body:data});if(!response.ok)throw new Error('request failed');replaceResponse(await response.text())}catch(error){if(isTutor)recoverTutorPending(form)}});schedulePoll();
 }
 </script>

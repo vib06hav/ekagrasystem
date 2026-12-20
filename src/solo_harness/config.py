@@ -15,9 +15,10 @@ class Settings(BaseSettings):
     database_url: str
     study_dir: Path
     activate_study_on_bootstrap: bool = False
-    llm_provider: str = "aicredits_openai_compatible"
+    llm_provider: str = "openrouter"
     aicredits_base_url: str | None = None
     aicredits_api_key: SecretStr | None = None
+    openrouter_api_key: SecretStr | None = None
     llm_structured_output_mode: Literal["provider_native_json_schema", "json_text_fallback"] = "provider_native_json_schema"
     tutor_model: str | None = None
     judge_model: str | None = None
@@ -25,7 +26,8 @@ class Settings(BaseSettings):
     judge_temperature: float = Field(default=0, ge=0, le=2)
     tutor_max_output_tokens: int = Field(default=2500, gt=0)
     judge_max_output_tokens: int = Field(default=6000, gt=0)
-    llm_reasoning_effort: str | None = "low"
+    # Applies only to controlled teaching calls, not assessment judging.
+    llm_reasoning_effort: Literal["low", "medium", "high"] = "low"
     llm_connect_timeout_seconds: int = Field(default=10, gt=0)
     llm_request_timeout_seconds: int = Field(default=120, gt=0)
     llm_stale_grace_seconds: int = Field(default=30, ge=0)
@@ -39,18 +41,7 @@ class Settings(BaseSettings):
     research_data_dir: Path = Path("/app/research-data")
     require_active_capture: bool = False
     required_capture_streams: Literal["screen", "screen_and_webcam"] = "screen_and_webcam"
-    enable_f1_v04_development: bool = False
     enable_v051_internal_testing: bool = False
-    enable_v051_unified_study: bool = False  # CHANGED: explicit opt-in for real C1--C4 execution
-    enable_controlled_c11_pilot: bool = False  # internal v0.5 sessions only; default off
-    enable_controlled_c1_full_pilot: bool = False  # explicit internal C1.1--C1.4 overlay; default off
-    # C1-only cross-move conversation context. Read ONLY when a session is created, to stamp the session's
-    # runtime_config_snapshot; a running session never re-reads it. Default off.
-    enable_c1_conversation_context: bool = False
-    enable_c3_isolated_pilot: bool = False  # development-only C3 prompt overlay; fresh sessions only
-    enable_c1_isolated_pilot: bool = False  # development-only C1 prompt overlay; fresh sessions only
-    enable_c2_isolated_pilot: bool = False  # development-only C2 prompt overlay; fresh sessions only
-    enable_c4_isolated_pilot: bool = False  # development-only C4 prompt overlay; fresh sessions only
     v051_internal_testing_token: SecretStr | None = None
     # The implementation retains its v051 module names, but there is one
     # executable experimental study candidate: v0.5.

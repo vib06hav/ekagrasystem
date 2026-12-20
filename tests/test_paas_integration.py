@@ -26,7 +26,7 @@ from solo_harness.runtime.paas import (
 
 class _SessionLockDb:
     def __init__(self):
-        self.session = SimpleNamespace(id=uuid.uuid4(), status="ACTIVE", phase="INTERVENTION_ACTIVE", current_attempt_id=uuid.uuid4(), last_event_sequence=0)
+        self.session = SimpleNamespace(id=uuid.uuid4(), runtime_config_snapshot={"internal_v051_testing": True}, status="ACTIVE", phase="INTERVENTION_ACTIVE", current_attempt_id=uuid.uuid4(), last_event_sequence=0)
         self.attempt = SimpleNamespace(id=self.session.current_attempt_id, session_id=self.session.id, transition_id="C1", pedagogy_id="P1", completion_reason=None, status="INTERVENTION_ACTIVE", intervention_completed_at=None)
         self.events = []
         self.rating = None
