@@ -119,8 +119,8 @@ def test_guided_sqlite_lifecycle_preserves_question_and_final_visuals():
         compiled = compile_v051(load_scientific_v051(SCIENTIFIC))
         version = activate(db, compiled, make_active=True, allow_unified_candidate=True)
         runtime = SessionRuntime(SimpleNamespace(load=lambda *_: compiled))
-        session = runtime.create_v051_internal_test_session(db, version.id, unified_controlled_study=True,
-                  starting_transition_id="C1", initial_pedagogy_id="P2", c1_isolated_pilot=True)
+        session = runtime.create_v051_internal_test_session(db, version.id,
+                  starting_transition_id="C1", initial_pedagogy_id="P2", )
         progress = db.scalar(select(SubsectionProgress).where(SubsectionProgress.session_id == session.id,
                                                                SubsectionProgress.subsection_id == "C1.1"))
         controlled = dict(progress.instructional_state["controlled_c11"])

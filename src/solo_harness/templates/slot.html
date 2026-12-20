@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Participant slot</title>
+  <link rel="stylesheet" href="{{ asset_url('css/join.css') }}">
+  <script src="{{ asset_url('theme.js') }}"></script>
+</head>
+<body class="join-page">
+  <main class="page">
+    <form class="entry" id="id-entry" method="post" action="/slot">
+      <h1><label for="slot">Participant slot</label></h1>
+      <div class="form-group">
+        <select id="slot" name="slot" required>
+          <option value="" disabled selected>Select a slot</option>
+          {% for number in slots %}<option value="{{ number }}">{{ number }}</option>{% endfor %}
+        </select>
+      </div>
+      <button type="submit" id="details-continue">Next</button>
+    </form>
+  </main>
+</body>
+</html>

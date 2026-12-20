@@ -1,5 +1,6 @@
 """Real browser against the application routes with a local scripted provider."""
 import json
+import os
 import socket
 import threading
 import time
@@ -55,7 +56,7 @@ def test_c2_teaching_and_fixed_assessment_in_browser(tmp_path):
     with Session(engine) as db:
         activate(db, compiled, make_active=True, allow_unified_candidate=True)
     settings = SimpleNamespace(**vars(_settings()), app_environment="development", enable_v051_internal_testing=False,
-        enable_v051_unified_study=True, enable_c2_isolated_pilot=True,
+
         web_session_secret=SecretStr("browser-test-session-secret"), v051_internal_candidate_version="v0.5.5",
         app_build_id="browser-test", research_data_dir=tmp_path, required_capture_streams="screen",
         active_capture_max_age_seconds=30, database_url="sqlite:///:memory:", require_active_capture=False,
@@ -82,16 +83,18 @@ def test_c2_teaching_and_fixed_assessment_in_browser(tmp_path):
         assert server.started
         url = f"http://127.0.0.1:{sock.getsockname()[1]}"
         with sync_playwright() as playwright:
-            browser = playwright.chromium.launch(channel="chrome", headless=True)
+            executable = os.getenv("EKAGRA_TEST_CHROMIUM")
+            browser = playwright.chromium.launch(executable_path=executable,
+                                                 channel=None if executable else "chrome", headless=True)
             page = browser.new_page(viewport={"width": 390, "height": 844})
             page.goto(url + "/internal/master")
             page.locator('input[name="section"][value="C2"]').check()
             page.locator('input[name="pedagogy"][value="P2"]').check()
             page.get_by_role("button", name="Launch in learner interface").click()
             page.wait_for_url("**/session")
-            key = page.locator('form[hx-post="/session/actions/begin"] input[name="idempotency_key"]').input_value()
-            assert page.request.post(url + "/session/actions/begin", form={"idempotency_key": key}).ok
-            page.reload()
+            with page.expect_response(lambda response: response.url.endswith("/session/operation") and response.status == 200):
+                page.get_by_role("button", name="Begin study").click()
+            page.locator('[data-controlled-c2-visual]').wait_for()
             assert page.locator('[data-controlled-c2-visual]').count() == 1
             assert page.locator('[data-controlled-c2-visual]').get_attribute("data-visual-stage") == "prompt"
             key = page.locator('form[hx-post="/session/actions/tutor-message"] input[name="idempotency_key"]').input_value()

@@ -78,6 +78,64 @@ def test_pending_poll_refreshes_after_authoritative_subsection_change_only():
     assert _operation_refresh_required(False, "C2.2", "C2.2")
 
 
+def test_reasoning_effort_applies_to_controlled_teaching_in_both_environments():
+    from solo_harness.runtime.ai import AIExecutionRuntime, OpenAICompatibleClient
+    from solo_harness.runtime.v051_conversation import V051TutorOutput
+
+    settings = SimpleNamespace(
+        app_environment="development", llm_reasoning_effort="low",
+        llm_provider="test", tutor_temperature=0.2, judge_temperature=0,
+        tutor_max_output_tokens=2500, judge_max_output_tokens=6000,
+        llm_request_timeout_seconds=120, llm_connect_timeout_seconds=10,
+        aicredits_base_url="https://example.test/v1", aicredits_api_key=SecretStr("fake"),
+    )
+    transport = OpenAICompatibleClient(settings)
+    runtime = AIExecutionRuntime(None, transport, settings)
+    audit = {"pilot_move_id": "C1.1-P2-M01"}
+
+    def body(role, context):
+        request = runtime._request(role, [], "test-model", V051TutorOutput, context)
+        return transport.prepare(request).body
+
+    assert body("TUTOR", audit)["reasoning_effort"] == "low"
+    assert body("CONVERSATION_JUDGE", audit)["reasoning_effort"] == "low"
+    assert "reasoning_effort" not in body("JUDGE", audit)
+    assert "reasoning_effort" not in body("TUTOR", {})
+    settings.app_environment = "production"
+    assert body("TUTOR", audit)["reasoning_effort"] == "low"
+    assert body("CONVERSATION_JUDGE", audit)["reasoning_effort"] == "low"
+    settings.llm_reasoning_effort = "high"
+    assert body("TUTOR", audit)["reasoning_effort"] == "high"
+    assert body("CONVERSATION_JUDGE", audit)["reasoning_effort"] == "high"
+    assert "reasoning_effort" not in body("JUDGE", audit)
+
+
+def test_openrouter_uses_its_own_key_and_preserves_schema_requirements():
+    from solo_harness.runtime.ai import AIExecutionRuntime, OpenAICompatibleClient
+    from solo_harness.runtime.v051_conversation import V051TutorOutput
+
+    settings = SimpleNamespace(
+        app_environment="development", llm_reasoning_effort="low",
+        llm_provider="openrouter", openrouter_api_key=SecretStr("router-test-key"),
+        aicredits_base_url="https://legacy.example.test", aicredits_api_key=SecretStr("legacy-test-key"),
+        tutor_temperature=0.2, judge_temperature=0, tutor_max_output_tokens=2500,
+        judge_max_output_tokens=6000, llm_request_timeout_seconds=120, llm_connect_timeout_seconds=10,
+    )
+    client = OpenAICompatibleClient(settings)
+    runtime = AIExecutionRuntime(None, client, settings)
+    request = runtime._request("TUTOR", [], "google/gemini-3.8-flash", V051TutorOutput,
+                               {"pilot_move_id": "C1.1-P2-M01"})
+    prepared = client.prepare(request)
+
+    assert client.base_url == "https://openrouter.ai/api/v1"
+    assert client.api_key == "router-test-key"
+    assert prepared.body["provider"] == {"require_parameters": True}
+    assert prepared.body["response_format"]["json_schema"]["strict"] is True
+    assert prepared.body["reasoning"] == {"effort": "low"}
+    assert "reasoning_effort" not in prepared.body
+    assert "router-test-key" not in prepared.body_text
+
+
 def test_delivery_exception_is_not_rendered_as_a_live_composer():
     view = _view(delivery_exception=True, v051_subsections=[
         {"id": "C2.2", "title": "Two-Dimensional Parity Construction", "order": 2, "state": "DELIVERY_EXCEPTION"},
@@ -89,21 +147,23 @@ def test_delivery_exception_is_not_rendered_as_a_live_composer():
     assert 'hx-post="/session/actions/tutor-message"' not in html
 
 
-def test_candidate_assessment_delivery_requires_its_own_internal_flag():
+def test_frozen_assessments_available_in_both_modes():
     item = SimpleNamespace(frozen_public_snapshot={"mcqs": []}, frozen_private_snapshot={"mcqs": []})
     compiled = _compiled()
     assert is_f1_study(compiled)
-    assert not is_deliverable_f1(item, SimpleNamespace(enable_f1_v04_development=True, enable_v051_internal_testing=False), candidate_only=True)
+    assert is_deliverable_f1(item, SimpleNamespace(enable_f1_v04_development=True, enable_v051_internal_testing=False), candidate_only=True)
     assert is_deliverable_f1(item, SimpleNamespace(enable_f1_v04_development=False, enable_v051_internal_testing=True), candidate_only=True)
 
 
 def test_internal_candidate_entry_is_disabled_without_both_settings():
     disabled = SimpleNamespace(enable_v051_internal_testing=False, v051_internal_testing_token=SecretStr("staff-secret"))
-    enabled = SimpleNamespace(enable_v051_internal_testing=True, v051_internal_testing_token=SecretStr("staff-secret"))
+    enabled = SimpleNamespace(app_environment="development", enable_v051_internal_testing=True, v051_internal_testing_token=SecretStr("staff-secret"))
     assert not _internal_v051_access_enabled(disabled, "staff-secret")
     assert not _internal_v051_access_enabled(enabled, None)
     assert not _internal_v051_access_enabled(enabled, "wrong")
     assert _internal_v051_access_enabled(enabled, "staff-secret")
+    enabled.app_environment = "production"
+    assert not _internal_v051_access_enabled(enabled, "staff-secret")
 
 
 def test_controlled_c11_visual_is_passive_and_comes_from_server_descriptor():
@@ -140,14 +200,14 @@ def test_controlled_c11_next_is_a_single_chat_flow_control_without_internal_labe
     assert ">Next<" in html and ">C1.1 ·" not in html and "· C1.1 —" not in html
 
 
-def test_controlled_c11_boundary_uses_neutral_completion_wording():
+def test_controlled_c11_boundary_requires_explicit_next():
     environment = Environment(loader=FileSystemLoader("src/solo_harness/templates"))
     subsection = {"id": "C1.1", "title": "Digital Representation", "order": 1, "state": "ACTIVE"}
     html = environment.get_template("partials/session_main.html").render(
         view=_view(active_subsection=subsection, v051_subsections=[subsection],
-                   controlled_c11={"status": "PILOT_BOUNDARY_HANDOFF", "move_index": 3,
+                   controlled_c11={"status": "APPROVED_AWAITING_NEXT", "move_index": 3,
                                    "is_final_move": True}),
         settings=SimpleNamespace(enable_f1_v04_development=False, enable_v051_internal_testing=False), new_key="key"
     )
-    assert "This subsection is complete." in html
+    assert "/session/actions/c11-next" in html
     assert "C1.1 is complete" not in html and "C1.2" not in html and "pilot" not in html.lower()

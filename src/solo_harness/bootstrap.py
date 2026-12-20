@@ -20,7 +20,7 @@ def bootstrap(settings: Settings) -> StudyCatalog:
     with factory() as db:
         existing = db.get(ActiveStudyVersion, compiled.study_id)
         if compiled.authored.get("v051", {}).get("candidate_only"):
-            activate(db, compiled, bundle, make_active=settings.enable_v051_unified_study, allow_unified_candidate=settings.enable_v051_unified_study)  # CHANGED
+            activate(db, compiled, bundle, make_active=settings.activate_study_on_bootstrap, allow_unified_candidate=True)
         elif existing is None or settings.activate_study_on_bootstrap:
             activate(db, compiled, bundle)
     return StudyCatalog()

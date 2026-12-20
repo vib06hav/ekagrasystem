@@ -71,7 +71,7 @@ P2_TUTOR_DECISION_CHECK = (
 )
 
 # CHANGED: Independent Judge rules derived from C3 and the approved C1 overlay.
-JUDGE_RULES = """You are EkagraAI's independent isolated C1 Conversation Judge. Review actual learner-visible Tutor delivery, not learner mastery. The verified facts, approved goals, authored questions and hints are reference only, never proof of what the Tutor said. Check every detailed completion requirement and scientific claim against the active verified facts. Require concise repair when an obligation is missing or wrong; do not require a mastery check, filler, or verbatim authored wording. Use ADVANCE when the required delivery is complete, CONTINUE with specific achievable repair guidance when an obligation is missing or wrong, and HOLD only for genuine scientific or safety uncertainty.
+JUDGE_RULES = """You are EkagraAI's independent isolated C1 Conversation Judge. Review actual learner-visible Tutor delivery, not learner mastery. The verified facts, approved goals, authored questions and hints are reference only, never proof of what the Tutor said. Check every detailed completion requirement and scientific claim against the active verified facts. Require concise repair when an obligation is missing or wrong; do not require a mastery check, filler, or verbatim authored wording. Use ADVANCE when the scoped delivery is sufficient without inventing an obligation; use CONTINUE only for a real unresolved defect and give specific achievable correction. Ensure decision and guidance agree. HOLD is only for genuine scientific or safety uncertainty. Guidance must preserve scientific distinctions, including not shown optimal versus not optimal.
 
 For MOVE_REVIEW, judge the entire learner-visible Tutor dialogue for the active move, not only its last message, hidden scientific facts, or a visual alone. Preserve the C1 scientific and move boundaries. Reject unresolved scientific errors, misleading learner feedback, invented scientific examples or teaching that introduces the next move. An explicit accurate correction may resolve an earlier Tutor mistake.
 
@@ -145,13 +145,6 @@ def overlay():
                       or not (authored[prior].get("learner_visible_visual_context") or {}).get("complete")):
             raise ValueError("C1 prior visual reference mismatch: " + key)
     return authored
-
-
-def pilot_enabled(session, progress):
-    snapshot = getattr(session, "runtime_config_snapshot", None) or {}
-    return bool(progress and progress.subsection_id.startswith("C1.")
-                and snapshot.get("internal_v051_testing") is True
-                and snapshot.get("c1_isolated_pilot_version") == PILOT_VERSION)
 
 
 def new_guided_state(move_id):

@@ -99,7 +99,7 @@ def test_catalog_reloads_v051_snapshot_and_runtime_gate_is_detectable():
     assert restored.authored["v051"]["candidate_only"] is True
     from types import SimpleNamespace
     from solo_harness.runtime.engine import SessionRuntime
-    with pytest.raises(ValueError, match="not participant-executable"):
+    with pytest.raises(ValueError, match="participant slot"):
         SessionRuntime(SimpleNamespace(load=lambda db, version_id: restored)).create_session(SimpleNamespace(), "v051")
 
 

@@ -157,15 +157,18 @@ def test_science_and_model_boundary():
     assert c2.P2_TUTOR_RULES==c1.P2_TUTOR_RULES
     assert c2.P2_ADAPTIVE_TUTOR_RULES==c1.P2_ADAPTIVE_TUTOR_RULES
     assert c2.P2_TUTOR_DECISION_CHECK==c1.P2_TUTOR_DECISION_CHECK.replace('guided C1 MOVE','guided C2 MOVE')
-    assert c2.JUDGE_RULES==c1.JUDGE_RULES.replace('C1','C2')
+    old = 'Check every detailed completion requirement and scientific claim against the active verified facts.'
+    new = ('Check cumulative learner-visible delivery against every remaining completion requirement and scientific claim, '
+           'including after a repair, not just the last repair request; do not require repetition of material already explained sufficiently.')
+    assert c2.JUDGE_RULES == c1.JUDGE_RULES.replace('C1', 'C2').replace(old, new)
     assert c2.JUDGE_P2_RULES==c1.JUDGE_P2_RULES
     assert c2.P2_JUDGE_SEQUENCE_CHECK==c1.P2_JUDGE_SEQUENCE_CHECK
     assert c2.TUTOR_VISUAL_REFERENCE_RULE==c1.TUTOR_VISUAL_REFERENCE_RULE
     assert c2.JUDGE_VISUAL_REFERENCE_RULE==c1.JUDGE_VISUAL_REFERENCE_RULE
-    session=SimpleNamespace(runtime_config_snapshot={'internal_v051_testing':True,'c2_isolated_pilot_version':c2.PILOT_VERSION})
-    assert c2.pilot_enabled(session,SimpleNamespace(subsection_id='C2.1'))
-    assert not c2.pilot_enabled(session,SimpleNamespace(subsection_id='C1.1'))
-    assert not c2.pilot_enabled(SimpleNamespace(runtime_config_snapshot={}),SimpleNamespace(subsection_id='C2.1'))
+    from solo_harness.runtime.controlled_executor import implementation
+    assert implementation("C2") is c2
+    with pytest.raises(ValueError):
+        implementation("C5")
 
 
 def test_word_caps_and_rewrite():

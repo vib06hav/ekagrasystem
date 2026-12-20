@@ -127,9 +127,11 @@ def _settings():
 def _run_complete_study(db, pedagogy):
     compiled=compile_v051(load_scientific_v051(SCIENTIFIC))
     version=activate(db,compiled,make_active=True,allow_unified_candidate=True)
-    runtime=SessionRuntime(SimpleNamespace(load=lambda *_:compiled))
+    from solo_harness.runtime.engine import RandomSelector
+    selector = RandomSelector(SimpleNamespace(choice=lambda ids: pedagogy if pedagogy in ids else ids[0]))
+    runtime = SessionRuntime(SimpleNamespace(load=lambda *_: compiled), selector=selector)
     created=runtime.create_v051_internal_test_session(db,version.id,
-        unified_controlled_study=True,initial_pedagogy_id=pedagogy)
+        initial_pedagogy_id=pedagogy)
     llm=_ScriptedLLM()
     ai=AIExecutionRuntime(runtime,llm,_settings())
     expected=0
@@ -230,15 +232,14 @@ def test_full_course_real_postgres_lifecycle_through_every_move(pedagogy):
         _run_complete_study(db, pedagogy)
 
 
-def test_legacy_c11_pilot_boundary_remains_unchanged():
-    """# CHANGED: an ordinary C1.1 pilot cannot silently become the whole study."""
+def test_first_boundary_opens_next_subsection():
     db = _db()
     try:
         compiled = compile_v051(load_scientific_v051(SCIENTIFIC))
         version = activate(db, compiled, make_active=False)
         runtime = SessionRuntime(SimpleNamespace(load=lambda *_: compiled))
         session = runtime.create_v051_internal_test_session(db, version.id,
-            controlled_c11_pilot=True, initial_pedagogy_id='P1')
+            initial_pedagogy_id='P1')
         ai = AIExecutionRuntime(runtime, _ScriptedLLM(), _settings())
         for i in range(4):
             call = ai.reserve_tutor(db, session.id)
@@ -249,22 +250,21 @@ def test_legacy_c11_pilot_boundary_remains_unchanged():
             assert state(progress)['status'] == 'APPROVED_AWAITING_NEXT'
             next_move = runtime.continue_controlled_c11_move(db, session.id, state(progress)['approval_version'])
             if i < 3: assert next_move['id'] == f'C1.1-P1-M{i+2:02d}'
-            else: assert next_move is None
+            else: assert next_move['id'] == 'C1.2-P1-M01'
         db.refresh(progress)
-        assert progress.status == 'ACTIVE'
-        assert state(progress)['status'] == 'PILOT_BOUNDARY_HANDOFF'
+        assert progress.status == 'COMPLETED'
+        assert runtime.inspect_v051_subsections(db, session.id)[1].status == 'ACTIVE'
         assert db.get(Session,session.id).phase == 'INTERVENTION_ACTIVE'
     finally:
         _close_db(db)
-def test_legacy_full_c1_pilot_still_stops_at_its_own_paas_boundary():
-    """# CHANGED: full-C1 pilot remains isolated from newly enabled C2-C4."""
+def test_c1_ends_at_workload_boundary():
     db = _db()
     try:
         compiled = compile_v051(load_scientific_v051(SCIENTIFIC))
         version = activate(db, compiled, make_active=False)
         runtime = SessionRuntime(SimpleNamespace(load=lambda *_: compiled))
         session = runtime.create_v051_internal_test_session(db, version.id,
-            controlled_c11_pilot=True, controlled_c1_full_pilot=True,
+
             initial_pedagogy_id='P1')
         ai = AIExecutionRuntime(runtime, _ScriptedLLM(), _settings())
         for subsection in contract('C1')['subsections']:
@@ -295,9 +295,9 @@ def test_unified_sessions_remain_isolated_after_runtime_reconstruction():
         catalog = SimpleNamespace(load=lambda *_: compiled)
         runtime = SessionRuntime(catalog)
         first = runtime.create_v051_internal_test_session(
-            db, version.id, unified_controlled_study=True, initial_pedagogy_id='P1')
+            db, version.id, initial_pedagogy_id='P1')
         second = runtime.create_v051_internal_test_session(
-            db, version.id, unified_controlled_study=True, initial_pedagogy_id='P2')
+            db, version.id, initial_pedagogy_id='P2')
         assert first.id != second.id
         ai = AIExecutionRuntime(runtime, _ScriptedLLM(), _settings())
         # CHANGED: finish a real Tutor/Judge call only for the first session.

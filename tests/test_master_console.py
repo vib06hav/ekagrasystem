@@ -125,7 +125,7 @@ def test_http_console_direct_dev_access_csrf_launch_and_restricted_trace(setup_r
     factory = sessionmaker(bind=engine, expire_on_commit=False)
     settings = SimpleNamespace(
         app_environment='development', enable_v051_internal_testing=False,
-        enable_v051_unified_study=True,
+
         web_session_secret=SecretStr('long-test-cookie-signing-secret-1234567890'),
         v051_internal_candidate_version='v0.5.5', app_build_id='master-test',
         research_data_dir=tmp_path, required_capture_streams='screen',

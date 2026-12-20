@@ -1,4 +1,4 @@
-"""Manual Windows webcam + screen capture. Run outside Docker with FFmpeg on PATH."""
+"""Manual Windows webcam + screen capture. Run outside Docker with the pinned local FFmpeg runtime."""
 from __future__ import annotations
 
 import argparse
@@ -17,7 +17,7 @@ import signal
 
 SCHEMA_VERSION = "1.0"
 TOOL_VERSION = "1.0"
-PINNED_BUILD = "n9.0.2-28-g669f5ab083"
+PINNED_BUILD = "n9.0.2-39-g7adfbe40dc"
 RUNTIME_DIR = Path(__file__).resolve().parents[1] / "runtime" / "ffmpeg" / PINNED_BUILD / "bin"
 
 

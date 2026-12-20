@@ -1,0 +1,1046 @@
+{
+  "1": {
+    "C1": [
+      {
+        "pedagogy": "P1",
+        "assessment": "A"
+      },
+      {
+        "pedagogy": "P2",
+        "assessment": "B"
+      },
+      {
+        "pedagogy": "P3",
+        "assessment": "C"
+      }
+    ],
+    "C2": [
+      {
+        "pedagogy": "P2",
+        "assessment": "B"
+      },
+      {
+        "pedagogy": "P1",
+        "assessment": "C"
+      },
+      {
+        "pedagogy": "P3",
+        "assessment": "A"
+      }
+    ],
+    "C3": [
+      {
+        "pedagogy": "P1",
+        "assessment": "B"
+      },
+      {
+        "pedagogy": "P2",
+        "assessment": "C"
+      },
+      {
+        "pedagogy": "P3",
+        "assessment": "A"
+      }
+    ],
+    "C4": [
+      {
+        "pedagogy": "P3",
+        "assessment": "B"
+      },
+      {
+        "pedagogy": "P1",
+        "assessment": "A"
+      },
+      {
+        "pedagogy": "P2",
+        "assessment": "C"
+      }
+    ]
+  },
+  "2": {
+    "C1": [
+      {
+        "pedagogy": "P2",
+        "assessment": "A"
+      },
+      {
+        "pedagogy": "P1",
+        "assessment": "C"
+      },
+      {
+        "pedagogy": "P3",
+        "assessment": "B"
+      }
+    ],
+    "C2": [
+      {
+        "pedagogy": "P3",
+        "assessment": "C"
+      },
+      {
+        "pedagogy": "P1",
+        "assessment": "B"
+      },
+      {
+        "pedagogy": "P2",
+        "assessment": "A"
+      }
+    ],
+    "C3": [
+      {
+        "pedagogy": "P1",
+        "assessment": "B"
+      },
+      {
+        "pedagogy": "P3",
+        "assessment": "A"
+      },
+      {
+        "pedagogy": "P2",
+        "assessment": "C"
+      }
+    ],
+    "C4": [
+      {
+        "pedagogy": "P3",
+        "assessment": "B"
+      },
+      {
+        "pedagogy": "P2",
+        "assessment": "C"
+      },
+      {
+        "pedagogy": "P1",
+        "assessment": "A"
+      }
+    ]
+  },
+  "3": {
+    "C1": [
+      {
+        "pedagogy": "P1",
+        "assessment": "C"
+      },
+      {
+        "pedagogy": "P3",
+        "assessment": "B"
+      },
+      {
+        "pedagogy": "P2",
+        "assessment": "A"
+      }
+    ],
+    "C2": [
+      {
+        "pedagogy": "P2",
+        "assessment": "A"
+      },
+      {
+        "pedagogy": "P3",
+        "assessment": "C"
+      },
+      {
+        "pedagogy": "P1",
+        "assessment": "B"
+      }
+    ],
+    "C3": [
+      {
+        "pedagogy": "P3",
+        "assessment": "A"
+      },
+      {
+        "pedagogy": "P1",
+        "assessment": "B"
+      },
+      {
+        "pedagogy": "P2",
+        "assessment": "C"
+      }
+    ],
+    "C4": [
+      {
+        "pedagogy": "P2",
+        "assessment": "C"
+      },
+      {
+        "pedagogy": "P1",
+        "assessment": "A"
+      },
+      {
+        "pedagogy": "P3",
+        "assessment": "B"
+      }
+    ]
+  },
+  "4": {
+    "C1": [
+      {
+        "pedagogy": "P1",
+        "assessment": "B"
+      },
+      {
+        "pedagogy": "P2",
+        "assessment": "C"
+      },
+      {
+        "pedagogy": "P3",
+        "assessment": "A"
+      }
+    ],
+    "C2": [
+      {
+        "pedagogy": "P3",
+        "assessment": "A"
+      },
+      {
+        "pedagogy": "P2",
+        "assessment": "B"
+      },
+      {
+        "pedagogy": "P1",
+        "assessment": "C"
+      }
+    ],
+    "C3": [
+      {
+        "pedagogy": "P1",
+        "assessment": "A"
+      },
+      {
+        "pedagogy": "P2",
+        "assessment": "B"
+      },
+      {
+        "pedagogy": "P3",
+        "assessment": "C"
+      }
+    ],
+    "C4": [
+      {
+        "pedagogy": "P2",
+        "assessment": "C"
+      },
+      {
+        "pedagogy": "P3",
+        "assessment": "B"
+      },
+      {
+        "pedagogy": "P1",
+        "assessment": "A"
+      }
+    ]
+  },
+  "5": {
+    "C1": [
+      {
+        "pedagogy": "P1",
+        "assessment": "B"
+      },
+      {
+        "pedagogy": "P3",
+        "assessment": "A"
+      },
+      {
+        "pedagogy": "P2",
+        "assessment": "C"
+      }
+    ],
+    "C2": [
+      {
+        "pedagogy": "P3",
+        "assessment": "B"
+      },
+      {
+        "pedagogy": "P1",
+        "assessment": "A"
+      },
+      {
+        "pedagogy": "P2",
+        "assessment": "C"
+      }
+    ],
+    "C3": [
+      {
+        "pedagogy": "P2",
+        "assessment": "C"
+      },
+      {
+        "pedagogy": "P1",
+        "assessment": "B"
+      },
+      {
+        "pedagogy": "P3",
+        "assessment": "A"
+      }
+    ],
+    "C4": [
+      {
+        "pedagogy": "P1",
+        "assessment": "A"
+      },
+      {
+        "pedagogy": "P2",
+        "assessment": "C"
+      },
+      {
+        "pedagogy": "P3",
+        "assessment": "B"
+      }
+    ]
+  },
+  "6": {
+    "C1": [
+      {
+        "pedagogy": "P1",
+        "assessment": "C"
+      },
+      {
+        "pedagogy": "P2",
+        "assessment": "A"
+      },
+      {
+        "pedagogy": "P3",
+        "assessment": "B"
+      }
+    ],
+    "C2": [
+      {
+        "pedagogy": "P3",
+        "assessment": "B"
+      },
+      {
+        "pedagogy": "P2",
+        "assessment": "C"
+      },
+      {
+        "pedagogy": "P1",
+        "assessment": "A"
+      }
+    ],
+    "C3": [
+      {
+        "pedagogy": "P2",
+        "assessment": "C"
+      },
+      {
+        "pedagogy": "P3",
+        "assessment": "A"
+      },
+      {
+        "pedagogy": "P1",
+        "assessment": "B"
+      }
+    ],
+    "C4": [
+      {
+        "pedagogy": "P3",
+        "assessment": "A"
+      },
+      {
+        "pedagogy": "P1",
+        "assessment": "C"
+      },
+      {
+        "pedagogy": "P2",
+        "assessment": "B"
+      }
+    ]
+  },
+  "7": {
+    "C1": [
+      {
+        "pedagogy": "P2",
+        "assessment": "B"
+      },
+      {
+        "pedagogy": "P3",
+        "assessment": "C"
+      },
+      {
+        "pedagogy": "P1",
+        "assessment": "A"
+      }
+    ],
+    "C2": [
+      {
+        "pedagogy": "P1",
+        "assessment": "B"
+      },
+      {
+        "pedagogy": "P2",
+        "assessment": "A"
+      },
+      {
+        "pedagogy": "P3",
+        "assessment": "C"
+      }
+    ],
+    "C3": [
+      {
+        "pedagogy": "P2",
+        "assessment": "B"
+      },
+      {
+        "pedagogy": "P1",
+        "assessment": "A"
+      },
+      {
+        "pedagogy": "P3",
+        "assessment": "C"
+      }
+    ],
+    "C4": [
+      {
+        "pedagogy": "P3",
+        "assessment": "C"
+      },
+      {
+        "pedagogy": "P2",
+        "assessment": "A"
+      },
+      {
+        "pedagogy": "P1",
+        "assessment": "B"
+      }
+    ]
+  },
+  "8": {
+    "C1": [
+      {
+        "pedagogy": "P2",
+        "assessment": "C"
+      },
+      {
+        "pedagogy": "P1",
+        "assessment": "B"
+      },
+      {
+        "pedagogy": "P3",
+        "assessment": "A"
+      }
+    ],
+    "C2": [
+      {
+        "pedagogy": "P1",
+        "assessment": "C"
+      },
+      {
+        "pedagogy": "P3",
+        "assessment": "A"
+      },
+      {
+        "pedagogy": "P2",
+        "assessment": "B"
+      }
+    ],
+    "C3": [
+      {
+        "pedagogy": "P3",
+        "assessment": "A"
+      },
+      {
+        "pedagogy": "P2",
+        "assessment": "C"
+      },
+      {
+        "pedagogy": "P1",
+        "assessment": "B"
+      }
+    ],
+    "C4": [
+      {
+        "pedagogy": "P2",
+        "assessment": "A"
+      },
+      {
+        "pedagogy": "P1",
+        "assessment": "B"
+      },
+      {
+        "pedagogy": "P3",
+        "assessment": "C"
+      }
+    ]
+  },
+  "9": {
+    "C1": [
+      {
+        "pedagogy": "P2",
+        "assessment": "C"
+      },
+      {
+        "pedagogy": "P3",
+        "assessment": "A"
+      },
+      {
+        "pedagogy": "P1",
+        "assessment": "B"
+      }
+    ],
+    "C2": [
+      {
+        "pedagogy": "P1",
+        "assessment": "A"
+      },
+      {
+        "pedagogy": "P2",
+        "assessment": "C"
+      },
+      {
+        "pedagogy": "P3",
+        "assessment": "B"
+      }
+    ],
+    "C3": [
+      {
+        "pedagogy": "P3",
+        "assessment": "C"
+      },
+      {
+        "pedagogy": "P1",
+        "assessment": "A"
+      },
+      {
+        "pedagogy": "P2",
+        "assessment": "B"
+      }
+    ],
+    "C4": [
+      {
+        "pedagogy": "P1",
+        "assessment": "C"
+      },
+      {
+        "pedagogy": "P3",
+        "assessment": "A"
+      },
+      {
+        "pedagogy": "P2",
+        "assessment": "B"
+      }
+    ]
+  },
+  "10": {
+    "C1": [
+      {
+        "pedagogy": "P2",
+        "assessment": "B"
+      },
+      {
+        "pedagogy": "P1",
+        "assessment": "A"
+      },
+      {
+        "pedagogy": "P3",
+        "assessment": "C"
+      }
+    ],
+    "C2": [
+      {
+        "pedagogy": "P3",
+        "assessment": "A"
+      },
+      {
+        "pedagogy": "P1",
+        "assessment": "C"
+      },
+      {
+        "pedagogy": "P2",
+        "assessment": "B"
+      }
+    ],
+    "C3": [
+      {
+        "pedagogy": "P2",
+        "assessment": "A"
+      },
+      {
+        "pedagogy": "P3",
+        "assessment": "B"
+      },
+      {
+        "pedagogy": "P1",
+        "assessment": "C"
+      }
+    ],
+    "C4": [
+      {
+        "pedagogy": "P1",
+        "assessment": "C"
+      },
+      {
+        "pedagogy": "P2",
+        "assessment": "B"
+      },
+      {
+        "pedagogy": "P3",
+        "assessment": "A"
+      }
+    ]
+  },
+  "11": {
+    "C1": [
+      {
+        "pedagogy": "P2",
+        "assessment": "A"
+      },
+      {
+        "pedagogy": "P3",
+        "assessment": "B"
+      },
+      {
+        "pedagogy": "P1",
+        "assessment": "C"
+      }
+    ],
+    "C2": [
+      {
+        "pedagogy": "P3",
+        "assessment": "C"
+      },
+      {
+        "pedagogy": "P2",
+        "assessment": "A"
+      },
+      {
+        "pedagogy": "P1",
+        "assessment": "B"
+      }
+    ],
+    "C3": [
+      {
+        "pedagogy": "P1",
+        "assessment": "C"
+      },
+      {
+        "pedagogy": "P3",
+        "assessment": "B"
+      },
+      {
+        "pedagogy": "P2",
+        "assessment": "A"
+      }
+    ],
+    "C4": [
+      {
+        "pedagogy": "P2",
+        "assessment": "A"
+      },
+      {
+        "pedagogy": "P3",
+        "assessment": "C"
+      },
+      {
+        "pedagogy": "P1",
+        "assessment": "B"
+      }
+    ]
+  },
+  "12": {
+    "C1": [
+      {
+        "pedagogy": "P1",
+        "assessment": "A"
+      },
+      {
+        "pedagogy": "P3",
+        "assessment": "C"
+      },
+      {
+        "pedagogy": "P2",
+        "assessment": "B"
+      }
+    ],
+    "C2": [
+      {
+        "pedagogy": "P2",
+        "assessment": "C"
+      },
+      {
+        "pedagogy": "P1",
+        "assessment": "A"
+      },
+      {
+        "pedagogy": "P3",
+        "assessment": "B"
+      }
+    ],
+    "C3": [
+      {
+        "pedagogy": "P3",
+        "assessment": "B"
+      },
+      {
+        "pedagogy": "P2",
+        "assessment": "A"
+      },
+      {
+        "pedagogy": "P1",
+        "assessment": "C"
+      }
+    ],
+    "C4": [
+      {
+        "pedagogy": "P1",
+        "assessment": "B"
+      },
+      {
+        "pedagogy": "P3",
+        "assessment": "C"
+      },
+      {
+        "pedagogy": "P2",
+        "assessment": "A"
+      }
+    ]
+  },
+  "13": {
+    "C1": [
+      {
+        "pedagogy": "P3",
+        "assessment": "C"
+      },
+      {
+        "pedagogy": "P1",
+        "assessment": "A"
+      },
+      {
+        "pedagogy": "P2",
+        "assessment": "B"
+      }
+    ],
+    "C2": [
+      {
+        "pedagogy": "P1",
+        "assessment": "A"
+      },
+      {
+        "pedagogy": "P3",
+        "assessment": "B"
+      },
+      {
+        "pedagogy": "P2",
+        "assessment": "C"
+      }
+    ],
+    "C3": [
+      {
+        "pedagogy": "P3",
+        "assessment": "B"
+      },
+      {
+        "pedagogy": "P1",
+        "assessment": "C"
+      },
+      {
+        "pedagogy": "P2",
+        "assessment": "A"
+      }
+    ],
+    "C4": [
+      {
+        "pedagogy": "P2",
+        "assessment": "B"
+      },
+      {
+        "pedagogy": "P1",
+        "assessment": "C"
+      },
+      {
+        "pedagogy": "P3",
+        "assessment": "A"
+      }
+    ]
+  },
+  "14": {
+    "C1": [
+      {
+        "pedagogy": "P3",
+        "assessment": "B"
+      },
+      {
+        "pedagogy": "P2",
+        "assessment": "A"
+      },
+      {
+        "pedagogy": "P1",
+        "assessment": "C"
+      }
+    ],
+    "C2": [
+      {
+        "pedagogy": "P1",
+        "assessment": "C"
+      },
+      {
+        "pedagogy": "P2",
+        "assessment": "B"
+      },
+      {
+        "pedagogy": "P3",
+        "assessment": "A"
+      }
+    ],
+    "C3": [
+      {
+        "pedagogy": "P2",
+        "assessment": "A"
+      },
+      {
+        "pedagogy": "P1",
+        "assessment": "C"
+      },
+      {
+        "pedagogy": "P3",
+        "assessment": "B"
+      }
+    ],
+    "C4": [
+      {
+        "pedagogy": "P3",
+        "assessment": "C"
+      },
+      {
+        "pedagogy": "P1",
+        "assessment": "B"
+      },
+      {
+        "pedagogy": "P2",
+        "assessment": "A"
+      }
+    ]
+  },
+  "15": {
+    "C1": [
+      {
+        "pedagogy": "P3",
+        "assessment": "A"
+      },
+      {
+        "pedagogy": "P1",
+        "assessment": "B"
+      },
+      {
+        "pedagogy": "P2",
+        "assessment": "C"
+      }
+    ],
+    "C2": [
+      {
+        "pedagogy": "P1",
+        "assessment": "B"
+      },
+      {
+        "pedagogy": "P3",
+        "assessment": "C"
+      },
+      {
+        "pedagogy": "P2",
+        "assessment": "A"
+      }
+    ],
+    "C3": [
+      {
+        "pedagogy": "P2",
+        "assessment": "B"
+      },
+      {
+        "pedagogy": "P3",
+        "assessment": "C"
+      },
+      {
+        "pedagogy": "P1",
+        "assessment": "A"
+      }
+    ],
+    "C4": [
+      {
+        "pedagogy": "P1",
+        "assessment": "B"
+      },
+      {
+        "pedagogy": "P2",
+        "assessment": "A"
+      },
+      {
+        "pedagogy": "P3",
+        "assessment": "C"
+      }
+    ]
+  },
+  "16": {
+    "C1": [
+      {
+        "pedagogy": "P3",
+        "assessment": "A"
+      },
+      {
+        "pedagogy": "P2",
+        "assessment": "C"
+      },
+      {
+        "pedagogy": "P1",
+        "assessment": "B"
+      }
+    ],
+    "C2": [
+      {
+        "pedagogy": "P2",
+        "assessment": "C"
+      },
+      {
+        "pedagogy": "P3",
+        "assessment": "B"
+      },
+      {
+        "pedagogy": "P1",
+        "assessment": "A"
+      }
+    ],
+    "C3": [
+      {
+        "pedagogy": "P3",
+        "assessment": "C"
+      },
+      {
+        "pedagogy": "P2",
+        "assessment": "B"
+      },
+      {
+        "pedagogy": "P1",
+        "assessment": "A"
+      }
+    ],
+    "C4": [
+      {
+        "pedagogy": "P1",
+        "assessment": "A"
+      },
+      {
+        "pedagogy": "P3",
+        "assessment": "B"
+      },
+      {
+        "pedagogy": "P2",
+        "assessment": "C"
+      }
+    ]
+  },
+  "17": {
+    "C1": [
+      {
+        "pedagogy": "P3",
+        "assessment": "B"
+      },
+      {
+        "pedagogy": "P1",
+        "assessment": "C"
+      },
+      {
+        "pedagogy": "P2",
+        "assessment": "A"
+      }
+    ],
+    "C2": [
+      {
+        "pedagogy": "P2",
+        "assessment": "A"
+      },
+      {
+        "pedagogy": "P1",
+        "assessment": "B"
+      },
+      {
+        "pedagogy": "P3",
+        "assessment": "C"
+      }
+    ],
+    "C3": [
+      {
+        "pedagogy": "P1",
+        "assessment": "C"
+      },
+      {
+        "pedagogy": "P2",
+        "assessment": "A"
+      },
+      {
+        "pedagogy": "P3",
+        "assessment": "B"
+      }
+    ],
+    "C4": [
+      {
+        "pedagogy": "P3",
+        "assessment": "A"
+      },
+      {
+        "pedagogy": "P2",
+        "assessment": "B"
+      },
+      {
+        "pedagogy": "P1",
+        "assessment": "C"
+      }
+    ]
+  },
+  "18": {
+    "C1": [
+      {
+        "pedagogy": "P3",
+        "assessment": "C"
+      },
+      {
+        "pedagogy": "P2",
+        "assessment": "B"
+      },
+      {
+        "pedagogy": "P1",
+        "assessment": "A"
+      }
+    ],
+    "C2": [
+      {
+        "pedagogy": "P2",
+        "assessment": "B"
+      },
+      {
+        "pedagogy": "P3",
+        "assessment": "A"
+      },
+      {
+        "pedagogy": "P1",
+        "assessment": "C"
+      }
+    ],
+    "C3": [
+      {
+        "pedagogy": "P1",
+        "assessment": "A"
+      },
+      {
+        "pedagogy": "P3",
+        "assessment": "C"
+      },
+      {
+        "pedagogy": "P2",
+        "assessment": "B"
+      }
+    ],
+    "C4": [
+      {
+        "pedagogy": "P2",
+        "assessment": "B"
+      },
+      {
+        "pedagogy": "P3",
+        "assessment": "A"
+      },
+      {
+        "pedagogy": "P1",
+        "assessment": "C"
+      }
+    ]
+  }
+}

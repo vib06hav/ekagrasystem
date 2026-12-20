@@ -80,13 +80,19 @@ def _output(action, guidance="Use the next treatment-faithful instructional move
 def _setup(db, with_history=True):
     compiled = compile_v051(load_scientific_v051(ROOT)); version = activate(db, compiled)
     runtime = SessionRuntime(SimpleNamespace(load=lambda _db, _id: compiled), selector=RandomSelector(_First()))
-    session = Session(study_version_id=version.id, status="ACTIVE", phase="INTERVENTION_ACTIVE", formal_state_id="P", current_attempt_number=0, application_build_id="stage6-test", runtime_config_snapshot={})
+    session = Session(study_version_id=version.id, status="ACTIVE", phase="INTERVENTION_ACTIVE", formal_state_id="P", current_attempt_number=0, application_build_id="stage6-test", runtime_config_snapshot={"internal_v051_testing": True})
     db.add(session); db.flush(); attempt = runtime._create_attempt(db, session, compiled, "C1"); db.flush()
     progress = runtime.inspect_v051_subsections(db, session.id)[0]
     tutor = Message(attempt_id=attempt.id, sequence_no=1, role="TUTOR", content_text="A visible, accurate explanation.", content_format="plain", instructional_trace={"subsection_id": progress.subsection_id}, material_ids=[], exposed_kc_ids=[], exposed_relation_ids=[])
     learner = Message(attempt_id=attempt.id, sequence_no=2, role="LEARNER", content_text="I do not know why.", content_format="plain", material_ids=[], exposed_kc_ids=[], exposed_relation_ids=[])
     reply = Message(attempt_id=attempt.id, sequence_no=3, role="TUTOR", content_text="Here is a clarification responding to your doubt.", content_format="plain", instructional_trace={"subsection_id": progress.subsection_id}, material_ids=[], exposed_kc_ids=[], exposed_relation_ids=[])
     if with_history:
+        from solo_harness.runtime.controlled_executor import instance, state, write_state
+        progress.instructional_state = {**progress.instructional_state,
+            "verified_instructional_instance": instance(progress.subsection_id, "P1")}
+        write_state(progress, {**state(progress), "status": "REVIEWING_MOVE"})
+        for message in (tutor, reply):
+            message.instructional_trace["pilot_move_id"] = progress.required_move_ids[0]
         db.add_all([tutor, learner, reply])
     db.commit()
     return runtime, session.id, progress, tutor.id if with_history else None
@@ -123,8 +129,9 @@ def test_conversation_judge_minimal_decisions_persist_and_apply(action):
         assert decision.action == action and decision.application_status == "APPLIED"
         rows = runtime.inspect_v051_subsections(db, session_id)
         if action == "ADVANCE":
-            assert rows[0].status == "COMPLETED" and rows[1].status == "ACTIVE"
-            assert rows[0].move_evidence == {} and rows[0].content_evidence == {}
+            assert rows[0].status == "ACTIVE" and rows[1].status == "PENDING"
+            assert list(rows[0].move_evidence) == [rows[0].required_move_ids[0]] and rows[0].content_evidence
+            assert rows[0].instructional_state["controlled_c11"]["status"] == "APPROVED_AWAITING_NEXT"
         elif action == "HOLD":
             assert rows[0].status == "DELIVERY_EXCEPTION"
         else:
@@ -159,12 +166,12 @@ def test_failed_advance_application_rolls_back_before_marking_a_transient_failur
         runtime, session_id, _, _ = _setup(db)
         ai = AIExecutionRuntime(runtime, _Client(_output("ADVANCE")), _settings())
         call_id = ai.reserve_conversation_judge(db, session_id, commit=True)
-        original = runtime.advance_v051_subsection
+        original = runtime._event
 
         def fail_after_decision(*args, **kwargs):
             raise RuntimeError("controlled database interruption after decision persistence")
 
-        monkeypatch.setattr(runtime, "advance_v051_subsection", fail_after_decision)
+        monkeypatch.setattr(runtime, "_event", fail_after_decision)
         asyncio.run(ai.execute(db, call_id))
         failed = db.get(LLMCall, call_id)
         assert failed.status == "RECEIVED" and failed.error_class == "APPLICATION_FAILURE"
@@ -173,12 +180,12 @@ def test_failed_advance_application_rolls_back_before_marking_a_transient_failur
         assert rows[0].status == "ACTIVE" and rows[1].status == "PENDING"
         assert "last_action" not in (rows[0].instructional_state or {})
 
-        monkeypatch.setattr(runtime, "advance_v051_subsection", original)
+        monkeypatch.setattr(runtime, "_event", original)
         assert ai.reserve_manual_retry(db, session_id, commit=True) == call_id
         asyncio.run(ai.execute(db, call_id))
         assert db.get(LLMCall, call_id).status == "SUCCEEDED"
         assert db.scalar(select(ConversationJudgeDecision).where(ConversationJudgeDecision.llm_call_id == call_id)).application_status == "APPLIED"
-        assert runtime.inspect_v051_subsections(db, session_id)[1].status == "ACTIVE"
+        assert runtime.inspect_v051_subsections(db, session_id)[0].instructional_state["controlled_c11"]["status"] == "APPROVED_AWAITING_NEXT"
 
 
 def test_historical_v051_judge_response_is_held_for_audit_without_reinterpretation():
@@ -215,13 +222,15 @@ def test_real_persisted_tutor_judge_flow_advances_without_forced_learner_turns_t
     with factory() as db:
         runtime, session_id, _, _ = _setup(db, with_history=False)
         ai = AIExecutionRuntime(runtime, _WorkflowClient(), _settings())
-        initial_tutor = ai.reserve_tutor(db, session_id, commit=True)
-        asyncio.run(ai.execute(db, initial_tutor))
+        for _ in range(16):
+            asyncio.run(ai.execute(db, ai.reserve_tutor(db, session_id)))
+            row = next(p for p in runtime.inspect_v051_subsections(db, session_id) if p.status == "ACTIVE")
+            runtime.continue_controlled_c11_move(db, session_id, row.instructional_state["controlled_c11"]["approval_version"])
         assert db.scalar(select(func.count()).select_from(Message).where(Message.attempt_id == db.get(Session, session_id).current_attempt_id, Message.role == "LEARNER")) == 0
         session = db.get(Session, session_id)
         assert session.phase == "PAAS_PENDING"
         assert all(row.status == "COMPLETED" for row in runtime.inspect_v051_subsections(db, session_id))
-        assert db.scalar(select(func.count()).select_from(LLMCall).where(LLMCall.attempt_id == session.current_attempt_id, LLMCall.purpose == "CONVERSATION_JUDGE")) == 4
+        assert db.scalar(select(func.count()).select_from(LLMCall).where(LLMCall.attempt_id == session.current_attempt_id, LLMCall.purpose == "CONVERSATION_JUDGE")) == 16
         build = ai.reserve_paas_assessment(db, session_id, 5, commit=True)
         asyncio.run(ai.execute(db, build))
         assessment = db.scalar(select(AssessmentInstance).where(AssessmentInstance.attempt_id == session.current_attempt_id))
@@ -243,7 +252,7 @@ def test_continue_guidance_is_compiled_into_the_next_tutor_turn():
         asyncio.run(ai.execute(db, judge))
         next_tutor = db.scalar(select(LLMCall).where(LLMCall.session_id == session_id, LLMCall.purpose == "TUTOR").order_by(LLMCall.started_at.desc()))
         assert guidance in next_tutor.compiled_prompt_text
-        assert "previous_conversation_judge_guidance" in next_tutor.compiled_prompt_text
+        assert "judge_repair_guidance" in next_tutor.compiled_prompt_text
 
 
 class _ReadinessClient(_WorkflowClient):
@@ -267,14 +276,14 @@ def test_learner_question_reaches_tutor_before_judge_review():
         ai = AIExecutionRuntime(runtime, _ReadinessClient([False, True, False]), _settings())
         initial = ai.reserve_tutor(db, session_id, commit=True)
         asyncio.run(ai.execute(db, initial))
-        assert db.scalar(select(func.count()).select_from(LLMCall).where(LLMCall.session_id == session_id, LLMCall.purpose == "CONVERSATION_JUDGE")) == 0
+        assert db.scalar(select(func.count()).select_from(LLMCall).where(LLMCall.session_id == session_id, LLMCall.purpose == "CONVERSATION_JUDGE")) == 1
         reply = ai.reserve_tutor(db, session_id, learner_text="I am confused about bit positions.", commit=True)
         assert db.get(LLMCall, reply).purpose == "TUTOR"
         asyncio.run(ai.execute(db, reply))
         calls = db.scalars(select(LLMCall).where(LLMCall.session_id == session_id, LLMCall.purpose == "CONVERSATION_JUDGE")).all()
-        assert len(calls) == 1 and calls[0].status == "SUCCEEDED"
+        assert len(calls) == 2 and all(call.status == "SUCCEEDED" for call in calls)
         messages = db.scalars(select(Message).where(Message.attempt_id == db.get(Session, session_id).current_attempt_id).order_by(Message.sequence_no)).all()
-        assert messages[-3].role == "LEARNER" and messages[-2].role == "TUTOR" and messages[-1].role == "TUTOR"
+        assert [m.role for m in messages] == ["TUTOR", "LEARNER", "TUTOR"]
 
 
 def test_unattended_continue_reviews_have_a_bound():
@@ -286,4 +295,4 @@ def test_unattended_continue_reviews_have_a_bound():
         asyncio.run(ai.execute(db, initial))
         judge_count = db.scalar(select(func.count()).select_from(LLMCall).where(LLMCall.session_id == session_id, LLMCall.purpose == "CONVERSATION_JUDGE"))
         assert judge_count == 6
-        assert runtime.inspect_v051_subsections(db, session_id)[0].status == "ACTIVE"
+        assert runtime.inspect_v051_subsections(db, session_id)[0].status == "DELIVERY_EXCEPTION"

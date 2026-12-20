@@ -5,9 +5,7 @@ they must never expose ``exact_delivery`` to a Tutor prompt.
 """
 from __future__ import annotations
 
-import json
 from functools import lru_cache
-from pathlib import Path
 
 
 class ControlledC23Error(ValueError):
@@ -18,8 +16,8 @@ class ControlledC23Error(ValueError):
 def contract(section: str) -> dict:
     if section not in {"C2", "C3"}:
         raise ControlledC23Error("unknown reviewed section")
-    path = Path(__file__).with_name(f"controlled_{section.lower()}_contracts.json")
-    data = json.loads(path.read_text(encoding="utf-8"))
+    from solo_harness.runtime.controlled_executor import contract as canonical
+    data = canonical(section)
     expected = 60 if section == "C2" else 30
     moves = [move for cell in data["subsections"].values()
              for pedagogy in cell["moves_by_pedagogy"].values() for move in pedagogy]
