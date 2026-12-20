@@ -40,7 +40,7 @@
     <div class="timeline-marker {{ item.kind }}"{% if item.kind == 'assessment' %} data-assessment-completed-marker{% endif %}{% if item.kind == 'activity' %} data-teaching-activity-number="{{ item.activity_number }}"{% endif %}><span>{{ item.label }}</span>{% if item.timestamp %}<time title="Time of day, not a duration">{% if item.kind == 'activity' %}Assigned at {% endif %}{{ item.timestamp.strftime('%H:%M:%S') }}</time>{% endif %}</div>
   {% endif %}
 {% endfor %}
-  {% if view.controlled_c11 and not (view.section_number == 1 and view.attempt_status == 'ASSIGNED') %}
+  {% if view.controlled_c11 and view.attempt_status != 'ASSIGNED' %}
     {% if view.controlled_c11.status == 'APPROVED_AWAITING_NEXT' %}
       <form class="move-continuation" hx-post="/session/actions/c11-next" hx-target="#session-main" hx-swap="outerHTML" method="post" {% if view.section_number == 4 %}data-c4-move-continuation{% endif %}>
         <input type="hidden" name="idempotency_key" value="{{ new_key }}">
@@ -151,7 +151,7 @@
 {% else %}
   {{ section_nav(view) }}
   <section class="panel" data-section-number="{{ view.section_number }}" data-telemetry-mode="{% if not view.is_current %}review{% else %}{{ view.phase|lower }}{% endif %}">
-    <header class="panel-head"><div><h1>Section {{ view.section_number }}</h1>{% if view.section_title %}<p>{{ view.section_title }}</p>{% endif %}{% if view.section_number == 1 and view.phase == 'INTERVENTION_ACTIVE' and view.attempt_status == 'ASSIGNED' and not view.started_at %}<p class="subsection-context" data-section-context>Section overview</p>{% elif view.active_subsection %}<p class="subsection-context" data-active-subsection>Part {{ view.active_subsection.order }} of {{ view.v051_subsections|length }} — {{ view.active_subsection.title }}</p>{% endif %}</div><span class="phase-badge">{% if not view.is_current %}Review{% elif view.phase == 'PAAS_PENDING' %}Mental effort{% elif view.phase == 'ASSESSMENT_ACTIVE' or view.phase == 'JUDGING' or view.phase == 'ASSESSMENT_GENERATING' or view.phase == 'ASSESSMENT_AWAITING_EVALUATION' %}Assessment{% elif view.phase == 'SECTION_COMPLETE' %}{% if view.transition_summary %}Summary{% else %}Complete{% endif %}{% else %}Teaching{% endif %}</span></header>
+    <header class="panel-head"><div><h1>Section {{ view.section_number }}</h1>{% if view.section_title %}<p>{{ view.section_title }}</p>{% endif %}{% if view.phase == 'INTERVENTION_ACTIVE' and view.attempt_status == 'ASSIGNED' and not view.started_at %}<p class="subsection-context" data-section-context>Section overview</p>{% elif view.active_subsection %}<p class="subsection-context" data-active-subsection>Part {{ view.active_subsection.order }} of {{ view.v051_subsections|length }} — {{ view.active_subsection.title }}</p>{% endif %}</div><span class="phase-badge">{% if not view.is_current %}Review{% elif view.phase == 'PAAS_PENDING' %}Mental effort{% elif view.phase == 'ASSESSMENT_ACTIVE' or view.phase == 'JUDGING' or view.phase == 'ASSESSMENT_GENERATING' or view.phase == 'ASSESSMENT_AWAITING_EVALUATION' %}Assessment{% elif view.phase == 'SECTION_COMPLETE' %}{% if view.transition_summary %}Summary{% else %}Complete{% endif %}{% else %}Teaching{% endif %}</span></header>
 
     {% if not view.is_current %}
       {{ timeline(view) }}<div class="composer read-only" data-completed-section-review>This completed section is available for review. Its assessment remains stored with the study record.</div>
@@ -300,75 +300,11 @@
                               {% if parts[0]|lower in ['detected', 'undetected'] %}
                                 <strong class="c4-option-claim">{{ parts[1]|capitalize }}</strong>
                                 <span class="c4-verdict-pill {{ 'verdict-detected' if 'detected' in parts[0]|lower and 'undetected' not in parts[0]|lower else 'verdict-undetected' }}">{{ parts[0] }}</span>
-                              {% elif is_v3 %}
-          {% set total_q = view.f1_public_assessment.mcqs|length + view.f1_public_assessment.subjectives|length %}
-          <form id="v3-assessment-form" hx-post="/session/actions/assessment-response" hx-target="#session-main" hx-swap="outerHTML" method="post">
-            <input type="hidden" name="idempotency_key" value="{{ new_key }}">
-            {% for question in view.f1_public_assessment.mcqs %}
-              <fieldset class="mcq v3-question-card" aria-labelledby="v3-stem-{{ question.id }}">
-                <legend class="v3-q-counter">Question {{ loop.index }} of {{ total_q }}</legend>
-                <p class="v3-q-stem" id="v3-stem-{{ question.id }}">{{ question.stem }}</p>
-                {% if question.blocks %}{{ v3_blocks(question.blocks) }}{% elif question.prompt %}<div class="v3-prompt-fallback">{{ question.prompt }}</div>{% endif %}
-                <div class="v3-options-list" role="radiogroup" aria-label="Question {{ loop.index }} options">
-                  {% for option in question.options %}
-                    <label class="mcq-option v3-option">
-                      <input type="radio" name="{{ question.id|lower }}_answer" value="{{ option.id }}" required>
-                      <span><strong>{{ option.id }}.</strong> {{ option.text }}</span>
-                    </label>
-                  {% endfor %}
-                </div>
-              </fieldset>
-            {% endfor %}
-
-            <div class="v3-written-section-header">Written questions</div>
-            {% for subj in view.f1_public_assessment.subjectives %}
-              {% set q_num = view.f1_public_assessment.mcqs|length + loop.index %}
-              <div class="v3-subjective-card" id="v3-subj-{{ subj.id }}">
-                <div class="v3-q-counter">Question {{ q_num }} of {{ total_q }}</div>
-                {% if subj.blocks %}{{ v3_blocks(subj.blocks) }}{% elif subj.prompt %}<div class="v3-prompt-fallback">{{ subj.prompt }}</div>{% endif %}
-                <textarea id="v3-{{ subj.id|lower }}-response" name="{{ subj.id|lower }}_response" rows="6" class="v3-written-input" required maxlength="12000" aria-label="Question {{ q_num }} response"></textarea>
-              </div>
-            {% endfor %}
-            <button type="submit">Submit assessment</button>
-          </form>
-
-        {% else %}
+                              {% else %}
                                 <strong class="c4-option-claim">{{ parts[0] }}</strong>
                                 <span class="c4-option-reason">because {{ parts[1] }}</span>
                               {% endif %}
-                            {% elif is_v3 %}
-          {% set total_q = view.f1_public_assessment.mcqs|length + view.f1_public_assessment.subjectives|length %}
-          <form id="v3-assessment-form" hx-post="/session/actions/assessment-response" hx-target="#session-main" hx-swap="outerHTML" method="post">
-            <input type="hidden" name="idempotency_key" value="{{ new_key }}">
-            {% for question in view.f1_public_assessment.mcqs %}
-              <fieldset class="mcq v3-question-card" aria-labelledby="v3-stem-{{ question.id }}">
-                <legend class="v3-q-counter">Question {{ loop.index }} of {{ total_q }}</legend>
-                <p class="v3-q-stem" id="v3-stem-{{ question.id }}">{{ question.stem }}</p>
-                {% if question.blocks %}{{ v3_blocks(question.blocks) }}{% elif question.prompt %}<div class="v3-prompt-fallback">{{ question.prompt }}</div>{% endif %}
-                <div class="v3-options-list" role="radiogroup" aria-label="Question {{ loop.index }} options">
-                  {% for option in question.options %}
-                    <label class="mcq-option v3-option">
-                      <input type="radio" name="{{ question.id|lower }}_answer" value="{{ option.id }}" required>
-                      <span><strong>{{ option.id }}.</strong> {{ option.text }}</span>
-                    </label>
-                  {% endfor %}
-                </div>
-              </fieldset>
-            {% endfor %}
-
-            <div class="v3-written-section-header">Written questions</div>
-            {% for subj in view.f1_public_assessment.subjectives %}
-              {% set q_num = view.f1_public_assessment.mcqs|length + loop.index %}
-              <div class="v3-subjective-card" id="v3-subj-{{ subj.id }}">
-                <div class="v3-q-counter">Question {{ q_num }} of {{ total_q }}</div>
-                {% if subj.blocks %}{{ v3_blocks(subj.blocks) }}{% elif subj.prompt %}<div class="v3-prompt-fallback">{{ subj.prompt }}</div>{% endif %}
-                <textarea id="v3-{{ subj.id|lower }}-response" name="{{ subj.id|lower }}_response" rows="6" class="v3-written-input" required maxlength="12000" aria-label="Question {{ q_num }} response"></textarea>
-              </div>
-            {% endfor %}
-            <button type="submit">Submit assessment</button>
-          </form>
-
-        {% else %}
+                            {% else %}
                               <span class="c4-option-plain">{{ option.text }}</span>
                             {% endif %}
                           </span>
