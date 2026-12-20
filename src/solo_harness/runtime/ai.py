@@ -515,6 +515,61 @@ class AIExecutionRuntime:
         call=self._reserve(db,session,attempt,item,"JUDGE",messages,schema,audit)
         if commit: db.commit()
         return call
+    def reserve_count_driven_judges(self,db,session_id,response,commit=True,only=None):
+        """One blinded Judge call per subjective question (count-driven snapshots). Returns call ids."""
+        from solo_harness.runtime.count_driven_assessment import snapshot_of
+        from solo_harness.runtime.v051_assessment import v051_judge_messages
+        from solo_harness.runtime.v051_judge import V05SubjectiveJudgment
+        from solo_harness.runtime.assessment_snapshot import thaw
+        session=db.scalar(select(Session).where(Session.id==session_id).with_for_update())
+        attempt=db.get(Attempt,session.current_attempt_id) if session else None
+        item=db.get(AssessmentInstance,response.assessment_instance_id)
+        if session.phase!="ASSESSMENT_AWAITING_EVALUATION": raise ValueError("judge unavailable")
+        compiled=self.runtime._compiled(db,session)
+        if not self.runtime._v051(compiled): raise ValueError("count-driven assessments require the v0.5 study")
+        snapshot=snapshot_of(item)
+        texts=(response.structured_response or {}).get("subjective_responses") or {}
+        ids=[]
+        for question in snapshot.subjectives:
+            if only is not None and question.id not in only: continue
+            if question.id not in texts: raise ValueError("missing subjective response")
+            messages=v051_judge_messages(compiled,thaw(question.private),question.public["prompt"],texts[question.id])
+            audit={"v051_blind":True,"isolation":"no_tutor_or_assessment_mcq_inputs","count_driven":True,"subjective_item_id":question.id}
+            ids.append(self._reserve(db,session,attempt,item,"JUDGE",messages,V05SubjectiveJudgment,audit))
+        if commit: db.commit()
+        return ids
+    def sibling_judge_call_ids(self,db,call_id):
+        """Other not-yet-started per-question Judge calls of the same count-driven assessment."""
+        call=db.get(LLMCall,call_id)
+        if call is None or call.purpose!="JUDGE" or not ((call.request_payload or {}).get("audit") or {}).get("count_driven"): return []
+        rows=db.scalars(select(LLMCall).where(LLMCall.assessment_instance_id==call.assessment_instance_id,LLMCall.purpose=="JUDGE",LLMCall.status=="STARTED",LLMCall.id!=call.id)).all()
+        return [row.id for row in rows if ((row.request_payload or {}).get("audit") or {}).get("count_driven")]
+    def _count_driven_retry(self,db,session,attempt,item,authorized_requeue):
+        """Retry only the held/failed subjective questions; scored questions are never re-judged."""
+        from solo_harness.runtime.count_driven_assessment import item_states
+        states=item_states(db,item)
+        if any(x["status"]=="PENDING" for x in states): raise ValueError("an operation is already active")
+        retryable=("REVIEW_HOLD","FAILED")+(("TECHNICAL_HOLD",) if authorized_requeue else ())
+        targets=[x for x in states if x["status"] in retryable]
+        if not targets: raise ValueError("no recoverable operation")
+        response=db.scalar(select(AssessmentResponse).where(AssessmentResponse.assessment_instance_id==item.id))
+        if not response: raise ValueError("no submitted response to retry")
+        reapply=[x for x in targets if x["call"].status=="RECEIVED" and x["call"].error_class=="APPLICATION_FAILURE"]
+        if reapply: return reapply[0]["call"].id
+        exhausted=[x for x in targets if x["call"].retry_number>=3 and not authorized_requeue]
+        if exhausted:
+            for x in exhausted:
+                x["call"].status="TECHNICAL_HOLD"; x["call"].error_class="RETRY_EXHAUSTED"; x["call"].error_message="Recovery retry limit exhausted; learner outcome remains unscored."; x["call"].completed_at=datetime.now(timezone.utc)
+            db.commit(); raise ValueError("retry limit exhausted")
+        created=[]
+        for x in targets:
+            previous=x["call"]
+            call_id=self.reserve_count_driven_judges(db,session.id,response,commit=False,only={x["id"]})[0]
+            retry=db.get(LLMCall,call_id)
+            retry.retry_group_id=previous.retry_group_id; retry.retry_number=previous.retry_number+1
+            retry.request_payload={**retry.request_payload,"retry_of":str(previous.id),"retry_reason":previous.error_class or previous.status,"authorized_requeue":authorized_requeue}
+            created.append(call_id)
+        return created[0]
     async def _call(self,role,messages,schema):
         raw=await self.client.send(self.client.prepare(self._request(role,messages,self.settings.judge_model if role=="JUDGE" else self.settings.tutor_model,schema,{}))); return schema.model_validate(_decode(raw.structured_candidate or raw.raw_response_text)),raw
     async def _freeze(self,db,call,session,attempt):
@@ -525,14 +580,21 @@ class AIExecutionRuntime:
             # Fixed forms are executable source content, not an LLM generation
             # pathway.  Freeze the chosen immutable A/B/C form atomically.
             if item.blueprint_snapshot.get("task_type") == "V051_FIXED_ASSESSMENT":
-                from solo_harness.runtime.fixed_assessment import construct_fixed_assessment
-                package=construct_fixed_assessment(compiled,item.blueprint_snapshot)
+                from solo_harness.runtime import count_driven_assessment as _cd
+                section=item.blueprint_snapshot.get("transition_id")
+                count_driven=_cd.enabled_for(self.settings,section)
+                if count_driven:
+                    bank,bank_hash=_cd.load_candidate_bank(self.settings.count_driven_bank_dir,section)
+                    package=_cd.freeze_candidate_set(bank,bank_hash,section,item.blueprint_snapshot.get("fixed_bank_set_id"))
+                else:
+                    from solo_harness.runtime.fixed_assessment import construct_fixed_assessment
+                    package=construct_fixed_assessment(compiled,item.blueprint_snapshot)
                 item=db.scalar(select(AssessmentInstance).where(AssessmentInstance.id==item.id).with_for_update())
                 item.frozen_public_snapshot=package["public"]
                 item.frozen_private_snapshot=package["private"]
                 item.frozen_metadata_snapshot=package["metadata"]
                 item.frozen_package_fingerprint=package["fingerprint"]
-                item.frozen_schema_version="v051.fixed.1"
+                item.frozen_schema_version=_cd.COUNT_DRIVEN_SCHEMA if count_driven else "v051.fixed.1"
                 item.delivery_status=package["status"]
                 item.frozen_at=datetime.now(timezone.utc)
                 item.status="ACTIVE"
@@ -540,7 +602,7 @@ class AIExecutionRuntime:
                 session.phase="ASSESSMENT_ACTIVE"
                 call.status="SUCCEEDED"
                 call.completed_at=datetime.now(timezone.utc)
-                call.parsed_response={"frozen":True,"items":4,"fixed":True,"v051":True}
+                call.parsed_response={"frozen":True,"items":(len(package["public"]["questions"]) if count_driven else 4),"fixed":True,"v051":True}
                 self.runtime._event(db,session,"V051_FIXED_ASSESSMENT_FROZEN",{"assessment_id":str(item.id),"fingerprint":package["fingerprint"]},attempt.id)
                 db.commit()
                 return
@@ -759,6 +821,16 @@ class AIExecutionRuntime:
                     auto_reviews_since_learner=reviewed + 1) if wants_review else None
                 db.commit()
                 return next_call
+            if audit.get("count_driven") and audit.get("subjective_item_id") and isinstance(out, V05SubjectiveJudgment):
+                # Independent per-question result: null is a review hold (never zero) and never
+                # erases the other questions' results. Pass/fail is not decided here.
+                from solo_harness.runtime.count_driven_assessment import record_evaluation
+                call.parsed_response=out.model_dump(mode="json"); call.status="SUCCEEDED"; call.completed_at=datetime.now(timezone.utc)
+                if out.subjective_points is None:
+                    call.error_class="REVIEW_HOLD"; call.error_message=out.reason
+                db.commit()
+                record_evaluation(db,self.runtime,session.id)
+                return
             call.parsed_response=out.model_dump(mode="json"); call.status="SUCCEEDED"; call.completed_at=datetime.now(timezone.utc)
             # v0.5: null means an honest technical/scientific review hold; 0
             # means a gradable incorrect answer. V0.4 retains its exact-quote
@@ -879,6 +951,12 @@ class AIExecutionRuntime:
                                   else "C4_FINAL_READY_FLAG_INCONSISTENT" if isinstance(exc, C4GuidedFinalInconsistent)
                                   else "TECHNICAL_FAILURE")
                 call.error_message=str(exc)[:4000]; call.completed_at=datetime.now(timezone.utc); db.commit()
+                audit=(request_payload.get("audit") or {})
+                if call.purpose=="JUDGE" and audit.get("count_driven") and audit.get("subjective_item_id"):
+                    # A failed question must be visible in the evaluation row (held), not left "pending".
+                    from solo_harness.runtime import count_driven_assessment as _cd
+                    try: _cd.record_evaluation(db,self.runtime,call.session_id)
+                    except Exception: db.rollback()
     def reserve_manual_retry(self,db,session_id,commit=True,authorized_requeue=False):
         """Retry only the server-side operation that is currently on hold.
 
@@ -887,6 +965,12 @@ class AIExecutionRuntime:
         session=db.scalar(select(Session).where(Session.id==session_id).with_for_update())
         if not session or not session.current_attempt_id: raise ValueError("no active session")
         attempt=db.get(Attempt,session.current_attempt_id)
+        if session.phase=="ASSESSMENT_AWAITING_EVALUATION":
+            assessment=db.scalar(select(AssessmentInstance).where(AssessmentInstance.attempt_id==attempt.id))
+            if assessment is not None and assessment.frozen_schema_version=="v051.fixed.2":
+                call_id=self._count_driven_retry(db,session,attempt,assessment,authorized_requeue)
+                if commit: db.commit()
+                return call_id
         if session.phase=="ASSESSMENT_GENERATING":
             item=db.scalar(select(AssessmentInstance).where(AssessmentInstance.attempt_id==attempt.id))
             active=db.scalar(select(LLMCall.id).where(LLMCall.assessment_instance_id==item.id,LLMCall.purpose=="ASSESSMENT_BUILD",LLMCall.status.in_(("STARTED","SENDING","RECEIVED"))))

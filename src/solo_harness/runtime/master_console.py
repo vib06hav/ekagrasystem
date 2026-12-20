@@ -17,7 +17,8 @@ SETS = ("A", "B", "C", "random")
 
 
 def create_master_session(db, runtime, study_version_id, *, section: str, pedagogy: str,
-                          mode: str, assessment_set: str = "random", build_id: str = "dev") -> Session:
+                          mode: str, assessment_set: str = "random", build_id: str = "dev",
+                          count_driven_bank_dir=None) -> Session:
     """Create one synthetic, auditable, immediately usable internal session.
 
     The direct-assessment shortcut does not fabricate teaching, Paas, or LLM rows.
@@ -81,7 +82,13 @@ def create_master_session(db, runtime, study_version_id, *, section: str, pedago
         form = next((form for form in forms if form["id"] == selected_id), None)
         if form is None:
             raise ValueError("selected assessment set is not registered")
-        package = construct_fixed_assessment(compiled, form)
+        from solo_harness.runtime import count_driven_assessment as _cd
+        count_driven = bool(count_driven_bank_dir) and section in _cd.SECTION_STRUCTURE
+        if count_driven:   # C1/C2 6+2 candidate banks, only when explicitly configured
+            bank, bank_hash = _cd.load_candidate_bank(count_driven_bank_dir, section)
+            package = _cd.freeze_candidate_set(bank, bank_hash, section, form["fixed_bank_set_id"])
+        else:
+            package = construct_fixed_assessment(compiled, form)
         now = datetime.now(timezone.utc)
         selection_audit = {
             "selected_id": selected_id,
@@ -107,7 +114,7 @@ def create_master_session(db, runtime, study_version_id, *, section: str, pedago
             frozen_private_snapshot=package["private"],
             frozen_metadata_snapshot={**package["metadata"], "master_console_direct_assessment": True},
             frozen_package_fingerprint=package["fingerprint"],
-            frozen_schema_version="v051.fixed.1", delivery_status=package["status"],
+            frozen_schema_version=_cd.COUNT_DRIVEN_SCHEMA if count_driven else "v051.fixed.1", delivery_status=package["status"],
             frozen_at=now,
         ))
         attempt.status = "ASSESSMENT_ACTIVE"

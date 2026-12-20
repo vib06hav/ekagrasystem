@@ -22,7 +22,7 @@
       </div>
       {% if case.result %}<div class="c1v-result">{% if case.result.state == 'pending' %}<span>Check result not yet shown</span>{% else %}<span>{{ case.result.ones }} {{ 'one' if case.result.ones == 1 else 'ones' }} ({{ case.result.parity }})</span><strong class="result-{{ case.result.state }}">{{ case.result.state|upper }}</strong>{% endif %}</div>{% endif %}
     {% elif case.kind == 'grid' %}
-      <div class="c31-grid" role="table" aria-label="{{ case.title or 'Parity grid' }}" style="grid-template-columns: minmax(3.4rem,4.8rem) repeat({{ case.column_labels|length }},minmax(0,1fr));">
+      <div class="c31-grid" role="table" aria-label="{{ case.title or 'Parity grid' }}" style="grid-template-columns: minmax(6.5rem,8.5rem) repeat({{ case.column_labels|length }},minmax(0,1fr));">
         <span aria-hidden="true"></span>
         {% for label in case.column_labels %}<span class="c31-axis" role="columnheader">{{ label }}</span>{% endfor %}
         {% for row in case.rows %}

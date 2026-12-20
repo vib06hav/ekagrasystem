@@ -49,6 +49,10 @@ class Settings(BaseSettings):
     # versions remain valid database identities and are never rewritten.
     v051_internal_candidate_version: str = "v0.5.5"
     f1_v04_study_dir: Path = Path("/app/studies/networks_error_detection_parity_f1/v0.4")
+    # Directory holding the C1/C2 6+2 candidate banks. Unset (default) keeps the existing 3+1 fixed
+    # banks for every section. Setting it activates count-driven C1/C2 delivery only; banks are read,
+    # never copied or approved by the runtime.
+    count_driven_bank_dir: Path | None = None
     active_capture_max_age_seconds: int = Field(default=15, gt=0)  # recorder heartbeat age
     participant_study_title: str = "Learning study"
     participant_intro_text: str = "You will complete four guided learning sections. Each section contains a teaching conversation, a brief mental-effort rating, and an independent assessment."

@@ -46,6 +46,8 @@ from solo_harness.teaching_render import render_tutor_markdown
 from solo_harness.runtime.paas import instrument_snapshot, nasa_tlx_snapshot
 from solo_harness.runtime import controlled_executor as _controlled  # CHANGED
 from solo_harness.runtime.assessment_persistence import is_deliverable_f1, is_f1_frozen, is_f1_study, public_projection, submit_f1_response
+from solo_harness.runtime import count_driven_assessment as _count_driven
+from solo_harness.runtime.assessment_snapshot import SnapshotValidationError
 from solo_harness.research_time import in_research_timezone
 from solo_harness.telemetry import append_keyboard_batch, append_rrweb_batch, ensure_browser_manifest, record_ui_events
 
@@ -294,7 +296,7 @@ class ParticipantApplication:
                     ).order_by(LLMCall.started_at.desc()).limit(1))
             stale = bool(
                 operation and operation.status in ("STARTED", "SENDING")
-                and datetime.now(timezone.utc) - operation.started_at
+                and datetime.now(timezone.utc) - (operation.started_at if operation.started_at.tzinfo else operation.started_at.replace(tzinfo=timezone.utc))
                 >= timedelta(seconds=self.settings.llm_request_timeout_seconds + self.settings.llm_stale_grace_seconds)
             )
             pending = bool(operation and operation.status in ("STARTED", "SENDING", "RECEIVED")
@@ -416,6 +418,22 @@ class ParticipantApplication:
                 timeline.append({"kind": "section", "label": "Section ended — transition unresolved" if outcome == "UNRESOLVED" else "Section completed", "timestamp": in_research_timezone(completed_event.occurred_at)})
 
             current_assessment = assessments_by_attempt.get(current_attempt.id) if current_attempt else None
+            count_driven_status = None
+            if (current_assessment is not None and is_current and session.phase == "ASSESSMENT_AWAITING_EVALUATION"
+                    and _count_driven.is_count_driven(current_assessment)):
+                # Each subjective question has its own Judge call, so "the latest call" is not
+                # the assessment's state: derive pending / held / complete from every question.
+                try:
+                    cd_states = _count_driven.item_states(db, current_assessment)
+                except (ValueError, SnapshotValidationError):
+                    cd_states = None
+                if cd_states is not None:
+                    count_driven_status = _count_driven.learner_status(cd_states)
+                    active_call = next((x["call"] for x in cd_states if x["status"] == "PENDING" and x["call"] is not None), None)
+                    held_call = next((x["call"] for x in cd_states if x["status"] in ("REVIEW_HOLD", "FAILED", "TECHNICAL_HOLD") and x["call"] is not None), None)
+                    operation = active_call or held_call
+                    stale = False
+                    pending = bool(active_call)
             v051_subsections = _v051_subsection_projection(
                 compiled, current_attempt, current_progress if is_current else []
             )
@@ -471,8 +489,10 @@ class ParticipantApplication:
                     current_assessment.prompt_snapshot
                     if current_assessment and current_assessment.status == "ACTIVE" and is_current else None
                 ),
+                "count_driven": count_driven_status,
                 "f1_public_assessment": (
-                    public_projection(current_assessment)
+                    (_count_driven.learner_view(current_assessment) if _count_driven.is_count_driven(current_assessment)
+                     else public_projection(current_assessment))
                     if f1_study and current_assessment and current_assessment.status == "ACTIVE" and is_current and is_deliverable_f1(current_assessment, self.settings, v051_candidate) else None
                 ),
                 "f1_assessment_submitted": bool(
@@ -773,6 +793,7 @@ def participant_router(application: ParticipantApplication) -> APIRouter:
                     db, application.execution.runtime, version.id, section=section,
                     pedagogy=pedagogy, mode=mode, assessment_set=assessment_set,
                     build_id=application.settings.app_build_id,
+                    count_driven_bank_dir=getattr(application.settings, "count_driven_bank_dir", None),
                 )
                 created_id = str(created.id)
         except ValueError as exc:
@@ -1041,12 +1062,12 @@ def participant_router(application: ParticipantApplication) -> APIRouter:
         return application.render_main(request, session_id)
 
     @router.post("/session/actions/assessment-response", response_class=HTMLResponse)
-    async def assessment_response(request: Request, background_tasks: BackgroundTasks, response_text: str = Form(..., max_length=12000), idempotency_key: str = Form(...), mcq1_answer: str | None = Form(None), mcq2_answer: str | None = Form(None), mcq3_answer: str | None = Form(None)):
+    async def assessment_response(request: Request, background_tasks: BackgroundTasks, response_text: str | None = Form(None, max_length=12000), idempotency_key: str = Form(...), mcq1_answer: str | None = Form(None), mcq2_answer: str | None = Form(None), mcq3_answer: str | None = Form(None)):
         session_id = application.require(request.session)
         if not session_id:
             return RedirectResponse("/join", status_code=303)
         try:
-            text = response_text.strip()
+            text = (response_text or "").strip()
             action_id = uuid.uuid5(uuid.NAMESPACE_URL, f"solo-harness:{session_id}:{idempotency_key}")
             with application.factory() as db:
                 session = db.get(Session, session_id)
@@ -1058,13 +1079,24 @@ def participant_router(application: ParticipantApplication) -> APIRouter:
                 if f1_request:
                     if not is_deliverable_f1(assessment, application.settings, v051_candidate):
                         raise ValueError("F1 assessment package is unavailable for learner delivery")
-                    answers = {"MCQ1": mcq1_answer or "", "MCQ2": mcq2_answer or "", "MCQ3": mcq3_answer or ""}
-                    payload = {"answers": answers, "subjective_response": text}
                     f1_judge = {}
-                    def reserve_f1():
-                        response = submit_f1_response(db, application.execution.runtime, session_id, answers, text, action_id)
-                        f1_judge["id"] = application.execution.reserve_f1_judge(db, session_id, response, commit=False)
-                        return response.id
+                    if _count_driven.is_count_driven(assessment):
+                        # Count-driven C1/C2: fields come from the frozen snapshot, not fixed names.
+                        form = await request.form()
+                        mcq_answers, subjective_answers = _count_driven.parse_submission(form, _count_driven.snapshot_of(assessment))
+                        payload = {"answers": mcq_answers, "subjective_responses": subjective_answers}
+                        def reserve_f1():
+                            response = _count_driven.submit_count_driven_response(
+                                db, application.execution.runtime, session_id, mcq_answers, subjective_answers, action_id)
+                            f1_judge["id"] = application.execution.reserve_count_driven_judges(db, session_id, response, commit=False)[0]
+                            return response.id
+                    else:
+                        answers = {"MCQ1": mcq1_answer or "", "MCQ2": mcq2_answer or "", "MCQ3": mcq3_answer or ""}
+                        payload = {"answers": answers, "subjective_response": text}
+                        def reserve_f1():
+                            response = submit_f1_response(db, application.execution.runtime, session_id, answers, text, action_id)
+                            f1_judge["id"] = application.execution.reserve_f1_judge(db, session_id, response, commit=False)
+                            return response.id
                     call_id, created = application.reserve_idempotent(
                         db, session_id, "F1_ASSESSMENT_RESPONSE", idempotency_key, payload,
                         reserve_f1,
@@ -1079,6 +1111,9 @@ def participant_router(application: ParticipantApplication) -> APIRouter:
             return rejected(request, session_id)
         if created and f1_request:
             background_tasks.add_task(application.run_operation, f1_judge["id"])
+            with application.factory() as db:      # one independent Judge call per subjective question
+                for sibling in application.execution.sibling_judge_call_ids(db, f1_judge["id"]):
+                    background_tasks.add_task(application.run_operation, sibling)
         elif created:
             background_tasks.add_task(application.run_operation, call_id)
         return application.render_main(request, session_id)
@@ -1094,6 +1129,9 @@ def participant_router(application: ParticipantApplication) -> APIRouter:
             return rejected(request, session_id)
         if created:
             background_tasks.add_task(application.run_operation, call_id)
+            with application.factory() as db:      # every held question is retried independently
+                for sibling in application.execution.sibling_judge_call_ids(db, call_id):
+                    background_tasks.add_task(application.run_operation, sibling)
         return application.render_main(request, session_id)
 
     @router.post("/internal/technical-holds/{call_id}/requeue")
