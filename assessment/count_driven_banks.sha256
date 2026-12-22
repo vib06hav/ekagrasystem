@@ -2,5 +2,8 @@
 # Hashes only: no assessment content. The banks themselves are private and are NOT in this repository;
 # see docs/count_driven_assessment_banks.md. Format: "<sha256>  <file name>" (sha256sum style).
 # The app (startup guard) and scripts/assessment_banks.py both refuse any file that does not match.
+# The C3 line is the OPTIONAL contract-driven C3 V1.7 REVIEW candidate (supersedes V1.6; V1.6 is backed up under local-artifacts) (not human-approved); it is only read when
+# COUNT_DRIVEN_OPTIN_SECTIONS=C3 and is handled by scripts/assessment_banks.py only with --include-c3 / --only-c3.
 62dd002237208ade18cd9325ff50c1bbd9f9cb14744a36d0df2db5989ef5c231  EKAGRAAI_C1_ASSESSMENT_BANK_A_B_C_V3.3_FINAL_CONTENT_CANDIDATE.json
 41afb3a8614c42519a13d889dabeaf50f033f6c2780513aeb2a64b4c77a76621  EKAGRAAI_C2_ASSESSMENT_BANK_A_B_C_V1.0_CONTENT_CANDIDATE.json
+829008dbf39075fd5728f1412ab768ecb2945f3ece639c07492ad6f69c999729  EKAGRAAI_C3_ASSESSMENT_BANK_A_B_C_V1.7_4MCQ_1SUB_REVIEW_CANDIDATE.json

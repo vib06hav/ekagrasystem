@@ -794,6 +794,7 @@ def participant_router(application: ParticipantApplication) -> APIRouter:
                     pedagogy=pedagogy, mode=mode, assessment_set=assessment_set,
                     build_id=application.settings.app_build_id,
                     count_driven_bank_dir=getattr(application.settings, "count_driven_bank_dir", None),
+                    count_driven_optin_sections=getattr(application.settings, "count_driven_optin_sections", ""),
                 )
                 created_id = str(created.id)
         except ValueError as exc:

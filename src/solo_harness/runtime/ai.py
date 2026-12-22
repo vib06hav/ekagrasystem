@@ -533,11 +533,36 @@ class AIExecutionRuntime:
         for question in snapshot.subjectives:
             if only is not None and question.id not in only: continue
             if question.id not in texts: raise ValueError("missing subjective response")
-            messages=v051_judge_messages(compiled,thaw(question.private),question.public["prompt"],texts[question.id])
+            resolved=thaw(question.private)
+            messages=v051_judge_messages(compiled,resolved,question.public["prompt"],texts[question.id])
             audit={"v051_blind":True,"isolation":"no_tutor_or_assessment_mcq_inputs","count_driven":True,"subjective_item_id":question.id}
-            ids.append(self._reserve(db,session,attempt,item,"JUDGE",messages,V05SubjectiveJudgment,audit))
+            from solo_harness.runtime import c3_contract_judge as _c3
+            judge_schema=_c3.V05C3ContractJudgment if (resolved.get("contract") or {}).get("assessment_mode")==_c3.MODE else V05SubjectiveJudgment
+            ids.append(self._reserve(db,session,attempt,item,"JUDGE",messages,judge_schema,audit))
         if commit: db.commit()
         return ids
+    def _c3_case(self,db,call):
+        """The frozen verified case of the question a contract-driven Judge call belongs to (protected snapshot)."""
+        from solo_harness.runtime.count_driven_assessment import snapshot_of
+        from solo_harness.runtime.assessment_snapshot import thaw
+        item=db.get(AssessmentInstance,call.assessment_instance_id)
+        item_id=((call.request_payload or {}).get("audit") or {}).get("subjective_item_id")
+        question=next((q for q in snapshot_of(item).subjectives if q.id==item_id),None)
+        if question is None: raise ValueError("frozen question for the Judge call was not found")
+        return thaw(question.private)["case"]
+    def _c3_context(self,db,call):
+        """Rule id, the learner's own response and the frozen prompt of a contract-driven Judge call, read from the protected
+        records (never from the Judge's output), so the backend can verify quoted evidence."""
+        from solo_harness.runtime.count_driven_assessment import snapshot_of
+        from solo_harness.runtime.assessment_snapshot import thaw
+        item=db.get(AssessmentInstance,call.assessment_instance_id)
+        item_id=((call.request_payload or {}).get("audit") or {}).get("subjective_item_id")
+        question=next((q for q in snapshot_of(item).subjectives if q.id==item_id),None)
+        if question is None: raise ValueError("frozen question for the Judge call was not found")
+        response=db.scalar(select(AssessmentResponse).where(AssessmentResponse.assessment_instance_id==item.id))
+        texts=((response.structured_response if response else None) or {}).get("subjective_responses") or {}
+        rule=((thaw(question.private).get("contract") or {}).get("scoring_rule") or {}).get("id")
+        return {"rule":rule,"response":texts.get(item_id,""),"prompt":question.public.get("prompt","")}
     def sibling_judge_call_ids(self,db,call_id):
         """Other not-yet-started per-question Judge calls of the same count-driven assessment."""
         call=db.get(LLMCall,call_id)
@@ -697,8 +722,11 @@ class AIExecutionRuntime:
         schema=schemas.get(call.purpose)
         if schema is None:
             return
+        from solo_harness.runtime import c3_contract_judge as _c3
+        if call.purpose=="JUDGE" and call.request_payload.get("schema_name")==_c3.SCHEMA_NAME: schema=_c3.V05C3ContractJudgment
         try:
             out=schema.model_validate(_decode(self._saved_candidate(call)))
+            if schema is _c3.V05C3ContractJudgment: _c3.validated(out,self._c3_case(db,call),self._c3_context(db,call))   # backend grid/parity recount and score recomputation
         except Exception as exc:
             call.status="INVALID_OUTPUT"; call.error_class="VALIDATION_FAILURE"; call.error_message=str(exc)[:4000]; call.completed_at=datetime.now(timezone.utc); db.commit(); return
         try:
@@ -825,7 +853,8 @@ class AIExecutionRuntime:
                 # Independent per-question result: null is a review hold (never zero) and never
                 # erases the other questions' results. Pass/fail is not decided here.
                 from solo_harness.runtime.count_driven_assessment import record_evaluation
-                call.parsed_response=out.model_dump(mode="json"); call.status="SUCCEEDED"; call.completed_at=datetime.now(timezone.utc)
+                call.parsed_response=(_c3.persisted_payload(out,self._c3_case(db,call),self._c3_context(db,call)) if isinstance(out,_c3.V05C3ContractJudgment) else out.model_dump(mode="json"))
+                call.status="SUCCEEDED"; call.completed_at=datetime.now(timezone.utc)
                 if out.subjective_points is None:
                     call.error_class="REVIEW_HOLD"; call.error_message=out.reason
                 db.commit()

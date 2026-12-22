@@ -59,6 +59,9 @@ class Settings(BaseSettings):
     # Optional "<sha256>  <file name>" manifest (COUNT_DRIVEN_MANIFEST). When set, startup also requires each deployed
     # C1/C2 bank to match its listed hash exactly, so every machine runs byte-identical banks.
     count_driven_manifest: Path | None = None
+    # Comma-separated extra sections that become count-driven ONLY when listed here (COUNT_DRIVEN_OPTIN_SECTIONS), e.g.
+    # "C3" for the contract-driven C3 REVIEW candidate (4 MCQ + 1 subjective). Default empty: C1/C2-only behaviour is unchanged.
+    count_driven_optin_sections: str = ""
     active_capture_max_age_seconds: int = Field(default=15, gt=0)  # recorder heartbeat age
     participant_study_title: str = "Learning study"
     participant_intro_text: str = "You will complete four guided learning sections. Each section contains a teaching conversation, a brief mental-effort rating, and an independent assessment."

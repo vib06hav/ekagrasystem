@@ -34,6 +34,8 @@ services:
       REQUIRE_COUNT_DRIVEN_ASSESSMENT: ${EKAGRA_DEV_REQUIRE_COUNT_DRIVEN:-true}
       # Startup also requires the banks to be byte-identical to the hashes pinned in the repository.
       COUNT_DRIVEN_MANIFEST: /etc/ekagra/count_driven_banks.sha256
+      # Opt-in sections beyond C1/C2 (e.g. "C3" = contract-driven 4+1 REVIEW candidate, not human-approved). Empty = off.
+      COUNT_DRIVEN_OPTIN_SECTIONS: ${EKAGRA_DEV_COUNT_DRIVEN_OPTIN:-}
       APP_BUILD_ID: ekagra-local-development
       LLM_PROVIDER: ${EKAGRA_DEV_LLM_PROVIDER:-openrouter}
       WEB_SESSION_SECRET: ${EKAGRA_DEV_SESSION_SECRET:-ekagra-local-development-session-secret}

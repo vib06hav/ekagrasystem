@@ -91,6 +91,7 @@ async def construct_v051_assessment(compiled, blueprint: dict, invoke, checkpoin
     return {"public": public, "private": private, "metadata": {"blueprint_id": blueprint["id"], "generation_checkpoints": accepted, "v051": True}, "fingerprint": fingerprint, "status": "FROZEN"}
 
 
+CONTRACT_DRIVEN_C3_MODE = "fixed_c3_contract_driven"      # handled by c3_contract_judge, not by the lists below
 COUNT_DRIVEN_ITEM_MODES = ("fixed_c1_count_driven", "fixed_c1_sender_construction", "fixed_c2_count_driven")
 
 
@@ -100,6 +101,11 @@ def v051_judge_messages(compiled, resolved: dict, frozen_question: str, learner_
     judge_contract = source["scientific"]["judge.yaml"]
     prompt = source["prompts"]["SUBJECTIVE_JUDGE_PROMPT.md"]
     mode = contract.get("assessment_mode")
+    if mode == CONTRACT_DRIVEN_C3_MODE:
+        # C3 contract-driven item: dedicated request builder. It deliberately does NOT reuse the generic prompt's
+        # scoring sentences or the legacy fixed_c3_relational_causal priority text (see c3_contract_judge).
+        from solo_harness.runtime import c3_contract_judge
+        return c3_contract_judge.judge_messages(judge_contract, resolved, frozen_question, learner_response)
     if mode in ("fixed_c1_receiver_only", "fixed_c2_multistructural_patterns", "fixed_c3_relational_causal", "fixed_c4_extended_abstract"):
         import copy
         judge_contract = copy.deepcopy(judge_contract)

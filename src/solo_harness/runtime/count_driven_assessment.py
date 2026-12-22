@@ -18,6 +18,7 @@ section progression happens, because no pass policy has been approved.
 """
 from __future__ import annotations
 
+import fnmatch
 import hashlib
 import json
 import re
@@ -38,8 +39,32 @@ SECTION_STRUCTURE = {
     "C1": {"mcq": 6, "subjective": 2, "solo_from": "Prestructural", "solo_to": "Unistructural"},
     "C2": {"mcq": 6, "subjective": 2, "solo_from": "Unistructural", "solo_to": "Multistructural"},
 }
+# Sections that only become count-driven when explicitly opted in (COUNT_DRIVEN_OPTIN_SECTIONS), so adding one can never
+# change a C1/C2-only deployment. C3 is the 4 MCQ + 1 subjective contract-driven REVIEW CANDIDATE (not human-approved).
+OPT_IN_STRUCTURE = {
+    "C3": {"mcq": 4, "subjective": 1, "solo_from": "Multistructural", "solo_to": "Relational",
+           "assessment_mode": "fixed_c3_contract_driven"},
+}
+# Explicit, per-section bank file naming (never a wildcard across naming classes). C3 V1.6 is a REVIEW candidate file.
+BANK_FILE_PATTERN = {"C1": "EKAGRAAI_C1_ASSESSMENT_BANK_A_B_C_*CONTENT_CANDIDATE*.json",
+                     "C2": "EKAGRAAI_C2_ASSESSMENT_BANK_A_B_C_*CONTENT_CANDIDATE*.json",
+                     "C3": "EKAGRAAI_C3_ASSESSMENT_BANK_A_B_C_*REVIEW_CANDIDATE*.json"}
 SETS = ("A", "B", "C")
 COUNT_DRIVEN_SCHEMA = FIXED_2
+
+
+def optin_sections(settings) -> tuple[str, ...]:
+    """Opted-in sections from ``COUNT_DRIVEN_OPTIN_SECTIONS`` (comma separated). Unknown names fail closed."""
+    raw = getattr(settings, "count_driven_optin_sections", None)
+    names = [x.strip().upper() for x in str(raw or "").replace(";", ",").split(",") if x.strip()]
+    unknown = [n for n in names if n not in OPT_IN_STRUCTURE]
+    if unknown:
+        raise CountDrivenConfigurationError(f"COUNT_DRIVEN_OPTIN_SECTIONS names unsupported section(s): {', '.join(unknown)}")
+    return tuple(dict.fromkeys(names))
+
+
+def section_spec(section: str) -> dict | None:
+    return SECTION_STRUCTURE.get(section) or OPT_IN_STRUCTURE.get(section)
 RESPONSE_SCHEMA = "v051.count_driven.1"
 EVALUATION_VERSION = "v051.count_driven.1"
 MAX_SUBJECTIVE_CHARS = 12000
@@ -74,6 +99,11 @@ class CountDrivenConfigurationError(RuntimeError):
 
 def enabled_for(settings, section: str) -> bool:
     configured = bool(getattr(settings, "count_driven_bank_dir", None))
+    opted_in = optin_sections(settings)
+    if section in opted_in:
+        if not configured:
+            raise CountDrivenConfigurationError(f"{section} is opted in but COUNT_DRIVEN_BANK_DIR is not configured")
+        return True                                    # an explicit opt-in never falls back to the legacy 3+1 bank
     if (not configured and section in SECTION_STRUCTURE
             and getattr(settings, "require_count_driven_assessment", False)):
         # Never fall back to the old 3+1 banks when 6+2 delivery has been declared mandatory.
@@ -89,16 +119,19 @@ def verify_deployment(settings) -> dict[str, str]:
     count-driven section (all of sets A, B and C validated). If ``count_driven_manifest`` is set, each bank must also match its listed sha256. Returns ``{section: sha256}`` so the
     deployed bank versions can be logged; raises otherwise. Read-only: nothing is copied or approved.
     """
-    if not getattr(settings, "require_count_driven_assessment", False):
+    required = bool(getattr(settings, "require_count_driven_assessment", False))
+    opted_in = optin_sections(settings)
+    if not required and not opted_in:
         return {}
     directory = getattr(settings, "count_driven_bank_dir", None)
     if not directory:
-        raise CountDrivenConfigurationError("REQUIRE_COUNT_DRIVEN_ASSESSMENT is set but COUNT_DRIVEN_BANK_DIR is not configured")
+        raise CountDrivenConfigurationError("COUNT_DRIVEN_BANK_DIR is not configured but count-driven delivery is required or a section is opted in")
     if not Path(directory).is_dir():
         raise CountDrivenConfigurationError(f"COUNT_DRIVEN_BANK_DIR is not a directory: {directory}")
-    manifest = parse_manifest(settings.count_driven_manifest) if getattr(settings, "count_driven_manifest", None) else None
+    sections = (tuple(SECTION_STRUCTURE) if required else ()) + opted_in
+    manifest = parse_manifest(settings.count_driven_manifest, sections) if getattr(settings, "count_driven_manifest", None) else None
     hashes: dict[str, str] = {}
-    for section in SECTION_STRUCTURE:
+    for section in sections:
         bank, sha = load_candidate_bank(directory, section)   # exactly one file per section, else CandidateBankError
         validate_or_raise(bank, section)                      # every set/question structurally valid
         if manifest is not None:
@@ -113,7 +146,7 @@ def verify_deployment(settings) -> dict[str, str]:
     return hashes
 
 
-def parse_manifest(path) -> dict[str, str]:
+def parse_manifest(path, sections=None) -> dict[str, str]:
     """``{file name: sha256}`` from a sha256sum-style manifest; ``#`` lines and blanks ignored. Raises if unusable."""
     try:
         text = Path(path).read_text(encoding="utf-8")
@@ -128,15 +161,15 @@ def parse_manifest(path) -> dict[str, str]:
         if not match or match.group(2) in entries:
             raise CountDrivenConfigurationError(f"COUNT_DRIVEN_MANIFEST has an invalid or duplicate entry: {line[:80]}")
         entries[match.group(2)] = match.group(1)
-    for section in SECTION_STRUCTURE:
-        if not any(re.fullmatch(rf"EKAGRAAI_{section}_ASSESSMENT_BANK_A_B_C_.*CONTENT_CANDIDATE.*\.json", n) for n in entries):
+    for section in (tuple(SECTION_STRUCTURE) if sections is None else sections):
+        if not any(fnmatch.fnmatchcase(n, BANK_FILE_PATTERN[section]) for n in entries):
             raise CountDrivenConfigurationError(f"COUNT_DRIVEN_MANIFEST lists no {section} bank")
     return entries
 
 
 # --------------------------------------------------------------------------- bank loading
 def bank_path(directory, section: str) -> Path:
-    found = sorted(Path(directory).glob(f"EKAGRAAI_{section}_ASSESSMENT_BANK_A_B_C_*CONTENT_CANDIDATE*.json"))
+    found = sorted(Path(directory).glob(BANK_FILE_PATTERN[section]))
     if len(found) != 1:
         raise CandidateBankError([BankIssue(None, None, f"expected exactly one {section} candidate bank file, found {len(found)}")])
     return found[0]
@@ -160,7 +193,7 @@ def validate_candidate_bank(bank: Any, section: str) -> list[BankIssue]:
     def add(set_id, qid, reason):
         issues.append(BankIssue(set_id, qid, reason))
 
-    spec = SECTION_STRUCTURE.get(section)
+    spec = section_spec(section)
     if spec is None:
         return [BankIssue(None, None, f"{section} is not a count-driven section")]
     if not isinstance(bank, Mapping):
@@ -274,6 +307,13 @@ def _validate_set(data, set_id, section, spec, expected_ids, add):
         parts = target.split("_to_") if isinstance(target, str) else []
         if len(parts) != 2 or (_SOLO_ABBREVIATION.get(parts[0]), _SOLO_ABBREVIATION.get(parts[1])) != (spec["solo_from"], spec["solo_to"]):
             add(set_id, qid, f"solo_target {target!r} does not match {spec['solo_from']}->{spec['solo_to']}")
+        if spec.get("assessment_mode"):
+            from solo_harness.runtime import c3_contract_judge as _c3
+            if contract.get("assessment_mode") != spec["assessment_mode"]:
+                add(set_id, qid, f"assessment_mode must be {spec['assessment_mode']}")
+            elif spec["assessment_mode"] == _c3.MODE:
+                for problem in _c3.check_item(contract, case):
+                    add(set_id, qid, problem)
 
 
 def validate_or_raise(bank, section: str) -> None:
@@ -294,7 +334,7 @@ def freeze_candidate_set(bank: Mapping, bank_sha256: str, section: str, set_id: 
     if set_id not in SETS:
         raise CandidateBankError([BankIssue(set_id, None, "unknown set")])
     rng = rng or secrets.SystemRandom()
-    spec = SECTION_STRUCTURE[section]
+    spec = section_spec(section)
     data = bank["sets"][set_id]
     solo = {"transition_id": section, "solo_from": spec["solo_from"], "solo_to": spec["solo_to"]}
     pub_q, prv_q = [], []
@@ -475,6 +515,10 @@ def item_states(db, item) -> list[dict]:
             elif call.status == "SUCCEEDED":
                 points = parsed.get("subjective_points")
                 state["reason"] = parsed.get("reason")
+                from solo_harness.runtime import c3_contract_judge as _c3
+                detail = _c3.findings_view(parsed)          # element-level decisions only (no evidence text); None for C1/C2
+                if detail is not None:
+                    state["contract_detail"] = detail
                 if call.error_class == "REVIEW_HOLD" or points is None:
                     state["status"] = "REVIEW_HOLD"
                 elif points in (0, 1, 2) and not isinstance(points, bool):
