@@ -1,0 +1,1853 @@
+{
+  "schema_version": "ekagra.c2.fixed_assessment_bank.v1_candidate",
+  "common_schema_version": "ekagra.assessment_bank.common_candidate.v1",
+  "bank_version": "C2_BANK_V1_1_6PLUS2",
+  "status": "CONTENT_CANDIDATE_PENDING_INDEPENDENT_HUMAN_APPROVAL",
+  "study_id": "EkagraAI",
+  "transition_id": "C2",
+  "solo_from": "Unistructural",
+  "solo_to": "Multistructural",
+  "title": "EkagraAI C2 Assessment Bank — Parallel Sets A/B/C",
+  "provenance": {
+    "curriculum_source": "EkagraAI_C1_C4_Final_Course_Content_Ground_Truth.md",
+    "teaching_contract_source": "EKAGRAAI_C2_ALL_60_MOVE_CONTRACTS_V2_1",
+    "design_basis": "C2 Assessment V4 Proposal (Option A) and C2 Phase 4.1 implementation report",
+    "note": "This is a newly authored 6-MCQ + 2-subjective content candidate. It is not the existing active C2 bank or the inactive C2_BANK_V2 candidate."
+  },
+  "target": {
+    "solo_transition": "Unistructural → Multistructural",
+    "section_outcome": "Demonstrate several distinct, materially correct properties of single parity and full 2D parity; no integrated causal derivation required.",
+    "coverage": [
+      "C2.1 single-parity limitations",
+      "C2.2 full 2D parity construction and complete checks",
+      "C2.3 single-bit localization/correction under exactly-one-error assumption",
+      "C2.4 two-bit detection and limits of localization/correction"
+    ]
+  },
+  "blueprint": {
+    "questions_per_set": {
+      "mcq": 6,
+      "subjective": 2
+    },
+    "slots": [
+      {
+        "slot": "MCQ1",
+        "role": "single_parity_even_flip_limitation",
+        "subsections": [
+          "C2.1"
+        ]
+      },
+      {
+        "slot": "MCQ2",
+        "role": "full_2d_parity_construction",
+        "subsections": [
+          "C2.2"
+        ]
+      },
+      {
+        "slot": "MCQ3",
+        "role": "single_cell_localization",
+        "subsections": [
+          "C2.3"
+        ]
+      },
+      {
+        "slot": "MCQ4",
+        "role": "single_cell_correction_under_assumption",
+        "subsections": [
+          "C2.3"
+        ]
+      },
+      {
+        "slot": "MCQ5",
+        "role": "two_bit_detection_guarantee",
+        "subsections": [
+          "C2.4"
+        ]
+      },
+      {
+        "slot": "MCQ6",
+        "role": "detection_vs_localization_correction",
+        "subsections": [
+          "C2.1"
+        ]
+      },
+      {
+        "slot": "SUB1",
+        "role": "full_2d_parity_construction_and_verification",
+        "subsections": [
+          "C2.2"
+        ]
+      },
+      {
+        "slot": "SUB2",
+        "role": "two_bit_detection_contrast_and_limits",
+        "subsections": [
+          "C2.1",
+          "C2.4"
+        ]
+      }
+    ],
+    "form_equivalence": "Sets A/B/C use the same six MCQ roles and two subjective roles with parallel items: every MCQ stem is set-specific (concrete frames, grids and cells); flip patterns and grid sizes are matched. Empirical equivalence has not been established."
+  },
+  "scoring": {
+    "mcqs": {
+      "points_per_correct": 1,
+      "total_possible": 6,
+      "grade_against": "private.mcqs[].correct_option_id"
+    },
+    "subjective": {
+      "items": 2,
+      "possible_points_per_item": [
+        0,
+        1,
+        2,
+        null
+      ],
+      "total_possible": 4,
+      "grade_using": "For each item separately: private.subjectives_resolved[i].contract + .case + the exact public subjective prompt for that item + the raw learner response",
+      "assessment_judge_output_shape": {
+        "subjective_points": "0|1|2|null",
+        "reason": "nonempty string"
+      },
+      "meaning_of_null": "technical/scientific ambiguity review hold; NOT zero",
+      "judge_blinding": "Do not pass pedagogy, Tutor history, MCQs, MCQ score, prior attempts, the other subjective item, or learner identity to the Assessment Judge. Each subjective item is graded in a separate call.",
+      "calibration_only_blocks": "No calibration_only blocks are present in this bank. If any are added in future they are for human reviewers only and must not be sent to the Assessment Judge."
+    },
+    "proposed_gate": {
+      "mcq_correct_minimum": 4,
+      "mcq_total": 6,
+      "subjective_points_minimum_total": 2,
+      "subjective_points_total": 4,
+      "status": "PROPOSED_NOT_CONFIRMED",
+      "note": "Do not activate this threshold without owner/research approval and alignment with runtime policy."
+    }
+  },
+  "randomization": {
+    "authored_option_order": "Correct option positions vary across A/B/C.",
+    "runtime_rule": "Shuffle the four MCQ options once per learner during atomic freeze; reassign displayed IDs A-D and recompute the private correct-option ID. Score by option identity, not by displayed letter.",
+    "original_runtime_rule_text": "If shuffled, shuffle all four options independently per learner, remap the private correct_option_id atomically, and freeze the displayed order for the attempt."
+  },
+  "exposure_and_isolation": {
+    "learner_receives": "sets[set_id].public only",
+    "assessment_judge_receives": "One subjective item per isolated judging call: exact prompt, its private contract, its private case and raw learner response only.",
+    "assessment_judge_must_not_receive": [
+      "MCQ keys or responses",
+      "other subjective item or contract",
+      "Tutor history",
+      "pedagogy assignment",
+      "learner identity",
+      "prior attempts"
+    ],
+    "backend_receives": "Frozen public and private snapshots for scoring; backend alone calculates outcome and progression."
+  },
+  "sets": {
+    "A": {
+      "set_id": "A",
+      "set_uid": "C2-SET-A-V1",
+      "intended_difficulty": "C2_U_to_M",
+      "public": {
+        "mcqs": [
+          {
+            "id": "MCQ1",
+            "stem": "A sender transmits the valid even-parity frame 110011. During transmission, the second and third bits flip (positions are counted from the left). The receiver applies one overall even-parity check to all 6 received bits. What does the check report?",
+            "options": [
+              {
+                "id": "A",
+                "text": "It fails, because every changed bit changes the parity result."
+              },
+              {
+                "id": "B",
+                "text": "It fails, and it shows which two bits changed."
+              },
+              {
+                "id": "C",
+                "text": "It passes, although two received bits are wrong."
+              },
+              {
+                "id": "D",
+                "text": "It passes, because passing proves that no received bit is wrong."
+              }
+            ]
+          },
+          {
+            "id": "MCQ2",
+            "stem": "A sender arranges the data bits in two rows as 001 and 111. Using full even 2D parity, the sender adds one checking bit to the end of each row, one below each data column, and a bottom-right corner bit. Which complete grid makes every complete row and column even?",
+            "options": [
+              {
+                "id": "A",
+                "text": "0010 / 1111 / 1100"
+              },
+              {
+                "id": "B",
+                "text": "0011 / 1111 / 1101"
+              },
+              {
+                "id": "C",
+                "text": "0011 / 1111 / 1100"
+              },
+              {
+                "id": "D",
+                "text": "0011 / 1111 / 1110"
+              }
+            ]
+          },
+          {
+            "id": "MCQ3",
+            "stem": "The receiver checks every complete row and every complete column of this received full 2D even-parity grid:\n\n1011 / 1111 / 1100\n\nThe transmission is known to have exactly one flipped transmitted cell. Which row and column checks fail?",
+            "options": [
+              {
+                "id": "A",
+                "text": "R1 and C1."
+              },
+              {
+                "id": "B",
+                "text": "R2 and C1."
+              },
+              {
+                "id": "C",
+                "text": "R1 and C2."
+              },
+              {
+                "id": "D",
+                "text": "All rows and all columns pass."
+              }
+            ]
+          },
+          {
+            "id": "MCQ4",
+            "stem": "The receiver has this received full 2D even-parity grid:\n\n1100 / 1011 / 0101\n\nExactly one transmitted cell has flipped. Which correction restores the valid transmitted grid?",
+            "options": [
+              {
+                "id": "A",
+                "text": "Reverse R2C1 from 1 to 0."
+              },
+              {
+                "id": "B",
+                "text": "Reverse R2C3 from 1 to 0."
+              },
+              {
+                "id": "C",
+                "text": "Reverse R1C3 from 0 to 1."
+              },
+              {
+                "id": "D",
+                "text": "Reverse the check bits R2C4 and R3C3, which belong to the failed row and column."
+              }
+            ]
+          },
+          {
+            "id": "MCQ5",
+            "stem": "A transmitted grid uses full even 2D parity: two data rows and three data columns, plus a row-check column, a column-check row and a corner bit (a 3 × 4 grid, cells R1C1 to R3C4). The grid was valid when sent. Exactly two cells flip: R1C1 and R2C3. Which statement is correct?",
+            "options": [
+              {
+                "id": "A",
+                "text": "All row and column checks pass, because two flips in a grid cancel each other out."
+              },
+              {
+                "id": "B",
+                "text": "Rows R1 and R2 and columns C1 and C3 fail: the corruption is detected, but more than one pair of cells fits."
+              },
+              {
+                "id": "C",
+                "text": "Rows R1 and R2 and columns C1 and C3 fail, so both changed cells are uniquely identified and can be corrected."
+              },
+              {
+                "id": "D",
+                "text": "Only row R1 and column C1 fail, so the receiver should correct the single cell R1C1."
+              }
+            ]
+          },
+          {
+            "id": "MCQ6",
+            "stem": "A receiver applies one overall even-parity check to the received bits 1 0 1 1 0 0 1 1. The check fails. A learner says: \"Flip the last bit and the frame is fixed.\" Is the learner's claim justified?",
+            "options": [
+              {
+                "id": "A",
+                "text": "No. Flipping that bit would make the count of 1s even, but flipping any other single bit would too, so the check cannot show which bit changed."
+              },
+              {
+                "id": "B",
+                "text": "Yes. Flipping that bit makes the number of 1s even again, and an even count means the received frame is now identical to the frame that was sent."
+              },
+              {
+                "id": "C",
+                "text": "Yes. The check failed, and a failed check marks the exact position of the changed bit, so the bit the learner named must be the one that changed."
+              },
+              {
+                "id": "D",
+                "text": "No. A failed overall check means exactly two bits changed, and a single flip can only repair one of them, so the frame cannot be fixed this way."
+              }
+            ]
+          }
+        ],
+        "subjectives": [
+          {
+            "id": "SUB1",
+            "prompt": "A sender wants to transmit the two-row data grid 101 / 010 using full even two-dimensional parity. Construct the complete transmitted grid by adding the row-checking bits, the three column-checking bits, and the bottom-right corner bit. Show the complete 3 × 4 grid and verify the parity of every complete row and every complete column."
+          },
+          {
+            "id": "SUB2",
+            "prompt": "Each transmission below starts with a valid full even 2D parity grid: two data rows and three data columns, plus a row-check column, a column-check row and a corner bit (a 3 × 4 grid, cells R1C1 to R3C4). In each case, exactly two distinct cells flip:\n1. same row: R1C1 and R1C2.\n2. same column: R1C1 and R2C1.\n3. different rows and columns: R1C1 and R2C2.\nFor each case, state whether a single overall even-parity check over all 12 transmitted bits detects the corruption and whether full 2D parity detects it. Then explain whether detection by full 2D parity guarantees that both changed cells can be uniquely located and corrected."
+          }
+        ],
+        "notation": "In grids, R2C3 means row 2, column 3. In bit sequences, positions are counted from the left."
+      },
+      "private": {
+        "mcqs": [
+          {
+            "id": "MCQ1",
+            "role": "single_parity_even_flip_limitation",
+            "subsection_refs": [
+              "C2.1"
+            ],
+            "correct_option_id": "C",
+            "correct_answer": "It passes, although two received bits are wrong.",
+            "rationale": "Two flips change the number of 1s by -2, 0 or +2, so the count of 1s stays even and the overall check passes even though the received frame is corrupted. A pass never proves that no bit changed, and the check cannot show positions.",
+            "oracle": {
+              "sent": "110011",
+              "flipped_positions_1_based": [
+                2,
+                3
+              ],
+              "received": "101011",
+              "received_ones": 4,
+              "receiver_check_result": "PASS",
+              "received_frame_corrupted": true
+            }
+          },
+          {
+            "id": "MCQ2",
+            "role": "full_2d_parity_construction",
+            "subsection_refs": [
+              "C2.2"
+            ],
+            "correct_option_id": "C",
+            "correct_answer": "0011 / 1111 / 1100",
+            "rationale": "The correct grid includes both row-check bits, all three column-check bits and the corner bit; every complete row and column has an even number of 1s.",
+            "oracle": {
+              "data_grid": [
+                "001",
+                "111"
+              ],
+              "complete_grid": [
+                "0011",
+                "1111",
+                "1100"
+              ]
+            }
+          },
+          {
+            "id": "MCQ3",
+            "role": "single_cell_localization",
+            "subsection_refs": [
+              "C2.3"
+            ],
+            "correct_option_id": "A",
+            "correct_answer": "R1 and C1.",
+            "rationale": "Recounting the complete rows and columns gives failed checks R1 and C1; the failed row and column identify the intersection under the exactly-one-flip premise.",
+            "oracle": {
+              "received_grid": [
+                "1011",
+                "1111",
+                "1100"
+              ],
+              "failed_rows": [
+                1
+              ],
+              "failed_columns": [
+                1
+              ],
+              "flipped_cell": "R1C1"
+            }
+          },
+          {
+            "id": "MCQ4",
+            "role": "single_cell_correction_under_assumption",
+            "subsection_refs": [
+              "C2.3"
+            ],
+            "correct_option_id": "B",
+            "correct_answer": "Reverse R2C3 from 1 to 0.",
+            "rationale": "Exactly one cell flipped, so the single failed row (R2) and single failed column (C3) intersect at the changed cell R2C3; reversing it restores the valid grid. Reversing another cell in that row or column, or only the check bits, leaves at least one check failing.",
+            "oracle": {
+              "received_grid": [
+                "1100",
+                "1011",
+                "0101"
+              ],
+              "failed_rows": [
+                2
+              ],
+              "failed_columns": [
+                3
+              ],
+              "flipped_cell": "R2C3",
+              "valid_original_grid": [
+                "1100",
+                "1001",
+                "0101"
+              ]
+            }
+          },
+          {
+            "id": "MCQ5",
+            "role": "two_bit_detection_guarantee",
+            "subsection_refs": [
+              "C2.4"
+            ],
+            "correct_option_id": "B",
+            "correct_answer": "Rows R1 and R2 and columns C1 and C3 fail: the corruption is detected, but more than one pair of cells fits.",
+            "rationale": "Two flips in different rows and columns make exactly those two rows and two columns fail, so the corruption is detected. The same failures fit two different pairs of cells, so the receiver cannot uniquely identify or correct both.",
+            "oracle": {
+              "flipped_cells": [
+                "R1C1",
+                "R2C3"
+              ],
+              "failed_rows": [
+                1,
+                2
+              ],
+              "failed_columns": [
+                1,
+                3
+              ],
+              "detected": true,
+              "unique_location": false
+            }
+          },
+          {
+            "id": "MCQ6",
+            "role": "detection_vs_localization_correction",
+            "subsection_refs": [
+              "C2.1"
+            ],
+            "correct_option_id": "A",
+            "correct_answer": "No. Flipping that bit would make the count of 1s even, but flipping any other single bit would too, so the check cannot show which bit changed.",
+            "rationale": "A failed overall check shows only that the count of 1s is wrong. Flipping the named bit would make the count even again, but flipping any other single bit would do the same, so the check cannot show which bit changed and cannot correct it.",
+            "oracle": {
+              "received": "10110011",
+              "received_ones": 5,
+              "check_result": "FAIL",
+              "claimed_flip_position_1_based": 8,
+              "count_after_claimed_flip": 4,
+              "position_identified_by_check": false
+            }
+          }
+        ],
+        "subjectives_resolved": [
+          {
+            "id": "SUB1",
+            "contract": {
+              "id": "C2-SET-A-SUB1",
+              "type": "SUBJECTIVE",
+              "transition_id": "C2",
+              "assessment_mode": "fixed_c2_count_driven",
+              "shared_role": "full_2d_parity_construction_and_verification",
+              "mapped_locked_subsections": [
+                "C2.2"
+              ],
+              "solo_target": "U_to_M",
+              "score_anchor": {
+                "0": "Does not produce a usable full 2D construction: two or more checking bits are wrong or missing (for example a whole row-check column, a whole column-check row, or the corner bit together with another bit), or no usable construction or verification is shown.",
+                "1": "Exactly one deficiency: either the grid has one wrong or missing checking bit (row check, column check or corner) and the learner's checks of it are consistent with what they wrote, or the grid is completely correct but the verification is incomplete (some of the 3 rows or 4 columns unchecked, or counts not shown).",
+                "2": "Correct complete 3×4 grid (two row-checking bits, three column-checking bits and the corner bit) AND all three complete rows and all four complete columns are explicitly checked and shown to have an even number of 1s."
+              },
+              "must_include": [
+                "two row-checking bits",
+                "three column-checking bits",
+                "bottom-right corner bit",
+                "all 3 complete rows checked as even",
+                "all 4 complete columns checked as even"
+              ],
+              "target_structural_evidence": "Multistructural: coordinates several distinct required pieces (row checks, column checks, corner bit, and the row and column verifications) in one correct construction; no integrated causal derivation is required.",
+              "evidence_elements": {
+                "data_grid": [
+                  "101",
+                  "010"
+                ],
+                "expected_complete_grid": [
+                  "1010",
+                  "0101",
+                  "1111"
+                ],
+                "row_checking_bits": [
+                  "0",
+                  "1"
+                ],
+                "column_checking_bits": [
+                  "1",
+                  "1",
+                  "1"
+                ],
+                "corner_bit": "1",
+                "row_one_counts": [
+                  2,
+                  2,
+                  4
+                ],
+                "column_one_counts": [
+                  2,
+                  2,
+                  2,
+                  2
+                ],
+                "criterion": "Every one of the 3 complete rows and 4 complete columns has an even number of 1s."
+              },
+              "material_invalidators": [
+                "Using odd parity or any convention other than even.",
+                "Declaring rows or columns even without any count or clear reasoning.",
+                "Verifying a grid that is not the grid the learner built, or omitting the corner bit from the checks."
+              ],
+              "full_credit_blockers": [
+                "Any wrong or missing checking bit in the final grid.",
+                "A correct grid with any row or column left unverified.",
+                "A verification claim that contradicts the learner's own grid."
+              ],
+              "legitimate_alternative_explanations": [
+                "Accept any clear layout with unambiguous row and column labels.",
+                "Accept equivalent working such as counting 1s, or adding bits modulo 2.",
+                "Accept checks done in any order, provided all 3 rows and all 4 columns are covered."
+              ],
+              "contradiction_handling": "Score the final grid and the verification the learner actually wrote. If the stated final grid differs from an earlier draft, use the learner's final grid.",
+              "judge_instruction": "Apply this item's 0/1/2 anchors, which override any generic C2 transition examples (for example 'two distinct properties earn 1'). Count wrong or missing checking bits in the final grid first; then judge verification. Do not require a causal explanation."
+            },
+            "case": {
+              "data_grid": [
+                "101",
+                "010"
+              ],
+              "expected_complete_grid": [
+                "1010",
+                "0101",
+                "1111"
+              ]
+            }
+          },
+          {
+            "id": "SUB2",
+            "contract": {
+              "id": "C2-SET-A-SUB2",
+              "type": "SUBJECTIVE",
+              "transition_id": "C2",
+              "assessment_mode": "fixed_c2_count_driven",
+              "shared_role": "two_bit_detection_contrast_and_limits",
+              "mapped_locked_subsections": [
+                "C2.1",
+                "C2.4"
+              ],
+              "solo_target": "U_to_M",
+              "score_anchor": {
+                "0": "Does not establish the detection contrast (for example says single parity detects the two-bit flips or that 2D parity misses them), makes two or more case-level detection errors, or claims that 2D parity always uniquely locates or corrects both flipped cells.",
+                "1": "Gets the detection outcome right in all three cases (single overall parity misses each; full 2D parity detects each) but omits or misstates the limit on uniquely locating or correcting both cells; OR states that limit correctly but has exactly one case-level detection error.",
+                "2": "States the correct outcome in all three cases (single overall parity does not detect any; full 2D parity detects every one) AND explains that detection does not guarantee that both changed cells can be uniquely located or corrected (for example because the failed checks fit more than one pair of cells)."
+              },
+              "must_include": [
+                "single overall parity misses each of the three two-flip cases",
+                "full 2D parity detects each of the three cases",
+                "detection is distinct from unique location or correction of both cells"
+              ],
+              "target_structural_evidence": "Multistructural: coordinates several distinct correct properties (single-parity miss, 2D detection, limits of location/correction) across three cases; no integrated causal derivation is required.",
+              "evidence_elements": {
+                "cases": [
+                  {
+                    "pattern": "same row",
+                    "flipped": [
+                      "R1C1",
+                      "R1C2"
+                    ],
+                    "single_overall_parity": "does not detect (still passes)",
+                    "full_2d_parity": "detects",
+                    "failed_rows": [],
+                    "failed_columns": [
+                      1,
+                      2
+                    ],
+                    "uniquely_locatable": false
+                  },
+                  {
+                    "pattern": "same column",
+                    "flipped": [
+                      "R1C1",
+                      "R2C1"
+                    ],
+                    "single_overall_parity": "does not detect (still passes)",
+                    "full_2d_parity": "detects",
+                    "failed_rows": [
+                      1,
+                      2
+                    ],
+                    "failed_columns": [],
+                    "uniquely_locatable": false
+                  },
+                  {
+                    "pattern": "different rows and columns",
+                    "flipped": [
+                      "R1C1",
+                      "R2C2"
+                    ],
+                    "single_overall_parity": "does not detect (still passes)",
+                    "full_2d_parity": "detects",
+                    "failed_rows": [
+                      1,
+                      2
+                    ],
+                    "failed_columns": [
+                      1,
+                      2
+                    ],
+                    "uniquely_locatable": false
+                  }
+                ],
+                "general_points": [
+                  "Two flips never change the parity of the whole grid's count of 1s, so a single overall check misses all three.",
+                  "Each pair of distinct flipped cells makes at least one row or column check fail, so full 2D parity detects all three.",
+                  "The failed checks fit more than one pair of cells in each case, so detection does not guarantee unique location or correction of both."
+                ]
+              },
+              "material_invalidators": [
+                "Saying a single overall parity check detects any of the three cases.",
+                "Saying full 2D parity misses any of the three cases.",
+                "Saying full 2D parity always uniquely locates or corrects both flipped cells."
+              ],
+              "full_credit_blockers": [
+                "Any case-level detection error.",
+                "Detection outcomes stated without any statement about the limit on location or correction.",
+                "Treating the check bits or corner bit as cells that cannot flip."
+              ],
+              "legitimate_alternative_explanations": [
+                "Accept reasoning that two flips keep the overall count of 1s even.",
+                "Accept learners naming the failed rows and columns correctly, but do not require it.",
+                "Accept plain-language statements such as 'it can tell something is wrong but not exactly which two cells'."
+              ],
+              "judge_instruction": "Apply this item's 0/1/2 anchors, which override any generic C2 transition examples. Check each of the three cases against the verified case data. Do not require a unified causal derivation of row and column outcomes (that is C3)."
+            },
+            "case": {
+              "grid": "3x4 full even 2D parity (2 data rows, 3 data columns, row-check column, column-check row, corner)",
+              "two_bit_pairs": [
+                [
+                  "same row",
+                  "R1C1 and R1C2"
+                ],
+                [
+                  "same column",
+                  "R1C1 and R2C1"
+                ],
+                [
+                  "different rows and columns",
+                  "R1C1 and R2C2"
+                ]
+              ],
+              "expected": [
+                {
+                  "pattern": "same row",
+                  "flipped": [
+                    "R1C1",
+                    "R1C2"
+                  ],
+                  "single_overall_parity": "does not detect (still passes)",
+                  "full_2d_parity": "detects",
+                  "failed_rows": [],
+                  "failed_columns": [
+                    1,
+                    2
+                  ],
+                  "uniquely_locatable": false
+                },
+                {
+                  "pattern": "same column",
+                  "flipped": [
+                    "R1C1",
+                    "R2C1"
+                  ],
+                  "single_overall_parity": "does not detect (still passes)",
+                  "full_2d_parity": "detects",
+                  "failed_rows": [
+                    1,
+                    2
+                  ],
+                  "failed_columns": [],
+                  "uniquely_locatable": false
+                },
+                {
+                  "pattern": "different rows and columns",
+                  "flipped": [
+                    "R1C1",
+                    "R2C2"
+                  ],
+                  "single_overall_parity": "does not detect (still passes)",
+                  "full_2d_parity": "detects",
+                  "failed_rows": [
+                    1,
+                    2
+                  ],
+                  "failed_columns": [
+                    1,
+                    2
+                  ],
+                  "uniquely_locatable": false
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "scientific_review": {
+        "scope": "C2_only",
+        "status": "programmatically_recomputed_needs_independent_human_review",
+        "teaching_overlap_check": "NOT_RUN against the C2 move contracts; a teaching-example collision audit remains outstanding.",
+        "notes": "All grids, failed-check sets, corrections and expected grids were recomputed programmatically in Phase 1.2. No independent human review has occurred."
+      }
+    },
+    "B": {
+      "set_id": "B",
+      "set_uid": "C2-SET-B-V1",
+      "intended_difficulty": "C2_U_to_M",
+      "public": {
+        "mcqs": [
+          {
+            "id": "MCQ1",
+            "stem": "A sender transmits the valid even-parity frame 101101. During transmission, the first and third bits flip (positions are counted from the left). The receiver applies one overall even-parity check to all 6 received bits. What does the check report?",
+            "options": [
+              {
+                "id": "A",
+                "text": "It passes, even though two of the received bits are wrong."
+              },
+              {
+                "id": "B",
+                "text": "It fails, because each bit that changed flips the parity result."
+              },
+              {
+                "id": "C",
+                "text": "It fails, and it points to the two bits that changed."
+              },
+              {
+                "id": "D",
+                "text": "It passes, because a passing check proves every received bit is correct."
+              }
+            ]
+          },
+          {
+            "id": "MCQ2",
+            "stem": "A sender arranges the data bits in two rows as 010 and 111. Using full even 2D parity, the sender adds one checking bit to the end of each row, one below each data column, and a bottom-right corner bit. Which complete grid makes every complete row and column even?",
+            "options": [
+              {
+                "id": "A",
+                "text": "0101 / 1111 / 1010"
+              },
+              {
+                "id": "B",
+                "text": "0100 / 1111 / 1010"
+              },
+              {
+                "id": "C",
+                "text": "0101 / 1111 / 1011"
+              },
+              {
+                "id": "D",
+                "text": "0101 / 1111 / 1000"
+              }
+            ]
+          },
+          {
+            "id": "MCQ3",
+            "stem": "The receiver checks every complete row and every complete column of this received full 2D even-parity grid:\n\n0101 / 1011 / 1010\n\nThe transmission is known to have exactly one flipped transmitted cell. Which row and column checks fail?",
+            "options": [
+              {
+                "id": "A",
+                "text": "R3 and C2."
+              },
+              {
+                "id": "B",
+                "text": "R2 and C3."
+              },
+              {
+                "id": "C",
+                "text": "All rows and all columns pass."
+              },
+              {
+                "id": "D",
+                "text": "R2 and C2."
+              }
+            ]
+          },
+          {
+            "id": "MCQ4",
+            "stem": "The receiver has this received full 2D even-parity grid:\n\n1110 / 0110 / 1100\n\nExactly one transmitted cell has flipped. Which correction restores the valid transmitted grid?",
+            "options": [
+              {
+                "id": "A",
+                "text": "Reverse R1C2 from 1 to 0."
+              },
+              {
+                "id": "B",
+                "text": "Reverse R1C1 from 1 to 0."
+              },
+              {
+                "id": "C",
+                "text": "Reverse R2C2 from 1 to 0."
+              },
+              {
+                "id": "D",
+                "text": "Reverse the check bits R1C4 and R3C2, which belong to the failed row and column."
+              }
+            ]
+          },
+          {
+            "id": "MCQ5",
+            "stem": "A transmitted grid uses full even 2D parity: two data rows and three data columns, plus a row-check column, a column-check row and a corner bit (a 3 × 4 grid, cells R1C1 to R3C4). The grid was valid when sent. Exactly two cells flip: R1C2 and R2C4. Which statement is correct?",
+            "options": [
+              {
+                "id": "A",
+                "text": "All row and column checks pass, because two flips in a grid cancel each other out."
+              },
+              {
+                "id": "B",
+                "text": "Rows R1 and R2 and columns C2 and C4 fail, so both changed cells are uniquely identified and can be corrected."
+              },
+              {
+                "id": "C",
+                "text": "Rows R1 and R2 and columns C2 and C4 fail: the corruption is detected, but more than one pair of cells fits."
+              },
+              {
+                "id": "D",
+                "text": "Only row R1 and column C2 fail, so the receiver should correct the single cell R1C2."
+              }
+            ]
+          },
+          {
+            "id": "MCQ6",
+            "stem": "A receiver applies one overall even-parity check to the received bits 0 1 1 0 1 0 1 1. The check fails. A learner says: \"Flip the first bit and the frame is fixed.\" Is the learner's claim justified?",
+            "options": [
+              {
+                "id": "A",
+                "text": "Yes. Once the count of 1s is even again, the check passes, and a passing check shows that the frame is back to exactly what was sent."
+              },
+              {
+                "id": "B",
+                "text": "Yes. A failed check points to the bit that changed, and the learner has chosen that bit, so flipping it restores the frame that was sent."
+              },
+              {
+                "id": "C",
+                "text": "No. A check of this kind fails only when exactly two bits have changed, so flipping a single bit cannot be enough to fix the received frame."
+              },
+              {
+                "id": "D",
+                "text": "No. That flip would make the count even, but any other single flip would also make it even, so the check does not show which bit changed."
+              }
+            ]
+          }
+        ],
+        "subjectives": [
+          {
+            "id": "SUB1",
+            "prompt": "A sender wants to transmit the two-row data grid 110 / 001 using full even two-dimensional parity. Construct the complete transmitted grid by adding the row-checking bits, the three column-checking bits, and the bottom-right corner bit. Show the complete 3 × 4 grid and verify the parity of every complete row and every complete column."
+          },
+          {
+            "id": "SUB2",
+            "prompt": "Each transmission below starts with a valid full even 2D parity grid: two data rows and three data columns, plus a row-check column, a column-check row and a corner bit (a 3 × 4 grid, cells R1C1 to R3C4). In each case, exactly two distinct cells flip:\n1. same row: R1C2 and R1C3.\n2. same column: R1C2 and R2C2.\n3. different rows and columns: R1C1 and R2C3.\nFor each case, state whether a single overall even-parity check over all 12 transmitted bits detects the corruption and whether full 2D parity detects it. Then explain whether detection by full 2D parity guarantees that both changed cells can be uniquely located and corrected."
+          }
+        ],
+        "notation": "In grids, R2C3 means row 2, column 3. In bit sequences, positions are counted from the left."
+      },
+      "private": {
+        "mcqs": [
+          {
+            "id": "MCQ1",
+            "role": "single_parity_even_flip_limitation",
+            "subsection_refs": [
+              "C2.1"
+            ],
+            "correct_option_id": "A",
+            "correct_answer": "It passes, even though two of the received bits are wrong.",
+            "rationale": "Two flips change the number of 1s by -2, 0 or +2, so the count of 1s stays even and the overall check passes even though the received frame is corrupted. A pass never proves that no bit changed, and the check cannot show positions.",
+            "oracle": {
+              "sent": "101101",
+              "flipped_positions_1_based": [
+                1,
+                3
+              ],
+              "received": "000101",
+              "received_ones": 2,
+              "receiver_check_result": "PASS",
+              "received_frame_corrupted": true
+            }
+          },
+          {
+            "id": "MCQ2",
+            "role": "full_2d_parity_construction",
+            "subsection_refs": [
+              "C2.2"
+            ],
+            "correct_option_id": "A",
+            "correct_answer": "0101 / 1111 / 1010",
+            "rationale": "The correct grid includes both row-check bits, all three column-check bits and the corner bit; every complete row and column has an even number of 1s.",
+            "oracle": {
+              "data_grid": [
+                "010",
+                "111"
+              ],
+              "complete_grid": [
+                "0101",
+                "1111",
+                "1010"
+              ]
+            }
+          },
+          {
+            "id": "MCQ3",
+            "role": "single_cell_localization",
+            "subsection_refs": [
+              "C2.3"
+            ],
+            "correct_option_id": "D",
+            "correct_answer": "R2 and C2.",
+            "rationale": "Recounting the complete rows and columns gives failed checks R2 and C2; the failed row and column identify the intersection under the exactly-one-flip premise.",
+            "oracle": {
+              "received_grid": [
+                "0101",
+                "1011",
+                "1010"
+              ],
+              "failed_rows": [
+                2
+              ],
+              "failed_columns": [
+                2
+              ],
+              "flipped_cell": "R2C2"
+            }
+          },
+          {
+            "id": "MCQ4",
+            "role": "single_cell_correction_under_assumption",
+            "subsection_refs": [
+              "C2.3"
+            ],
+            "correct_option_id": "A",
+            "correct_answer": "Reverse R1C2 from 1 to 0.",
+            "rationale": "Exactly one cell flipped, so the single failed row (R1) and single failed column (C2) intersect at the changed cell R1C2; reversing it restores the valid grid. Reversing another cell in that row or column, or only the check bits, leaves at least one check failing.",
+            "oracle": {
+              "received_grid": [
+                "1110",
+                "0110",
+                "1100"
+              ],
+              "failed_rows": [
+                1
+              ],
+              "failed_columns": [
+                2
+              ],
+              "flipped_cell": "R1C2",
+              "valid_original_grid": [
+                "1010",
+                "0110",
+                "1100"
+              ]
+            }
+          },
+          {
+            "id": "MCQ5",
+            "role": "two_bit_detection_guarantee",
+            "subsection_refs": [
+              "C2.4"
+            ],
+            "correct_option_id": "C",
+            "correct_answer": "Rows R1 and R2 and columns C2 and C4 fail: the corruption is detected, but more than one pair of cells fits.",
+            "rationale": "Two flips in different rows and columns make exactly those two rows and two columns fail, so the corruption is detected. The same failures fit two different pairs of cells, so the receiver cannot uniquely identify or correct both.",
+            "oracle": {
+              "flipped_cells": [
+                "R1C2",
+                "R2C4"
+              ],
+              "failed_rows": [
+                1,
+                2
+              ],
+              "failed_columns": [
+                2,
+                4
+              ],
+              "detected": true,
+              "unique_location": false
+            }
+          },
+          {
+            "id": "MCQ6",
+            "role": "detection_vs_localization_correction",
+            "subsection_refs": [
+              "C2.1"
+            ],
+            "correct_option_id": "D",
+            "correct_answer": "No. That flip would make the count even, but any other single flip would also make it even, so the check does not show which bit changed.",
+            "rationale": "A failed overall check shows only that the count of 1s is wrong. Flipping the named bit would make the count even again, but flipping any other single bit would do the same, so the check cannot show which bit changed and cannot correct it.",
+            "oracle": {
+              "received": "01101011",
+              "received_ones": 5,
+              "check_result": "FAIL",
+              "claimed_flip_position_1_based": 1,
+              "count_after_claimed_flip": 6,
+              "position_identified_by_check": false
+            }
+          }
+        ],
+        "subjectives_resolved": [
+          {
+            "id": "SUB1",
+            "contract": {
+              "id": "C2-SET-B-SUB1",
+              "type": "SUBJECTIVE",
+              "transition_id": "C2",
+              "assessment_mode": "fixed_c2_count_driven",
+              "shared_role": "full_2d_parity_construction_and_verification",
+              "mapped_locked_subsections": [
+                "C2.2"
+              ],
+              "solo_target": "U_to_M",
+              "score_anchor": {
+                "0": "Does not produce a usable full 2D construction: two or more checking bits are wrong or missing (for example a whole row-check column, a whole column-check row, or the corner bit together with another bit), or no usable construction or verification is shown.",
+                "1": "Exactly one deficiency: either the grid has one wrong or missing checking bit (row check, column check or corner) and the learner's checks of it are consistent with what they wrote, or the grid is completely correct but the verification is incomplete (some of the 3 rows or 4 columns unchecked, or counts not shown).",
+                "2": "Correct complete 3×4 grid (two row-checking bits, three column-checking bits and the corner bit) AND all three complete rows and all four complete columns are explicitly checked and shown to have an even number of 1s."
+              },
+              "must_include": [
+                "two row-checking bits",
+                "three column-checking bits",
+                "bottom-right corner bit",
+                "all 3 complete rows checked as even",
+                "all 4 complete columns checked as even"
+              ],
+              "target_structural_evidence": "Multistructural: coordinates several distinct required pieces (row checks, column checks, corner bit, and the row and column verifications) in one correct construction; no integrated causal derivation is required.",
+              "evidence_elements": {
+                "data_grid": [
+                  "110",
+                  "001"
+                ],
+                "expected_complete_grid": [
+                  "1100",
+                  "0011",
+                  "1111"
+                ],
+                "row_checking_bits": [
+                  "0",
+                  "1"
+                ],
+                "column_checking_bits": [
+                  "1",
+                  "1",
+                  "1"
+                ],
+                "corner_bit": "1",
+                "row_one_counts": [
+                  2,
+                  2,
+                  4
+                ],
+                "column_one_counts": [
+                  2,
+                  2,
+                  2,
+                  2
+                ],
+                "criterion": "Every one of the 3 complete rows and 4 complete columns has an even number of 1s."
+              },
+              "material_invalidators": [
+                "Using odd parity or any convention other than even.",
+                "Declaring rows or columns even without any count or clear reasoning.",
+                "Verifying a grid that is not the grid the learner built, or omitting the corner bit from the checks."
+              ],
+              "full_credit_blockers": [
+                "Any wrong or missing checking bit in the final grid.",
+                "A correct grid with any row or column left unverified.",
+                "A verification claim that contradicts the learner's own grid."
+              ],
+              "legitimate_alternative_explanations": [
+                "Accept any clear layout with unambiguous row and column labels.",
+                "Accept equivalent working such as counting 1s, or adding bits modulo 2.",
+                "Accept checks done in any order, provided all 3 rows and all 4 columns are covered."
+              ],
+              "contradiction_handling": "Score the final grid and the verification the learner actually wrote. If the stated final grid differs from an earlier draft, use the learner's final grid.",
+              "judge_instruction": "Apply this item's 0/1/2 anchors, which override any generic C2 transition examples (for example 'two distinct properties earn 1'). Count wrong or missing checking bits in the final grid first; then judge verification. Do not require a causal explanation."
+            },
+            "case": {
+              "data_grid": [
+                "110",
+                "001"
+              ],
+              "expected_complete_grid": [
+                "1100",
+                "0011",
+                "1111"
+              ]
+            }
+          },
+          {
+            "id": "SUB2",
+            "contract": {
+              "id": "C2-SET-B-SUB2",
+              "type": "SUBJECTIVE",
+              "transition_id": "C2",
+              "assessment_mode": "fixed_c2_count_driven",
+              "shared_role": "two_bit_detection_contrast_and_limits",
+              "mapped_locked_subsections": [
+                "C2.1",
+                "C2.4"
+              ],
+              "solo_target": "U_to_M",
+              "score_anchor": {
+                "0": "Does not establish the detection contrast (for example says single parity detects the two-bit flips or that 2D parity misses them), makes two or more case-level detection errors, or claims that 2D parity always uniquely locates or corrects both flipped cells.",
+                "1": "Gets the detection outcome right in all three cases (single overall parity misses each; full 2D parity detects each) but omits or misstates the limit on uniquely locating or correcting both cells; OR states that limit correctly but has exactly one case-level detection error.",
+                "2": "States the correct outcome in all three cases (single overall parity does not detect any; full 2D parity detects every one) AND explains that detection does not guarantee that both changed cells can be uniquely located or corrected (for example because the failed checks fit more than one pair of cells)."
+              },
+              "must_include": [
+                "single overall parity misses each of the three two-flip cases",
+                "full 2D parity detects each of the three cases",
+                "detection is distinct from unique location or correction of both cells"
+              ],
+              "target_structural_evidence": "Multistructural: coordinates several distinct correct properties (single-parity miss, 2D detection, limits of location/correction) across three cases; no integrated causal derivation is required.",
+              "evidence_elements": {
+                "cases": [
+                  {
+                    "pattern": "same row",
+                    "flipped": [
+                      "R1C2",
+                      "R1C3"
+                    ],
+                    "single_overall_parity": "does not detect (still passes)",
+                    "full_2d_parity": "detects",
+                    "failed_rows": [],
+                    "failed_columns": [
+                      2,
+                      3
+                    ],
+                    "uniquely_locatable": false
+                  },
+                  {
+                    "pattern": "same column",
+                    "flipped": [
+                      "R1C2",
+                      "R2C2"
+                    ],
+                    "single_overall_parity": "does not detect (still passes)",
+                    "full_2d_parity": "detects",
+                    "failed_rows": [
+                      1,
+                      2
+                    ],
+                    "failed_columns": [],
+                    "uniquely_locatable": false
+                  },
+                  {
+                    "pattern": "different rows and columns",
+                    "flipped": [
+                      "R1C1",
+                      "R2C3"
+                    ],
+                    "single_overall_parity": "does not detect (still passes)",
+                    "full_2d_parity": "detects",
+                    "failed_rows": [
+                      1,
+                      2
+                    ],
+                    "failed_columns": [
+                      1,
+                      3
+                    ],
+                    "uniquely_locatable": false
+                  }
+                ],
+                "general_points": [
+                  "Two flips never change the parity of the whole grid's count of 1s, so a single overall check misses all three.",
+                  "Each pair of distinct flipped cells makes at least one row or column check fail, so full 2D parity detects all three.",
+                  "The failed checks fit more than one pair of cells in each case, so detection does not guarantee unique location or correction of both."
+                ]
+              },
+              "material_invalidators": [
+                "Saying a single overall parity check detects any of the three cases.",
+                "Saying full 2D parity misses any of the three cases.",
+                "Saying full 2D parity always uniquely locates or corrects both flipped cells."
+              ],
+              "full_credit_blockers": [
+                "Any case-level detection error.",
+                "Detection outcomes stated without any statement about the limit on location or correction.",
+                "Treating the check bits or corner bit as cells that cannot flip."
+              ],
+              "legitimate_alternative_explanations": [
+                "Accept reasoning that two flips keep the overall count of 1s even.",
+                "Accept learners naming the failed rows and columns correctly, but do not require it.",
+                "Accept plain-language statements such as 'it can tell something is wrong but not exactly which two cells'."
+              ],
+              "judge_instruction": "Apply this item's 0/1/2 anchors, which override any generic C2 transition examples. Check each of the three cases against the verified case data. Do not require a unified causal derivation of row and column outcomes (that is C3)."
+            },
+            "case": {
+              "grid": "3x4 full even 2D parity (2 data rows, 3 data columns, row-check column, column-check row, corner)",
+              "two_bit_pairs": [
+                [
+                  "same row",
+                  "R1C2 and R1C3"
+                ],
+                [
+                  "same column",
+                  "R1C2 and R2C2"
+                ],
+                [
+                  "different rows and columns",
+                  "R1C1 and R2C3"
+                ]
+              ],
+              "expected": [
+                {
+                  "pattern": "same row",
+                  "flipped": [
+                    "R1C2",
+                    "R1C3"
+                  ],
+                  "single_overall_parity": "does not detect (still passes)",
+                  "full_2d_parity": "detects",
+                  "failed_rows": [],
+                  "failed_columns": [
+                    2,
+                    3
+                  ],
+                  "uniquely_locatable": false
+                },
+                {
+                  "pattern": "same column",
+                  "flipped": [
+                    "R1C2",
+                    "R2C2"
+                  ],
+                  "single_overall_parity": "does not detect (still passes)",
+                  "full_2d_parity": "detects",
+                  "failed_rows": [
+                    1,
+                    2
+                  ],
+                  "failed_columns": [],
+                  "uniquely_locatable": false
+                },
+                {
+                  "pattern": "different rows and columns",
+                  "flipped": [
+                    "R1C1",
+                    "R2C3"
+                  ],
+                  "single_overall_parity": "does not detect (still passes)",
+                  "full_2d_parity": "detects",
+                  "failed_rows": [
+                    1,
+                    2
+                  ],
+                  "failed_columns": [
+                    1,
+                    3
+                  ],
+                  "uniquely_locatable": false
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "scientific_review": {
+        "scope": "C2_only",
+        "status": "programmatically_recomputed_needs_independent_human_review",
+        "teaching_overlap_check": "NOT_RUN against the C2 move contracts; a teaching-example collision audit remains outstanding.",
+        "notes": "All grids, failed-check sets, corrections and expected grids were recomputed programmatically in Phase 1.2. No independent human review has occurred."
+      }
+    },
+    "C": {
+      "set_id": "C",
+      "set_uid": "C2-SET-C-V1",
+      "intended_difficulty": "C2_U_to_M",
+      "public": {
+        "mcqs": [
+          {
+            "id": "MCQ1",
+            "stem": "A sender transmits the valid even-parity frame 011110. During transmission, the first and sixth bits flip (positions are counted from the left). The receiver applies one overall even-parity check to all 6 received bits. What does the check report?",
+            "options": [
+              {
+                "id": "A",
+                "text": "It fails, because any changed bit makes the count of 1s odd."
+              },
+              {
+                "id": "B",
+                "text": "It fails, and it identifies both changed positions."
+              },
+              {
+                "id": "C",
+                "text": "It passes, because a passed check shows that no bit changed."
+              },
+              {
+                "id": "D",
+                "text": "It passes, although two received bits differ from those sent."
+              }
+            ]
+          },
+          {
+            "id": "MCQ2",
+            "stem": "A sender arranges the data bits in two rows as 001 and 101. Using full even 2D parity, the sender adds one checking bit to the end of each row, one below each data column, and a bottom-right corner bit. Which complete grid makes every complete row and column even?",
+            "options": [
+              {
+                "id": "A",
+                "text": "0010 / 1010 / 1001"
+              },
+              {
+                "id": "B",
+                "text": "0011 / 1010 / 0001"
+              },
+              {
+                "id": "C",
+                "text": "0011 / 1010 / 1001"
+              },
+              {
+                "id": "D",
+                "text": "0011 / 1010 / 1000"
+              }
+            ]
+          },
+          {
+            "id": "MCQ3",
+            "stem": "The receiver checks every complete row and every complete column of this received full 2D even-parity grid:\n\n0100 / 0110 / 0000\n\nThe transmission is known to have exactly one flipped transmitted cell. Which row and column checks fail?",
+            "options": [
+              {
+                "id": "A",
+                "text": "R2 and C3."
+              },
+              {
+                "id": "B",
+                "text": "R1 and C3."
+              },
+              {
+                "id": "C",
+                "text": "R1 and C4."
+              },
+              {
+                "id": "D",
+                "text": "All rows and all columns pass."
+              }
+            ]
+          },
+          {
+            "id": "MCQ4",
+            "stem": "The receiver has this received full 2D even-parity grid:\n\n0110 / 0010 / 1100\n\nExactly one transmitted cell has flipped. Which correction restores the valid transmitted grid?",
+            "options": [
+              {
+                "id": "A",
+                "text": "Reverse R2C2 from 0 to 1."
+              },
+              {
+                "id": "B",
+                "text": "Reverse R1C1 from 0 to 1."
+              },
+              {
+                "id": "C",
+                "text": "Reverse R2C1 from 0 to 1."
+              },
+              {
+                "id": "D",
+                "text": "Reverse the check bits R2C4 and R3C1, which belong to the failed row and column."
+              }
+            ]
+          },
+          {
+            "id": "MCQ5",
+            "stem": "A transmitted grid uses full even 2D parity: two data rows and three data columns, plus a row-check column, a column-check row and a corner bit (a 3 × 4 grid, cells R1C1 to R3C4). The grid was valid when sent. Exactly two cells flip: R2C1 and R1C3. Which statement is correct?",
+            "options": [
+              {
+                "id": "A",
+                "text": "Rows R1 and R2 and columns C1 and C3 fail: the corruption is detected, but more than one pair of cells fits."
+              },
+              {
+                "id": "B",
+                "text": "All row and column checks pass, because two flips in a grid cancel each other out."
+              },
+              {
+                "id": "C",
+                "text": "Rows R1 and R2 and columns C1 and C3 fail, so both changed cells are uniquely identified and can be corrected."
+              },
+              {
+                "id": "D",
+                "text": "Only row R1 and column C1 fail, so the receiver should correct the single cell R1C1."
+              }
+            ]
+          },
+          {
+            "id": "MCQ6",
+            "stem": "A receiver applies one overall even-parity check to the received bits 1 1 1 0 0 0 1 1. The check fails. A learner says: \"Flip the fourth bit and the frame is fixed.\" Is the learner's claim justified?",
+            "options": [
+              {
+                "id": "A",
+                "text": "Yes. Making the number of 1s even again passes the check, and a passing check shows that the frame has been restored to the one that was sent."
+              },
+              {
+                "id": "B",
+                "text": "No. Flipping that bit would give an even count, and so would flipping any other single bit, so the failed check cannot say which bit changed."
+              },
+              {
+                "id": "C",
+                "text": "Yes. The failed check identifies the position of the changed bit, and that position is the one the learner named, so flipping it fixes the frame."
+              },
+              {
+                "id": "D",
+                "text": "No. The check fails only when two bits have changed together, so flipping a single bit cannot correct the frame that was received."
+              }
+            ]
+          }
+        ],
+        "subjectives": [
+          {
+            "id": "SUB1",
+            "prompt": "A sender wants to transmit the two-row data grid 100 / 110 using full even two-dimensional parity. Construct the complete transmitted grid by adding the row-checking bits, the three column-checking bits, and the bottom-right corner bit. Show the complete 3 × 4 grid and verify the parity of every complete row and every complete column."
+          },
+          {
+            "id": "SUB2",
+            "prompt": "Each transmission below starts with a valid full even 2D parity grid: two data rows and three data columns, plus a row-check column, a column-check row and a corner bit (a 3 × 4 grid, cells R1C1 to R3C4). In each case, exactly two distinct cells flip:\n1. same row: R1C1 and R1C3.\n2. same column: R1C3 and R2C3.\n3. different rows and columns: R1C1 and R2C2.\nFor each case, state whether a single overall even-parity check over all 12 transmitted bits detects the corruption and whether full 2D parity detects it. Then explain whether detection by full 2D parity guarantees that both changed cells can be uniquely located and corrected."
+          }
+        ],
+        "notation": "In grids, R2C3 means row 2, column 3. In bit sequences, positions are counted from the left."
+      },
+      "private": {
+        "mcqs": [
+          {
+            "id": "MCQ1",
+            "role": "single_parity_even_flip_limitation",
+            "subsection_refs": [
+              "C2.1"
+            ],
+            "correct_option_id": "D",
+            "correct_answer": "It passes, although two received bits differ from those sent.",
+            "rationale": "Two flips change the number of 1s by -2, 0 or +2, so the count of 1s stays even and the overall check passes even though the received frame is corrupted. A pass never proves that no bit changed, and the check cannot show positions.",
+            "oracle": {
+              "sent": "011110",
+              "flipped_positions_1_based": [
+                1,
+                6
+              ],
+              "received": "111111",
+              "received_ones": 6,
+              "receiver_check_result": "PASS",
+              "received_frame_corrupted": true
+            }
+          },
+          {
+            "id": "MCQ2",
+            "role": "full_2d_parity_construction",
+            "subsection_refs": [
+              "C2.2"
+            ],
+            "correct_option_id": "C",
+            "correct_answer": "0011 / 1010 / 1001",
+            "rationale": "The correct grid includes both row-check bits, all three column-check bits and the corner bit; every complete row and column has an even number of 1s.",
+            "oracle": {
+              "data_grid": [
+                "001",
+                "101"
+              ],
+              "complete_grid": [
+                "0011",
+                "1010",
+                "1001"
+              ]
+            }
+          },
+          {
+            "id": "MCQ3",
+            "role": "single_cell_localization",
+            "subsection_refs": [
+              "C2.3"
+            ],
+            "correct_option_id": "B",
+            "correct_answer": "R1 and C3.",
+            "rationale": "Recounting the complete rows and columns gives failed checks R1 and C3; the failed row and column identify the intersection under the exactly-one-flip premise.",
+            "oracle": {
+              "received_grid": [
+                "0100",
+                "0110",
+                "0000"
+              ],
+              "failed_rows": [
+                1
+              ],
+              "failed_columns": [
+                3
+              ],
+              "flipped_cell": "R1C3"
+            }
+          },
+          {
+            "id": "MCQ4",
+            "role": "single_cell_correction_under_assumption",
+            "subsection_refs": [
+              "C2.3"
+            ],
+            "correct_option_id": "C",
+            "correct_answer": "Reverse R2C1 from 0 to 1.",
+            "rationale": "Exactly one cell flipped, so the single failed row (R2) and single failed column (C1) intersect at the changed cell R2C1; reversing it restores the valid grid. Reversing another cell in that row or column, or only the check bits, leaves at least one check failing.",
+            "oracle": {
+              "received_grid": [
+                "0110",
+                "0010",
+                "1100"
+              ],
+              "failed_rows": [
+                2
+              ],
+              "failed_columns": [
+                1
+              ],
+              "flipped_cell": "R2C1",
+              "valid_original_grid": [
+                "0110",
+                "1010",
+                "1100"
+              ]
+            }
+          },
+          {
+            "id": "MCQ5",
+            "role": "two_bit_detection_guarantee",
+            "subsection_refs": [
+              "C2.4"
+            ],
+            "correct_option_id": "A",
+            "correct_answer": "Rows R1 and R2 and columns C1 and C3 fail: the corruption is detected, but more than one pair of cells fits.",
+            "rationale": "Two flips in different rows and columns make exactly those two rows and two columns fail, so the corruption is detected. The same failures fit two different pairs of cells, so the receiver cannot uniquely identify or correct both.",
+            "oracle": {
+              "flipped_cells": [
+                "R2C1",
+                "R1C3"
+              ],
+              "failed_rows": [
+                1,
+                2
+              ],
+              "failed_columns": [
+                1,
+                3
+              ],
+              "detected": true,
+              "unique_location": false
+            }
+          },
+          {
+            "id": "MCQ6",
+            "role": "detection_vs_localization_correction",
+            "subsection_refs": [
+              "C2.1"
+            ],
+            "correct_option_id": "B",
+            "correct_answer": "No. Flipping that bit would give an even count, and so would flipping any other single bit, so the failed check cannot say which bit changed.",
+            "rationale": "A failed overall check shows only that the count of 1s is wrong. Flipping the named bit would make the count even again, but flipping any other single bit would do the same, so the check cannot show which bit changed and cannot correct it.",
+            "oracle": {
+              "received": "11100011",
+              "received_ones": 5,
+              "check_result": "FAIL",
+              "claimed_flip_position_1_based": 4,
+              "count_after_claimed_flip": 6,
+              "position_identified_by_check": false
+            }
+          }
+        ],
+        "subjectives_resolved": [
+          {
+            "id": "SUB1",
+            "contract": {
+              "id": "C2-SET-C-SUB1",
+              "type": "SUBJECTIVE",
+              "transition_id": "C2",
+              "assessment_mode": "fixed_c2_count_driven",
+              "shared_role": "full_2d_parity_construction_and_verification",
+              "mapped_locked_subsections": [
+                "C2.2"
+              ],
+              "solo_target": "U_to_M",
+              "score_anchor": {
+                "0": "Does not produce a usable full 2D construction: two or more checking bits are wrong or missing (for example a whole row-check column, a whole column-check row, or the corner bit together with another bit), or no usable construction or verification is shown.",
+                "1": "Exactly one deficiency: either the grid has one wrong or missing checking bit (row check, column check or corner) and the learner's checks of it are consistent with what they wrote, or the grid is completely correct but the verification is incomplete (some of the 3 rows or 4 columns unchecked, or counts not shown).",
+                "2": "Correct complete 3×4 grid (two row-checking bits, three column-checking bits and the corner bit) AND all three complete rows and all four complete columns are explicitly checked and shown to have an even number of 1s."
+              },
+              "must_include": [
+                "two row-checking bits",
+                "three column-checking bits",
+                "bottom-right corner bit",
+                "all 3 complete rows checked as even",
+                "all 4 complete columns checked as even"
+              ],
+              "target_structural_evidence": "Multistructural: coordinates several distinct required pieces (row checks, column checks, corner bit, and the row and column verifications) in one correct construction; no integrated causal derivation is required.",
+              "evidence_elements": {
+                "data_grid": [
+                  "100",
+                  "110"
+                ],
+                "expected_complete_grid": [
+                  "1001",
+                  "1100",
+                  "0101"
+                ],
+                "row_checking_bits": [
+                  "1",
+                  "0"
+                ],
+                "column_checking_bits": [
+                  "0",
+                  "1",
+                  "0"
+                ],
+                "corner_bit": "1",
+                "row_one_counts": [
+                  2,
+                  2,
+                  2
+                ],
+                "column_one_counts": [
+                  2,
+                  2,
+                  0,
+                  2
+                ],
+                "criterion": "Every one of the 3 complete rows and 4 complete columns has an even number of 1s."
+              },
+              "material_invalidators": [
+                "Using odd parity or any convention other than even.",
+                "Declaring rows or columns even without any count or clear reasoning.",
+                "Verifying a grid that is not the grid the learner built, or omitting the corner bit from the checks."
+              ],
+              "full_credit_blockers": [
+                "Any wrong or missing checking bit in the final grid.",
+                "A correct grid with any row or column left unverified.",
+                "A verification claim that contradicts the learner's own grid."
+              ],
+              "legitimate_alternative_explanations": [
+                "Accept any clear layout with unambiguous row and column labels.",
+                "Accept equivalent working such as counting 1s, or adding bits modulo 2.",
+                "Accept checks done in any order, provided all 3 rows and all 4 columns are covered."
+              ],
+              "contradiction_handling": "Score the final grid and the verification the learner actually wrote. If the stated final grid differs from an earlier draft, use the learner's final grid.",
+              "judge_instruction": "Apply this item's 0/1/2 anchors, which override any generic C2 transition examples (for example 'two distinct properties earn 1'). Count wrong or missing checking bits in the final grid first; then judge verification. Do not require a causal explanation."
+            },
+            "case": {
+              "data_grid": [
+                "100",
+                "110"
+              ],
+              "expected_complete_grid": [
+                "1001",
+                "1100",
+                "0101"
+              ]
+            }
+          },
+          {
+            "id": "SUB2",
+            "contract": {
+              "id": "C2-SET-C-SUB2",
+              "type": "SUBJECTIVE",
+              "transition_id": "C2",
+              "assessment_mode": "fixed_c2_count_driven",
+              "shared_role": "two_bit_detection_contrast_and_limits",
+              "mapped_locked_subsections": [
+                "C2.1",
+                "C2.4"
+              ],
+              "solo_target": "U_to_M",
+              "score_anchor": {
+                "0": "Does not establish the detection contrast (for example says single parity detects the two-bit flips or that 2D parity misses them), makes two or more case-level detection errors, or claims that 2D parity always uniquely locates or corrects both flipped cells.",
+                "1": "Gets the detection outcome right in all three cases (single overall parity misses each; full 2D parity detects each) but omits or misstates the limit on uniquely locating or correcting both cells; OR states that limit correctly but has exactly one case-level detection error.",
+                "2": "States the correct outcome in all three cases (single overall parity does not detect any; full 2D parity detects every one) AND explains that detection does not guarantee that both changed cells can be uniquely located or corrected (for example because the failed checks fit more than one pair of cells)."
+              },
+              "must_include": [
+                "single overall parity misses each of the three two-flip cases",
+                "full 2D parity detects each of the three cases",
+                "detection is distinct from unique location or correction of both cells"
+              ],
+              "target_structural_evidence": "Multistructural: coordinates several distinct correct properties (single-parity miss, 2D detection, limits of location/correction) across three cases; no integrated causal derivation is required.",
+              "evidence_elements": {
+                "cases": [
+                  {
+                    "pattern": "same row",
+                    "flipped": [
+                      "R1C1",
+                      "R1C3"
+                    ],
+                    "single_overall_parity": "does not detect (still passes)",
+                    "full_2d_parity": "detects",
+                    "failed_rows": [],
+                    "failed_columns": [
+                      1,
+                      3
+                    ],
+                    "uniquely_locatable": false
+                  },
+                  {
+                    "pattern": "same column",
+                    "flipped": [
+                      "R1C3",
+                      "R2C3"
+                    ],
+                    "single_overall_parity": "does not detect (still passes)",
+                    "full_2d_parity": "detects",
+                    "failed_rows": [
+                      1,
+                      2
+                    ],
+                    "failed_columns": [],
+                    "uniquely_locatable": false
+                  },
+                  {
+                    "pattern": "different rows and columns",
+                    "flipped": [
+                      "R1C1",
+                      "R2C2"
+                    ],
+                    "single_overall_parity": "does not detect (still passes)",
+                    "full_2d_parity": "detects",
+                    "failed_rows": [
+                      1,
+                      2
+                    ],
+                    "failed_columns": [
+                      1,
+                      2
+                    ],
+                    "uniquely_locatable": false
+                  }
+                ],
+                "general_points": [
+                  "Two flips never change the parity of the whole grid's count of 1s, so a single overall check misses all three.",
+                  "Each pair of distinct flipped cells makes at least one row or column check fail, so full 2D parity detects all three.",
+                  "The failed checks fit more than one pair of cells in each case, so detection does not guarantee unique location or correction of both."
+                ]
+              },
+              "material_invalidators": [
+                "Saying a single overall parity check detects any of the three cases.",
+                "Saying full 2D parity misses any of the three cases.",
+                "Saying full 2D parity always uniquely locates or corrects both flipped cells."
+              ],
+              "full_credit_blockers": [
+                "Any case-level detection error.",
+                "Detection outcomes stated without any statement about the limit on location or correction.",
+                "Treating the check bits or corner bit as cells that cannot flip."
+              ],
+              "legitimate_alternative_explanations": [
+                "Accept reasoning that two flips keep the overall count of 1s even.",
+                "Accept learners naming the failed rows and columns correctly, but do not require it.",
+                "Accept plain-language statements such as 'it can tell something is wrong but not exactly which two cells'."
+              ],
+              "judge_instruction": "Apply this item's 0/1/2 anchors, which override any generic C2 transition examples. Check each of the three cases against the verified case data. Do not require a unified causal derivation of row and column outcomes (that is C3)."
+            },
+            "case": {
+              "grid": "3x4 full even 2D parity (2 data rows, 3 data columns, row-check column, column-check row, corner)",
+              "two_bit_pairs": [
+                [
+                  "same row",
+                  "R1C1 and R1C3"
+                ],
+                [
+                  "same column",
+                  "R1C3 and R2C3"
+                ],
+                [
+                  "different rows and columns",
+                  "R1C1 and R2C2"
+                ]
+              ],
+              "expected": [
+                {
+                  "pattern": "same row",
+                  "flipped": [
+                    "R1C1",
+                    "R1C3"
+                  ],
+                  "single_overall_parity": "does not detect (still passes)",
+                  "full_2d_parity": "detects",
+                  "failed_rows": [],
+                  "failed_columns": [
+                    1,
+                    3
+                  ],
+                  "uniquely_locatable": false
+                },
+                {
+                  "pattern": "same column",
+                  "flipped": [
+                    "R1C3",
+                    "R2C3"
+                  ],
+                  "single_overall_parity": "does not detect (still passes)",
+                  "full_2d_parity": "detects",
+                  "failed_rows": [
+                    1,
+                    2
+                  ],
+                  "failed_columns": [],
+                  "uniquely_locatable": false
+                },
+                {
+                  "pattern": "different rows and columns",
+                  "flipped": [
+                    "R1C1",
+                    "R2C2"
+                  ],
+                  "single_overall_parity": "does not detect (still passes)",
+                  "full_2d_parity": "detects",
+                  "failed_rows": [
+                    1,
+                    2
+                  ],
+                  "failed_columns": [
+                    1,
+                    2
+                  ],
+                  "uniquely_locatable": false
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "scientific_review": {
+        "scope": "C2_only",
+        "status": "programmatically_recomputed_needs_independent_human_review",
+        "teaching_overlap_check": "NOT_RUN against the C2 move contracts; a teaching-example collision audit remains outstanding.",
+        "notes": "All grids, failed-check sets, corrections and expected grids were recomputed programmatically in Phase 1.2. No independent human review has occurred."
+      }
+    }
+  },
+  "approval_requirements": {
+    "status": "PENDING_INDEPENDENT_HUMAN_REVIEW",
+    "required_before_pilot": [
+      "Independent human review of every stem, option, key, distractor and subjective rubric.",
+      "Verify every numerical grid and parity result against the exact current curriculum and teaching contract.",
+      "Confirm the chosen 6+2 format and proposed scoring gate with the research owner.",
+      "Confirm no item unintentionally reuses a frozen teaching example or exceeds what was taught to every pedagogy.",
+      "Pilot and calibrate subjective judging; empirical equivalence of A/B/C is not established.",
+      "Update schema validator, bank loader, rendering, attempt metadata and scoring integration in a separate approved runtime change."
+    ],
+    "limitations": [
+      "Human approval has not yet occurred.",
+      "Empirical equivalence of Sets A, B and C has not been established."
+    ],
+    "open_owner_decisions": [
+      "Pass gate (proposed_gate is not approved).",
+      "Bank/file version naming (file name still carries V1.0)."
+    ]
+  },
+  "revision": {
+    "version": "1.1-phase2.1",
+    "base": "1.0-phase1.2",
+    "date": "2026-12-20",
+    "type": "phase_2_1_content_corrections",
+    "changes": [
+      "MCQ1, MCQ5, MCQ6 rewritten with set-specific concrete cases (a 6-bit frame with two flips; two flipped cells in a 3x4 grid; a failed 8-bit check with a learner's single-flip claim). They now require coordinating counting, flip effects and interpretation, not a recalled sentence. Stems are no longer identical across sets.",
+      "MCQ4: implausible distractors ('leave the grid unchanged', 'reverse every bit in the column') replaced by another cell in the failed row, another cell in the failed column, and reversing the check bits of the failed row and column. All distractors verified to leave a check failing.",
+      "Set C MCQ2 data changed from 011/011 (all column checks 0, degenerate) to 001/101; distractors regenerated (row check flipped, column check flipped, corner flipped).",
+      "SUB1 anchors rewritten: 2 = complete correct grid AND all 3 rows and 4 columns verified; 1 = exactly one deficiency (one wrong/missing checking bit, or a fully correct grid with incomplete verification); 0 = two or more wrong/missing checking bits or no usable work. Evidence elements, invalidators, full-credit blockers, alternatives and judge_instruction added.",
+      "SUB2 prompt now states the grid (2 data rows, 3 data columns, row-check column, column-check row, corner; 3x4; 12 bits) and 'even' parity. case now records, per flip pair, the expected single-parity outcome (not detected), 2D outcome (detected), failed rows/columns and that unique location is impossible. Anchors define '1' precisely (all cases right but missing limit, or limit right with exactly one case-level error). Judge contract strengthened.",
+      "Public set-level notation added (R2C3 = row 2, column 3; bit positions counted from the left).",
+      "MCQ4 and MCQ5 private option_feedback is absent in this bank as before; rationale and oracle are provided. bank_version bumped. Not human approved.",
+      "Routing: C2 SUB1/SUB2 contracts carry assessment_mode 'fixed_c2_count_driven' (runtime then applies only the item score_anchor). Anchors unchanged.",
+      "Final audit: C2 MCQ6 distractors in sets A/B/C lengthened to the key's shape and length so the correct option is no longer identifiable as the longest; distractor meaning and polarity, the key text, rationale and oracle are unchanged."
+    ]
+  }
+}
