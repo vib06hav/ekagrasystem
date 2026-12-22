@@ -490,6 +490,12 @@ class ParticipantApplication:
                     if current_assessment and current_assessment.status == "ACTIVE" and is_current else None
                 ),
                 "count_driven": count_driven_status,
+                # Stable id of the active count-driven assessment: keys the browser-only answer draft. Legacy forms stay None.
+                "active_assessment_id": (
+                    str(current_assessment.id)
+                    if current_assessment and current_assessment.status == "ACTIVE" and is_current
+                    and _count_driven.is_count_driven(current_assessment) else None
+                ),
                 "f1_public_assessment": (
                     (_count_driven.learner_view(current_assessment) if _count_driven.is_count_driven(current_assessment)
                      else public_projection(current_assessment))
