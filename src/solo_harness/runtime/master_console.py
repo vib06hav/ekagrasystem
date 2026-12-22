@@ -9,7 +9,6 @@ import secrets
 from datetime import datetime, timezone
 
 from solo_harness.db.models import AssessmentInstance, Attempt, Session
-from solo_harness.runtime.fixed_assessment import construct_fixed_assessment
 
 SECTIONS = ("C1", "C2", "C3", "C4")
 PEDAGOGIES = ("P1", "P2", "P3", "random")
@@ -81,7 +80,8 @@ def create_master_session(db, runtime, study_version_id, *, section: str, pedago
         form = next((form for form in forms if form["id"] == selected_id), None)
         if form is None:
             raise ValueError("selected assessment set is not registered")
-        package = construct_fixed_assessment(compiled, form)
+        from solo_harness.runtime import count_driven_assessment as _cd
+        package = _cd.freeze_assigned_form(section, form["fixed_bank_set_id"])
         now = datetime.now(timezone.utc)
         selection_audit = {
             "selected_id": selected_id,
@@ -107,7 +107,7 @@ def create_master_session(db, runtime, study_version_id, *, section: str, pedago
             frozen_private_snapshot=package["private"],
             frozen_metadata_snapshot={**package["metadata"], "master_console_direct_assessment": True},
             frozen_package_fingerprint=package["fingerprint"],
-            frozen_schema_version="v051.fixed.1", delivery_status=package["status"],
+            frozen_schema_version=_cd.COUNT_DRIVEN_SCHEMA, delivery_status=package["status"],
             frozen_at=now,
         ))
         attempt.status = "ASSESSMENT_ACTIVE"

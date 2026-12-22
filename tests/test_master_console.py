@@ -77,13 +77,14 @@ def test_direct_assessment_is_frozen_without_teaching_paas_or_build_call(setup_r
     assert attempt.status == 'ASSESSMENT_ACTIVE' and created.phase == 'ASSESSMENT_ACTIVE'
     assert attempt.completion_reason is None and attempt.intervention_completed_at is None
     assert item.assessment_form_id == f'{section}-SET-{set_id}'
-    assert item.frozen_schema_version == 'v051.fixed.1' and item.status == 'ACTIVE'
-    assert len(item.frozen_public_snapshot['mcqs']) == len(item.frozen_private_snapshot['mcqs']) == 3
-    assert item.frozen_public_snapshot['subjective']['id'] == 'SUB1'
-    assert 'subjective_resolved' not in item.frozen_public_snapshot
-    for public, private in zip(item.frozen_public_snapshot['mcqs'], item.frozen_private_snapshot['mcqs']):
-        assert private['correct_option_id'] in {x['id'] for x in public['options']}
-        assert 'oracle' not in public
+    from solo_harness.runtime import count_driven_assessment as cd
+    assert item.frozen_schema_version == cd.COUNT_DRIVEN_SCHEMA and item.status == 'ACTIVE'
+    snapshot = cd.snapshot_of(item)
+    assert (len(snapshot.mcqs), len(snapshot.subjectives)) == {
+        "C1": (6, 2), "C2": (6, 2), "C3": (4, 1), "C4": (3, 1)}[section]
+    assert all(q.answer_key in q.option_ids for q in snapshot.mcqs)
+    for public in item.frozen_public_snapshot["questions"]:
+        assert not {"oracle", "correct_option_id", "resolved"} & public.keys()
     assert db.scalars(select(SubsectionProgress).where(SubsectionProgress.session_id == created.id)).all() == []
     assert db.scalars(select(PaasResponse).where(PaasResponse.session_id == created.id)).all() == []
     assert db.scalars(select(LLMCall).where(LLMCall.session_id == created.id)).all() == []
@@ -144,7 +145,8 @@ def test_http_console_direct_dev_access_csrf_launch_and_restricted_trace(setup_r
     assert response.status_code == 303 and response.headers['location'] == '/session'
     delivered = client.get('/session')
     assert delivered.status_code == 200
-    assert 'Answer all four questions' in delivered.text
+    assert delivered.text.count('data-question-type="MCQ"') == 4
+    assert delivered.text.count('data-question-type="SUBJECTIVE"') == 1
     assert 'C3' in delivered.text
     assert 'section-link skipped' in delivered.text
     current = db.scalars(select(Session).order_by(Session.created_at.desc())).first()
@@ -173,8 +175,7 @@ def test_http_console_direct_dev_access_csrf_launch_and_restricted_trace(setup_r
 
 @pytest.mark.parametrize('pass_assessment', [True, False])
 def test_direct_assessment_uses_real_submission_judge_and_retry_flow(setup_runtime, pass_assessment):
-    import asyncio
-    from solo_harness.runtime.assessment_persistence import submit_f1_response
+    from test_unified_c1_c4_sqlite_runtime import submit_scripted
     from solo_harness.runtime.ai import AIExecutionRuntime
     from test_unified_c1_c4_sqlite_runtime import _ScriptedLLM, _settings
 
@@ -183,14 +184,8 @@ def test_direct_assessment_uses_real_submission_judge_and_retry_flow(setup_runti
     created = create_master_session(db, runtime, version.id, section='C4',
                                     pedagogy='P2', mode='assessment', assessment_set='B')
     item = db.scalar(select(AssessmentInstance).where(AssessmentInstance.session_id == created.id))
-    answers = {private['id']: (private['correct_option_id'] if pass_assessment else
-        next(x['id'] for x in public['options'] if x['id'] != private['correct_option_id']))
-        for public, private in zip(item.frozen_public_snapshot['mcqs'], item.frozen_private_snapshot['mcqs'])}
-    response = submit_f1_response(db, runtime, created.id, answers, 'A relevant parity explanation.', uuid.uuid4())
-    db.commit()
     ai = AIExecutionRuntime(runtime, _ScriptedLLM(), _settings())
-    call = ai.reserve_f1_judge(db, created.id, response)
-    asyncio.run(ai.execute(db, call))
+    submit_scripted(db, runtime, ai, created.id, item, pass_assessment)
     db.refresh(created)
     if pass_assessment:
         assert created.phase == 'SECTION_COMPLETE'
@@ -203,3 +198,48 @@ def test_direct_assessment_uses_real_submission_judge_and_retry_flow(setup_runti
         assert retry.pedagogy_id != 'P2'
         assert len(db.scalars(select(SubsectionProgress).where(
             SubsectionProgress.attempt_id == retry.id)).all()) == 3
+
+
+@pytest.mark.parametrize("correct,total,written,expected", [
+    (3, 5, [1], True), (3, 6, [2, 2], False), (4, 6, [1, 1], True),
+    (6, 6, [2, 0], False), (6, 6, [0, 2], False), (6, 6, [1, None], None),
+    (2, 4, [2], False), (3, 4, [1], True), (1, 3, [2], False), (2, 3, [1], True),
+])
+def test_assessment_gate(correct, total, written, expected):
+    from solo_harness.runtime.count_driven_assessment import passes_assessment
+    states = [{"status": "SCORED" if n is not None else "REVIEW_HOLD", "points": n} for n in written]
+    assert passes_assessment({"points": correct, "possible": total}, states) is expected
+
+
+def test_retry_preserves_first_grade_and_only_rejudges_held_answer(setup_runtime):
+    import asyncio
+    from solo_harness.db.models import V04Evaluation
+    from solo_harness.runtime import count_driven_assessment as cd
+    from solo_harness.runtime.ai import AIExecutionRuntime
+    from test_unified_c1_c4_sqlite_runtime import _ScriptedLLM, _settings
+
+    db, _, version, runtime = setup_runtime
+    db.bind.dialect._json_serializer = lambda obj: json.dumps(obj, default=str)
+    session = create_master_session(db, runtime, version.id, section="C1",
+                                    pedagogy="P1", mode="assessment", assessment_set="A")
+    item = db.scalar(select(AssessmentInstance).where(AssessmentInstance.session_id == session.id))
+    snapshot = cd.snapshot_of(item)
+    response = cd.submit_count_driven_response(
+        db, runtime, session.id, {q.id: q.answer_key for q in snapshot.mcqs},
+        {"SUB1": "First explanation.", "SUB2": "Second explanation."}, uuid.uuid4())
+    ai = AIExecutionRuntime(runtime, _ScriptedLLM(), _settings())
+    first, second = ai.reserve_count_driven_judges(db, session.id, response)
+    assert ai.sibling_judge_call_ids(db, first) == [second]
+    asyncio.run(ai.execute(db, first))
+    ai.client.judgment = {"subjective_points": None, "reason": "Needs review."}
+    asyncio.run(ai.execute(db, second))
+    row = db.scalar(select(V04Evaluation).where(V04Evaluation.assessment_response_id == response.id))
+    assert row.status == "REVIEW_HOLD" and row.passed is None
+    retry = ai.reserve_manual_retry(db, session.id)
+    assert ai.sibling_judge_call_ids(db, retry) == []
+    assert db.get(LLMCall, retry).request_payload["audit"]["subjective_item_id"] == "SUB2"
+    ai.client.judgment = {"subjective_points": 1, "reason": "Meets the minimum."}
+    asyncio.run(ai.execute(db, retry))
+    db.refresh(row)
+    assert row.passed and row.subjective_score == 2
+    assert row.judge_findings["items"][0]["judge_call_id"] == str(first)

@@ -248,7 +248,7 @@ def test_text_only_opening_and_final_visual_delivery(subsection, expected_visual
 def test_complete_c4_through_paas_and_fixed_assessment(pedagogy):
     import uuid
     from solo_harness.db.models import AssessmentInstance, Session, V04Evaluation
-    from solo_harness.runtime.assessment_persistence import submit_f1_response
+    from test_unified_c1_c4_sqlite_runtime import submit_scripted
     from test_unified_c1_c4_sqlite_runtime import _ScriptedLLM
 
     class FullClient(_ScriptedLLM):
@@ -288,11 +288,7 @@ def test_complete_c4_through_paas_and_fixed_assessment(pedagogy):
         asyncio.run(ai.execute(db, build))
         assessment = db.scalar(select(AssessmentInstance).where(AssessmentInstance.attempt_id == session.current_attempt_id))
         assert assessment.status == "ACTIVE"
-        assert assessment.frozen_metadata_snapshot["generation_method"] == "verified_authored_fixed_no_writer_reviewer"
-        answers = {item["id"]: next(p["correct_option_id"] for p in assessment.frozen_private_snapshot["mcqs"] if p["id"] == item["id"]) for item in assessment.frozen_public_snapshot["mcqs"]}
-        response = submit_f1_response(db, runtime, session.id, answers, "Checking groups reveal a mismatch.", uuid.uuid4())
-        db.commit()
-        asyncio.run(ai.execute(db, ai.reserve_f1_judge(db, session.id, response)))
+        response = submit_scripted(db, runtime, ai, session.id, assessment, True)
         assert db.scalar(select(V04Evaluation).where(V04Evaluation.assessment_response_id == response.id))
         assert db.get(Session, session.id).phase == "SECTION_COMPLETE"
     finally:

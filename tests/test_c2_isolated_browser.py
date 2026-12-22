@@ -12,13 +12,13 @@ import uvicorn
 from fastapi import FastAPI
 from playwright.sync_api import sync_playwright
 from pydantic import SecretStr
-from sqlalchemy import create_engine, event
+from sqlalchemy import create_engine, event, select
 from sqlalchemy.orm import Session, sessionmaker
 from starlette.middleware.sessions import SessionMiddleware
 from starlette.staticfiles import StaticFiles
 
 from solo_harness.db.base import Base
-from solo_harness.db.models import LLMCall
+from solo_harness.db.models import LLMCall, V04Evaluation, AssessmentResponse
 from solo_harness.runtime.ai import AIExecutionRuntime, PreparedLLMRequest, RawLLMResponse
 from solo_harness.runtime.engine import SessionRuntime
 from solo_harness.studies.activation import activate
@@ -36,6 +36,8 @@ class BrowserClient:
         request = prepared.request
         if request.logical_role == "CONVERSATION_JUDGE":
             value = {"decision": "ADVANCE", "guidance": "Complete."}
+        elif request.logical_role == "JUDGE":
+            value = {"subjective_points": 1, "reason": "Meets the minimum rubric anchor."}
         else:
             context = json.loads(request.messages[0].content.split("[ISOLATED_C2_TUTOR_CONTEXT]\n", 1)[1].split("\n[OUTPUT_SCHEMA]", 1)[0])
             active = context["active_move"]
@@ -50,7 +52,8 @@ def test_c2_teaching_and_fixed_assessment_in_browser(tmp_path):
             call.started_at = call.started_at.replace(tzinfo=timezone.utc)
     event.listen(LLMCall, "load", sqlite_timestamp)
     metadata_db = _db()
-    engine = create_engine(f"sqlite+pysqlite:///{tmp_path / 'browser.sqlite'}", connect_args={"check_same_thread": False})
+    engine = create_engine(f"sqlite+pysqlite:///{tmp_path / 'browser.sqlite'}", connect_args={"check_same_thread": False},
+                           json_serializer=lambda value: json.dumps(value, default=str))
     Base.metadata.create_all(engine)
     compiled = compile_v051(load_scientific_v051(SCIENTIFIC))
     with Session(engine) as db:
@@ -110,7 +113,29 @@ def test_c2_teaching_and_fixed_assessment_in_browser(tmp_path):
             page.locator('input[name="mode"][value="assessment"]').check()
             page.get_by_role("button", name="Launch in learner interface").click()
             page.wait_for_url("**/session")
-            assert "Answer all four questions" in page.content()
+            assert page.locator('fieldset.mcq').count() == 6
+            assert page.locator('.assessment-subjective textarea').count() == 2
+            assert "correct_option_id" not in page.content()
+            for field in page.locator("fieldset.mcq").all():
+                field.locator("input").first.check()
+            page.locator('[name="sub1_response"]').fill("First explanation.")
+            page.locator('[name="sub2_response"]').fill("Second explanation.")
+            with page.expect_response("**/session/actions/assessment-response") as submitted:
+                page.get_by_role("button", name="Submit assessment").click()
+            assert submitted.value.ok
+            for _ in range(100):
+                with Session(engine) as db:
+                    evaluation = db.scalar(select(V04Evaluation).where(V04Evaluation.status == "FINALIZED"))
+                    if evaluation:
+                        response = db.get(AssessmentResponse, evaluation.assessment_response_id)
+                        assert response.structured_response["subjective_responses"] == {
+                            "SUB1": "First explanation.", "SUB2": "Second explanation."}
+                        assert len(response.structured_response["mcq_answers"]) == 6
+                        assert evaluation.subjective_score == 2
+                        break
+                page.wait_for_timeout(100)
+            else:
+                pytest.fail("Both written answers should have been evaluated")
             browser.close()
     finally:
         server.should_exit = True

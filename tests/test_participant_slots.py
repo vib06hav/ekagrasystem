@@ -19,7 +19,7 @@ from solo_harness.db.base import Base
 from solo_harness.db.models import AssessmentInstance, Attempt, Session, V04Evaluation
 from solo_harness.research_export import build_session_export
 from solo_harness.runtime.ai import AIExecutionRuntime
-from solo_harness.runtime.assessment_persistence import submit_f1_response
+from test_unified_c1_c4_sqlite_runtime import submit_scripted
 from solo_harness.runtime.controlled_executor import active_move, state, implementation
 from solo_harness.runtime.engine import SessionRuntime
 from solo_harness.runtime.paas import NASA_TLX_DIMENSIONS
@@ -169,12 +169,7 @@ def run_path(db, compiled, version, url, slot, failures, teach=False):
             assert item.assessment_form_id == section + "-SET-" + row["assessment"]
             assert item.selection_method == "participant_slot" and item.status == "ACTIVE"
             passed = n > failed
-            answers = {private["id"]: (private["correct_option_id"] if passed else
-                       next(o["id"] for o in public["options"] if o["id"] != private["correct_option_id"]))
-                       for public, private in zip(item.frozen_public_snapshot["mcqs"], item.frozen_private_snapshot["mcqs"])}
-            response = submit_f1_response(db, runtime, sid, answers, "A checking rule.", uuid.uuid4())
-            db.commit()
-            asyncio.run(ai.execute(db, ai.reserve_f1_judge(db, sid, response)))
+            response = submit_scripted(db, runtime, ai, sid, item, passed)
             db.refresh(session)
             assert db.scalar(select(V04Evaluation.passed).where(V04Evaluation.assessment_response_id == response.id)) is passed
             transition = compiled.knowledge_slices[section]["transition"]

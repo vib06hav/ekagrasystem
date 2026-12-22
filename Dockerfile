@@ -7,5 +7,6 @@ COPY alembic.ini ./
 COPY migrations ./migrations
 RUN pip install --no-cache-dir .
 COPY studies ./studies
+COPY assessment ./assessment
 EXPOSE 8000
 CMD ["python", "-m", "solo_harness"]

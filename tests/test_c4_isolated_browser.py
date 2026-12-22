@@ -112,7 +112,9 @@ def test_c4_teaching_and_fixed_assessment_in_browser(tmp_path):
             page.locator('input[name="mode"][value="assessment"]').check()
             page.get_by_role("button", name="Launch in learner interface").click()
             page.wait_for_url("**/session")
-            assert "Answer all four questions" in page.content()
+            assert page.locator('fieldset.mcq').count() == 3
+            assert page.locator('.assessment-subjective textarea').count() == 1
+            assert "correct_option_id" not in page.content()
             browser.close()
     finally:
         server.should_exit = True

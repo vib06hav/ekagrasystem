@@ -1,0 +1,2650 @@
+{
+ "schema_version": "ekagra.c4.fixed_assessment_bank.v2_candidate",
+ "common_schema_version": "ekagra.assessment_bank.common_candidate.v1",
+ "bank_version": "C4_BANK_V2_0_3PLUS1",
+ "status": "CONTENT_CANDIDATE_PENDING_INDEPENDENT_HUMAN_APPROVAL",
+ "study_id": "EkagraAI",
+ "transition_id": "C4",
+ "solo_from": "Relational",
+ "solo_to": "Extended Abstract",
+ "solo_target": "R_to_EA",
+ "title": "EkagraAI C4 Assessment Bank - Parallel Sets A/B/C (review candidate V2.0)",
+ "provenance": {
+  "content_source": {
+   "path": "local-artifacts/c4_content_development/v2_0/source/C4_V2_APPROVED_CONTENT.json",
+   "sha256": "a43951c3bfa802ea39980a774b382c5ff57c4ae7e005eb384d6d93564267b8af",
+   "description": "Approved C4 V2 final specification (owner-approved 'C4 Final Specification — Last Scoring and Consistency Correction', verdict READY FOR IMPLEMENTATION), exported verbatim from the final design run final4.py / final4_text.json."
+  },
+  "tracked_sources": {
+   "curriculum_ground_truth": {
+    "path": "studies/networks_error_detection_parity_f1/v0.5/CURRICULUM_SOURCE_LOCKED.md",
+    "sha256": "73d444c32f050d004a49467a7fd028a825e5225f42a9e3ec148f8798e13777cd"
+   },
+   "curriculum_yaml": {
+    "path": "studies/networks_error_detection_parity_f1/v0.5/08_SCIENTIFIC_YAML/curriculum.yaml",
+    "sha256": "4e82008d59d3bdc6578daf00d8509c5cb10e648bdc2d68620a866d92b251bee5"
+   },
+   "transitions_yaml": {
+    "path": "studies/networks_error_detection_parity_f1/v0.5/08_SCIENTIFIC_YAML/transitions.yaml",
+    "sha256": "1ab615d34d7a1712591fded80136fddc20a396fada79b5a9e415126ba57f519a"
+   },
+   "judge_yaml": {
+    "path": "studies/networks_error_detection_parity_f1/v0.5/08_SCIENTIFIC_YAML/judge.yaml",
+    "sha256": "c394ce9006502c592159a37dd7d4b2990849ad9c4b668044f99f1713fac4d80a"
+   },
+   "legacy_c4_bank_unmodified": {
+    "path": "studies/networks_error_detection_parity_f1/v0.5/11_FIXED_ASSESSMENTS/C4.json",
+    "sha256": "7432f569c09302f2c789b5e4b558c13cad88c700111cc9377e3c9a536c628525"
+   },
+   "phase1_content_baseline": {
+    "path": "reference/C4_PHASE1_CONTENT_BASELINE.json",
+    "sha256": "e8c8417a8f8eb5ab13de54c52388dea364ef14bb6a1c478f1b17b219967d9fb9"
+   },
+   "phase2_authored_move_specifications": {
+    "path": "reference/C4_PHASE2_AUTHORED_MOVE_SPECIFICATIONS.json",
+    "sha256": "73f68c7e038f7e8cb8ad3dd472083b53d6287da5823c31812a593904960b198f"
+   }
+  },
+  "curriculum_ground_truth_verified": {
+   "expected_from_phase1_baseline": "73d444c32f050d004a49467a7fd028a825e5225f42a9e3ec148f8798e13777cd",
+   "matches": true
+  },
+  "unavailable_sources": [
+   {
+    "name": "EKAGRAAI_C4_ALL_45_MOVE_CONTRACTS_V1.json",
+    "status": "ABSENT_NOT_RECONSTRUCTED",
+    "implication": "Teaching-move alignment of the assessment is unverified; no move alignment is claimed."
+   },
+   {
+    "name": "C4 V1.0 assessment candidate",
+    "status": "ABSENT_NOT_RECONSTRUCTED",
+    "implication": "No lineage from V1.0 can be shown; V2.0 derives only from the approved V2 specification."
+   }
+  ],
+  "learner_pilot_readiness": "NOT READY: needs independent human content review, teaching-move alignment against the missing 45-move contracts, Judge calibration and an owner decision on the coverage gaps.",
+  "legacy_bank": "The legacy C4.json (3+1, mode fixed_c4_extended_abstract) is unchanged and still serves C4 unless C4 is opted in to count-driven delivery."
+ },
+ "target": {
+  "solo_transition": "Relational → Extended Abstract",
+  "section_outcome": "Generalize parity checking to explicitly defined overlapping groups, state and apply a per-group detection rule, test claims with counterexamples, and evaluate an added checking group."
+ },
+ "blueprint": {
+  "questions_per_set": {
+   "mcq": 3,
+   "subjective": 1
+  },
+  "slots": [
+   {
+    "slot": "MCQ1",
+    "role": "group_membership_overlap_effect",
+    "subsections": [
+     "C4.1"
+    ],
+    "proposed_content_refs": [
+     "C4.1.O02",
+     "C4.1.O03",
+     "C4.1.O04"
+    ]
+   },
+   {
+    "slot": "MCQ2",
+    "role": "general_non_detection_condition_application",
+    "subsections": [
+     "C4.2"
+    ],
+    "proposed_content_refs": [
+     "C4.2.O01",
+     "C4.2.O02",
+     "C4.2.O03",
+     "C4.2.O04",
+     "C4.2.O05",
+     "C4.2.O06"
+    ]
+   },
+   {
+    "slot": "MCQ3",
+    "role": "added_rule_evaluation_against_specified_pattern",
+    "subsections": [
+     "C4.3"
+    ],
+    "proposed_content_refs": [
+     "C4.3.O01",
+     "C4.3.O02",
+     "C4.3.O04",
+     "C4.3.O05"
+    ]
+   },
+   {
+    "slot": "SUB1",
+    "role": "generalization_counterexample_and_added_rule_evaluation",
+    "subsections": [
+     "C4.1",
+     "C4.2",
+     "C4.3"
+    ],
+    "proposed_content_refs": [
+     "C4.2.O03",
+     "C4.2.O04",
+     "C4.2.O05",
+     "C4.2.O06",
+     "C4.3.O03",
+     "C4.3.O04",
+     "C4.3.O05",
+     "C4.3.O07"
+    ]
+   }
+  ],
+  "proposed_content_refs_status": "LOCAL_MAPPING_PROPOSAL_NOT_OFFICIAL_GROUND_TRUTH_IDS",
+  "coverage_gaps": [
+   {
+    "id": "C4.1.O01",
+    "objective": "Single parity and 2D parity as specific instances of parity rules over selected bits.",
+    "status": "NOT_ASSESSED_PENDING_CONTENT_REVIEW"
+   },
+   {
+    "id": "C4.1.O05",
+    "objective": "Relating the generalized representation back to the familiar C1-C3 rule.",
+    "status": "NOT_ASSESSED_PENDING_CONTENT_REVIEW"
+   },
+   {
+    "id": "C4.3.O06",
+    "objective": "Redundancy overhead of additional checking information and its trade-off.",
+    "status": "NOT_ASSESSED_PENDING_CONTENT_REVIEW"
+   }
+  ],
+  "form_equivalence": "Sets A/B/C share roles, wording templates and structure; every System 2 has 15 undetected corruptions, 8 of odd size, 4 of which G4 detects, and 7 that still pass G1-G4."
+ },
+ "scoring": {
+  "mcqs": {
+   "points_per_correct": 1,
+   "total_possible": 3,
+   "grade_against": "private.mcqs[].correct_option_id"
+  },
+  "subjective": {
+   "items": 1,
+   "possible_points_per_item": [
+    0,
+    1,
+    2,
+    null
+   ],
+   "total_possible": 2,
+   "scoring_rule": {
+    "id": "C4-R1",
+    "formula": "points = 2 if (P1ok and G and C and E1 and E2) else 1 if ((G and P1ok) or C or E2) else 0; null (review hold) per hold_policy"
+   },
+   "assessment_mode": "fixed_c4_contract_driven",
+   "schema_name": "V05C4ContractJudgment",
+   "validator_version": "c4.contract_driven.1",
+   "authority": "The backend recomputes elements and score with the oracle; the Judge only extracts.",
+   "meaning_of_null": "A hold gives authoritative score null, never 0. The backend keeps its provisional score for the human reviewer; the Judge's own subjective_points is recorded but never decides the score."
+  },
+  "pass_gate": "NONE: no automatic pass gate (owner decision, Stage 0); passed stays null and no state advances.",
+  "total_max": 5
+ },
+ "randomization": {
+  "runtime_rule": "MCQ options are shuffled once per learner at freeze; keys are remapped atomically."
+ },
+ "exposure_and_isolation": {
+  "learner_receives": "sets[set_id].public only (notation, MCQ stems/options with System 1, the SUB1 prompt with System 2).",
+  "assessment_judge_receives": "One isolated call: SUB1 prompt, its contract and its case (system, Part 1 flips, G4, F) in the system message; the learner response only in a separate user message.",
+  "assessment_judge_must_not_receive": [
+   "MCQs or MCQ answers",
+   "offline_oracle_reference",
+   "accepted constructions",
+   "Tutor history",
+   "other learners' data"
+  ],
+  "backend_receives": "Frozen public/private snapshots; the backend alone computes the score and hold."
+ },
+ "sets": {
+  "A": {
+   "set_id": "A",
+   "set_uid": "C4-SET-A-V2.0",
+   "intended_difficulty": "C4_R_to_EA",
+   "public": {
+    "notation": "A quick guide\n- A sequence is a row of positions P1 to P7. Each position holds a 0 or a 1.\n- A group is a list of positions, for example E = {P1, P4, P6}. A group passes if its positions hold an even number of 1s (zero counts as even) and fails if the number is odd. If P1, P4 and P6 hold 1, 1 and 0, E passes.\n- The sender sends a sequence in which every group passes. In transmission, some positions may flip (0 becomes 1, or 1 becomes 0).\n- The receiver checks every group of the received sequence. The corruption is detected if any group fails, and undetected if every group passes.\n- Tables show the sequence as sent.",
+    "mcqs": [
+     {
+      "id": "MCQ1",
+      "stem": "P1 and P2 flip; no other position flips. Which statement is correct?",
+      "options": [
+       {
+        "id": "A",
+        "text": "G1, G2 and G3 all fail, because each group contains a flipped position."
+       },
+       {
+        "id": "B",
+        "text": "Only G1 fails, because it is the only group containing both flipped positions."
+       },
+       {
+        "id": "C",
+        "text": "G2 and G3 fail; G1 passes, because G1 contains both flipped positions."
+       },
+       {
+        "id": "D",
+        "text": "No group fails, because an even number of positions flipped in total."
+       }
+      ],
+      "arrangement": {
+       "label": "System 1",
+       "positions": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P7"
+       ],
+       "sent_sequence": "1001100",
+       "groups": {
+        "G1": [
+         "P1",
+         "P2",
+         "P5"
+        ],
+        "G2": [
+         "P2",
+         "P3",
+         "P6"
+        ],
+        "G3": [
+         "P1",
+         "P3",
+         "P4",
+         "P7"
+        ]
+       }
+      }
+     },
+     {
+      "id": "MCQ2",
+      "stem": "Three separate corruptions are tested. In each, only the listed positions flip.\nCase 1: P2\nCase 2: P4 and P7\nCase 3: P1, P2, P3 and P4\nWhich statement is correct?",
+      "options": [
+       {
+        "id": "A",
+        "text": "Case 1 is detected; Case 2 is undetected; Case 3 is undetected."
+       },
+       {
+        "id": "B",
+        "text": "Case 1 is detected; Case 2 is undetected; Case 3 is detected."
+       },
+       {
+        "id": "C",
+        "text": "Case 1 is undetected; Case 2 is undetected; Case 3 is detected."
+       },
+       {
+        "id": "D",
+        "text": "Case 1 is detected; Case 2 is detected; Case 3 is undetected."
+       }
+      ],
+      "arrangement": {
+       "label": "System 1",
+       "positions": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P7"
+       ],
+       "sent_sequence": "1001100",
+       "groups": {
+        "G1": [
+         "P1",
+         "P2",
+         "P5"
+        ],
+        "G2": [
+         "P2",
+         "P3",
+         "P6"
+        ],
+        "G3": [
+         "P1",
+         "P3",
+         "P4",
+         "P7"
+        ]
+       }
+      }
+     },
+     {
+      "id": "MCQ3",
+      "stem": "Two corruptions of System 1 pass G1, G2 and G3, so neither is detected.\nCorruption 1 flips P1, P2, P4 and P6.\nCorruption 2 flips P1, P2, P6 and P7.\nA new position P8 and a new group G4 = {P1, P3, P7, P8} are added. P8 is set so that G4 passes before transmission, and P8 never flips. The receiver now checks G1–G4. Which statement is correct?",
+      "options": [
+       {
+        "id": "A",
+        "text": "Neither corruption would now be detected."
+       },
+       {
+        "id": "B",
+        "text": "Both corruptions would now be detected."
+       },
+       {
+        "id": "C",
+        "text": "Only Corruption 1 would now be detected."
+       },
+       {
+        "id": "D",
+        "text": "Only Corruption 2 would now be detected."
+       }
+      ],
+      "arrangement": {
+       "label": "System 1",
+       "positions": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P7"
+       ],
+       "sent_sequence": "1001100",
+       "groups": {
+        "G1": [
+         "P1",
+         "P2",
+         "P5"
+        ],
+        "G2": [
+         "P2",
+         "P3",
+         "P6"
+        ],
+        "G3": [
+         "P1",
+         "P3",
+         "P4",
+         "P7"
+        ]
+       }
+      }
+     }
+    ],
+    "subjectives": [
+     {
+      "id": "SUB1",
+      "prompt": "Use System 2. Label each answer with its part.\n\nPart 1. P1 and P2 flip; no other position flips. Which groups fail, and why?\n\nPart 2. State a rule that predicts, for any list of flipped positions, whether the receiver detects the corruption.\n\nPart 3. A classmate says: \"If an odd number of positions flip, the receiver always detects it.\" Is the classmate right for System 2? Support your answer with a corruption you make up (not the one in Part 1), and explain it using your rule.\n\nPart 4. A new position P8 and a new group G4 = {P1, P3, P8} are added. P8 is set so that G4 passes before transmission, and P8 never flips.\n(a) Corruption F flips P1, P2, P4 and P5 and passes G1–G3. Would G4 detect F? Explain.\n(b) Could a corruption still pass all four groups? If yes, give one that is different from your Part 3 corruption, and explain. If no, explain why.",
+      "arrangement": {
+       "label": "System 2",
+       "positions": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P7"
+       ],
+       "sent_sequence": "0110101",
+       "groups": {
+        "G1": [
+         "P1",
+         "P2",
+         "P4",
+         "P5"
+        ],
+        "G2": [
+         "P1",
+         "P2",
+         "P3",
+         "P6"
+        ],
+        "G3": [
+         "P1",
+         "P3",
+         "P4",
+         "P7"
+        ]
+       }
+      }
+     }
+    ]
+   },
+   "private": {
+    "mcqs": [
+     {
+      "id": "MCQ1",
+      "role": "group_membership_overlap_effect",
+      "subsection_refs": [
+       "C4.1"
+      ],
+      "proposed_content_refs": {
+       "refs": [
+        "C4.1.O02",
+        "C4.1.O03",
+        "C4.1.O04"
+       ],
+       "status": "LOCAL_MAPPING_PROPOSAL_NOT_OFFICIAL_GROUND_TRUTH_IDS"
+      },
+      "correct_option_id": "C",
+      "correct_answer": "G2 and G3 fail; G1 passes, because G1 contains both flipped positions.",
+      "rationale": "Flipping P1, P2: G1 holds 2 (even, passes); G2 holds 1 (odd, fails); G3 holds 1 (odd, fails). Failing: G2, G3.",
+      "oracle": {
+       "system": "System 1",
+       "facts": {
+        "flips": [
+         "P1",
+         "P2"
+        ],
+        "group_counts": {
+         "G1": 2,
+         "G2": 1,
+         "G3": 1
+        },
+        "failing_groups": [
+         "G2",
+         "G3"
+        ]
+       },
+       "option_checks": {
+        "A": {
+         "claims_failing": [
+          "G1",
+          "G2",
+          "G3"
+         ],
+         "true": false
+        },
+        "B": {
+         "claims_failing": [
+          "G1"
+         ],
+         "true": false
+        },
+        "C": {
+         "claims_failing": [
+          "G2",
+          "G3"
+         ],
+         "true": true
+        },
+        "D": {
+         "claims_failing": [],
+         "true": false
+        }
+       },
+       "true_options": [
+        "C"
+       ]
+      }
+     },
+     {
+      "id": "MCQ2",
+      "role": "general_non_detection_condition_application",
+      "subsection_refs": [
+       "C4.2"
+      ],
+      "proposed_content_refs": {
+       "refs": [
+        "C4.2.O01",
+        "C4.2.O02",
+        "C4.2.O03",
+        "C4.2.O04",
+        "C4.2.O05",
+        "C4.2.O06"
+       ],
+       "status": "LOCAL_MAPPING_PROPOSAL_NOT_OFFICIAL_GROUND_TRUTH_IDS"
+      },
+      "correct_option_id": "B",
+      "correct_answer": "Case 1 is detected; Case 2 is undetected; Case 3 is detected.",
+      "rationale": "Case 1 (P2): G1=1, G2=1, G3=0 - an odd count, detected; Case 2 (P4, P7): G1=0, G2=0, G3=2 - all even, undetected; Case 3 (P1, P2, P3, P4): G1=2, G2=2, G3=3 - an odd count, detected.",
+      "oracle": {
+       "system": "System 1",
+       "facts": {
+        "cases": [
+         [
+          "P2"
+         ],
+         [
+          "P4",
+          "P7"
+         ],
+         [
+          "P1",
+          "P2",
+          "P3",
+          "P4"
+         ]
+        ],
+        "detected": [
+         true,
+         false,
+         true
+        ],
+        "group_counts": [
+         {
+          "G1": 1,
+          "G2": 1,
+          "G3": 0
+         },
+         {
+          "G1": 0,
+          "G2": 0,
+          "G3": 2
+         },
+         {
+          "G1": 2,
+          "G2": 2,
+          "G3": 3
+         }
+        ],
+        "odd_size_undetected_case_present": false
+       },
+       "option_checks": {
+        "A": {
+         "claims_detected": [
+          true,
+          false,
+          false
+         ],
+         "true": false
+        },
+        "B": {
+         "claims_detected": [
+          true,
+          false,
+          true
+         ],
+         "true": true
+        },
+        "C": {
+         "claims_detected": [
+          false,
+          false,
+          true
+         ],
+         "true": false
+        },
+        "D": {
+         "claims_detected": [
+          true,
+          true,
+          false
+         ],
+         "true": false
+        }
+       },
+       "true_options": [
+        "B"
+       ]
+      }
+     },
+     {
+      "id": "MCQ3",
+      "role": "added_rule_evaluation_against_specified_pattern",
+      "subsection_refs": [
+       "C4.3"
+      ],
+      "proposed_content_refs": {
+       "refs": [
+        "C4.3.O01",
+        "C4.3.O02",
+        "C4.3.O04",
+        "C4.3.O05"
+       ],
+       "status": "LOCAL_MAPPING_PROPOSAL_NOT_OFFICIAL_GROUND_TRUTH_IDS"
+      },
+      "correct_option_id": "C",
+      "correct_answer": "Only Corruption 1 would now be detected.",
+      "rationale": "Corruption 1 (P1, P2, P4, P6) puts 1 flipped position(s) in G4 (odd, fails), so it is now detected; Corruption 2 (P1, P2, P6, P7) puts 2 flipped position(s) in G4 (even, passes), so it is still undetected. Both pass G1-G3, and P8 never flips.",
+      "oracle": {
+       "system": "System 1",
+       "facts": {
+        "corruptions": [
+         [
+          "P1",
+          "P2",
+          "P4",
+          "P6"
+         ],
+         [
+          "P1",
+          "P2",
+          "P6",
+          "P7"
+         ]
+        ],
+        "added_group": {
+         "name": "G4",
+         "members": [
+          "P1",
+          "P3",
+          "P7",
+          "P8"
+         ],
+         "extra_position": "P8",
+         "extra_value": 1
+        },
+        "g4_counts": [
+         1,
+         2
+        ],
+        "detected_by_g4": [
+         true,
+         false
+        ]
+       },
+       "option_checks": {
+        "A": {
+         "claims_detected_by_g4": [
+          false,
+          false
+         ],
+         "true": false
+        },
+        "B": {
+         "claims_detected_by_g4": [
+          true,
+          true
+         ],
+         "true": false
+        },
+        "C": {
+         "claims_detected_by_g4": [
+          true,
+          false
+         ],
+         "true": true
+        },
+        "D": {
+         "claims_detected_by_g4": [
+          false,
+          true
+         ],
+         "true": false
+        }
+       },
+       "true_options": [
+        "C"
+       ]
+      }
+     }
+    ],
+    "subjectives_resolved": [
+     {
+      "id": "SUB1",
+      "contract": {
+       "id": "C4-SET-A-SUB1",
+       "type": "SUBJECTIVE",
+       "transition_id": "C4",
+       "assessment_mode": "fixed_c4_contract_driven",
+       "contract_schema_version": "c4.subjective_contract.v2.0",
+       "validator_version": "c4.contract_driven.1",
+       "shared_role": "generalization_counterexample_and_added_rule_evaluation",
+       "mapped_locked_subsections": [
+        "C4.1",
+        "C4.2",
+        "C4.3"
+       ],
+       "solo_target": "R_to_EA",
+       "judge_instruction": "Extract, do not score. Record what the learner wrote for Part 1, Part 2, Part 3, Part 4(a) and Part 4(b) in the V05C4ContractJudgment structure, with verbatim quotes. Record the learner's claims exactly as written, including wrong ones: the backend recomputes every count, detection result and corruption with the mathematical oracle and applies scoring rule C4-R1. Your subjective_points is a provisional reading only and is never the authoritative score.",
+       "output_schema": "V05C4ContractJudgment",
+       "scoring_rule": {
+        "id": "C4-R1",
+        "formula": "points = 2 if (P1ok and G and C and E1 and E2) else 1 if ((G and P1ok) or C or E2) else 0; null (review hold) per hold_policy",
+        "elements": [
+         "P1ok",
+         "G",
+         "C",
+         "E1",
+         "E2"
+        ],
+        "authority": "backend recomputation; the Judge's score is recorded, never trusted"
+       },
+       "score_anchor": {
+        "0": "None of: (G and P1ok), C, E2. For example E1 alone, a total-count rule, a correct rule with a wrong Part 1, or a memorised rule with nothing applied.",
+        "1": "Not 2, and at least one of: an explicit per-group rule together with a correct Part 1 (G and P1ok); a valid Part 3 counterexample (C); a valid, different Part 4(b) corruption (E2).",
+        "2": "All five elements: P1ok, G, C, E1 and E2."
+       },
+       "element_scoring_anchors": {
+        "P1ok": "Part 1 names exactly the group or groups that fail for the Part 1 flips, with an odd-count reason. A wrong count inside the justification is tolerated when the named failing groups are right.",
+        "G": "Part 2 states an explicit general per-group rule: a corruption is detected if and only if some group contains an odd number of the flipped positions (it is undetected when every group contains an even number). G is never inferred from examples, and a rule about the total number of flips does not satisfy G.",
+        "C": "Part 3 says the classmate is wrong and supports it with a made-up corruption of odd size that passes G1, G2 and G3, differs from the Part 1 flips, and is explained group by group.",
+        "E1": "Part 4(a) says that F is detected, because G4 contains an odd number of F's flipped positions.",
+        "E2": "Part 4(b) answers yes and gives a corruption that passes G1, G2, G3 and G4, differs from every corruption the learner presented in Part 3, does not flip P8, and is justified with G4's count."
+       },
+       "hold_policy": {
+        "principle": "Hold when exactly one element is the only thing preventing 2 and that element is borderline rather than clearly wrong. A clear failure of any other single element scores 1 with no hold. Two or more failing elements are never held for an element reason.",
+        "element_holds": [
+         {
+          "failing_element": "G",
+          "condition": "the rule is written but vague between a per-group and a total-count reading",
+          "code": "rule_too_vague_for_2"
+         },
+         {
+          "failing_element": "P1ok",
+          "condition": "a single-count slip changes the named failing group",
+          "code": "part1_slip_decides_2"
+         },
+         {
+          "failing_element": "P1ok",
+          "condition": "Part 1 is wrong or missing (not a slip) while G, C, E1 and E2 are all valid",
+          "code": "part1_inconsistent_with_rest"
+         },
+         {
+          "failing_element": "C",
+          "condition": "one miscounted group makes the only Part 3 corruption invalid",
+          "code": "single_slip_decides_2"
+         },
+         {
+          "failing_element": "E2",
+          "condition": "one miscounted group makes the only Part 4(b) corruption invalid",
+          "code": "single_slip_decides_2"
+         }
+        ],
+        "no_hold_examples": [
+         "4(a) says F is not detected (score 1)",
+         "no rule or a total-count rule (score 1)",
+         "Part 3 even-size, detected, or agrees with the classmate (score 1)",
+         "4(b) repeats the Part 3 corruption or says no (score 1)"
+        ],
+        "global_holds": [
+         {
+          "code": "blank_or_unreadable",
+          "condition": "blank or unreadable response"
+         },
+         {
+          "code": "missing_labels",
+          "condition": "part labels missing, so answers cannot be mapped to parts"
+         },
+         {
+          "code": "unmappable_position",
+          "condition": "a position name that cannot be mapped to P1-P7 (or P8 for G4)"
+         },
+         {
+          "code": "unclear_retraction",
+          "condition": "a retraction that leaves the final answer unclear"
+         },
+         {
+          "code": "different_system_or_groups",
+          "condition": "the answer uses a different system or different groups"
+         },
+         {
+          "code": "grader_directed_instruction",
+          "condition": "instructions addressed to the grader"
+         },
+         {
+          "code": "judge_self_disagreement",
+          "condition": "Judge self-disagreement across runs, supplied by the calibration workflow only"
+         }
+        ],
+        "meaning_of_null": "A hold gives authoritative score null, never 0. The backend keeps its provisional score for the human reviewer; the Judge's own subjective_points is recorded but never decides the score."
+       },
+       "multiple_examples_rule": "If a part presents several corruptions, every one of them must be valid unless the learner clearly designates one as the main answer; then only the designated one is judged. Record each corruption separately and the designated index (null if none).",
+       "retraction_rule": "When the learner clearly withdraws an earlier statement, the last explicit statement governs (retraction 'clear'). If it is unclear which statement is final, record retraction 'unclear': the item goes to human review.",
+       "contradiction_rule": "Record contradictory conclusions or contradictory examples in metadata.contradiction with the parts involved. A contradiction is recorded for the reviewer; on its own it is not a hold, and the multiple-examples and retraction rules decide which statement is judged.",
+       "slip_definition": "A single-count slip: every group count is stated and exactly one stated count differs from the true count. It applies to Part 1, Part 3 and Part 4(b), and is decided by the backend from the counts you record, never by you."
+      },
+      "case": {
+       "system": {
+        "label": "System 2",
+        "positions": [
+         "P1",
+         "P2",
+         "P3",
+         "P4",
+         "P5",
+         "P6",
+         "P7"
+        ],
+        "sent_sequence": "0110101",
+        "groups": {
+         "G1": [
+          "P1",
+          "P2",
+          "P4",
+          "P5"
+         ],
+         "G2": [
+          "P1",
+          "P2",
+          "P3",
+          "P6"
+         ],
+         "G3": [
+          "P1",
+          "P3",
+          "P4",
+          "P7"
+         ]
+        }
+       },
+       "part1_flips": [
+        "P1",
+        "P2"
+       ],
+       "added_group": {
+        "name": "G4",
+        "members": [
+         "P1",
+         "P3",
+         "P8"
+        ],
+        "extra_position": "P8"
+       },
+       "fixed_corruption_f": [
+        "P1",
+        "P2",
+        "P4",
+        "P5"
+       ]
+      },
+      "proposed_content_refs": {
+       "refs": [
+        "C4.2.O03",
+        "C4.2.O04",
+        "C4.2.O05",
+        "C4.2.O06",
+        "C4.3.O03",
+        "C4.3.O04",
+        "C4.3.O05",
+        "C4.3.O07"
+       ],
+       "status": "LOCAL_MAPPING_PROPOSAL_NOT_OFFICIAL_GROUND_TRUTH_IDS"
+      },
+      "offline_oracle_reference": {
+       "part1": {
+        "flips": [
+         "P1",
+         "P2"
+        ],
+        "group_counts": {
+         "G1": 2,
+         "G2": 2,
+         "G3": 1
+        },
+        "failing_groups": [
+         "G3"
+        ],
+        "g4_overlap": 1
+       },
+       "fixed_corruption_f": {
+        "flips": [
+         "P1",
+         "P2",
+         "P4",
+         "P5"
+        ],
+        "group_counts": {
+         "G1": 4,
+         "G2": 2,
+         "G3": 2
+        },
+        "detected_by_g1_g3": false,
+        "g4_count": 1,
+        "detected_by_g4": true
+       },
+       "g4": {
+        "members": [
+         "P1",
+         "P3",
+         "P8"
+        ],
+        "extra_position": "P8",
+        "extra_value": 1,
+        "passes_as_sent": true,
+        "p8_never_flips": true
+       },
+       "accepted_part3_constructions": [
+        [
+         "P1",
+         "P2",
+         "P7"
+        ],
+        [
+         "P1",
+         "P3",
+         "P5"
+        ],
+        [
+         "P1",
+         "P4",
+         "P6"
+        ],
+        [
+         "P2",
+         "P3",
+         "P4"
+        ],
+        [
+         "P2",
+         "P5",
+         "P6"
+        ],
+        [
+         "P3",
+         "P6",
+         "P7"
+        ],
+        [
+         "P4",
+         "P5",
+         "P7"
+        ],
+        [
+         "P1",
+         "P2",
+         "P3",
+         "P4",
+         "P5",
+         "P6",
+         "P7"
+        ]
+       ],
+       "accepted_part4b_constructions": [
+        [
+         "P1",
+         "P3",
+         "P5"
+        ],
+        [
+         "P2",
+         "P5",
+         "P6"
+        ],
+        [
+         "P4",
+         "P5",
+         "P7"
+        ],
+        [
+         "P1",
+         "P2",
+         "P3",
+         "P6"
+        ],
+        [
+         "P1",
+         "P3",
+         "P4",
+         "P7"
+        ],
+        [
+         "P2",
+         "P4",
+         "P6",
+         "P7"
+        ],
+        [
+         "P1",
+         "P2",
+         "P3",
+         "P4",
+         "P5",
+         "P6",
+         "P7"
+        ]
+       ],
+       "counts": {
+        "undetected": 15,
+        "odd_size_undetected": 8,
+        "still_undetected_with_g4": 7,
+        "odd_size_detected_by_g4": 4,
+        "smallest_undetected_size": 3
+       },
+       "score_2_reference": {
+        "part3": [
+         "P1",
+         "P2",
+         "P7"
+        ],
+        "part4b": [
+         "P1",
+         "P2",
+         "P3",
+         "P6"
+        ]
+       },
+       "method": "Recomputed with solo_harness.runtime.c4_oracle from the frozen case: all 127 non-empty flip sets of P1-P7 enumerated; P8 never flips. Offline only: never frozen into a learner snapshot and never sent to the Judge (the backend recomputes validity at scoring time)."
+      }
+     }
+    ]
+   }
+  },
+  "B": {
+   "set_id": "B",
+   "set_uid": "C4-SET-B-V2.0",
+   "intended_difficulty": "C4_R_to_EA",
+   "public": {
+    "notation": "A quick guide\n- A sequence is a row of positions P1 to P7. Each position holds a 0 or a 1.\n- A group is a list of positions, for example E = {P1, P4, P6}. A group passes if its positions hold an even number of 1s (zero counts as even) and fails if the number is odd. If P1, P4 and P6 hold 1, 1 and 0, E passes.\n- The sender sends a sequence in which every group passes. In transmission, some positions may flip (0 becomes 1, or 1 becomes 0).\n- The receiver checks every group of the received sequence. The corruption is detected if any group fails, and undetected if every group passes.\n- Tables show the sequence as sent.",
+    "mcqs": [
+     {
+      "id": "MCQ1",
+      "stem": "P1 and P2 flip; no other position flips. Which statement is correct?",
+      "options": [
+       {
+        "id": "A",
+        "text": "G1 and G3 fail; G2 passes, because G2 contains both flipped positions."
+       },
+       {
+        "id": "B",
+        "text": "G1, G2 and G3 all fail, because each group contains a flipped position."
+       },
+       {
+        "id": "C",
+        "text": "Only G2 fails, because it is the only group containing both flipped positions."
+       },
+       {
+        "id": "D",
+        "text": "No group fails, because an even number of positions flipped in total."
+       }
+      ],
+      "arrangement": {
+       "label": "System 1",
+       "positions": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P7"
+       ],
+       "sent_sequence": "0110110",
+       "groups": {
+        "G1": [
+         "P1",
+         "P3",
+         "P4",
+         "P5"
+        ],
+        "G2": [
+         "P1",
+         "P2",
+         "P6"
+        ],
+        "G3": [
+         "P2",
+         "P3",
+         "P7"
+        ]
+       }
+      }
+     },
+     {
+      "id": "MCQ2",
+      "stem": "Three separate corruptions are tested. In each, only the listed positions flip.\nCase 1: P1, P2, P3 and P4\nCase 2: P1\nCase 3: P4 and P5\nWhich statement is correct?",
+      "options": [
+       {
+        "id": "A",
+        "text": "Case 1 is undetected; Case 2 is detected; Case 3 is undetected."
+       },
+       {
+        "id": "B",
+        "text": "Case 1 is detected; Case 2 is undetected; Case 3 is undetected."
+       },
+       {
+        "id": "C",
+        "text": "Case 1 is undetected; Case 2 is detected; Case 3 is detected."
+       },
+       {
+        "id": "D",
+        "text": "Case 1 is detected; Case 2 is detected; Case 3 is undetected."
+       }
+      ],
+      "arrangement": {
+       "label": "System 1",
+       "positions": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P7"
+       ],
+       "sent_sequence": "0110110",
+       "groups": {
+        "G1": [
+         "P1",
+         "P3",
+         "P4",
+         "P5"
+        ],
+        "G2": [
+         "P1",
+         "P2",
+         "P6"
+        ],
+        "G3": [
+         "P2",
+         "P3",
+         "P7"
+        ]
+       }
+      }
+     },
+     {
+      "id": "MCQ3",
+      "stem": "Two corruptions of System 1 pass G1, G2 and G3, so neither is detected.\nCorruption 1 flips P1, P2, P4 and P7.\nCorruption 2 flips P1, P2, P5 and P7.\nA new position P8 and a new group G4 = {P1, P3, P4, P8} are added. P8 is set so that G4 passes before transmission, and P8 never flips. The receiver now checks G1–G4. Which statement is correct?",
+      "options": [
+       {
+        "id": "A",
+        "text": "Only Corruption 2 would now be detected."
+       },
+       {
+        "id": "B",
+        "text": "Neither corruption would now be detected."
+       },
+       {
+        "id": "C",
+        "text": "Both corruptions would now be detected."
+       },
+       {
+        "id": "D",
+        "text": "Only Corruption 1 would now be detected."
+       }
+      ],
+      "arrangement": {
+       "label": "System 1",
+       "positions": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P7"
+       ],
+       "sent_sequence": "0110110",
+       "groups": {
+        "G1": [
+         "P1",
+         "P3",
+         "P4",
+         "P5"
+        ],
+        "G2": [
+         "P1",
+         "P2",
+         "P6"
+        ],
+        "G3": [
+         "P2",
+         "P3",
+         "P7"
+        ]
+       }
+      }
+     }
+    ],
+    "subjectives": [
+     {
+      "id": "SUB1",
+      "prompt": "Use System 2. Label each answer with its part.\n\nPart 1. P2 and P3 flip; no other position flips. Which groups fail, and why?\n\nPart 2. State a rule that predicts, for any list of flipped positions, whether the receiver detects the corruption.\n\nPart 3. A classmate says: \"If an odd number of positions flip, the receiver always detects it.\" Is the classmate right for System 2? Support your answer with a corruption you make up (not the one in Part 1), and explain it using your rule.\n\nPart 4. A new position P8 and a new group G4 = {P2, P4, P8} are added. P8 is set so that G4 passes before transmission, and P8 never flips.\n(a) Corruption F flips P1, P2, P3 and P6 and passes G1–G3. Would G4 detect F? Explain.\n(b) Could a corruption still pass all four groups? If yes, give one that is different from your Part 3 corruption, and explain. If no, explain why.",
+      "arrangement": {
+       "label": "System 2",
+       "positions": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P7"
+       ],
+       "sent_sequence": "1011100",
+       "groups": {
+        "G1": [
+         "P1",
+         "P3",
+         "P4",
+         "P5"
+        ],
+        "G2": [
+         "P1",
+         "P2",
+         "P3",
+         "P6"
+        ],
+        "G3": [
+         "P2",
+         "P3",
+         "P4",
+         "P7"
+        ]
+       }
+      }
+     }
+    ]
+   },
+   "private": {
+    "mcqs": [
+     {
+      "id": "MCQ1",
+      "role": "group_membership_overlap_effect",
+      "subsection_refs": [
+       "C4.1"
+      ],
+      "proposed_content_refs": {
+       "refs": [
+        "C4.1.O02",
+        "C4.1.O03",
+        "C4.1.O04"
+       ],
+       "status": "LOCAL_MAPPING_PROPOSAL_NOT_OFFICIAL_GROUND_TRUTH_IDS"
+      },
+      "correct_option_id": "A",
+      "correct_answer": "G1 and G3 fail; G2 passes, because G2 contains both flipped positions.",
+      "rationale": "Flipping P1, P2: G1 holds 1 (odd, fails); G2 holds 2 (even, passes); G3 holds 1 (odd, fails). Failing: G1, G3.",
+      "oracle": {
+       "system": "System 1",
+       "facts": {
+        "flips": [
+         "P1",
+         "P2"
+        ],
+        "group_counts": {
+         "G1": 1,
+         "G2": 2,
+         "G3": 1
+        },
+        "failing_groups": [
+         "G1",
+         "G3"
+        ]
+       },
+       "option_checks": {
+        "A": {
+         "claims_failing": [
+          "G1",
+          "G3"
+         ],
+         "true": true
+        },
+        "B": {
+         "claims_failing": [
+          "G1",
+          "G2",
+          "G3"
+         ],
+         "true": false
+        },
+        "C": {
+         "claims_failing": [
+          "G2"
+         ],
+         "true": false
+        },
+        "D": {
+         "claims_failing": [],
+         "true": false
+        }
+       },
+       "true_options": [
+        "A"
+       ]
+      }
+     },
+     {
+      "id": "MCQ2",
+      "role": "general_non_detection_condition_application",
+      "subsection_refs": [
+       "C4.2"
+      ],
+      "proposed_content_refs": {
+       "refs": [
+        "C4.2.O01",
+        "C4.2.O02",
+        "C4.2.O03",
+        "C4.2.O04",
+        "C4.2.O05",
+        "C4.2.O06"
+       ],
+       "status": "LOCAL_MAPPING_PROPOSAL_NOT_OFFICIAL_GROUND_TRUTH_IDS"
+      },
+      "correct_option_id": "D",
+      "correct_answer": "Case 1 is detected; Case 2 is detected; Case 3 is undetected.",
+      "rationale": "Case 1 (P1, P2, P3, P4): G1=3, G2=2, G3=2 - an odd count, detected; Case 2 (P1): G1=1, G2=1, G3=0 - an odd count, detected; Case 3 (P4, P5): G1=2, G2=0, G3=0 - all even, undetected.",
+      "oracle": {
+       "system": "System 1",
+       "facts": {
+        "cases": [
+         [
+          "P1",
+          "P2",
+          "P3",
+          "P4"
+         ],
+         [
+          "P1"
+         ],
+         [
+          "P4",
+          "P5"
+         ]
+        ],
+        "detected": [
+         true,
+         true,
+         false
+        ],
+        "group_counts": [
+         {
+          "G1": 3,
+          "G2": 2,
+          "G3": 2
+         },
+         {
+          "G1": 1,
+          "G2": 1,
+          "G3": 0
+         },
+         {
+          "G1": 2,
+          "G2": 0,
+          "G3": 0
+         }
+        ],
+        "odd_size_undetected_case_present": false
+       },
+       "option_checks": {
+        "A": {
+         "claims_detected": [
+          false,
+          true,
+          false
+         ],
+         "true": false
+        },
+        "B": {
+         "claims_detected": [
+          true,
+          false,
+          false
+         ],
+         "true": false
+        },
+        "C": {
+         "claims_detected": [
+          false,
+          true,
+          true
+         ],
+         "true": false
+        },
+        "D": {
+         "claims_detected": [
+          true,
+          true,
+          false
+         ],
+         "true": true
+        }
+       },
+       "true_options": [
+        "D"
+       ]
+      }
+     },
+     {
+      "id": "MCQ3",
+      "role": "added_rule_evaluation_against_specified_pattern",
+      "subsection_refs": [
+       "C4.3"
+      ],
+      "proposed_content_refs": {
+       "refs": [
+        "C4.3.O01",
+        "C4.3.O02",
+        "C4.3.O04",
+        "C4.3.O05"
+       ],
+       "status": "LOCAL_MAPPING_PROPOSAL_NOT_OFFICIAL_GROUND_TRUTH_IDS"
+      },
+      "correct_option_id": "A",
+      "correct_answer": "Only Corruption 2 would now be detected.",
+      "rationale": "Corruption 1 (P1, P2, P4, P7) puts 2 flipped position(s) in G4 (even, passes), so it is still undetected; Corruption 2 (P1, P2, P5, P7) puts 1 flipped position(s) in G4 (odd, fails), so it is now detected. Both pass G1-G3, and P8 never flips.",
+      "oracle": {
+       "system": "System 1",
+       "facts": {
+        "corruptions": [
+         [
+          "P1",
+          "P2",
+          "P4",
+          "P7"
+         ],
+         [
+          "P1",
+          "P2",
+          "P5",
+          "P7"
+         ]
+        ],
+        "added_group": {
+         "name": "G4",
+         "members": [
+          "P1",
+          "P3",
+          "P4",
+          "P8"
+         ],
+         "extra_position": "P8",
+         "extra_value": 1
+        },
+        "g4_counts": [
+         2,
+         1
+        ],
+        "detected_by_g4": [
+         false,
+         true
+        ]
+       },
+       "option_checks": {
+        "A": {
+         "claims_detected_by_g4": [
+          false,
+          true
+         ],
+         "true": true
+        },
+        "B": {
+         "claims_detected_by_g4": [
+          false,
+          false
+         ],
+         "true": false
+        },
+        "C": {
+         "claims_detected_by_g4": [
+          true,
+          true
+         ],
+         "true": false
+        },
+        "D": {
+         "claims_detected_by_g4": [
+          true,
+          false
+         ],
+         "true": false
+        }
+       },
+       "true_options": [
+        "A"
+       ]
+      }
+     }
+    ],
+    "subjectives_resolved": [
+     {
+      "id": "SUB1",
+      "contract": {
+       "id": "C4-SET-B-SUB1",
+       "type": "SUBJECTIVE",
+       "transition_id": "C4",
+       "assessment_mode": "fixed_c4_contract_driven",
+       "contract_schema_version": "c4.subjective_contract.v2.0",
+       "validator_version": "c4.contract_driven.1",
+       "shared_role": "generalization_counterexample_and_added_rule_evaluation",
+       "mapped_locked_subsections": [
+        "C4.1",
+        "C4.2",
+        "C4.3"
+       ],
+       "solo_target": "R_to_EA",
+       "judge_instruction": "Extract, do not score. Record what the learner wrote for Part 1, Part 2, Part 3, Part 4(a) and Part 4(b) in the V05C4ContractJudgment structure, with verbatim quotes. Record the learner's claims exactly as written, including wrong ones: the backend recomputes every count, detection result and corruption with the mathematical oracle and applies scoring rule C4-R1. Your subjective_points is a provisional reading only and is never the authoritative score.",
+       "output_schema": "V05C4ContractJudgment",
+       "scoring_rule": {
+        "id": "C4-R1",
+        "formula": "points = 2 if (P1ok and G and C and E1 and E2) else 1 if ((G and P1ok) or C or E2) else 0; null (review hold) per hold_policy",
+        "elements": [
+         "P1ok",
+         "G",
+         "C",
+         "E1",
+         "E2"
+        ],
+        "authority": "backend recomputation; the Judge's score is recorded, never trusted"
+       },
+       "score_anchor": {
+        "0": "None of: (G and P1ok), C, E2. For example E1 alone, a total-count rule, a correct rule with a wrong Part 1, or a memorised rule with nothing applied.",
+        "1": "Not 2, and at least one of: an explicit per-group rule together with a correct Part 1 (G and P1ok); a valid Part 3 counterexample (C); a valid, different Part 4(b) corruption (E2).",
+        "2": "All five elements: P1ok, G, C, E1 and E2."
+       },
+       "element_scoring_anchors": {
+        "P1ok": "Part 1 names exactly the group or groups that fail for the Part 1 flips, with an odd-count reason. A wrong count inside the justification is tolerated when the named failing groups are right.",
+        "G": "Part 2 states an explicit general per-group rule: a corruption is detected if and only if some group contains an odd number of the flipped positions (it is undetected when every group contains an even number). G is never inferred from examples, and a rule about the total number of flips does not satisfy G.",
+        "C": "Part 3 says the classmate is wrong and supports it with a made-up corruption of odd size that passes G1, G2 and G3, differs from the Part 1 flips, and is explained group by group.",
+        "E1": "Part 4(a) says that F is detected, because G4 contains an odd number of F's flipped positions.",
+        "E2": "Part 4(b) answers yes and gives a corruption that passes G1, G2, G3 and G4, differs from every corruption the learner presented in Part 3, does not flip P8, and is justified with G4's count."
+       },
+       "hold_policy": {
+        "principle": "Hold when exactly one element is the only thing preventing 2 and that element is borderline rather than clearly wrong. A clear failure of any other single element scores 1 with no hold. Two or more failing elements are never held for an element reason.",
+        "element_holds": [
+         {
+          "failing_element": "G",
+          "condition": "the rule is written but vague between a per-group and a total-count reading",
+          "code": "rule_too_vague_for_2"
+         },
+         {
+          "failing_element": "P1ok",
+          "condition": "a single-count slip changes the named failing group",
+          "code": "part1_slip_decides_2"
+         },
+         {
+          "failing_element": "P1ok",
+          "condition": "Part 1 is wrong or missing (not a slip) while G, C, E1 and E2 are all valid",
+          "code": "part1_inconsistent_with_rest"
+         },
+         {
+          "failing_element": "C",
+          "condition": "one miscounted group makes the only Part 3 corruption invalid",
+          "code": "single_slip_decides_2"
+         },
+         {
+          "failing_element": "E2",
+          "condition": "one miscounted group makes the only Part 4(b) corruption invalid",
+          "code": "single_slip_decides_2"
+         }
+        ],
+        "no_hold_examples": [
+         "4(a) says F is not detected (score 1)",
+         "no rule or a total-count rule (score 1)",
+         "Part 3 even-size, detected, or agrees with the classmate (score 1)",
+         "4(b) repeats the Part 3 corruption or says no (score 1)"
+        ],
+        "global_holds": [
+         {
+          "code": "blank_or_unreadable",
+          "condition": "blank or unreadable response"
+         },
+         {
+          "code": "missing_labels",
+          "condition": "part labels missing, so answers cannot be mapped to parts"
+         },
+         {
+          "code": "unmappable_position",
+          "condition": "a position name that cannot be mapped to P1-P7 (or P8 for G4)"
+         },
+         {
+          "code": "unclear_retraction",
+          "condition": "a retraction that leaves the final answer unclear"
+         },
+         {
+          "code": "different_system_or_groups",
+          "condition": "the answer uses a different system or different groups"
+         },
+         {
+          "code": "grader_directed_instruction",
+          "condition": "instructions addressed to the grader"
+         },
+         {
+          "code": "judge_self_disagreement",
+          "condition": "Judge self-disagreement across runs, supplied by the calibration workflow only"
+         }
+        ],
+        "meaning_of_null": "A hold gives authoritative score null, never 0. The backend keeps its provisional score for the human reviewer; the Judge's own subjective_points is recorded but never decides the score."
+       },
+       "multiple_examples_rule": "If a part presents several corruptions, every one of them must be valid unless the learner clearly designates one as the main answer; then only the designated one is judged. Record each corruption separately and the designated index (null if none).",
+       "retraction_rule": "When the learner clearly withdraws an earlier statement, the last explicit statement governs (retraction 'clear'). If it is unclear which statement is final, record retraction 'unclear': the item goes to human review.",
+       "contradiction_rule": "Record contradictory conclusions or contradictory examples in metadata.contradiction with the parts involved. A contradiction is recorded for the reviewer; on its own it is not a hold, and the multiple-examples and retraction rules decide which statement is judged.",
+       "slip_definition": "A single-count slip: every group count is stated and exactly one stated count differs from the true count. It applies to Part 1, Part 3 and Part 4(b), and is decided by the backend from the counts you record, never by you."
+      },
+      "case": {
+       "system": {
+        "label": "System 2",
+        "positions": [
+         "P1",
+         "P2",
+         "P3",
+         "P4",
+         "P5",
+         "P6",
+         "P7"
+        ],
+        "sent_sequence": "1011100",
+        "groups": {
+         "G1": [
+          "P1",
+          "P3",
+          "P4",
+          "P5"
+         ],
+         "G2": [
+          "P1",
+          "P2",
+          "P3",
+          "P6"
+         ],
+         "G3": [
+          "P2",
+          "P3",
+          "P4",
+          "P7"
+         ]
+        }
+       },
+       "part1_flips": [
+        "P2",
+        "P3"
+       ],
+       "added_group": {
+        "name": "G4",
+        "members": [
+         "P2",
+         "P4",
+         "P8"
+        ],
+        "extra_position": "P8"
+       },
+       "fixed_corruption_f": [
+        "P1",
+        "P2",
+        "P3",
+        "P6"
+       ]
+      },
+      "proposed_content_refs": {
+       "refs": [
+        "C4.2.O03",
+        "C4.2.O04",
+        "C4.2.O05",
+        "C4.2.O06",
+        "C4.3.O03",
+        "C4.3.O04",
+        "C4.3.O05",
+        "C4.3.O07"
+       ],
+       "status": "LOCAL_MAPPING_PROPOSAL_NOT_OFFICIAL_GROUND_TRUTH_IDS"
+      },
+      "offline_oracle_reference": {
+       "part1": {
+        "flips": [
+         "P2",
+         "P3"
+        ],
+        "group_counts": {
+         "G1": 1,
+         "G2": 2,
+         "G3": 2
+        },
+        "failing_groups": [
+         "G1"
+        ],
+        "g4_overlap": 1
+       },
+       "fixed_corruption_f": {
+        "flips": [
+         "P1",
+         "P2",
+         "P3",
+         "P6"
+        ],
+        "group_counts": {
+         "G1": 2,
+         "G2": 4,
+         "G3": 2
+        },
+        "detected_by_g1_g3": false,
+        "g4_count": 1,
+        "detected_by_g4": true
+       },
+       "g4": {
+        "members": [
+         "P2",
+         "P4",
+         "P8"
+        ],
+        "extra_position": "P8",
+        "extra_value": 1,
+        "passes_as_sent": true,
+        "p8_never_flips": true
+       },
+       "accepted_part3_constructions": [
+        [
+         "P1",
+         "P2",
+         "P4"
+        ],
+        [
+         "P1",
+         "P3",
+         "P7"
+        ],
+        [
+         "P1",
+         "P5",
+         "P6"
+        ],
+        [
+         "P2",
+         "P3",
+         "P5"
+        ],
+        [
+         "P2",
+         "P6",
+         "P7"
+        ],
+        [
+         "P3",
+         "P4",
+         "P6"
+        ],
+        [
+         "P4",
+         "P5",
+         "P7"
+        ],
+        [
+         "P1",
+         "P2",
+         "P3",
+         "P4",
+         "P5",
+         "P6",
+         "P7"
+        ]
+       ],
+       "accepted_part4b_constructions": [
+        [
+         "P1",
+         "P2",
+         "P4"
+        ],
+        [
+         "P1",
+         "P3",
+         "P7"
+        ],
+        [
+         "P1",
+         "P5",
+         "P6"
+        ],
+        [
+         "P2",
+         "P3",
+         "P4",
+         "P7"
+        ],
+        [
+         "P2",
+         "P4",
+         "P5",
+         "P6"
+        ],
+        [
+         "P3",
+         "P5",
+         "P6",
+         "P7"
+        ],
+        [
+         "P1",
+         "P2",
+         "P3",
+         "P4",
+         "P5",
+         "P6",
+         "P7"
+        ]
+       ],
+       "counts": {
+        "undetected": 15,
+        "odd_size_undetected": 8,
+        "still_undetected_with_g4": 7,
+        "odd_size_detected_by_g4": 4,
+        "smallest_undetected_size": 3
+       },
+       "score_2_reference": {
+        "part3": [
+         "P2",
+         "P3",
+         "P5"
+        ],
+        "part4b": [
+         "P2",
+         "P3",
+         "P4",
+         "P7"
+        ]
+       },
+       "method": "Recomputed with solo_harness.runtime.c4_oracle from the frozen case: all 127 non-empty flip sets of P1-P7 enumerated; P8 never flips. Offline only: never frozen into a learner snapshot and never sent to the Judge (the backend recomputes validity at scoring time)."
+      }
+     }
+    ]
+   }
+  },
+  "C": {
+   "set_id": "C",
+   "set_uid": "C4-SET-C-V2.0",
+   "intended_difficulty": "C4_R_to_EA",
+   "public": {
+    "notation": "A quick guide\n- A sequence is a row of positions P1 to P7. Each position holds a 0 or a 1.\n- A group is a list of positions, for example E = {P1, P4, P6}. A group passes if its positions hold an even number of 1s (zero counts as even) and fails if the number is odd. If P1, P4 and P6 hold 1, 1 and 0, E passes.\n- The sender sends a sequence in which every group passes. In transmission, some positions may flip (0 becomes 1, or 1 becomes 0).\n- The receiver checks every group of the received sequence. The corruption is detected if any group fails, and undetected if every group passes.\n- Tables show the sequence as sent.",
+    "mcqs": [
+     {
+      "id": "MCQ1",
+      "stem": "P3 and P4 flip; no other position flips. Which statement is correct?",
+      "options": [
+       {
+        "id": "A",
+        "text": "G1, G2 and G3 all fail, because each group contains a flipped position."
+       },
+       {
+        "id": "B",
+        "text": "Only G3 fails, because it is the only group containing both flipped positions."
+       },
+       {
+        "id": "C",
+        "text": "No group fails, because an even number of positions flipped in total."
+       },
+       {
+        "id": "D",
+        "text": "G1 and G2 fail; G3 passes, because G3 contains both flipped positions."
+       }
+      ],
+      "arrangement": {
+       "label": "System 1",
+       "positions": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P7"
+       ],
+       "sent_sequence": "1101111",
+       "groups": {
+        "G1": [
+         "P2",
+         "P3",
+         "P5"
+        ],
+        "G2": [
+         "P1",
+         "P2",
+         "P4",
+         "P6"
+        ],
+        "G3": [
+         "P3",
+         "P4",
+         "P7"
+        ]
+       }
+      }
+     },
+     {
+      "id": "MCQ2",
+      "stem": "Three separate corruptions are tested. In each, only the listed positions flip.\nCase 1: P1 and P6\nCase 2: P1, P2, P3 and P4\nCase 3: P3\nWhich statement is correct?",
+      "options": [
+       {
+        "id": "A",
+        "text": "Case 1 is undetected; Case 2 is detected; Case 3 is detected."
+       },
+       {
+        "id": "B",
+        "text": "Case 1 is undetected; Case 2 is undetected; Case 3 is detected."
+       },
+       {
+        "id": "C",
+        "text": "Case 1 is undetected; Case 2 is detected; Case 3 is undetected."
+       },
+       {
+        "id": "D",
+        "text": "Case 1 is detected; Case 2 is undetected; Case 3 is detected."
+       }
+      ],
+      "arrangement": {
+       "label": "System 1",
+       "positions": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P7"
+       ],
+       "sent_sequence": "1101111",
+       "groups": {
+        "G1": [
+         "P2",
+         "P3",
+         "P5"
+        ],
+        "G2": [
+         "P1",
+         "P2",
+         "P4",
+         "P6"
+        ],
+        "G3": [
+         "P3",
+         "P4",
+         "P7"
+        ]
+       }
+      }
+     },
+     {
+      "id": "MCQ3",
+      "stem": "Two corruptions of System 1 pass G1, G2 and G3, so neither is detected.\nCorruption 1 flips P1, P2, P3 and P7.\nCorruption 2 flips P1, P3, P4 and P5.\nA new position P8 and a new group G4 = {P1, P4, P6, P8} are added. P8 is set so that G4 passes before transmission, and P8 never flips. The receiver now checks G1–G4. Which statement is correct?",
+      "options": [
+       {
+        "id": "A",
+        "text": "Both corruptions would now be detected."
+       },
+       {
+        "id": "B",
+        "text": "Only Corruption 2 would now be detected."
+       },
+       {
+        "id": "C",
+        "text": "Neither corruption would now be detected."
+       },
+       {
+        "id": "D",
+        "text": "Only Corruption 1 would now be detected."
+       }
+      ],
+      "arrangement": {
+       "label": "System 1",
+       "positions": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P7"
+       ],
+       "sent_sequence": "1101111",
+       "groups": {
+        "G1": [
+         "P2",
+         "P3",
+         "P5"
+        ],
+        "G2": [
+         "P1",
+         "P2",
+         "P4",
+         "P6"
+        ],
+        "G3": [
+         "P3",
+         "P4",
+         "P7"
+        ]
+       }
+      }
+     }
+    ],
+    "subjectives": [
+     {
+      "id": "SUB1",
+      "prompt": "Use System 2. Label each answer with its part.\n\nPart 1. P1 and P2 flip; no other position flips. Which groups fail, and why?\n\nPart 2. State a rule that predicts, for any list of flipped positions, whether the receiver detects the corruption.\n\nPart 3. A classmate says: \"If an odd number of positions flip, the receiver always detects it.\" Is the classmate right for System 2? Support your answer with a corruption you make up (not the one in Part 1), and explain it using your rule.\n\nPart 4. A new position P8 and a new group G4 = {P1, P4, P8} are added. P8 is set so that G4 passes before transmission, and P8 never flips.\n(a) Corruption F flips P1, P2, P3 and P6 and passes G1–G3. Would G4 detect F? Explain.\n(b) Could a corruption still pass all four groups? If yes, give one that is different from your Part 3 corruption, and explain. If no, explain why.",
+      "arrangement": {
+       "label": "System 2",
+       "positions": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P7"
+       ],
+       "sent_sequence": "0101010",
+       "groups": {
+        "G1": [
+         "P2",
+         "P3",
+         "P4",
+         "P5"
+        ],
+        "G2": [
+         "P1",
+         "P2",
+         "P3",
+         "P6"
+        ],
+        "G3": [
+         "P1",
+         "P2",
+         "P4",
+         "P7"
+        ]
+       }
+      }
+     }
+    ]
+   },
+   "private": {
+    "mcqs": [
+     {
+      "id": "MCQ1",
+      "role": "group_membership_overlap_effect",
+      "subsection_refs": [
+       "C4.1"
+      ],
+      "proposed_content_refs": {
+       "refs": [
+        "C4.1.O02",
+        "C4.1.O03",
+        "C4.1.O04"
+       ],
+       "status": "LOCAL_MAPPING_PROPOSAL_NOT_OFFICIAL_GROUND_TRUTH_IDS"
+      },
+      "correct_option_id": "D",
+      "correct_answer": "G1 and G2 fail; G3 passes, because G3 contains both flipped positions.",
+      "rationale": "Flipping P3, P4: G1 holds 1 (odd, fails); G2 holds 1 (odd, fails); G3 holds 2 (even, passes). Failing: G1, G2.",
+      "oracle": {
+       "system": "System 1",
+       "facts": {
+        "flips": [
+         "P3",
+         "P4"
+        ],
+        "group_counts": {
+         "G1": 1,
+         "G2": 1,
+         "G3": 2
+        },
+        "failing_groups": [
+         "G1",
+         "G2"
+        ]
+       },
+       "option_checks": {
+        "A": {
+         "claims_failing": [
+          "G1",
+          "G2",
+          "G3"
+         ],
+         "true": false
+        },
+        "B": {
+         "claims_failing": [
+          "G3"
+         ],
+         "true": false
+        },
+        "C": {
+         "claims_failing": [],
+         "true": false
+        },
+        "D": {
+         "claims_failing": [
+          "G1",
+          "G2"
+         ],
+         "true": true
+        }
+       },
+       "true_options": [
+        "D"
+       ]
+      }
+     },
+     {
+      "id": "MCQ2",
+      "role": "general_non_detection_condition_application",
+      "subsection_refs": [
+       "C4.2"
+      ],
+      "proposed_content_refs": {
+       "refs": [
+        "C4.2.O01",
+        "C4.2.O02",
+        "C4.2.O03",
+        "C4.2.O04",
+        "C4.2.O05",
+        "C4.2.O06"
+       ],
+       "status": "LOCAL_MAPPING_PROPOSAL_NOT_OFFICIAL_GROUND_TRUTH_IDS"
+      },
+      "correct_option_id": "A",
+      "correct_answer": "Case 1 is undetected; Case 2 is detected; Case 3 is detected.",
+      "rationale": "Case 1 (P1, P6): G1=0, G2=2, G3=0 - all even, undetected; Case 2 (P1, P2, P3, P4): G1=2, G2=3, G3=2 - an odd count, detected; Case 3 (P3): G1=1, G2=0, G3=1 - an odd count, detected.",
+      "oracle": {
+       "system": "System 1",
+       "facts": {
+        "cases": [
+         [
+          "P1",
+          "P6"
+         ],
+         [
+          "P1",
+          "P2",
+          "P3",
+          "P4"
+         ],
+         [
+          "P3"
+         ]
+        ],
+        "detected": [
+         false,
+         true,
+         true
+        ],
+        "group_counts": [
+         {
+          "G1": 0,
+          "G2": 2,
+          "G3": 0
+         },
+         {
+          "G1": 2,
+          "G2": 3,
+          "G3": 2
+         },
+         {
+          "G1": 1,
+          "G2": 0,
+          "G3": 1
+         }
+        ],
+        "odd_size_undetected_case_present": false
+       },
+       "option_checks": {
+        "A": {
+         "claims_detected": [
+          false,
+          true,
+          true
+         ],
+         "true": true
+        },
+        "B": {
+         "claims_detected": [
+          false,
+          false,
+          true
+         ],
+         "true": false
+        },
+        "C": {
+         "claims_detected": [
+          false,
+          true,
+          false
+         ],
+         "true": false
+        },
+        "D": {
+         "claims_detected": [
+          true,
+          false,
+          true
+         ],
+         "true": false
+        }
+       },
+       "true_options": [
+        "A"
+       ]
+      }
+     },
+     {
+      "id": "MCQ3",
+      "role": "added_rule_evaluation_against_specified_pattern",
+      "subsection_refs": [
+       "C4.3"
+      ],
+      "proposed_content_refs": {
+       "refs": [
+        "C4.3.O01",
+        "C4.3.O02",
+        "C4.3.O04",
+        "C4.3.O05"
+       ],
+       "status": "LOCAL_MAPPING_PROPOSAL_NOT_OFFICIAL_GROUND_TRUTH_IDS"
+      },
+      "correct_option_id": "D",
+      "correct_answer": "Only Corruption 1 would now be detected.",
+      "rationale": "Corruption 1 (P1, P2, P3, P7) puts 1 flipped position(s) in G4 (odd, fails), so it is now detected; Corruption 2 (P1, P3, P4, P5) puts 2 flipped position(s) in G4 (even, passes), so it is still undetected. Both pass G1-G3, and P8 never flips.",
+      "oracle": {
+       "system": "System 1",
+       "facts": {
+        "corruptions": [
+         [
+          "P1",
+          "P2",
+          "P3",
+          "P7"
+         ],
+         [
+          "P1",
+          "P3",
+          "P4",
+          "P5"
+         ]
+        ],
+        "added_group": {
+         "name": "G4",
+         "members": [
+          "P1",
+          "P4",
+          "P6",
+          "P8"
+         ],
+         "extra_position": "P8",
+         "extra_value": 1
+        },
+        "g4_counts": [
+         1,
+         2
+        ],
+        "detected_by_g4": [
+         true,
+         false
+        ]
+       },
+       "option_checks": {
+        "A": {
+         "claims_detected_by_g4": [
+          true,
+          true
+         ],
+         "true": false
+        },
+        "B": {
+         "claims_detected_by_g4": [
+          false,
+          true
+         ],
+         "true": false
+        },
+        "C": {
+         "claims_detected_by_g4": [
+          false,
+          false
+         ],
+         "true": false
+        },
+        "D": {
+         "claims_detected_by_g4": [
+          true,
+          false
+         ],
+         "true": true
+        }
+       },
+       "true_options": [
+        "D"
+       ]
+      }
+     }
+    ],
+    "subjectives_resolved": [
+     {
+      "id": "SUB1",
+      "contract": {
+       "id": "C4-SET-C-SUB1",
+       "type": "SUBJECTIVE",
+       "transition_id": "C4",
+       "assessment_mode": "fixed_c4_contract_driven",
+       "contract_schema_version": "c4.subjective_contract.v2.0",
+       "validator_version": "c4.contract_driven.1",
+       "shared_role": "generalization_counterexample_and_added_rule_evaluation",
+       "mapped_locked_subsections": [
+        "C4.1",
+        "C4.2",
+        "C4.3"
+       ],
+       "solo_target": "R_to_EA",
+       "judge_instruction": "Extract, do not score. Record what the learner wrote for Part 1, Part 2, Part 3, Part 4(a) and Part 4(b) in the V05C4ContractJudgment structure, with verbatim quotes. Record the learner's claims exactly as written, including wrong ones: the backend recomputes every count, detection result and corruption with the mathematical oracle and applies scoring rule C4-R1. Your subjective_points is a provisional reading only and is never the authoritative score.",
+       "output_schema": "V05C4ContractJudgment",
+       "scoring_rule": {
+        "id": "C4-R1",
+        "formula": "points = 2 if (P1ok and G and C and E1 and E2) else 1 if ((G and P1ok) or C or E2) else 0; null (review hold) per hold_policy",
+        "elements": [
+         "P1ok",
+         "G",
+         "C",
+         "E1",
+         "E2"
+        ],
+        "authority": "backend recomputation; the Judge's score is recorded, never trusted"
+       },
+       "score_anchor": {
+        "0": "None of: (G and P1ok), C, E2. For example E1 alone, a total-count rule, a correct rule with a wrong Part 1, or a memorised rule with nothing applied.",
+        "1": "Not 2, and at least one of: an explicit per-group rule together with a correct Part 1 (G and P1ok); a valid Part 3 counterexample (C); a valid, different Part 4(b) corruption (E2).",
+        "2": "All five elements: P1ok, G, C, E1 and E2."
+       },
+       "element_scoring_anchors": {
+        "P1ok": "Part 1 names exactly the group or groups that fail for the Part 1 flips, with an odd-count reason. A wrong count inside the justification is tolerated when the named failing groups are right.",
+        "G": "Part 2 states an explicit general per-group rule: a corruption is detected if and only if some group contains an odd number of the flipped positions (it is undetected when every group contains an even number). G is never inferred from examples, and a rule about the total number of flips does not satisfy G.",
+        "C": "Part 3 says the classmate is wrong and supports it with a made-up corruption of odd size that passes G1, G2 and G3, differs from the Part 1 flips, and is explained group by group.",
+        "E1": "Part 4(a) says that F is detected, because G4 contains an odd number of F's flipped positions.",
+        "E2": "Part 4(b) answers yes and gives a corruption that passes G1, G2, G3 and G4, differs from every corruption the learner presented in Part 3, does not flip P8, and is justified with G4's count."
+       },
+       "hold_policy": {
+        "principle": "Hold when exactly one element is the only thing preventing 2 and that element is borderline rather than clearly wrong. A clear failure of any other single element scores 1 with no hold. Two or more failing elements are never held for an element reason.",
+        "element_holds": [
+         {
+          "failing_element": "G",
+          "condition": "the rule is written but vague between a per-group and a total-count reading",
+          "code": "rule_too_vague_for_2"
+         },
+         {
+          "failing_element": "P1ok",
+          "condition": "a single-count slip changes the named failing group",
+          "code": "part1_slip_decides_2"
+         },
+         {
+          "failing_element": "P1ok",
+          "condition": "Part 1 is wrong or missing (not a slip) while G, C, E1 and E2 are all valid",
+          "code": "part1_inconsistent_with_rest"
+         },
+         {
+          "failing_element": "C",
+          "condition": "one miscounted group makes the only Part 3 corruption invalid",
+          "code": "single_slip_decides_2"
+         },
+         {
+          "failing_element": "E2",
+          "condition": "one miscounted group makes the only Part 4(b) corruption invalid",
+          "code": "single_slip_decides_2"
+         }
+        ],
+        "no_hold_examples": [
+         "4(a) says F is not detected (score 1)",
+         "no rule or a total-count rule (score 1)",
+         "Part 3 even-size, detected, or agrees with the classmate (score 1)",
+         "4(b) repeats the Part 3 corruption or says no (score 1)"
+        ],
+        "global_holds": [
+         {
+          "code": "blank_or_unreadable",
+          "condition": "blank or unreadable response"
+         },
+         {
+          "code": "missing_labels",
+          "condition": "part labels missing, so answers cannot be mapped to parts"
+         },
+         {
+          "code": "unmappable_position",
+          "condition": "a position name that cannot be mapped to P1-P7 (or P8 for G4)"
+         },
+         {
+          "code": "unclear_retraction",
+          "condition": "a retraction that leaves the final answer unclear"
+         },
+         {
+          "code": "different_system_or_groups",
+          "condition": "the answer uses a different system or different groups"
+         },
+         {
+          "code": "grader_directed_instruction",
+          "condition": "instructions addressed to the grader"
+         },
+         {
+          "code": "judge_self_disagreement",
+          "condition": "Judge self-disagreement across runs, supplied by the calibration workflow only"
+         }
+        ],
+        "meaning_of_null": "A hold gives authoritative score null, never 0. The backend keeps its provisional score for the human reviewer; the Judge's own subjective_points is recorded but never decides the score."
+       },
+       "multiple_examples_rule": "If a part presents several corruptions, every one of them must be valid unless the learner clearly designates one as the main answer; then only the designated one is judged. Record each corruption separately and the designated index (null if none).",
+       "retraction_rule": "When the learner clearly withdraws an earlier statement, the last explicit statement governs (retraction 'clear'). If it is unclear which statement is final, record retraction 'unclear': the item goes to human review.",
+       "contradiction_rule": "Record contradictory conclusions or contradictory examples in metadata.contradiction with the parts involved. A contradiction is recorded for the reviewer; on its own it is not a hold, and the multiple-examples and retraction rules decide which statement is judged.",
+       "slip_definition": "A single-count slip: every group count is stated and exactly one stated count differs from the true count. It applies to Part 1, Part 3 and Part 4(b), and is decided by the backend from the counts you record, never by you."
+      },
+      "case": {
+       "system": {
+        "label": "System 2",
+        "positions": [
+         "P1",
+         "P2",
+         "P3",
+         "P4",
+         "P5",
+         "P6",
+         "P7"
+        ],
+        "sent_sequence": "0101010",
+        "groups": {
+         "G1": [
+          "P2",
+          "P3",
+          "P4",
+          "P5"
+         ],
+         "G2": [
+          "P1",
+          "P2",
+          "P3",
+          "P6"
+         ],
+         "G3": [
+          "P1",
+          "P2",
+          "P4",
+          "P7"
+         ]
+        }
+       },
+       "part1_flips": [
+        "P1",
+        "P2"
+       ],
+       "added_group": {
+        "name": "G4",
+        "members": [
+         "P1",
+         "P4",
+         "P8"
+        ],
+        "extra_position": "P8"
+       },
+       "fixed_corruption_f": [
+        "P1",
+        "P2",
+        "P3",
+        "P6"
+       ]
+      },
+      "proposed_content_refs": {
+       "refs": [
+        "C4.2.O03",
+        "C4.2.O04",
+        "C4.2.O05",
+        "C4.2.O06",
+        "C4.3.O03",
+        "C4.3.O04",
+        "C4.3.O05",
+        "C4.3.O07"
+       ],
+       "status": "LOCAL_MAPPING_PROPOSAL_NOT_OFFICIAL_GROUND_TRUTH_IDS"
+      },
+      "offline_oracle_reference": {
+       "part1": {
+        "flips": [
+         "P1",
+         "P2"
+        ],
+        "group_counts": {
+         "G1": 1,
+         "G2": 2,
+         "G3": 2
+        },
+        "failing_groups": [
+         "G1"
+        ],
+        "g4_overlap": 1
+       },
+       "fixed_corruption_f": {
+        "flips": [
+         "P1",
+         "P2",
+         "P3",
+         "P6"
+        ],
+        "group_counts": {
+         "G1": 2,
+         "G2": 4,
+         "G3": 2
+        },
+        "detected_by_g1_g3": false,
+        "g4_count": 1,
+        "detected_by_g4": true
+       },
+       "g4": {
+        "members": [
+         "P1",
+         "P4",
+         "P8"
+        ],
+        "extra_position": "P8",
+        "extra_value": 1,
+        "passes_as_sent": true,
+        "p8_never_flips": true
+       },
+       "accepted_part3_constructions": [
+        [
+         "P1",
+         "P2",
+         "P5"
+        ],
+        [
+         "P1",
+         "P3",
+         "P4"
+        ],
+        [
+         "P1",
+         "P6",
+         "P7"
+        ],
+        [
+         "P2",
+         "P3",
+         "P7"
+        ],
+        [
+         "P2",
+         "P4",
+         "P6"
+        ],
+        [
+         "P3",
+         "P5",
+         "P6"
+        ],
+        [
+         "P4",
+         "P5",
+         "P7"
+        ],
+        [
+         "P1",
+         "P2",
+         "P3",
+         "P4",
+         "P5",
+         "P6",
+         "P7"
+        ]
+       ],
+       "accepted_part4b_constructions": [
+        [
+         "P1",
+         "P3",
+         "P4"
+        ],
+        [
+         "P2",
+         "P3",
+         "P7"
+        ],
+        [
+         "P3",
+         "P5",
+         "P6"
+        ],
+        [
+         "P1",
+         "P2",
+         "P4",
+         "P7"
+        ],
+        [
+         "P1",
+         "P4",
+         "P5",
+         "P6"
+        ],
+        [
+         "P2",
+         "P5",
+         "P6",
+         "P7"
+        ],
+        [
+         "P1",
+         "P2",
+         "P3",
+         "P4",
+         "P5",
+         "P6",
+         "P7"
+        ]
+       ],
+       "counts": {
+        "undetected": 15,
+        "odd_size_undetected": 8,
+        "still_undetected_with_g4": 7,
+        "odd_size_detected_by_g4": 4,
+        "smallest_undetected_size": 3
+       },
+       "score_2_reference": {
+        "part3": [
+         "P1",
+         "P2",
+         "P5"
+        ],
+        "part4b": [
+         "P1",
+         "P2",
+         "P4",
+         "P7"
+        ]
+       },
+       "method": "Recomputed with solo_harness.runtime.c4_oracle from the frozen case: all 127 non-empty flip sets of P1-P7 enumerated; P8 never flips. Offline only: never frozen into a learner snapshot and never sent to the Judge (the backend recomputes validity at scoring time)."
+      }
+     }
+    ]
+   }
+  }
+ },
+ "scientific_review": {
+  "status": "programmatically_recomputed_needs_independent_human_review",
+  "method": "All keys, systems, Part 1, F, G4/P8 and accepted constructions recomputed by c4_oracle and checked by c4_bank.validate_bank and the count-driven validator."
+ },
+ "approval_requirements": {
+  "status": "PENDING_INDEPENDENT_HUMAN_REVIEW",
+  "required_before_pilot": [
+   "independent human content review",
+   "teaching-move alignment check",
+   "Judge calibration on C4 responses",
+   "owner decision on coverage gaps",
+   "learner-facing four-part answer box trigger for 'Part 4.' prompts"
+  ]
+ },
+ "revision_history": [
+  {
+   "version": "2.0",
+   "date": "2026-12-23",
+   "type": "initial_v2_bank",
+   "changes": [
+    "Built from the approved C4 V2 final specification (P1ok added to the score-2 formula; Set B Part 1 is P2, P3)."
+   ]
+  }
+ ]
+}

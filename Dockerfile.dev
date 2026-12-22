@@ -14,6 +14,7 @@ RUN pip install --no-cache-dir ".[dev]"
 COPY alembic.ini ./
 COPY migrations ./migrations
 COPY studies ./studies
+COPY assessment ./assessment
 COPY tests ./tests
 COPY reference/PHASE1_CONTENT_BASELINE.json reference/PHASE2_AUTHORED_SPECIFICATIONS.json ./reference/
 COPY tools/windows_capture ./tools/windows_capture

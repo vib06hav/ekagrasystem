@@ -22,7 +22,7 @@ from solo_harness.runtime.ai import AIExecutionRuntime, PreparedLLMRequest, RawL
 from solo_harness.runtime.controlled_executor import contract, state
 from solo_harness.runtime.engine import SessionRuntime
 from solo_harness.runtime.paas import record_paas_response
-from solo_harness.runtime.assessment_persistence import submit_f1_response
+from solo_harness.runtime import count_driven_assessment as cd
 from solo_harness.studies.activation import activate
 from solo_harness.studies.scientific_v051 import load_scientific_v051
 from solo_harness.studies.v051_native_compiler import compile_v051
@@ -113,9 +113,33 @@ class _ScriptedLLM:
                     "assumes_only_visible_facts": True, "scientifically_consistent": True,
                     "does_not_reveal_answer": True, "rationale": "Verified contract."}
         elif request.logical_role == "JUDGE":
-            payload = {"subjective_points": 1, "reason": "Scripted evidence matches minimum rubric anchor."}
+            payload = getattr(self, "judgment", {"subjective_points": 1, "reason": "Scripted evidence matches minimum rubric anchor."})
         else: raise AssertionError(request.logical_role)
         return RawLLMResponse(None,200,json.dumps(payload),{"choices":[{"message":{"parsed":payload}}]},payload,"stop",False,{},1)
+
+
+def submit_scripted(db, runtime, ai, sid, item, passed):
+    section, set_id = item.assessment_form_id.split("-SET-")
+    snapshot = cd.snapshot_of(item)
+    answers = {q.id: q.answer_key if passed else next(o for o in q.option_ids if o != q.answer_key)
+               for q in snapshot.mcqs}
+    text = "The complete receiver rule was applied correctly."
+    ai.client.judgment = {"subjective_points": 1, "reason": "Scripted evidence matches minimum rubric anchor."}
+    if section == "C3":
+        bank, _ = cd.bundled_bank(section)
+        fixture = bank["sets"][set_id]["private"]["subjectives_resolved"][0]["offline_test_fixtures"][0]
+        text, ai.client.judgment = fixture["response_text"], fixture["intended_judgment"]
+    elif section == "C4":
+        from test_c4_contract_judge import build
+        ai.client.judgment, text = build("real-" + set_id)
+    texts = {q.id: text for q in snapshot.subjectives}
+    response = cd.submit_count_driven_response(db, runtime, sid, answers, texts, uuid.uuid4())
+    calls = ai.reserve_count_driven_judges(db, sid, response)
+    assert len(calls) == len(texts)
+    for call in calls:
+        asyncio.run(ai.execute(db, call))
+    assert response.structured_response["subjective_responses"] == texts
+    return response
 
 
 def _settings():
@@ -185,14 +209,7 @@ def _run_complete_study(db, pedagogy):
         asyncio.run(ai.execute(db, build))
         assessment = db.scalar(select(AssessmentInstance).where(AssessmentInstance.attempt_id == db.get(Session,created.id).current_attempt_id))
         assert assessment.status == 'ACTIVE', (section, assessment.status)
-        assert len(assessment.frozen_public_snapshot['mcqs']) == 3
-        assert assessment.frozen_metadata_snapshot['generation_method'] == 'verified_authored_fixed_no_writer_reviewer'
-        answers = {item['id']: next(private['correct_option_id'] for private in assessment.frozen_private_snapshot['mcqs'] if private['id']==item['id']) for item in assessment.frozen_public_snapshot['mcqs']}
-        response = submit_f1_response(db, runtime, created.id, answers,
-            'The complete receiver rule was applied correctly.', uuid.uuid4())
-        db.commit()
-        judge = ai.reserve_f1_judge(db, created.id, response, commit=True)
-        asyncio.run(ai.execute(db, judge))
+        response = submit_scripted(db, runtime, ai, created.id, assessment, True)
         assert db.scalar(select(V04Evaluation.assessment_response_id).where(V04Evaluation.assessment_response_id == response.id)) is not None
         assert db.get(Session,created.id).phase == 'SECTION_COMPLETE'
         assert db.get(Session,created.id).formal_state_id == {'C1':'U','C2':'M','C3':'R','C4':'EA'}[section]
