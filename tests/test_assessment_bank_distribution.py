@@ -36,7 +36,7 @@ def _synthetic(tmp_path, c1=b'{"c":1}', c2=b'{"c":2}'):
 
 def test_repository_manifest_is_hash_only_and_lists_exactly_one_bank_per_section():
     entries = cd.parse_manifest(MANIFEST)
-    assert sorted(n.split("_")[1] for n in entries) == ["C1", "C2", "C3"]       # C3 = optional contract-driven REVIEW candidate
+    assert sorted(n.split("_")[1] for n in entries) == ["C1", "C2", "C3", "C4"]  # C3/C4 = optional contract-driven REVIEW candidates
     assert all(len(h) == 64 for h in entries.values())
     assert entries["EKAGRAAI_C1_ASSESSMENT_BANK_A_B_C_V3.3_FINAL_CONTENT_CANDIDATE.json"].startswith("62dd0022")
     assert entries["EKAGRAAI_C2_ASSESSMENT_BANK_A_B_C_V1.0_CONTENT_CANDIDATE.json"].startswith("41afb3a8")

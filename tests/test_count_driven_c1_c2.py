@@ -158,7 +158,7 @@ def test_validator_flags_structure_counts_ids_status_and_sets():
     assert any("SOLO progression" in r for r in _issues(bank).values())
     bank = make_bank("C1"); bank["sets"]["A"]["private"]["subjectives_resolved"][0]["contract"]["type"] = "MCQ"
     assert any("not SUBJECTIVE" in r for r in _issues(bank).values())
-    assert cd.validate_candidate_bank(make_bank("C1"), "C4")[0].reason.startswith("C4 is not")   # C3 is now an opt-in section (see test_c3_contract_driven.py)
+    assert cd.validate_candidate_bank(make_bank("C1"), "C5")[0].reason.startswith("C5 is not")   # C3 is now an opt-in section (see test_c3_contract_driven.py)
     with pytest.raises(cd.CandidateBankError):
         cd.freeze_candidate_set(bank, "0" * 64, "C1", "A")
 

@@ -185,7 +185,7 @@ def test_per_section_opt_in_and_unknown_names():
     with pytest.raises(cd.CountDrivenConfigurationError, match="not configured"):
         cd.enabled_for(_settings(None, "C3"), "C3")                                  # an opt-in never falls back to legacy
     with pytest.raises(cd.CountDrivenConfigurationError, match="unsupported"):
-        cd.optin_sections(_settings(d, "C4"))
+        cd.optin_sections(_settings(d, "C5"))
     with pytest.raises(cd.CountDrivenConfigurationError, match="unsupported"):
         cd.optin_sections(_settings(d, "C3,C9"))
 
@@ -233,7 +233,7 @@ def test_manifest_hash_is_enforced_for_the_opted_in_section(tmp_path):
 
 def test_manifest_lists_c3_hash_only_and_default_sections_still_work():
     entries = cd.parse_manifest(MANIFEST)
-    assert entries[MAN_NAME] == MAN_SHA and len(cd.parse_manifest(MANIFEST, ("C3",))) == 3
+    assert entries[MAN_NAME] == MAN_SHA and len(cd.parse_manifest(MANIFEST, ("C3",))) == 4       # C1, C2, C3 and the optional C4 line
     assert "{" not in MANIFEST.read_text()                                                # hashes only, no bank content
 
 

@@ -44,11 +44,16 @@ SECTION_STRUCTURE = {
 OPT_IN_STRUCTURE = {
     "C3": {"mcq": 4, "subjective": 1, "solo_from": "Multistructural", "solo_to": "Relational",
            "assessment_mode": "fixed_c3_contract_driven"},
+    # C4 V2.0: 3 MCQ + 1 four-part subjective, contract-driven REVIEW CANDIDATE. Only C4 may show a public
+    # ``arrangement`` (System 1 on the MCQs, System 2 on SUB1); the snapshot adapter already supports the field.
+    "C4": {"mcq": 3, "subjective": 1, "solo_from": "Relational", "solo_to": "Extended Abstract",
+           "assessment_mode": "fixed_c4_contract_driven", "public_optional": ("arrangement",)},
 }
 # Explicit, per-section bank file naming (never a wildcard across naming classes). C3 V1.6 is a REVIEW candidate file.
 BANK_FILE_PATTERN = {"C1": "EKAGRAAI_C1_ASSESSMENT_BANK_A_B_C_*CONTENT_CANDIDATE*.json",
                      "C2": "EKAGRAAI_C2_ASSESSMENT_BANK_A_B_C_*CONTENT_CANDIDATE*.json",
-                     "C3": "EKAGRAAI_C3_ASSESSMENT_BANK_A_B_C_*REVIEW_CANDIDATE*.json"}
+                     "C3": "EKAGRAAI_C3_ASSESSMENT_BANK_A_B_C_*REVIEW_CANDIDATE*.json",
+                     "C4": "EKAGRAAI_C4_ASSESSMENT_BANK_A_B_C_*REVIEW_CANDIDATE*.json"}
 SETS = ("A", "B", "C")
 COUNT_DRIVEN_SCHEMA = FIXED_2
 
@@ -69,7 +74,7 @@ RESPONSE_SCHEMA = "v051.count_driven.1"
 EVALUATION_VERSION = "v051.count_driven.1"
 MAX_SUBJECTIVE_CHARS = 12000
 _SOLO_ABBREVIATION = {"P": "Prestructural", "U": "Unistructural", "M": "Multistructural",
-                      "R": "Relational", "E": "Extended Abstract"}
+                      "R": "Relational", "E": "Extended Abstract", "EA": "Extended Abstract"}   # R_to_EA is canonical
 _OPTION_IDS = ["A", "B", "C", "D"]
 _PUBLIC_MCQ_KEYS = {"id", "stem", "options"}
 _PUBLIC_SUBJECTIVE_KEYS = {"id", "prompt", "blocks"}      # "blocks" is accepted in the bank but not delivered
@@ -225,6 +230,10 @@ def validate_candidate_bank(bank: Any, section: str) -> list[BankIssue]:
         return issues
     for set_id in SETS:
         _validate_set(sets[set_id], set_id, section, spec, expected_ids, add)
+    if spec.get("assessment_mode") == "fixed_c4_contract_driven":
+        from solo_harness.runtime import c4_bank as _c4bank          # oracle-backed C4 checks (C4 only)
+        for set_id, qid, reason in _c4bank.validate_bank_level(bank):
+            add(set_id, qid, reason)
     return issues
 
 
@@ -262,7 +271,7 @@ def _validate_set(data, set_id, section, spec, expected_ids, add):
         if not isinstance(pub, Mapping) or not isinstance(prv, Mapping):
             add(set_id, None, "MCQ entry is not an object"); continue
         qid = pub.get("id")
-        for key in sorted(set(pub) - _PUBLIC_MCQ_KEYS):
+        for key in sorted(set(pub) - _PUBLIC_MCQ_KEYS - set(spec.get("public_optional", ()))):
             add(set_id, qid, f"undeclared public MCQ field {key!r}")
         if not _text(pub.get("stem")):
             add(set_id, qid, "empty stem")
@@ -289,7 +298,7 @@ def _validate_set(data, set_id, section, spec, expected_ids, add):
         if not isinstance(pub, Mapping) or not isinstance(prv, Mapping):
             add(set_id, None, "subjective entry is not an object"); continue
         qid = pub.get("id")
-        for key in sorted(set(pub) - _PUBLIC_SUBJECTIVE_KEYS):
+        for key in sorted(set(pub) - _PUBLIC_SUBJECTIVE_KEYS - set(spec.get("public_optional", ()))):
             add(set_id, qid, f"undeclared public subjective field {key!r}")
         if not _text(pub.get("prompt")):
             add(set_id, qid, "empty prompt")
@@ -314,6 +323,15 @@ def _validate_set(data, set_id, section, spec, expected_ids, add):
             elif spec["assessment_mode"] == _c3.MODE:
                 for problem in _c3.check_item(contract, case):
                     add(set_id, qid, problem)
+            else:
+                from solo_harness.runtime import c4_contract_judge as _c4
+                if spec["assessment_mode"] == _c4.MODE:
+                    for problem in _c4.check_item(contract, case):
+                        add(set_id, qid, problem)
+    if spec.get("assessment_mode") == "fixed_c4_contract_driven":
+        from solo_harness.runtime import c4_bank as _c4bank          # systems, keys and constructions recomputed (C4 only)
+        for qid, reason in _c4bank.validate_set(set_id, data):
+            add(set_id, qid, reason)
 
 
 def validate_or_raise(bank, section: str) -> None:
@@ -345,6 +363,8 @@ def freeze_candidate_set(bank: Mapping, bank_sha256: str, section: str, set_id: 
         options = [{"id": chr(65 + i), "text": pub["options"][old]["text"]} for i, old in enumerate(perm)]
         old_key = _OPTION_IDS.index(prv["correct_option_id"])
         pub_q.append({"id": pub["id"], "order": order, "type": "MCQ", "stem": pub["stem"], "options": options})
+        if "arrangement" in pub:
+            pub_q[-1]["arrangement"] = thaw(pub["arrangement"])
         prv_q.append({"id": pub["id"], "order": order, "type": "MCQ", "correct_option_id": chr(65 + perm.index(old_key)),
                       "correct_answer": prv["correct_answer"], "role": prv["role"],
                       "subsection_refs": list(prv["subsection_refs"]),
@@ -353,6 +373,8 @@ def freeze_candidate_set(bank: Mapping, bank_sha256: str, section: str, set_id: 
     for pub, prv in zip(data["public"]["subjectives"], data["private"]["subjectives_resolved"]):
         order += 1
         pub_q.append({"id": pub["id"], "order": order, "type": "SUBJECTIVE", "prompt": pub["prompt"]})
+        if "arrangement" in pub:
+            pub_q[-1]["arrangement"] = thaw(pub["arrangement"])
         prv_q.append({"id": pub["id"], "order": order, "type": "SUBJECTIVE",
                       "resolved": {"contract": thaw(prv["contract"]), "case": thaw(prv["case"])},
                       "solo": {**solo, "solo_target": prv["contract"]["solo_target"]}})
@@ -517,6 +539,9 @@ def item_states(db, item) -> list[dict]:
                 state["reason"] = parsed.get("reason")
                 from solo_harness.runtime import c3_contract_judge as _c3
                 detail = _c3.findings_view(parsed)          # element-level decisions only (no evidence text); None for C1/C2
+                if detail is None:
+                    from solo_harness.runtime import c4_contract_judge as _c4
+                    detail = _c4.findings_view(parsed)      # C4: backend element/hold codes only; None for C1-C3
                 if detail is not None:
                     state["contract_detail"] = detail
                 if call.error_class == "REVIEW_HOLD" or points is None:

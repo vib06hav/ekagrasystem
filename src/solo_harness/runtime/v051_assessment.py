@@ -92,6 +92,7 @@ async def construct_v051_assessment(compiled, blueprint: dict, invoke, checkpoin
 
 
 CONTRACT_DRIVEN_C3_MODE = "fixed_c3_contract_driven"      # handled by c3_contract_judge, not by the lists below
+CONTRACT_DRIVEN_C4_MODE = "fixed_c4_contract_driven"      # handled by c4_contract_judge, not by the lists below
 COUNT_DRIVEN_ITEM_MODES = ("fixed_c1_count_driven", "fixed_c1_sender_construction", "fixed_c2_count_driven")
 
 
@@ -106,6 +107,11 @@ def v051_judge_messages(compiled, resolved: dict, frozen_question: str, learner_
         # scoring sentences or the legacy fixed_c3_relational_causal priority text (see c3_contract_judge).
         from solo_harness.runtime import c3_contract_judge
         return c3_contract_judge.judge_messages(judge_contract, resolved, frozen_question, learner_response)
+    if mode == CONTRACT_DRIVEN_C4_MODE:
+        # C4 contract-driven item: dedicated builder returning (system, user) messages; the learner response travels only
+        # in the user message, as untrusted JSON data (see c4_contract_judge). Never the legacy fixed_c4_extended_abstract path.
+        from solo_harness.runtime import c4_contract_judge
+        return c4_contract_judge.judge_messages(judge_contract, resolved, frozen_question, learner_response)
     if mode in ("fixed_c1_receiver_only", "fixed_c2_multistructural_patterns", "fixed_c3_relational_causal", "fixed_c4_extended_abstract"):
         import copy
         judge_contract = copy.deepcopy(judge_contract)

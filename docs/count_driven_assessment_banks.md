@@ -269,3 +269,22 @@ Labels are references, not independent human ground truth (`label_status`); sema
 - Counts for observed checks are checked against the grid, not against hidden intent; the strict nested output schema is untested with a provider.
 - Sets A, B and C remain structural clones. Benchmarks are synthetic and not equivalent to learner responses.
 - Pass gate and progression for C3 remain undefined; consent and retention wording for stored evidence text is pending.
+
+---
+
+# C4 V2.0 (rule C4-R1) - REVIEW CANDIDATE, not deployed
+
+**Status.** `EKAGRAAI_C4_ASSESSMENT_BANK_A_B_C_V2.0_3MCQ_1SUB_REVIEW_CANDIDATE.json`, sha256
+`0b6867d33aaac00af33934ab148d90111ec3f1fa22aae0639da22e47247d8000`, 3 MCQ + 1 four-part written question per set, mode
+`fixed_c4_contract_driven`. A **review candidate: not human-approved, Judge not calibrated with a real provider, not deployed.**
+
+- Manifest: the C4 line in `assessment/count_driven_banks.sha256` is read by the app only when `COUNT_DRIVEN_OPTIN_SECTIONS` includes `C4`.
+- Tooling: `scripts/assessment_banks.py --only-c4 verify <folder>` / `--include-c4 verify`. The default and the C3 views are unchanged.
+  Installing a REVIEW candidate needs `--allow-review-candidate` (before the subcommand); without it the script refuses and changes nothing.
+  The tooling cannot read approval from a bank: the `*REVIEW_CANDIDATE*` file name (also the runtime's C4 file pattern) is the marker, so an
+  approved bank must arrive as a new file name, a new manifest hash and a deliberate pattern change.
+- Never install the candidate into a folder an active deployment mounts (the dev site mounts `local-artifacts/assessment_banks`) before
+  the owner approves that deployment; `EKAGRA_DEV_CANDIDATE_BANK_DIR` can point a deployment at a separate folder.
+- Review package, calibration benchmark and annotation templates are private under `local-artifacts/c4_content_development/v2_0/`
+  (`human_review_v1/`, `calibration/`). Harness: `scripts/c4_judge_calibration.py` (dry run by default; a real run needs an exact confirm text).
+- Tests: `tests/test_c4_bank_distribution.py`, `tests/test_c4_calibration_harness.py`, plus the C4 oracle/Judge/bank/runtime/frontend/mock tests.

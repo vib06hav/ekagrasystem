@@ -538,6 +538,8 @@ class AIExecutionRuntime:
             audit={"v051_blind":True,"isolation":"no_tutor_or_assessment_mcq_inputs","count_driven":True,"subjective_item_id":question.id}
             from solo_harness.runtime import c3_contract_judge as _c3
             judge_schema=_c3.V05C3ContractJudgment if (resolved.get("contract") or {}).get("assessment_mode")==_c3.MODE else V05SubjectiveJudgment
+            from solo_harness.runtime import c4_contract_judge as _c4
+            if (resolved.get("contract") or {}).get("assessment_mode")==_c4.MODE: judge_schema=_c4.V05C4ContractJudgment
             ids.append(self._reserve(db,session,attempt,item,"JUDGE",messages,judge_schema,audit))
         if commit: db.commit()
         return ids
@@ -724,9 +726,12 @@ class AIExecutionRuntime:
             return
         from solo_harness.runtime import c3_contract_judge as _c3
         if call.purpose=="JUDGE" and call.request_payload.get("schema_name")==_c3.SCHEMA_NAME: schema=_c3.V05C3ContractJudgment
+        from solo_harness.runtime import c4_contract_judge as _c4
+        if call.purpose=="JUDGE" and call.request_payload.get("schema_name")==_c4.SCHEMA_NAME: schema=_c4.V05C4ContractJudgment
         try:
             out=schema.model_validate(_decode(self._saved_candidate(call)))
             if schema is _c3.V05C3ContractJudgment: _c3.validated(out,self._c3_case(db,call),self._c3_context(db,call))   # backend grid/parity recount and score recomputation
+            if schema is _c4.V05C4ContractJudgment: _c4.validated(out,self._c3_case(db,call),self._c3_context(db,call))   # C4: quotes grounded; oracle recomputes everything
         except Exception as exc:
             call.status="INVALID_OUTPUT"; call.error_class="VALIDATION_FAILURE"; call.error_message=str(exc)[:4000]; call.completed_at=datetime.now(timezone.utc); db.commit(); return
         try:
@@ -853,6 +858,17 @@ class AIExecutionRuntime:
                 # Independent per-question result: null is a review hold (never zero) and never
                 # erases the other questions' results. Pass/fail is not decided here.
                 from solo_harness.runtime.count_driven_assessment import record_evaluation
+                if isinstance(out,_c4.V05C4ContractJudgment):
+                    # C4: the backend score is authoritative. persisted_payload overwrites subjective_points with the
+                    # oracle-recomputed value (None = review hold, never 0) and keeps the Judge's own value only as
+                    # judge_reported_points / judge_agrees. The Judge's subjective_points never decides the hold.
+                    call.parsed_response=_c4.persisted_payload(out,self._c3_case(db,call),self._c3_context(db,call))
+                    call.status="SUCCEEDED"; call.completed_at=datetime.now(timezone.utc)
+                    if call.parsed_response["subjective_points"] is None:
+                        call.error_class="REVIEW_HOLD"; call.error_message="C4 review hold: "+(", ".join(call.parsed_response["backend"]["hold_reasons"]) or "unspecified")
+                    db.commit()
+                    record_evaluation(db,self.runtime,session.id)
+                    return
                 call.parsed_response=(_c3.persisted_payload(out,self._c3_case(db,call),self._c3_context(db,call)) if isinstance(out,_c3.V05C3ContractJudgment) else out.model_dump(mode="json"))
                 call.status="SUCCEEDED"; call.completed_at=datetime.now(timezone.utc)
                 if out.subjective_points is None:

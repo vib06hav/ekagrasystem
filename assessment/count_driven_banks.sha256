@@ -4,6 +4,9 @@
 # The app (startup guard) and scripts/assessment_banks.py both refuse any file that does not match.
 # The C3 line is the OPTIONAL contract-driven C3 V1.7 REVIEW candidate (supersedes V1.6; V1.6 is backed up under local-artifacts) (not human-approved); it is only read when
 # COUNT_DRIVEN_OPTIN_SECTIONS=C3 and is handled by scripts/assessment_banks.py only with --include-c3 / --only-c3.
+# The C4 line is the OPTIONAL contract-driven C4 V2.0 (3 MCQ + 1 four-part subjective) REVIEW candidate (not human-approved); it is only
+# read when COUNT_DRIVEN_OPTIN_SECTIONS includes C4, is handled only with --include-c4 / --only-c4, and installing it needs --allow-review-candidate.
 62dd002237208ade18cd9325ff50c1bbd9f9cb14744a36d0df2db5989ef5c231  EKAGRAAI_C1_ASSESSMENT_BANK_A_B_C_V3.3_FINAL_CONTENT_CANDIDATE.json
 41afb3a8614c42519a13d889dabeaf50f033f6c2780513aeb2a64b4c77a76621  EKAGRAAI_C2_ASSESSMENT_BANK_A_B_C_V1.0_CONTENT_CANDIDATE.json
 829008dbf39075fd5728f1412ab768ecb2945f3ece639c07492ad6f69c999729  EKAGRAAI_C3_ASSESSMENT_BANK_A_B_C_V1.7_4MCQ_1SUB_REVIEW_CANDIDATE.json
+0b6867d33aaac00af33934ab148d90111ec3f1fa22aae0639da22e47247d8000  EKAGRAAI_C4_ASSESSMENT_BANK_A_B_C_V2.0_3MCQ_1SUB_REVIEW_CANDIDATE.json
