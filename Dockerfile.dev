@@ -14,6 +14,8 @@ RUN pip install --no-cache-dir ".[dev]"
 COPY alembic.ini ./
 COPY migrations ./migrations
 COPY studies ./studies
+# Hash manifest only: the banks hold answer keys and are mounted at runtime (COUNT_DRIVEN_BANK_DIR).
+COPY assessment/count_driven_banks.sha256 ./assessment/
 COPY tests ./tests
 COPY reference/PHASE1_CONTENT_BASELINE.json reference/PHASE2_AUTHORED_SPECIFICATIONS.json ./reference/
 COPY tools/windows_capture ./tools/windows_capture

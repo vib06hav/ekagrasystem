@@ -17,13 +17,22 @@ def finalize_assessment_evaluation(db, runtime, session_id, result: SubjectiveJu
         return existing
     score = evaluate_f1_response(assessment.frozen_public_snapshot or {}, assessment.frozen_private_snapshot or {}, (response.structured_response or {}).get("mcq_answers", {}), response.response_text, result)
     passed = score.passed; now = datetime.now(timezone.utc)
-    compiled = runtime._compiled(db, session)
     version = "v051.native.1"
     evaluation = AssessmentEvaluation(assessment_response_id=response.id, status="FINALIZED", mcq_results=score.mcq_evidence, mcq_score=score.mcq_points, subjective_score=score.subjective_points, judge_findings=score.judge_evidence, judge_llm_call_id=judge_call_id, evaluation_version=version, passed=passed, finalized_at=now)
-    db.add(evaluation); assessment.status="CLOSED"; assessment.closed_at=now; attempt.passed=passed; attempt.status="PASSED" if passed else "FAILED"; attempt.completed_at=now
+    db.add(evaluation)
+    close_scored_attempt(db, runtime, session, attempt, assessment, evaluation)
+    db.commit()
+
+
+def close_scored_attempt(db, runtime, session, attempt, assessment, evaluation):
+    if evaluation.passed is None or evaluation.status != "FINALIZED" or assessment.status == "CLOSED":
+        raise ValueError("expected a newly scored assessment")
+    compiled = runtime._compiled(db, session)
+    passed, now = evaluation.passed, evaluation.finalized_at
+    assessment.status="CLOSED"; assessment.closed_at=now; attempt.passed=passed; attempt.status="PASSED" if passed else "FAILED"; attempt.completed_at=now
     transition=compiled.knowledge_slices[attempt.transition_id]["transition"]; formal_state_advanced=passed and session.formal_state_id==transition["from_state_id"]
     attempt.formal_state_after_id=transition["target_state_id"] if formal_state_advanced else session.formal_state_id
-    runtime._event(db, session, "ASSESSMENT_EVALUATED", {"passed": passed, "formal_state_advanced":formal_state_advanced, "mcq_score": score.mcq_points, "subjective_score": score.subjective_points}, attempt.id)
+    runtime._event(db, session, "ASSESSMENT_EVALUATED", {"passed": passed, "formal_state_advanced":formal_state_advanced, "mcq_score": evaluation.mcq_score, "subjective_score": evaluation.subjective_score}, attempt.id)
     if passed:
         if formal_state_advanced: session.formal_state_id=transition["target_state_id"]
         session.phase="SECTION_COMPLETE"; runtime.complete_section(db, session, attempt, "PASSED", formal_state_advanced)
@@ -33,4 +42,3 @@ def finalize_assessment_evaluation(db, runtime, session_id, result: SubjectiveJu
         else:
             session.phase="SECTION_COMPLETE"
             runtime.complete_section(db,session,attempt,"UNRESOLVED",False)
-    db.commit()

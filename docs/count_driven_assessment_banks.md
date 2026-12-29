@@ -2,8 +2,14 @@
 
 C1 and C2 can be delivered as **6 multiple-choice + 2 written questions**, drawn from a fixed candidate set
 (A, B or C) that is frozen per learner. The question banks contain answer keys and scoring contracts, so they are
-**private**: they are never committed to Git and never baked into the Docker image. This page covers how the app
-finds them and how to supply them to a deployment.
+**never baked into a Docker image**: a deployment mounts them at runtime. This page covers how the app finds them and
+how to supply them to a deployment.
+
+> **Banks live outside the repository, but these four were already published.** The C1 V3.3, C2 V1.0, C3 V1.7 and C4 V2.0
+> banks were committed to this public repository under `assessment/banks/` and `local-artifacts/`. Both locations are
+> no longer tracked and are ignored, so a fresh clone contains no banks: install them privately (see "Team setup").
+> Untracking a file does not remove it from Git history, old clones or downloads, so treat these answer keys and rubrics as
+> exposed. Whether to make the repository private or replace the questions before a learner study is an open owner decision.
 
 Status: the banks are *candidates pending independent human approval*. Passing tests is not content approval, and
 no pass/fail policy or progression rule exists (`passed` stays NULL).
@@ -17,9 +23,20 @@ no pass/fail policy or progression rule exists (`passed` stays NULL).
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `COUNT_DRIVEN_BANK_DIR` | unset | Directory holding the candidate banks. Unset means C1/C2 use the **old 3+1 fixed banks**. C3/C4 are never affected. |
+| `COUNT_DRIVEN_BANK_DIR` | unset | Directory holding the candidate banks. Unset means C1/C2 use the **old 3+1 fixed banks**. C3/C4 are affected only when also listed in `COUNT_DRIVEN_OPTIN_SECTIONS`. The app has no bundled copy to fall back to. |
 | `REQUIRE_COUNT_DRIVEN_ASSESSMENT` | `false` | When `true`, startup **fails** unless the directory exists and holds one valid bank per section, and C1/C2 can never fall back to 3+1. |
 | `COUNT_DRIVEN_MANIFEST` | unset | Optional `sha256sum`-style file. When set, each deployed bank must match its listed hash byte for byte or startup fails. `compose.dev.yaml` sets it to the repository's `assessment/count_driven_banks.sha256`. |
+
+| `COUNT_DRIVEN_OPTIN_SECTIONS` | empty | Comma-separated `C3`, `C4`. A listed section uses its review-candidate bank; an unlisted one keeps the legacy assessment and its bank is never read. |
+
+What happens at startup:
+
+| Configuration | Result |
+|---|---|
+| Nothing set | Starts without any bank; every section uses the legacy 3+1 assessment. |
+| `REQUIRE_COUNT_DRIVEN_ASSESSMENT=true` | Fails with a clear error unless valid C1 and C2 banks are in `COUNT_DRIVEN_BANK_DIR`. |
+| `C3`/`C4` opted in | Fails with a clear error unless that section's bank is there too. |
+| Only `COUNT_DRIVEN_BANK_DIR` set | **Not checked at startup.** A missing C1/C2 bank then fails when that assessment is prepared (no silent 3+1), so always set `REQUIRE_COUNT_DRIVEN_ASSESSMENT=true` with it. |
 
 Without `REQUIRE_COUNT_DRIVEN_ASSESSMENT`, forgetting `COUNT_DRIVEN_BANK_DIR` silently serves the old 3+1
 assessment. Set it to `true` in every environment that must deliver 6+2.
@@ -30,62 +47,111 @@ The directory must contain exactly one file per section, matched by name:
 
 - `EKAGRAAI_C1_ASSESSMENT_BANK_A_B_C_*CONTENT_CANDIDATE*.json`
 - `EKAGRAAI_C2_ASSESSMENT_BANK_A_B_C_*CONTENT_CANDIDATE*.json`
+- `EKAGRAAI_C3_ASSESSMENT_BANK_A_B_C_*REVIEW_CANDIDATE*.json` (only when C3 is opted in)
+- `EKAGRAAI_C4_ASSESSMENT_BANK_A_B_C_*REVIEW_CANDIDATE*.json` (only when C4 is opted in)
+
+The exact current file names, with their SHA-256 hashes, are the four entries in `assessment/count_driven_banks.sha256`.
 
 The app only reads them (never copies, edits or approves). Each learner's frozen assessment records the bank file's
 SHA-256 (`fixed_bank_source_hash`) and the set, so any score can be traced to the exact bank version.
 
 ## Development
 
-`compose.dev.yaml` mounts `./local-artifacts/assessment_banks` (git-ignored and docker-ignored) read-only at
-`/var/lib/ekagra-dev/candidate-banks` and sets `COUNT_DRIVEN_BANK_DIR` to it. Override the host folder with
-`EKAGRA_DEV_CANDIDATE_BANK_DIR`. The dev compose sets `REQUIRE_COUNT_DRIVEN_ASSESSMENT=true` (opt out with
+`compose.dev.yaml` mounts the host folder named by `EKAGRA_DEV_CANDIDATE_BANK_DIR` read-only at
+`/var/lib/ekagra-dev/candidate-banks` and sets `COUNT_DRIVEN_BANK_DIR` to that mount. Set the variable in `dev.env` to the
+absolute path of your private folder outside the repository. If it is unset, the older in-repository location
+`./local-artifacts/assessment_banks` (docker-ignored) is mounted, so existing setups keep working. The dev compose sets `REQUIRE_COUNT_DRIVEN_ASSESSMENT=true` (opt out with
 `EKAGRA_DEV_REQUIRE_COUNT_DRIVEN=false`), so a missing or invalid bank stops the app at startup instead of failing
-during a learner's session. Tests that read the real banks skip automatically when the folder is absent.
+during a learner's session.
+
+### Running the tests against the real banks
+
+Point `EKAGRA_CANDIDATE_BANK_DIR` at a folder holding all four banks:
+
+```
+EKAGRA_CANDIDATE_BANK_DIR="$HOME/EkagraAI_Private_Assessment_Banks" python -m pytest
+```
+
+Without it, tests that need the real C3 V1.7 / C4 V2.0 banks are skipped and the skip reason names this variable; the rest still run.
 
 ## Team setup: getting the exact banks
 
-The repository is **public**, so the banks (answer keys and rubrics) cannot be committed or attached to a public
-release. The repository holds only `assessment/count_driven_banks.sha256` (file names and SHA-256 hashes, no
-content). The banks travel as a separate private package and are verified against that manifest.
+The repository is **public** and banks hold answer keys and rubrics, so banks are not stored in it (for the copies already
+published, see the note at the top). The policy for every bank is: commit only its line in `assessment/count_driven_banks.sha256` (file name and SHA-256 hash, no
+content), and send the bank itself as a separate private package that is verified against that manifest.
 
 | Option | Verdict |
 |---|---|
-| Private package shared out of band (private repo, shared drive or direct transfer) | **Recommended.** Nothing secret enters the public repo; the manifest makes every copy verifiable. |
+| Private package shared out of band (private repo, shared drive or direct transfer) | **Recommended.** The manifest makes every copy verifiable. |
 | GitHub release asset on this repo | Not suitable: assets of a public repo are public. |
-| Banks tracked in Git | Only if the research owner approves publishing answer keys and rubrics and the repo is made private. History cannot be un-published. |
+| Banks tracked in Git | Not suitable: it publishes the answer keys, and history cannot be un-published. |
 
 **Maintainer** (once per bank version; the folder must already match the manifest):
 
 ```
-python scripts/assessment_banks.py package local-artifacts/assessment_banks EKAGRAAI_C1_C2_count_driven_banks_package.zip
+python scripts/assessment_banks.py package <private bank folder> <folder outside the repo>/EKAGRAAI_C1_C2_count_driven_banks_package.zip
 ```
+
+Add `--include-c3 --include-c4` before `package` to include all four banks.
 
 Share the zip privately and tell teammates its printed `package sha256` through a second channel. If a bank
 changes, update the manifest in the same commit as the code and issue a new package.
 
 **Teammate** (after cloning the branch; the package file is in `<package.zip>`). `dev.env` comes from `dev.env.example`
-(not `.env.example`, which is the participant template); set the two `replace-with-...` secrets in it:
+(not `.env.example`, which is the participant template); set the two `replace-with-...` secrets in it, and set
+`EKAGRA_DEV_CANDIDATE_BANK_DIR` to the absolute path used for `--dest`. Choose any folder outside the repository (and outside
+shared or cloud-synced folders), readable only by you:
 
 ```
 cp dev.env.example dev.env                                    # Windows PowerShell: Copy-Item dev.env.example dev.env
-python scripts/assessment_banks.py install <package.zip>      # verifies every hash, then copies into local-artifacts/assessment_banks
+mkdir -m 700 "$HOME/EkagraAI_Private_Assessment_Banks"
+python scripts/assessment_banks.py install <package.zip> --dest "$HOME/EkagraAI_Private_Assessment_Banks"    # verifies every hash first
 docker compose --env-file dev.env -f compose.dev.yaml up --build -d --wait
 ```
 
 `install` refuses a missing, tampered or unlisted file and leaves existing files untouched.
-`python scripts/assessment_banks.py verify` re-checks the installed folder at any time. If the banks are absent or
+To re-check the folder at any time, run `python scripts/assessment_banks.py verify <folder>` (C1/C2), or for all four banks:
+
+```
+python scripts/assessment_banks.py --include-c3 --include-c4 verify "$HOME/EkagraAI_Private_Assessment_Banks"
+```
+
+To install all four, use `--include-c3 --include-c4 --allow-review-candidate` before `install`. If the banks are absent or
 differ, the app does not start (`docker compose ... logs app` names the problem) instead of serving the old 3+1
 assessment. The startup log shows `count-driven C1 candidate bank verified sha256=...` for both sections.
+
+## What the Docker images contain
+
+- `Dockerfile` and `Dockerfile.dev` copy only the hash manifest, `assessment/count_driven_banks.sha256`. `.dockerignore`
+  also excludes `assessment/banks`, `local-artifacts`, ZIP files and any `EKAGRAAI_*_ASSESSMENT_BANK_*.json`, so those copies
+  never enter the build context. Renamed copies or reviewer documents left elsewhere in the repo folder would still be sent
+  to the Docker daemon (though not copied into an image); keep them outside the repo.
+- An image therefore starts with the old 3+1 assessments unless banks are mounted and `COUNT_DRIVEN_BANK_DIR` is set. Tests
+  that need the real banks skip inside the `Dockerfile.dev` image.
+- The old 3+1 fixed assessments under `studies/.../11_FIXED_ASSESSMENTS`, including their answer keys, **are** in both
+  images: the legacy assessment path reads them. Do not publish the images.
 
 ## Supplying banks to a deployment
 
 1. **Distribute out of band.** Deliver the package (see "Team setup") through the team's private artefact store or
-   a secure copy, never through Git, the image or the build context. The pinned hashes are in
+   a secure copy, never through the image, the build context or Git. The pinned hashes are in
    `assessment/count_driven_banks.sha256`; for a production deployment also set `COUNT_DRIVEN_MANIFEST`.
 2. **Place them outside the repo** on the host (for example `/srv/ekagra/candidate-banks`), readable by the
    service account only (`0750` directory, `0640` files).
 3. **Mount read-only** into the app container and point `COUNT_DRIVEN_BANK_DIR` at the mount.
-4. **Set `REQUIRE_COUNT_DRIVEN_ASSESSMENT=true`.**
+4. **Set `REQUIRE_COUNT_DRIVEN_ASSESSMENT=true`.** For a deployment that uses `compose.yaml`, and only once the owner has
+   approved count-driven delivery there, steps 3 and 4 fit in an untracked override file passed with a second `-f`:
+
+   ```yaml
+   services:
+     app:
+       environment:
+         COUNT_DRIVEN_BANK_DIR: /run/ekagra/candidate-banks
+         COUNT_DRIVEN_MANIFEST: /app/assessment/count_driven_banks.sha256
+         REQUIRE_COUNT_DRIVEN_ASSESSMENT: "true"
+       volumes:
+         - ${EKAGRA_BANK_DIR:?set EKAGRA_BANK_DIR to the absolute path of the private bank folder}:/run/ekagra/candidate-banks:ro
+   ```
 5. **Verify after start.** The startup log prints `count-driven C1/C2 candidate bank verified sha256=...`.
    Compare both hashes with the release record. A mismatch, a missing file or an invalid bank means the app does
    not become ready (`/health/ready` stays 503).
@@ -113,7 +179,7 @@ The legacy `fixed_c3_relational_causal` (3+1) assessment, C1, C2 and C4 are unch
 
 ## Enabling it
 
-1. **Install the private bank** (never commit it; `local-artifacts/` is untracked):
+1. **Install the bank** (never commit banks):
    `python3 scripts/assessment_banks.py --only-c3 install <folder-or-zip-containing-the-V1.6-file>`
    This copies the file to `local-artifacts/assessment_banks/` only after its SHA-256 matches
    `assessment/count_driven_banks.sha256`, and leaves the C1/C2 files alone. `python3 scripts/assessment_banks.py

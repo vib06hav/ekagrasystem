@@ -14,11 +14,11 @@ import copy
 import itertools
 import json
 import re
-from pathlib import Path
 
 import pytest
 from pydantic import ValidationError
 
+from private_banks import BANK_DIR, NO_BANKS
 from solo_harness.runtime import c4_contract_judge as j
 from solo_harness.runtime import c4_oracle as o
 
@@ -40,10 +40,9 @@ GOOD = {"X": (["P1", "P3", "P6"], ["P1", "P2", "P3", "P4"], ["P3", "P4", "P7"]),
 SETS = sorted(SYSTEMS)
 
 # Real items: read from the private bank at test time, held only in memory, never written to a tracked file.
-ROOT = Path(__file__).resolve().parents[1]
-BANK_FILE = ROOT / "local-artifacts" / "c4_content_development" / "v2_0" / \
+BANK_FILE = BANK_DIR / \
     "EKAGRAAI_C4_ASSESSMENT_BANK_A_B_C_V2.0_3MCQ_1SUB_REVIEW_CANDIDATE.json"
-needs_bank = pytest.mark.skipif(not BANK_FILE.is_file(), reason="private C4 V2.0 bank is not installed")
+needs_bank = pytest.mark.skipif(not BANK_FILE.is_file(), reason=NO_BANKS)
 REAL_IDS = ("real-A", "real-B", "real-C")
 REAL = {}
 

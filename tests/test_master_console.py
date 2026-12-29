@@ -26,6 +26,7 @@ from solo_harness.studies.scientific_v051 import load_scientific_v051
 from solo_harness.studies.v051_native_compiler import compile_v051
 from solo_harness.web import ParticipantApplication, _master_console_enabled, participant_router
 
+from private_banks import BANK_DIR, NO_BANKS
 from test_unified_c1_c4_sqlite_runtime import _db, _close_db
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -203,3 +204,85 @@ def test_direct_assessment_uses_real_submission_judge_and_retry_flow(setup_runti
         assert retry.pedagogy_id != 'P2'
         assert len(db.scalars(select(SubsectionProgress).where(
             SubsectionProgress.attempt_id == retry.id)).all()) == 3
+
+
+
+
+@pytest.mark.parametrize("section,optin,expected", [
+    ("C1", "", (6, 2)), ("C2", "", (6, 2)), ("C3", "", None), ("C4", "", None), ("C3", "C3", (4, 1)), ("C4", "C4", (3, 1))])
+def test_configured_banks_are_count_driven_and_c3_c4_need_an_explicit_opt_in(setup_runtime, section, optin, expected):
+    if expected is not None and not BANK_DIR.is_dir():      # the not-opted-in C3/C4 cases never read a bank, so they always run
+        pytest.skip(NO_BANKS)
+    from solo_harness.runtime import count_driven_assessment as cd
+    db, _, version, runtime = setup_runtime
+    session = create_master_session(db, runtime, version.id, section=section, pedagogy="P1", mode="assessment",
+                                    assessment_set="A", count_driven_bank_dir=BANK_DIR, count_driven_optin_sections=optin)
+    item = db.scalar(select(AssessmentInstance).where(AssessmentInstance.session_id == session.id))
+    if expected is None:
+        assert item.frozen_schema_version == "v051.fixed.1" and len(item.frozen_public_snapshot["mcqs"]) == 3
+        return
+    snapshot = cd.snapshot_of(item)
+    assert (len(snapshot.mcqs), len(snapshot.subjectives)) == expected
+    assert all(q.answer_key in q.option_ids for q in snapshot.mcqs)
+    for public in item.frozen_public_snapshot["questions"]:
+        assert not {"oracle", "correct_option_id", "resolved"} & public.keys()
+
+
+@pytest.mark.skipif(not BANK_DIR.is_dir(), reason=NO_BANKS)
+@pytest.mark.parametrize("all_correct", [True, False])
+def test_count_driven_retry_rejudges_only_the_held_answer_and_never_decides_pass_fail(setup_runtime, all_correct):
+    import asyncio
+    from solo_harness.db.models import V04Evaluation
+    from solo_harness.runtime import count_driven_assessment as cd
+    from solo_harness.runtime.ai import AIExecutionRuntime
+    from test_unified_c1_c4_sqlite_runtime import _ScriptedLLM, _settings
+
+    db, _, version, runtime = setup_runtime
+    db.bind.dialect._json_serializer = lambda obj: json.dumps(obj, default=str)
+    session = create_master_session(db, runtime, version.id, section="C1", pedagogy="P1", mode="assessment",
+                                    assessment_set="A", count_driven_bank_dir=BANK_DIR)
+    item = db.scalar(select(AssessmentInstance).where(AssessmentInstance.session_id == session.id))
+    snapshot = cd.snapshot_of(item)
+    with pytest.raises(ValueError, match="not awaiting evaluation"):
+        cd.record_evaluation(db, runtime, session.id, item.id)                 # lifecycle guard: nothing submitted yet
+    db.rollback()
+    formal_state = session.formal_state_id
+    answers = {q.id: q.answer_key if all_correct else next(o for o in q.option_ids if o != q.answer_key) for q in snapshot.mcqs}
+    response = cd.submit_count_driven_response(db, runtime, session.id, answers,
+        {"SUB1": "First explanation.", "SUB2": "Second explanation."}, uuid.uuid4())
+    ai = AIExecutionRuntime(runtime, _ScriptedLLM(), _settings())
+    first, second = ai.reserve_count_driven_judges(db, session.id, response)
+    asyncio.run(ai.execute(db, first))
+    ai.client.judgment = {"subjective_points": None, "reason": "Needs review."}
+    asyncio.run(ai.execute(db, second))
+    row = db.scalar(select(V04Evaluation).where(V04Evaluation.assessment_response_id == response.id))
+    assert (row.status, row.subjective_score, row.passed) == ("REVIEW_HOLD", None, None)          # null is a hold, never zero
+    with pytest.raises(ValueError, match="does not belong to the active assessment"):
+        cd.record_evaluation(db, runtime, session.id, uuid.uuid4())
+    db.rollback()
+
+    retry = ai.reserve_manual_retry(db, session.id)
+    assert ai.sibling_judge_call_ids(db, retry) == []
+    assert db.get(LLMCall, retry).request_payload["audit"]["subjective_item_id"] == "SUB2"
+    ai.client.judgment = {"subjective_points": 1, "reason": "Meets the minimum."}
+    asyncio.run(ai.execute(db, retry))
+    db.expire_all()
+    assert (row.status, row.mcq_score, row.subjective_score) == ("FINALIZED", 6 if all_correct else 0, 2)
+    assert row.judge_findings["items"][0]["judge_call_id"] == str(first)
+    assert row.evaluation_version == "v051.count_driven.1"
+
+    # No approved pass policy: whatever the score, nothing is closed, passed, failed, advanced or retried.
+    attempt = db.get(Attempt, session.current_attempt_id)
+    assert row.passed is None and row.judge_findings["pass_fail"] == "NOT_DETERMINED"
+    assert item.status == "AWAITING_EVALUATION" and item.closed_at is None
+    assert attempt.status == "AWAITING_EVALUATION" and attempt.passed is None
+    assert session.phase == "ASSESSMENT_AWAITING_EVALUATION" and session.formal_state_id == formal_state
+    assert len(db.scalars(select(Attempt).where(Attempt.session_id == session.id)).all()) == 1
+
+    # A finalized row is idempotent, with or without the optional assessment id; flushed caller work is still committed.
+    finalized_at = row.finalized_at
+    call = db.get(LLMCall, retry); call.error_message = "flushed by caller"; db.flush()
+    assert cd.record_evaluation(db, runtime, session.id) is row
+    db.rollback(); db.expire_all()
+    assert db.get(LLMCall, retry).error_message == "flushed by caller"
+    assert cd.record_evaluation(db, runtime, session.id, item.id).finalized_at == finalized_at

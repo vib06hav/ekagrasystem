@@ -14,6 +14,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).parent))
+from private_banks import BANK_DIR, NO_BANKS
 from test_count_driven_c1_c2 import JudgeLLM, env, frozen, full_post, launch, make_bank, post, evaluation   # noqa: F401  (env is a fixture)
 
 from sqlalchemy import select
@@ -26,10 +27,10 @@ ROOT = Path(__file__).resolve().parents[1]
 DEV = ROOT / "local-artifacts" / "c3_content_development"
 V17_NAME = "EKAGRAAI_C3_ASSESSMENT_BANK_A_B_C_V1.7_4MCQ_1SUB_REVIEW_CANDIDATE.json"
 V16_NAME = "EKAGRAAI_C3_ASSESSMENT_BANK_A_B_C_V1.6_4MCQ_1SUB_REVIEW_CANDIDATE.json"
-V17_FILE = DEV / "v1_7" / V17_NAME
+V17_FILE = BANK_DIR / V17_NAME
 V16_FILE = DEV / "v1_6" / V16_NAME
 V16_SHA = "693a23bc3b473099794ec2648322170a4e1251e630fdf5635d8e7d23f7353285"
-needs_v17 = pytest.mark.skipif(not V17_FILE.is_file(), reason="private C3 V1.7 bank is not installed")
+needs_v17 = pytest.mark.skipif(not V17_FILE.is_file(), reason=NO_BANKS)
 ROWS, COLS = (1, 2, 3), (1, 2, 3, 4)
 CELLS = [(r, c) for r in ROWS for c in COLS]
 SUBSETS = [frozenset(s) for n in range(13) for s in itertools.combinations(CELLS, n)]
@@ -181,7 +182,7 @@ def test_v17_is_a_separate_candidate_and_v16_and_c1_c2_banks_are_untouched():
     for line in (ROOT / "assessment" / "count_driven_banks.sha256").read_text().splitlines():
         if line.strip() and not line.startswith("#"):
             digest, name = line.split(None, 1); manifest[name.strip().lstrip("*")] = digest
-    live = ROOT / "local-artifacts" / "assessment_banks"
+    live = BANK_DIR
     for name, digest in manifest.items():
         if (live / name).is_file(): assert hashlib.sha256((live / name).read_bytes()).hexdigest() == digest, name
     # the dev manifest pins V1.7 (V1.6 is backed up outside the active directory); exactly one C3 bank is active

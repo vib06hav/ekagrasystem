@@ -10,10 +10,10 @@ from __future__ import annotations
 
 import itertools
 import json
-from pathlib import Path
 
 import pytest
 
+from private_banks import BANK_DIR, NO_BANKS
 from solo_harness.runtime import c4_oracle as o
 
 P = tuple(f"P{i}" for i in range(1, 8))
@@ -327,10 +327,9 @@ def test_results_are_deterministic_and_order_independent():
 # --------------------------------------------------------------------------- real Set A/B/C cases (private bank)
 # The C3 convention: real assessment cases are read from the private, git-ignored bank at test time and are never
 # written into a tracked file. Every stored fact is recomputed with the oracle (count method and bitwise simulation).
-ROOT = Path(__file__).resolve().parents[1]
-BANK_FILE = ROOT / "local-artifacts" / "c4_content_development" / "v2_0" / \
+BANK_FILE = BANK_DIR / \
     "EKAGRAAI_C4_ASSESSMENT_BANK_A_B_C_V2.0_3MCQ_1SUB_REVIEW_CANDIDATE.json"
-needs_bank = pytest.mark.skipif(not BANK_FILE.is_file(), reason="private C4 V2.0 bank is not installed")
+needs_bank = pytest.mark.skipif(not BANK_FILE.is_file(), reason=NO_BANKS)
 BANK_SETS = ("A", "B", "C")
 
 

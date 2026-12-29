@@ -866,15 +866,15 @@ class AIExecutionRuntime:
                     call.status="SUCCEEDED"; call.completed_at=datetime.now(timezone.utc)
                     if call.parsed_response["subjective_points"] is None:
                         call.error_class="REVIEW_HOLD"; call.error_message="C4 review hold: "+(", ".join(call.parsed_response["backend"]["hold_reasons"]) or "unspecified")
-                    db.commit()
-                    record_evaluation(db,self.runtime,session.id)
+                    db.flush()
+                    record_evaluation(db,self.runtime,session.id,call.assessment_instance_id)
                     return
                 call.parsed_response=(_c3.persisted_payload(out,self._c3_case(db,call),self._c3_context(db,call)) if isinstance(out,_c3.V05C3ContractJudgment) else out.model_dump(mode="json"))
                 call.status="SUCCEEDED"; call.completed_at=datetime.now(timezone.utc)
                 if out.subjective_points is None:
                     call.error_class="REVIEW_HOLD"; call.error_message=out.reason
-                db.commit()
-                record_evaluation(db,self.runtime,session.id)
+                db.flush()
+                record_evaluation(db,self.runtime,session.id,call.assessment_instance_id)
                 return
             call.parsed_response=out.model_dump(mode="json"); call.status="SUCCEEDED"; call.completed_at=datetime.now(timezone.utc)
             # v0.5: null means an honest technical/scientific review hold; 0
@@ -1000,7 +1000,7 @@ class AIExecutionRuntime:
                 if call.purpose=="JUDGE" and audit.get("count_driven") and audit.get("subjective_item_id"):
                     # A failed question must be visible in the evaluation row (held), not left "pending".
                     from solo_harness.runtime import count_driven_assessment as _cd
-                    try: _cd.record_evaluation(db,self.runtime,call.session_id)
+                    try: _cd.record_evaluation(db,self.runtime,call.session_id,call.assessment_instance_id)
                     except Exception: db.rollback()
     def reserve_manual_retry(self,db,session_id,commit=True,authorized_requeue=False):
         """Retry only the server-side operation that is currently on hold.

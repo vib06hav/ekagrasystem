@@ -12,6 +12,7 @@ from types import SimpleNamespace
 import pytest
 
 sys.path.insert(0, str(Path(__file__).parent))
+from private_banks import NO_BANKS                                      # noqa: E402
 from test_c4_contract_driven_runtime import C4_FILE, C4_NAME, C4_SHA   # noqa: E402
 from test_count_driven_c1_c2 import make_bank                           # noqa: E402
 
@@ -21,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "assessment" / "count_driven_banks.sha256"
 _spec = importlib.util.spec_from_file_location("assessment_banks_script_c4", ROOT / "scripts" / "assessment_banks.py")
 script = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(script)
-needs_bank = pytest.mark.skipif(not C4_FILE.is_file(), reason="private C4 V2.0 bank is not installed")
+needs_bank = pytest.mark.skipif(not C4_FILE.is_file(), reason=NO_BANKS)
 sections = lambda entries: sorted(n.split("_")[1] for n in entries)
 
 

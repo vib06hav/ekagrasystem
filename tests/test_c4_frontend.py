@@ -12,12 +12,13 @@ import pytest
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 sys.path.insert(0, str(Path(__file__).parent))
+from private_banks import NO_BANKS                                              # noqa: E402
 from test_c4_contract_driven_runtime import C4_FILE, bank_dir, _launch_c4   # noqa: F401,E402  (bank_dir is a fixture)
 from test_count_driven_c1_c2 import env                                       # noqa: F401,E402  (env is a fixture)
 from test_v051_frontend import _view                                          # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
-needs_bank = pytest.mark.skipif(not C4_FILE.is_file(), reason="private C4 V2.0 bank is not installed")
+needs_bank = pytest.mark.skipif(not C4_FILE.is_file(), reason=NO_BANKS)
 TEMPLATE = Environment(loader=FileSystemLoader(str(ROOT / "src/solo_harness/templates")),
                        autoescape=select_autoescape(["html"])).get_template("partials/session_main.html")
 MULTIPART = ('class="response-multipart"', 'data-autosize="1"', 'rows="9"', 'placeholder="Label each answer: Part 1, Part 2, Part 3, Part 4"')

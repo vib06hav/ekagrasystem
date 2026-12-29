@@ -21,6 +21,10 @@ tools/runtime/
 local-artifacts/
 /untracked/
 
+# Assessment banks hold answer keys and rubrics: keep them in an external folder (COUNT_DRIVEN_BANK_DIR), never in Git.
+/assessment/banks/
+EKAGRAAI_*_ASSESSMENT_BANK_*.json
+
 # Local handoff packages and verification notes; source files are tracked directly.
 /EKAGRAAI_*.zip
 /EkagraAI_F1_v05_1_Corrected_Candidate_Package.zip

@@ -64,15 +64,16 @@ template settings unless you need an override. Leave unused provider keys empty.
 
 ## Assessment banks for C1/C2 (required for the 6 MCQ + 2 written assessment)
 
-The private C1/C2 question banks are not in this repository. Obtain `EKAGRAAI_C1_C2_count_driven_banks_package.zip`
-from the project owner, then run from the repository root, before starting Docker:
+The question banks hold answer keys and are kept in a private folder outside the repository (earlier commits did publish
+them; see the exposure note in the details page). Obtain `EKAGRAAI_C1_C2_count_driven_banks_package.zip` from the project
+owner, choose a folder outside this repository, then run from the repository root, before starting Docker:
 
 ```
-python scripts/assessment_banks.py install path/to/EKAGRAAI_C1_C2_count_driven_banks_package.zip
+python scripts/assessment_banks.py install path/to/EKAGRAAI_C1_C2_count_driven_banks_package.zip --dest /absolute/path/to/EkagraAI_Private_Assessment_Banks
 ```
 
-It verifies the files against `assessment/count_driven_banks.sha256` and copies them into
-`local-artifacts/assessment_banks`. Development mode will not start without the matching banks, so it can never
+It verifies the files against `assessment/count_driven_banks.sha256` before copying them. Set
+`EKAGRA_DEV_CANDIDATE_BANK_DIR` in `dev.env` to the same absolute path. Development mode will not start without the matching banks, so it can never
 silently serve the old 3+1 assessment. This applies to the **development** workflow (`compose.dev.yaml`, `dev.env`) only; participant
 Compose is unchanged and still serves the old 3+1 C1/C2 assessments. Details: [docs/count_driven_assessment_banks.md](docs/count_driven_assessment_banks.md).
 

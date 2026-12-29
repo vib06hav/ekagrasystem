@@ -113,7 +113,7 @@ class _ScriptedLLM:
                     "assumes_only_visible_facts": True, "scientifically_consistent": True,
                     "does_not_reveal_answer": True, "rationale": "Verified contract."}
         elif request.logical_role == "JUDGE":
-            payload = {"subjective_points": 1, "reason": "Scripted evidence matches minimum rubric anchor."}
+            payload = getattr(self, "judgment", {"subjective_points": 1, "reason": "Scripted evidence matches minimum rubric anchor."})
         else: raise AssertionError(request.logical_role)
         return RawLLMResponse(None,200,json.dumps(payload),{"choices":[{"message":{"parsed":payload}}]},payload,"stop",False,{},1)
 

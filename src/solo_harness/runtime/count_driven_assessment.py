@@ -565,17 +565,24 @@ def summarize(states: list[dict]) -> dict:
             "pass_fail": "NOT_DETERMINED"}
 
 
-def record_evaluation(db, runtime, session_id):
+def record_evaluation(db, runtime, session_id, assessment_id=None):
     """Upsert the per-response evaluation row from current MCQ and per-question Judge results.
 
     Safe to call after every Judge result: a held or pending question never erases scored ones,
     ``subjective_score`` stays NULL until every question has a numeric score, ``passed`` stays
     NULL (no approved pass policy), and no attempt/session progression happens.
+
+    ``assessment_id`` (optional) must name the session's active assessment, so a late Judge result can never be
+    recorded against another attempt. A FINALIZED row is returned unchanged.
     """
     from solo_harness.db.models import AssessmentInstance, AssessmentResponse, Attempt, Session, V04Evaluation
     session = db.scalar(select(Session).where(Session.id == session_id).with_for_update())
     attempt = db.get(Attempt, session.current_attempt_id)
     item = db.scalar(select(AssessmentInstance).where(AssessmentInstance.attempt_id == attempt.id).with_for_update())
+    if item is None or (assessment_id is not None and item.id != assessment_id):
+        raise ValueError("Judge result does not belong to the active assessment")
+    if item.status != "AWAITING_EVALUATION":
+        raise ValueError("assessment is not awaiting evaluation")
     response = db.scalar(select(AssessmentResponse).where(AssessmentResponse.assessment_instance_id == item.id).with_for_update())
     if response is None:
         raise ValueError("no submitted response")
@@ -593,14 +600,14 @@ def record_evaluation(db, runtime, session_id):
     if row is None:
         row = V04Evaluation(assessment_response_id=response.id, status=status, evaluation_version=EVALUATION_VERSION)
         db.add(row)
-        was_final = False
-    else:
-        was_final = row.status == "FINALIZED"
+    elif row.status == "FINALIZED":
+        db.commit()      # the caller only flushed its Judge call; keep that record without touching the final result
+        return row
     row.status = status; row.mcq_results = mcq; row.mcq_score = mcq["points"]
     row.subjective_score = summary["subjective_score"]; row.judge_findings = findings
     row.passed = None
-    row.finalized_at = (row.finalized_at or now) if status == "FINALIZED" else None
-    if status == "FINALIZED" and not was_final:
+    row.finalized_at = now if status == "FINALIZED" else None
+    if status == "FINALIZED":
         runtime._event(db, session, "ASSESSMENT_EVALUATED", {"count_driven": True, "mcq_score": mcq["points"],
                        "subjective_score": summary["subjective_score"], "passed": None,
                        "pass_fail": "NOT_DETERMINED", "formal_state_advanced": False}, attempt.id)

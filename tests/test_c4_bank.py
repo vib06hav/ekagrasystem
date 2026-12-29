@@ -18,6 +18,7 @@ from pathlib import Path
 
 import pytest
 
+from private_banks import BANK_DIR, NO_BANKS
 from solo_harness.runtime import c4_bank as B
 from solo_harness.runtime import c4_contract_judge as J
 from solo_harness.runtime import c4_oracle as O
@@ -26,10 +27,10 @@ from solo_harness.runtime.assessment_snapshot import _leaks
 ROOT = Path(__file__).resolve().parents[1]
 DEV = ROOT / "local-artifacts" / "c4_content_development" / "v2_0"
 NAME = "EKAGRAAI_C4_ASSESSMENT_BANK_A_B_C_V2.0_3MCQ_1SUB_REVIEW_CANDIDATE.json"
-BANK_FILE = DEV / NAME
+BANK_FILE = BANK_DIR / NAME
 BUILDER = DEV / "scripts" / "build_c4_v2_0.py"
 BANK_SHA = "0b6867d33aaac00af33934ab148d90111ec3f1fa22aae0639da22e47247d8000"
-needs_bank = pytest.mark.skipif(not BANK_FILE.is_file(), reason="private C4 V2.0 bank is not installed")
+needs_bank = pytest.mark.skipif(not BANK_FILE.is_file(), reason=NO_BANKS)
 needs_builder = pytest.mark.skipif(not BUILDER.is_file(), reason="private C4 V2.0 builder is not installed")
 pytestmark = needs_bank
 
@@ -77,7 +78,7 @@ def test_top_level_metadata(bank):
 
 def test_tracked_sources_recorded_in_the_bank_are_unchanged(bank):
     for entry in bank["provenance"]["tracked_sources"].values():
-        assert hashlib.sha256((ROOT / entry["path"]).read_bytes()).hexdigest() == entry["sha256"], entry["path"]
+        assert hashlib.sha256((ROOT / entry["path"]).read_bytes().replace(b"\r\n", b"\n")).hexdigest() == entry["sha256"], entry["path"]
 
 
 @pytest.mark.parametrize("s", B.SETS)

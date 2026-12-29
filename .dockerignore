@@ -9,11 +9,17 @@ exports
 research-data
 artifacts
 local-artifacts
+# Assessment banks contain answer keys: never send them to a build.
+assessment/banks
+**/EKAGRAAI_*_ASSESSMENT_BANK_*.json
+Assessment Final Design
+EkagraAI_UpdatedAssesment_0512
 untracked
 reports
 capture-runs
 tools/runtime
 *.zip
+**/*.zip
 *.sqlite
 *.db
 *.ndjson

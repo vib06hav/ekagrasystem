@@ -1,6 +1,6 @@
 # SHA-256 of the exact C1/C2 count-driven (6 MCQ + 2 subjective) candidate banks this branch is built for.
-# Hashes only: no assessment content. The banks themselves are private and are NOT in this repository;
-# see docs/count_driven_assessment_banks.md. Format: "<sha256>  <file name>" (sha256sum style).
+# Hashes only: no assessment content. The banks are kept outside the repository; the app reads them only from
+# COUNT_DRIVEN_BANK_DIR; see docs/count_driven_assessment_banks.md. Format: "<sha256>  <file name>" (sha256sum style).
 # The app (startup guard) and scripts/assessment_banks.py both refuse any file that does not match.
 # The C3 line is the OPTIONAL contract-driven C3 V1.7 REVIEW candidate (supersedes V1.6; V1.6 is backed up under local-artifacts) (not human-approved); it is only read when
 # COUNT_DRIVEN_OPTIN_SECTIONS=C3 and is handled by scripts/assessment_banks.py only with --include-c3 / --only-c3.
